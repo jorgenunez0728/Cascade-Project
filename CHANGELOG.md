@@ -20,6 +20,20 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.40.1 — Viernes y lunes en «Hoy y mañana» (2026-12-22)
+
+### Arreglado
+- **Viernes y víspera de asueto.** Decía «El lunes se prueba: nada preparado» y ofrecía «Preparar». El
+  laboratorio nunca prepara antes de un día sin trabajo: ahora dice «El lunes se prepara» y el botón
+  solo abre la unidad. En «Llegó una unidad», igual.
+- **Lunes.** «Ninguna unidad preparada para hoy» parecía un olvido. Dice que hoy se prepara.
+- **Una unidad que se quedó de otro día** salía en verde, «Reposo cumplido», con «Probar». Ahora sale en
+  ámbar con las horas que lleva en reposo, y lo decide una persona. Si aparece preparada en viernes, pide
+  revisar la fecha.
+
+### Para desarrollo
+- `diaModel` devuelve `startDay` e `isWork`, y cada fila `stretched` y `soakedH`. `diaPrepToday()`.
+
 ## 3.40.0 — Hoy y mañana, y el alta por el VIN (2026-12-22)
 
 ### Nuevo

@@ -4567,3 +4567,12 @@ lo demás: los campos NO se mueven de `#op-content`, deslizar solo navega, la pr
 - Las unidades de la tarjeta son las REGISTRADAS en Cascade, nunca las del mapa (cruzar el mapa con el
   plan está descartado).
 - Orden de carga: `… momentos.js → diaria.js → normas.js …`.
+
+## 3.40.1 — Nunca se prepara antes de un día sin trabajo (`js/diaria.js`)
+
+- **El laboratorio nunca prepara en viernes para probar en lunes** (lo confirmó el 22-dic-2026), así que
+  el lunes no hay prueba. `m.canPrep` / `diaPrepToday()` deciden si se ofrece "Preparar"; no volver a
+  ofrecerlo ese día ni a decir "el lunes se prueba" sin una unidad preparada.
+- **La app no tiene un reposo MÁXIMO**: `soakedH` solo dice cuántas horas lleva una unidad que se quedó.
+  Si el laboratorio confirma su máximo, va en una constante (regla de 3.21.0) y entra a `siteSoakStatus`,
+  no a la tarjeta.

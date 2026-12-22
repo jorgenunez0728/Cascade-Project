@@ -10912,10 +10912,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612221306';
+var APP_BUILD = '202612221338';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'a4bfdf08d18c538640355d3a136e4e6128ae3f34';
+var APP_COMMIT = '0418203fada86c8627a6503ceccbc6686d183f1d';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -10923,7 +10923,7 @@ var APP_COMMIT = 'a4bfdf08d18c538640355d3a136e4e6128ae3f34';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.40.0';
+var APP_VERSION = '3.40.1';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -10931,6 +10931,10 @@ var APP_VERSION = '3.40.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.40.1', date: '22 dic 2026', title: 'Viernes y lunes en «Hoy y mañana»',
+      bullets: ['El viernes y la víspera de un asueto ya no se ofrece preparar: dice qué día se prepara la siguiente.',
+                'El lunes dice que hoy se prepara y no se prueba, en vez de «ninguna unidad preparada».',
+                'Una unidad que se quedó preparada de otro día sale en ámbar con las horas que lleva en reposo. Antes decía «Reposo cumplido» y ofrecía probarla.'] },
     { version: '3.40.0', date: '22 dic 2026', title: 'Hoy y mañana, y el alta por el VIN',
       bullets: ['HOY empieza por la celda: qué unidad se prueba hoy, cuál mañana y cuáles esperan. No se captura: sale del preacondicionamiento guardado y del reposo.',
                 'Las que esperan van en orden y dicen por qué: a su familia le faltan pruebas, o ya cumplió. Si no hay ninguna, dice qué familias faltan más.',
@@ -12272,14 +12276,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612221306' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612221338' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612221306' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612221338' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12295,7 +12299,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612221306' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612221338' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -74891,7 +74895,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612221306' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612221338' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -94255,7 +94259,7 @@ function _diaWorkday(iso, isWork) {
  *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v)}
  * El día en que se prueba = día del preacondicionamiento + los días que pide el reposo
  * (tpSoakGapDays, mínimo uno), recorrido al siguiente día que se trabaja.
- * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, waiting:[fila], other:[fila], done:[vehículo]}
+ * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, startDay, isWork, waiting:[fila], other:[fila], done:[vehículo]}
  */
 function diaModel(src) {
     src = src || {};
@@ -94265,7 +94269,11 @@ function diaModel(src) {
     out.nextDay = _diaWorkday(tpIsoAddDays(today, 1), isWork);
     out.nextIsTomorrow = out.nextDay === tpIsoAddDays(today, 1);
     // ¿Lo que se prepare hoy se prueba el siguiente día de trabajo?
+    // [3.40.1] El laboratorio nunca prepara antes de un día sin trabajo (viernes, víspera de asueto).
     out.canPrep = isWork(today) && out.nextIsTomorrow;
+    // Primer día después de no trabajar (lunes): hoy se prepara y es normal que no haya prueba.
+    out.startDay = isWork(today) && !isWork(tpIsoAddDays(today, -1));
+    out.isWork = isWork(today);
     (src.vehicles || []).forEach(function(v) {
         if (!v) return;
         var td = v.testData || {}, testing = v.status === 'testing';
@@ -94284,7 +94292,10 @@ function diaModel(src) {
             return;
         }
         row.state = st.state; row.endsAt = st.endsAt; row.prepDay = String(pre.datetime).slice(0, 10);
-        row.testDay = _diaWorkday(tpIsoAddDays(row.prepDay, tpSoakGapDays(hours)), isWork);
+        var due = tpIsoAddDays(row.prepDay, tpSoakGapDays(hours));
+        row.testDay = _diaWorkday(due, isWork);
+        row.stretched = row.testDay !== due;      // un día sin trabajo le alargó el reposo
+        row.soakedH = Math.max(0, Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000));
         row.late = row.testDay < today;
         (row.testDay <= today ? out.today : out.next).push(row);
     });
@@ -94398,6 +94409,9 @@ function _diaIsWork() {
     };
 }
 
+/** ¿Lo que se prepare hoy se puede probar mañana? */
+function diaPrepToday() { var w = _diaIsWork(), t = localToday(); return w(t) && w(tpIsoAddDays(t, 1)); }
+
 /** El modelo de ahora mismo. */
 function diaModelNow() {
     return diaModel({
@@ -94457,21 +94471,24 @@ function diaCardHTML(m, o) {
         var o2 = { go: 'Probar', main: true, tone: 'ok', icms: icms(r.v) };
         if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
         else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
-        else o2.why = '✓ Reposo cumplido' + (r.late ? '. Se podía probar desde el ' + _diaDayName(r.testDay) : _diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
+        // Se quedó de otro día: no se felicita. Se dice cuánto lleva y lo decide una persona.
+        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo'; }
+        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
         h += _diaRowHTML(r, o2);
     });
-    if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : 'Ninguna unidad preparada para hoy.') + '</p>';
+    if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : m.startDay ? 'Ayer no se trabajó: hoy se prepara, no se prueba.' : !m.isWork ? 'Hoy no se trabaja.' : 'Ninguna unidad preparada para hoy.') + '</p>';
     if (m.done.length) h += '<p class="dia-done">✓ Probada' + (m.done.length === 1 ? '' : 's') + ' hoy: ' +
         m.done.map(function(v) { return fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))); }).join(', ') + '</p>';
 
-    h += '</div><div class="dia-col"><h3 class="dia-sec">' + (m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
+    h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
-        h += _diaRowHTML(r, { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+        h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), tone: 'warn',
+            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha' } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
             why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
                  (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
     });
     if (!m.next.length) {
-        if (!m.canPrep) h += '<p class="dia-none">Nada preparado.' + (m.nextIsTomorrow ? '' : ' Mañana no se trabaja.') + '</p>';
+        if (!m.canPrep) h += '<p class="dia-none">Ese día no hay prueba.' + (m.isWork ? ' Hoy ya no se prepara, porque mañana no se trabaja.' : '') + '</p>';
         else h += '<div class="dia-empty' + (o.hour >= 12 ? ' is-late' : '') + '"><b>' + (o.hour >= 12 ? '⚠️ Todavía nada para mañana.' : 'Todavía nada.') + '</b> ' +
             (m.waiting.length ? 'Elige abajo qué unidad se prepara hoy.' : 'No hay unidades esperando: da de alta la que se vaya a preparar.') +
             ' Si hoy no se prepara ninguna, mañana la celda se queda sin prueba.</div>';
@@ -94483,7 +94500,7 @@ function diaCardHTML(m, o) {
     if (m.waiting.length) {
         h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
             var n = r.need || {};
-            return _diaRowHTML(r, { go: 'Preparar', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
+            return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
                 tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
         }), 3, 'waiting');
     }
@@ -94852,7 +94869,7 @@ function diaIcmsPick(input) {
 }
 
 function _diaFootHTML() {
-    var em = isEmissionsPurpose(_diaL.purpose);
+    var em = isEmissionsPurpose(_diaL.purpose) && diaPrepToday();
     return '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaSave(true)">Dar de alta y ' + (em ? 'preparar' : 'abrir') + ' ▸</button>' +
         '<button type="button" class="btn-secondary dia-l-second" onclick="diaLlegadaSave(false)">Solo dar de alta</button>';
 }
@@ -94876,7 +94893,7 @@ function diaLlegadaSave(open) {
     if (!res.ok) { if (res.field === 'vin') uiInvalid(document.getElementById('dia-vin'), res.msg); else if (res.msg) showToast(res.msg, 'error'); return; }
     diaLlegadaClose();
     refreshAllLists();
-    if (open) { showToast('Dada de alta. Ahora su recepción y el preacondicionamiento.', 'success'); cascadeOpenInOperation(res.vehicle.id); }
+    if (open) { showToast('Dada de alta. Ahora su recepción' + (diaPrepToday() ? ' y el preacondicionamiento.' : '.'), 'success'); cascadeOpenInOperation(res.vehicle.id); }
     else showToast('Dada de alta. Quedó en HOY, esperando.', 'success');
 }
 function diaLlegadaGo(id) { diaLlegadaClose(); diaOpenVehicle(id); }
@@ -96670,7 +96687,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10446,"mods":[[10449,"js/app.js",21140],[21144,"js/uiflow.js",21479],[21483,"js/cop15.js",33308],[33312,"js/inventory.js",41316],[41320,"js/cuarto.js",43450],[43454,"js/sitio.js",45638],[45642,"js/conslist.js",46250],[46254,"js/testplan.js",59867],[59871,"js/bloques.js",60499],[60503,"js/resumen.js",60912],[60916,"js/panel.js",66286],[66290,"js/projects.js",68579],[68583,"js/auth.js",69656],[69660,"js/signatures.js",70022],[70026,"js/firebase-sync.js",78731],[78735,"js/cop_validator.js",83685],[83689,"js/copreport.js",85839],[85843,"js/cophq.js",86653],[86657,"js/homolog.js",88615],[88619,"js/vets.js",90436],[90440,"js/historico.js",91354],[91358,"js/review.js",91827],[91831,"js/opcards.js",92541],[92545,"js/pasos.js",92896],[92900,"js/handoff.js",93179],[93183,"js/ficha.js",93689],[93693,"js/relevo.js",94073],[94077,"js/momentos.js",94214],[94218,"js/diaria.js",94898],[94902,"js/normas.js",95310],[95314,"js/digest.js",96242],[96246,"js/xlsxw.js",96626],[96630,"js/bugreport.js",97833]]};
+var BUG_LINE_MAP = {"tag":10446,"mods":[[10449,"js/app.js",21144],[21148,"js/uiflow.js",21483],[21487,"js/cop15.js",33312],[33316,"js/inventory.js",41320],[41324,"js/cuarto.js",43454],[43458,"js/sitio.js",45642],[45646,"js/conslist.js",46254],[46258,"js/testplan.js",59871],[59875,"js/bloques.js",60503],[60507,"js/resumen.js",60916],[60920,"js/panel.js",66290],[66294,"js/projects.js",68583],[68587,"js/auth.js",69660],[69664,"js/signatures.js",70026],[70030,"js/firebase-sync.js",78735],[78739,"js/cop_validator.js",83689],[83693,"js/copreport.js",85843],[85847,"js/cophq.js",86657],[86661,"js/homolog.js",88619],[88623,"js/vets.js",90440],[90444,"js/historico.js",91358],[91362,"js/review.js",91831],[91835,"js/opcards.js",92545],[92549,"js/pasos.js",92900],[92904,"js/handoff.js",93183],[93187,"js/ficha.js",93693],[93697,"js/relevo.js",94077],[94081,"js/momentos.js",94218],[94222,"js/diaria.js",94915],[94919,"js/normas.js",95327],[95331,"js/digest.js",96259],[96263,"js/xlsxw.js",96643],[96647,"js/bugreport.js",97850]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */
