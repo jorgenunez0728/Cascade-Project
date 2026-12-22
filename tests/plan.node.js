@@ -794,6 +794,9 @@ t('tpPlanRowsUntil: el plan vigente de cada semana, con el estado de cada fila',
 });
 t('tpProjectedAnalysis: lo agendado baja los pendientes y se evalúa al 31 dic', () => {
     reset([]);
+    // El plan de prueba es de las dos semanas que siguen: en la última de diciembre caen en el año
+    // que entra, y con el 31 dic de HOY quedaban fuera (la suite se ponía en rojo cada fin de año).
+    const _asOf = _lunes(3).slice(0, 4) + '-12-31';
     S.rules = [{ id: 'r', rgn: '*', reg: '*', ratio: 3, per: 1000, label: 'Todas' }];
     S.copReqMode = { on: false, at: '2026-01-01' };
     const W = { dom: false, lun: true, mar: true, mie: true, jue: true, vie: true, sab: false };
@@ -807,13 +810,13 @@ t('tpProjectedAnalysis: lo agendado baja los pendientes y se evalúa al 31 dic',
     S._lastSave = Date.now() + Math.random();
     sandbox.tpInvalidateCache();
     const now = {}; sandbox.tpGetAnalysis().forEach(a => { now[a.desc] = a; });
-    const P = sandbox.tpProjectedAnalysis({ asOf: _hoy.slice(0, 4) + '-12-31' });
+    const P = sandbox.tpProjectedAnalysis({ asOf: _asOf });
     const pr = {}; P.rows.forEach(a => { pr[a.desc] = a; });
     eq(P.sim.length, 2, 'dos agendadas en un plan aceptado (la correlación y la propuesta no):');
     eq(pr['CFG-A'].deficit, now['CFG-A'].deficit - 2, 'CFG-A baja 2 pendientes:');
     eq(pr['CFG-B'].deficit, now['CFG-B'].deficit, 'CFG-B no cambia (su prueba es una propuesta):');
-    eq(pr['CFG-A'].scoreCtx.asOf, _hoy.slice(0, 4) + '-12-31');
-    const P2 = sandbox.tpProjectedAnalysis({ proposals: true });
+    eq(pr['CFG-A'].scoreCtx.asOf, _asOf);
+    const P2 = sandbox.tpProjectedAnalysis({ asOf: _asOf, proposals: true });
     eq(P2.sim.length, 3, 'con propuestas:');
     eq(S.testedList.length, 0, 'no escribe nada:');
     const days = sandbox.tpScoreBreakdown(pr['CFG-A'], pr['CFG-A'].testedN, pr['CFG-A'].scoreCtx).parts.find(p => p.k === 'days');

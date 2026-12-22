@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.38.1';
+var APP_VERSION = '3.38.2';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.38.1';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.38.2', date: '22 dic 2026', title: 'Nombres, doble ciego e historia de la prueba',
+      bullets: ['Las listas de operador traen a los operadores dados de alta en Datos → Usuarios. Antes eran cuatro nombres fijos: quien no estaba en ellos no aparecía.',
+                'Guardar una prueba ya no borra el nombre de alguien que no está en la lista.',
+                'Se propone a quien inició sesión, y solo en la etapa que está haciendo.',
+                'Mientras una prueba está por aprobar, ninguna pantalla dice qué capturó el liberador: ficha, historial, auditoría, Excel y hoja F05. Al aprobarla se lee completo.',
+                'La línea de tiempo conserva siempre el alta, los re-test y las correcciones. Antes, al aprobar se podían perder.'] },
     { version: '3.38.1', date: '13 nov 2026', title: 'Recuadros del Alta y captura del 🐞',
       bullets: ['El Alta vuelve a verse bien en el teléfono: el nivel abierto de la cascada (Motor, Transmisión…) salía recortado en óvalo y tapaba las opciones.',
                 'Lo mismo en otros recuadros que se habían quedado redondos de más: ETW, Target, firma, falla declarada, calendario, tarjetas de HOY y el panel del mapa.',
@@ -1669,8 +1675,11 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.12.1';
+var CASCADE_VERSION = '4.12.2';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.12.2', date: '22 dic 2026', app: '3.38.2', title: 'El doble ciego no se filtra',
+      bullets: ['Por aprobar, el resultado del liberador queda reservado en la ficha, el historial, la auditoría y el Excel. La hoja F05 se imprime al aprobar.',
+                'El responsable de cada etapa se propone con quien inició sesión, no con el último nombre usado en el equipo.'] },
     { version: '4.12.1', date: '10 nov 2026', app: '3.37.0', title: 'Liberación y Aprobación por pasos en el teléfono',
       bullets: ['En el teléfono, Liberación y Aprobación se recorren un paso a la vez. El procedimiento, los candados y la hoja F05 no cambian.'] },
     { version: '4.12.0', date: '28 oct 2026', app: '3.25.0', title: 'Una prueba que falla se registra',
@@ -3933,6 +3942,7 @@ function auditExportCSV(events) {
     var q = function(v) { var t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     var csv = 'Fecha,Hora del servidor,Usuario,Rol,Modulo,Accion,Entidad,Detalle,Antes,Despues,Equipo,Secuencia,Huella,Origen\n';
     trail.forEach(function(e) {
+        if (typeof auditBlindView === 'function') e = auditBlindView(e, (db && db.vehicles) || []);   // [3.38.2]
         csv += [e.ts, e.serverTs || '', (e.user || {}).name || '', (e.user || {}).role || '', e.mod, e.action,
                 (e.entity ? e.entity.type + ':' + (e.entity.label || e.entity.id) : ''), e.details || '',
                 e.before !== undefined ? JSON.stringify(e.before) : '', e.after !== undefined ? JSON.stringify(e.after) : '',
@@ -8584,7 +8594,9 @@ function _uiChipsAttach(sel) {
         configurable: true,
         get: function() { return _UI_SELECT_VALUE.get.call(this); },
         set: function(v) {
-            if (v != null && v !== '' && this.hasAttribute('data-chips-other')) _uiChipsEnsureOption(this, String(v));
+            // `data-chips-keep` [3.38.2]: un valor guardado que ya no está en la lista (un operador dado
+            // de baja) se muestra y se conserva; sin esto el campo salía vacío y al guardar se borraba.
+            if (v != null && v !== '' && (this.hasAttribute('data-chips-other') || this.hasAttribute('data-chips-keep'))) _uiChipsEnsureOption(this, String(v));
             _UI_SELECT_VALUE.set.call(this, v);
             _uiChipsRender(this);
         }

@@ -4488,3 +4488,24 @@ Decisión del laboratorio (3-nov-2026): en todas las familias, los rines van jun
   y ante uno solo visible falla la captura ENTERA. `bugCloneSafeColors(doc)` (onclone) los traduce
   a rgba en la copia; `bugColorUnsupported` es PURA. Se puede usar `color-mix` en CSS: el 🐞 lo
   cubre. Una propiedad nueva que pueda llevar color va a `BUG_COLOR_PROPS`.
+
+## 3.38.2 — Operadores, doble ciego y línea de tiempo (`js/cop15.js`)
+
+- **`operatorSelectsSync()` es LA forma de llenar las listas de operador** (`OPERATOR_SELECT_IDS`),
+  desde `operatorNamesFor(roster, respaldo, sesión)` (PURA). `CONFIG.operators` es solo el respaldo
+  de un equipo sin operadores. Una lista de operador nueva se agrega a `OPERATOR_SELECT_IDS` y su
+  `<select>` lleva **`data-chips-keep`**: conserva un valor guardado que ya no está en la lista.
+- **`autoFillOperators(ids)` propone a quien tiene la SESIÓN y solo en la etapa en curso.** Nunca
+  llenar al cargar el responsable de una etapa que todavía no ocurre.
+- **`vehicleBlindPending(v)` es LA definición de "doble ciego en curso"** (por aprobar, de
+  emisiones y sin revisión dirigida). Mientras sea true, ninguna pantalla fuera de Aprobación dice
+  qué capturó el liberador, ni siquiera "sobre el límite". Toda pantalla, exportación o evento
+  nuevo que lea `gasResults.liberador` o diga su resultado la consulta primero.
+  - El texto de un evento se lee con `vehicleTimelineText(v, t)`, nunca `t.action` directo.
+  - La auditoría se enmascara AL PINTAR (`auditBlindView`, acciones en `BLIND_AUDIT_ACTIONS`): el
+    evento guardado y su cadena de huellas no se tocan.
+- **La línea de tiempo se acorta solo con `timelineTrim`**, que suelta únicamente
+  `TIMELINE_ROUTINE`. Nunca `slice(-n)`: borraba el alta y los re-test. Un guardado que no cambia
+  nada no agrega evento, ni fecha, ni revisión (`_opContentKey`).
+- **Una prueba automática no depende del día en que corre**: con fechas relativas a hoy, el fin de
+  año cae en otro año. Fijar el corte desde la misma fecha relativa que usan los datos.

@@ -2349,6 +2349,7 @@ function fbPullApply(collections, results, showFeedback) {
                 // v16.6: proyectos — merge por id, y dentro de cada uno steps[]/log[] también por id
                 pnState.projects = _fbMergeProjects(_localProjectsPn, (remoteData && remoteData.projects) || []);
                 localStorage.setItem(PN_LS_KEY, JSON.stringify(pnState));
+                if (typeof pnSyncOperators === 'function') pnSyncOperators();   // [3.38.2] las listas de operador
                 if (typeof pnRender === 'function') pnRender();
                 pulled.push('Panel');
             }

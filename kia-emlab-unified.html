@@ -8449,7 +8449,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   <div class="form-grid">
     <div class="form-group">
       <label>Seleccione el operador</label>
-      <select id="reg_operator" data-chips required>
+      <select id="reg_operator" data-chips data-chips-keep required>
         <option value="">Seleccionar…</option>
       </select>
     </div>
@@ -8509,7 +8509,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
     <!-- Fila 1 -->
     <div class="form-group">
       <label>Operador de Recepción</label>
-      <select id="op_recep" data-chips>
+      <select id="op_recep" data-chips data-chips-keep>
         <option value="">Seleccionar…</option>
       </select>
     </div>
@@ -8586,7 +8586,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   <div class="form-grid">
     <div class="form-group">
 <label>Persona a cargo (Preacondicionamiento)</label>
-  <select id="precond_responsible" data-chips>
+  <select id="precond_responsible" data-chips data-chips-keep>
     <option value="">Seleccionar…</option>
   </select>
 </div>
@@ -8806,7 +8806,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   <div class="form-grid">
     <div class="form-group">
       <label>Persona a cargo de la prueba</label>
-      <select id="test_responsible" data-chips>
+      <select id="test_responsible" data-chips data-chips-keep>
         <option value="">Seleccionar…</option>
       </select>
     </div>
@@ -8940,7 +8940,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
       <div class="form-grid">
         <div class="form-group" id="simple-operator-group">
           <label>Operador</label>
-          <select id="simple_operator" data-chips>
+          <select id="simple_operator" data-chips data-chips-keep>
             <option value="">Seleccionar…</option>
           </select>
         </div>
@@ -10785,10 +10785,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202611131610';
+var APP_BUILD = '202612220807';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'e12df22aa2bcf390d81c03e32fcb6c73372f8575';
+var APP_COMMIT = 'd5aba04d2d05b4d8f32e05e609a3ed1a009cad28';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -10796,7 +10796,7 @@ var APP_COMMIT = 'e12df22aa2bcf390d81c03e32fcb6c73372f8575';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.38.1';
+var APP_VERSION = '3.38.2';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -10804,6 +10804,12 @@ var APP_VERSION = '3.38.1';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.38.2', date: '22 dic 2026', title: 'Nombres, doble ciego e historia de la prueba',
+      bullets: ['Las listas de operador traen a los operadores dados de alta en Datos → Usuarios. Antes eran cuatro nombres fijos: quien no estaba en ellos no aparecía.',
+                'Guardar una prueba ya no borra el nombre de alguien que no está en la lista.',
+                'Se propone a quien inició sesión, y solo en la etapa que está haciendo.',
+                'Mientras una prueba está por aprobar, ninguna pantalla dice qué capturó el liberador: ficha, historial, auditoría, Excel y hoja F05. Al aprobarla se lee completo.',
+                'La línea de tiempo conserva siempre el alta, los re-test y las correcciones. Antes, al aprobar se podían perder.'] },
     { version: '3.38.1', date: '13 nov 2026', title: 'Recuadros del Alta y captura del 🐞',
       bullets: ['El Alta vuelve a verse bien en el teléfono: el nivel abierto de la cascada (Motor, Transmisión…) salía recortado en óvalo y tapaba las opciones.',
                 'Lo mismo en otros recuadros que se habían quedado redondos de más: ETW, Target, firma, falla declarada, calendario, tarjetas de HOY y el panel del mapa.',
@@ -11990,8 +11996,11 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.12.1';
+var CASCADE_VERSION = '4.12.2';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.12.2', date: '22 dic 2026', app: '3.38.2', title: 'El doble ciego no se filtra',
+      bullets: ['Por aprobar, el resultado del liberador queda reservado en la ficha, el historial, la auditoría y el Excel. La hoja F05 se imprime al aprobar.',
+                'El responsable de cada etapa se propone con quien inició sesión, no con el último nombre usado en el equipo.'] },
     { version: '4.12.1', date: '10 nov 2026', app: '3.37.0', title: 'Liberación y Aprobación por pasos en el teléfono',
       bullets: ['En el teléfono, Liberación y Aprobación se recorren un paso a la vez. El procedimiento, los candados y la hoja F05 no cambian.'] },
     { version: '4.12.0', date: '28 oct 2026', app: '3.25.0', title: 'Una prueba que falla se registra',
@@ -12116,14 +12125,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202611131610' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612220807' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202611131610' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612220807' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12139,7 +12148,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202611131610' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612220807' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -14254,6 +14263,7 @@ function auditExportCSV(events) {
     var q = function(v) { var t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     var csv = 'Fecha,Hora del servidor,Usuario,Rol,Modulo,Accion,Entidad,Detalle,Antes,Despues,Equipo,Secuencia,Huella,Origen\n';
     trail.forEach(function(e) {
+        if (typeof auditBlindView === 'function') e = auditBlindView(e, (db && db.vehicles) || []);   // [3.38.2]
         csv += [e.ts, e.serverTs || '', (e.user || {}).name || '', (e.user || {}).role || '', e.mod, e.action,
                 (e.entity ? e.entity.type + ':' + (e.entity.label || e.entity.id) : ''), e.details || '',
                 e.before !== undefined ? JSON.stringify(e.before) : '', e.after !== undefined ? JSON.stringify(e.after) : '',
@@ -18905,7 +18915,9 @@ function _uiChipsAttach(sel) {
         configurable: true,
         get: function() { return _UI_SELECT_VALUE.get.call(this); },
         set: function(v) {
-            if (v != null && v !== '' && this.hasAttribute('data-chips-other')) _uiChipsEnsureOption(this, String(v));
+            // `data-chips-keep` [3.38.2]: un valor guardado que ya no está en la lista (un operador dado
+            // de baja) se muestra y se conserva; sin esto el campo salía vacío y al guardar se borraba.
+            if (v != null && v !== '' && (this.hasAttribute('data-chips-other') || this.hasAttribute('data-chips-keep'))) _uiChipsEnsureOption(this, String(v));
             _UI_SELECT_VALUE.set.call(this, v);
             _uiChipsRender(this);
         }
@@ -22636,34 +22648,58 @@ function initCascadeTree() {
     }
 
 
-    var _operatorSelectIds = ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'];
+    var OPERATOR_SELECT_IDS = ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'];
 
-    function populateOperators() {
-        const operators = _operatorSelectIds.map(function(id) { return document.getElementById(id); });
-        operators.forEach(select => {
-            if(select) {
-                select.innerHTML = '<option value="">Seleccionar…</option>';
-                CONFIG.operators.forEach(op => {
-                    select.innerHTML += `<option value="${op}">${op}</option>`;
-                });
-                // Listen for changes to remember last operator
-                select.addEventListener('change', function() {
-                    if (this.value) localStorage.setItem('kia_last_operator', this.value);
-                });
-            }
-        });
+    /**
+     * [3.38.2] LA definición de quién se ofrece como operador. PURA. Son los operadores
+     * ACTIVOS del panel; la lista del código (`fallback`) solo sirve mientras no hay ninguno.
+     * Quien tiene la sesión abierta siempre aparece. Antes las listas salían de cuatro nombres
+     * escritos en el código y nadie las refrescaba: un operador dado de alta no se encontraba.
+     */
+    function operatorNamesFor(roster, fallback, sessionName) {
+        var out = [];
+        var add = function(n) { n = String(n || '').trim(); if (n && out.indexOf(n) < 0) out.push(n); };
+        (roster || []).forEach(function(o) { if (o && o.active !== false) add(o.name); });
+        if (!out.length) (fallback || []).forEach(add);
+        add(sessionName);
+        return out;
     }
 
-    function autoFillOperators() {
-        var last = localStorage.getItem('kia_last_operator');
-        if (!last) return;
-        _operatorSelectIds.forEach(function(id) {
+    /** Repinta las listas de operador conservando lo elegido (aunque ya no esté en la lista). */
+    function operatorSelectsSync() {
+        var roster = (typeof pnState !== 'undefined' && pnState && pnState.operators) || [];
+        var me = (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '';
+        var names = operatorNamesFor(roster, CONFIG.operators, me);
+        OPERATOR_SELECT_IDS.forEach(function(id) {
             var sel = document.getElementById(id);
-            if (sel && !sel.value) {
-                // Check if the operator exists in options
-                var opts = Array.from(sel.options).map(function(o) { return o.value; });
-                if (opts.includes(last)) sel.value = last;
+            if (!sel) return;
+            var cur = sel.value;
+            sel.innerHTML = '<option value="">Seleccionar…</option>' + names.map(function(n) {
+                return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+            }).join('');
+            if (cur) sel.value = cur;   // data-chips-keep: si no está en la lista, se agrega
+            if (!sel._opHook) {
+                sel._opHook = true;
+                sel.addEventListener('change', function() { if (this.value) localStorage.setItem('kia_last_operator', this.value); });
             }
+        });
+        return names;
+    }
+    function populateOperators() { operatorSelectsSync(); }
+
+    /**
+     * [3.38.2] Propone a quien tiene la sesión, y solo en la etapa que se está haciendo. Antes
+     * ponía al ÚLTIMO operador elegido en el equipo, y también en las etapas que siguen: quien
+     * recibía el vehículo quedaba como responsable de una prueba que corría otra persona.
+     */
+    function autoFillOperators(stageIds) {
+        var who = (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '';
+        if (!who) who = localStorage.getItem('kia_last_operator') || '';
+        if (!who) return;
+        (stageIds || ['reg_operator', 'op_recep', 'simple_operator']).forEach(function(id) {
+            var sel = document.getElementById(id);
+            if (!sel || sel.value || sel.disabled) return;
+            if (Array.prototype.some.call(sel.options, function(o) { return o.value === who; })) sel.value = who;
         });
     }
 
@@ -23269,8 +23305,9 @@ document.getElementById('precond_responsible').value = p.responsible ?? '';
   document.getElementById('tC').value  = _dynoShow(show.tC, 8);
   document.getElementById('dC').value  = _dynoShow(show.dC, 8);
 
-  // Auto-fill empty operator fields with last used
-  autoFillOperators();
+  // Quien tiene la sesión, solo en la etapa que toca (3.38.2)
+  autoFillOperators(['op_recep'].concat(td.odometer != null ? ['precond_responsible'] : [],
+                                        vehicle.status === 'testing' ? ['test_responsible'] : []));
 
   // Show readiness checklist
   updateReadinessChecklist();
@@ -23831,6 +23868,81 @@ function cascadeMissingGo(id) {
 }
 
 
+// ══════════════════════════════════════════════════════════════════════
+// [3.38.2] Lo que se puede LEER de un vehículo mientras hay un doble ciego en curso, y
+// qué se conserva en su línea de tiempo.
+// ══════════════════════════════════════════════════════════════════════
+
+/**
+ * LA definición de "el doble ciego está en curso". PURA. Mientras sea true, ninguna pantalla
+ * fuera de Aprobación puede decir qué capturó el liberador (ni valores, ni "sobre el límite"):
+ * quien aprueba lo leería antes de capturar los suyos.
+ */
+function vehicleBlindPending(v) {
+  if (!v || v.status !== 'pending-approval' || !isEmissionsPurpose(v.purpose)) return false;
+  return !(typeof reviewFlowFor === 'function' && reviewFlowFor(v) === 'dirigida');
+}
+
+var BLIND_NOTE = 'Reservado hasta la aprobación (doble ciego)';
+var _BLIND_FAIL_RE = / con resultado sobre el límite \([^)]*\)/;
+
+/** LA forma de leer el texto de un evento de la línea de tiempo de un vehículo. PURA. */
+function vehicleTimelineText(v, t) {
+  var a = String((t && t.action) || '');
+  if (vehicleBlindPending(v)) return a.replace(_BLIND_FAIL_RE, '');
+  var f = t && t.data && t.data.failing;
+  return (f && f.length && !_BLIND_FAIL_RE.test(a)) ? a + ' con resultado sobre el límite (' + f.join(', ') + ')' : a;
+}
+
+// Eventos de la auditoría que dicen lo que capturó el liberador.
+var BLIND_AUDIT_ACTIONS = ['falla_declarada', 'gas_fuera_de_rango', 'release_blocked_gases'];
+
+/**
+ * Un evento de la auditoría como se puede MOSTRAR (pantalla y CSV). PURA. El evento guardado
+ * no se toca: su huella y la cadena se verifican contra el original.
+ */
+function auditBlindView(e, vehicles) {
+  if (!e || BLIND_AUDIT_ACTIONS.indexOf(e.action) < 0 || !e.entity) return e;
+  var v = (vehicles || []).find(function(x) { return x && String(x.id) === String(e.entity.id); });
+  if (!vehicleBlindPending(v)) return e;
+  var out = Object.assign({}, e, { details: BLIND_NOTE });
+  delete out.before; delete out.after;
+  return out;
+}
+
+// Eventos que solo dicen "se guardó": los únicos que la línea de tiempo puede soltar.
+var TIMELINE_ROUTINE = ['Datos de prueba actualizados', 'Datos de operación (formato simple) actualizados'];
+var TIMELINE_MAX = 60;
+var TIMELINE_ROUTINE_GAP_MS = 15 * 60000;
+
+function _timelineIsRoutine(t) { return !!t && TIMELINE_ROUTINE.indexOf(t.action) >= 0 && !(t.data && t.data.conflict); }
+
+/**
+ * LA forma de acortar una línea de tiempo. PURA. Solo suelta eventos de rutina, los más viejos
+ * primero. El alta, los cambios de estado, los re-test, las correcciones y las devoluciones son
+ * evidencia: no se sueltan aunque se pase del tope. Antes se cortaban los últimos 30 al aprobar
+ * y, como cada "Guardar" agregaba uno, se perdía el alta y el motivo del re-test.
+ */
+function timelineTrim(list, max) {
+  var t = list || [];
+  var over = t.length - (max || TIMELINE_MAX);
+  if (over <= 0) return t;
+  return t.filter(function(e) { if (over > 0 && _timelineIsRoutine(e)) { over--; return false; } return true; });
+}
+
+/** ¿Vale la pena anotar otro "se guardó"? PURA. Uno por persona cada 15 minutos. */
+function timelineRoutineDue(list, user, nowMs) {
+  var last = (list || [])[(list || []).length - 1];
+  return !(_timelineIsRoutine(last) && last.user === user && nowMs - Date.parse(last.timestamp) < TIMELINE_ROUTINE_GAP_MS);
+}
+
+/** Lo capturado, sin las marcas de "cuándo se guardó": sirve para saber si algo cambió. */
+function _opContentKey(td) {
+  var c = Object.assign({}, td || {}); delete c.lastUpdated;
+  if (c.simple) { c.simple = Object.assign({}, c.simple); delete c.simple.lastUpdated; }
+  return stableStringify(c);
+}
+
 // ======================================================================
 // [M09] GUARDAR PROGRESO]
 // ======================================================================
@@ -24176,6 +24288,9 @@ function saveProgress(opts) {
     clearUnsaved();
     return;
   }
+  // [3.38.2] Un guardado que no cambia nada no deja rastro: ni evento, ni fecha, ni subida.
+  const _antesKey = _opContentKey(vehicle.testData);
+  const _antesMod = vehicle.lastModified, _antesUpd = (vehicle.testData || {}).lastUpdated;
   vehicle.lastModified = new Date().toISOString();
 
   const isEm = isEmissionsPurpose(vehicle.purpose);
@@ -24210,7 +24325,8 @@ function saveProgress(opts) {
     }
 
     vehicle.timeline = vehicle.timeline || [];
-    vehicle.timeline.push({
+    if (_opContentKey(vehicle.testData) !== _antesKey &&
+        timelineRoutineDue(vehicle.timeline, vehicle.testData.simple.operator || 'Sistema', Date.now())) vehicle.timeline.push({
       timestamp: new Date().toISOString(),
       user: vehicle.testData.simple.operator || 'Sistema',
       action: 'Datos de operación (formato simple) actualizados',
@@ -24330,6 +24446,7 @@ const precondResponsible = document.getElementById('precond_responsible')?.value
   vehicle.timeline = vehicle.timeline || [];
   // Un valor vacío (estado que el select no representa) conserva el estado actual.
     const newStatus = _opStatusFromForm(vehicle);
+  const _estadoAntes = vehicle.status;
   if (newStatus !== vehicle.status) {
     vehicle.status = newStatus;
     vehicle.timeline.push({
@@ -24340,7 +24457,12 @@ const precondResponsible = document.getElementById('precond_responsible')?.value
     });
   }
 
-  vehicle.timeline.push({
+  const _cambio = _opContentKey(vehicle.testData) !== _antesKey;
+  if (!_cambio && newStatus === _estadoAntes) {
+    if (_antesMod) vehicle.lastModified = _antesMod;
+    if (_antesUpd) vehicle.testData.lastUpdated = _antesUpd;
+  }
+  if (_cambio && timelineRoutineDue(vehicle.timeline, vehicle.testData.operator || 'Sistema', Date.now())) vehicle.timeline.push({
     timestamp: new Date().toISOString(),
     user: vehicle.testData.operator || 'Sistema',
     action: 'Datos de prueba actualizados',
@@ -26239,8 +26361,9 @@ function submitToApproval() {
             vehicle.timeline.push({
                 timestamp: new Date().toISOString(),
                 user: sig.signerName || 'Liberador',
-                action: (_wasReturn ? 'Reenviado a Aprobación (corregido)' : 'Enviado a Aprobación') +
-                        (_failOnly ? ' con resultado sobre el límite (' + _rel.failing.join(', ') + ')' : ''),
+                // [3.38.2] Sin decir el resultado: quien aprueba lo leía aquí antes de capturar.
+                // Los gases van en data.failing y vehicleTimelineText los dice ya aprobada.
+                action: _wasReturn ? 'Reenviado a Aprobación (corregido)' : 'Enviado a Aprobación',
                 data: { status: 'pending-approval', gasValues: gasValues,
                         releaseChecklist: vehicle.testData.releaseChecklist || null }
             });
@@ -26468,7 +26591,7 @@ function approveAndArchive() {
                 exportSingleArchivedVehicle(vehicle.id);
                 // Compactar timeline al archivar: el historial completo ya quedó en el export
                 // JSON/PDF; el vehículo archivado se serializa y sube en cada save para siempre
-                if (vehicle.timeline && vehicle.timeline.length > 30) vehicle.timeline = vehicle.timeline.slice(-30);
+                vehicle.timeline = timelineTrim(vehicle.timeline);
                 auditLog('cop15', 'vehicle_released', { type: 'vehicle', id: vehicle.id, label: vehicle.vin }, 'Aprobado y archivado por ' + (sig.signerName || ''),
                     { before: { estado: prevStatus, liberador: (vehicle.testData.gasResults.liberador || {}).values || null },
                       after: { estado: 'archived', metodo: _flow, aprobador: _flow === 'dirigida' ? null : (approverValues || null),
@@ -26860,7 +26983,7 @@ function _renderUsedCylinders(vehicle) {
                    '<div class="tl-dot" style="background:' + cfg.color + ';"></div>' +
                    '<div class="tl-content">' +
                    '<div class="tl-time">' + dateStr + ' ' + timeStr + '</div>' +
-                   '<div class="tl-action">' + escapeHtml(item.action || '') + '</div>' +
+                   '<div class="tl-action">' + escapeHtml(vehicleTimelineText(vehicle, item)) + '</div>' +
                    (item.user ? '<div class="tl-user">' + escapeHtml(item.user) + '</div>' : '') +
                    '</div></div>';
            });
@@ -27571,7 +27694,8 @@ function histExportXlsx() {
     var perRow = rows.map(function(r) {
         var gr = r.v.testData && r.v.testData.gasResults;
         var src = gr && (gr.aprobador && gr.aprobador.values && Object.keys(gr.aprobador.values).length ? gr.aprobador : gr.liberador);
-        var vals = (src && src.values) || {};
+        // [3.38.2] Una prueba por aprobar sale sin valores: el Excel anulaba el doble ciego.
+        var vals = (!vehicleBlindPending(r.v) && src && src.values) || {};
         var prof = Object.keys(vals).length && typeof _libGasProfileForVehicle === 'function' ? _libGasProfileForVehicle(r.v) : null;
         var units = {};
         ((prof && prof.gases) || []).forEach(function(g) { units[g.field] = g.unit || ''; });
@@ -27592,7 +27716,7 @@ function histExportXlsx() {
     rows.forEach(function(r, i) {
         var R = i + 2;
         var resultado = r.historic ? 'Histórico (VETS) — ' + ((r.v.historic && r.v.historic.state) || 'pendiente')
-                      : r.emis === 'doble' ? 'Liberado y aprobado' : r.emis === 'liberador' ? 'Liberado, sin aprobar' : (r.live ? 'En curso' : 'Sin resultados');
+                      : r.emis === 'doble' ? 'Liberado y aprobado' : r.emis === 'liberador' ? (vehicleBlindPending(r.v) ? 'Por aprobar (valores reservados)' : 'Liberado, sin aprobar') : (r.live ? 'En curso' : 'Sin resultados');
         var vals = [r.vin, r.famLabel, r.configCode, r.model, r.engine, r.reg, r.region, r.purposeLabel || r.purpose, r.statusLabel,
                     r.testDay ? { date: r.testDay } : 'sin fecha de prueba', r.alta ? { date: r.alta } : '', resultado, r.miss || '', r.copExcluded ? 'No — ' + r.copWhy : 'Sí',
                     r.adhoc ? 'Sí' : '', r.testRef];
@@ -28121,14 +28245,12 @@ function batchDeleteVehicles() {
     );
 }
 
-// ── [Fase 5.3] Timeline compaction — keeps last 50 entries per vehicle ──
+// ── [Fase 5.3] La línea de tiempo se acorta soltando solo lo rutinario (timelineTrim, 3.38.2) ──
 function compactTimelineEntries() {
     var changed = false;
     (db.vehicles || []).forEach(function(v) {
-        if (v.timeline && v.timeline.length > 50) {
-            v.timeline = v.timeline.slice(-50);
-            changed = true;
-        }
+        var t = timelineTrim(v.timeline);
+        if (v.timeline && t.length !== v.timeline.length) { v.timeline = t; changed = true; }
     });
     return changed;
 }
@@ -28487,7 +28609,8 @@ function _histBuildInput(f, idx, value, disabled) {
     // faltante debe arrancar vacío, no con la selección de otro vehículo.
     var opts = ref.innerHTML.replace(/\sselected(="[^"]*")?/g, '');
     // Mismos botones que en Operación (uiChipsEnhance) si el campo real los usa.
-    var chipAttrs = (ref.hasAttribute('data-chips') ? ' data-chips' : '') + (ref.hasAttribute('data-chips-other') ? ' data-chips-other' : '');
+    var chipAttrs = (ref.hasAttribute('data-chips') ? ' data-chips' : '') + (ref.hasAttribute('data-chips-other') ? ' data-chips-other' : '') +
+                    (ref.hasAttribute('data-chips-keep') ? ' data-chips-keep' : '');
     return '<select' + common + chipAttrs + ' data-value="' + escapeHtml(val) + '"><option value="">— selecciona —</option>' + opts + '</select>';
   }
   var type = ref ? (ref.type || 'text') : 'text';
@@ -29481,7 +29604,7 @@ function histShowTimelineModal(vehicleId) {
       var isRetro = item.action === 'Datos completados retroactivamente';
       html += '<div style="border-left:3px solid ' + (isRetro ? '#f59e0b' : '#0891b2') + ';padding: var(--space-sm) var(--space-md);margin-bottom: var(--space-sm);background:var(--surface-alt);border-radius:0 6px 6px 0;">';
       html += '<div style="display:flex;gap: var(--space-sm);flex-wrap:wrap;align-items:baseline;">' +
-              '<b>' + escapeHtml(item.action || '') + '</b>' +
+              '<b>' + escapeHtml(vehicleTimelineText(vehicle, item)) + '</b>' +
               '<span style="font-size: var(--fs-xs);color:var(--muted);">' + d.toLocaleString('es-MX') + ' · ' + escapeHtml(item.user || '') + '</span></div>';
       var data = item.data || {};
       if (data.added && data.added.length) {
@@ -29593,6 +29716,8 @@ function f05Readiness(vehicle) {
     return { ok: false, why: 'historico', text: 'prueba histórica (su evidencia es el reporte de VETS)', missing: [] };
   if (!isEmissionsPurpose(vehicle.purpose))
     return { ok: false, why: 'proposito', text: 'propósito ' + (vehicle.purpose || 'sin dato') + ' (el F05 es solo de emisiones)', missing: [] };
+  // [3.38.2] La hoja trae los valores del liberador: antes de aprobar anula el doble ciego.
+  if (vehicleBlindPending(vehicle)) return { ok: false, why: 'doble-ciego', text: 'está por aprobar: la hoja se imprime al aprobarla', missing: [] };
   var comp = validatePdfCompleteness(vehicle);
   if (!comp.ok) return { ok: false, why: 'campos', text: 'faltan ' + comp.missing.length + ' campo' + (comp.missing.length === 1 ? '' : 's'), missing: comp.missing };
   var cl = releaseChecklistRows(vehicle).missing.filter(function(r) { return r.key !== 'f05'; });
@@ -29619,7 +29744,11 @@ function generateCOP15PDF(vehicleId, opts) {
   if (isEmissionsPurpose(vehicle.purpose) && !(opts && (opts.returnDoc || opts.returnBase64)) && !(opts && opts.silent && vehicle.status === 'archived')) {
     var _ready = f05Readiness(vehicle);
     if (!_ready.ok) {
-      if (!(opts && opts.silent)) { hideOverlayLoading(); _showPdfMissingPopup(_ready.missing); }
+      if (!(opts && opts.silent)) {
+        hideOverlayLoading();
+        if (_ready.why === 'doble-ciego') showToast('La Hoja COP15-F05 se imprime cuando la prueba queda aprobada: trae los valores del liberador.', 'info', 6000);
+        else _showPdfMissingPopup(_ready.missing);
+      }
       return null;
     }
   }
@@ -32720,7 +32849,7 @@ function v7BatchRelease() {
             });
             if (typeof exportSingleArchivedVehicle === 'function') exportSingleArchivedVehicle(vehicle.id);
             // Compactar timeline al archivar (el historial completo quedó en el export)
-            if (vehicle.timeline && vehicle.timeline.length > 30) vehicle.timeline = vehicle.timeline.slice(-30);
+            vehicle.timeline = timelineTrim(vehicle.timeline);
             // v23: el lote entra por LA MISMA definición que la aprobación individual
             // (`tpCreditReleaseToWeek`). Antes eran dos bloques distintos y ya divergían:
             // aquí se DESCARTABA el resultado del marcado, así que un vehículo del lote
@@ -62464,28 +62593,8 @@ function pnVerifyPinAsync(idx, pin) {
 
 
 function pnSyncOperators() {
-    // Update CONFIG.operators and repopulate dropdowns
-    var activeOps = pnState.operators.filter(function(o) { return o.active; }).map(function(o) { return o.name; });
-    if (CONFIG) CONFIG.operators = activeOps;
-
-    // Repopulate all operator dropdowns
-    var dropdownIds = ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'];
-    dropdownIds.forEach(function(id) {
-        var sel = document.getElementById(id);
-        if (!sel) return;
-        var currentVal = sel.value;
-        // Keep first option (placeholder)
-        var firstOpt = sel.options[0] ? sel.options[0].outerHTML : '<option value="">Seleccionar…</option>';
-        sel.innerHTML = firstOpt;
-        activeOps.forEach(function(name) {
-            var opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            sel.appendChild(opt);
-        });
-        // Restore selection if still valid
-        if (currentVal) sel.value = currentVal;
-    });
+    // [3.38.2] Una sola definición de las listas de operador (cop15.js).
+    if (typeof operatorSelectsSync === 'function') operatorSelectsSync();
 }
 
 
@@ -64843,7 +64952,10 @@ function panelAlpineComponent() {
             });
         },
         get filteredAuditPage() {
-            return this.filteredAudit.slice(this.auditPage * 50, (this.auditPage + 1) * 50);
+            // [3.38.2] Se enmascara lo que se PINTA, no la lista: la integridad se verifica con el original.
+            return this.filteredAudit.slice(this.auditPage * 50, (this.auditPage + 1) * 50).map(function(e) {
+                return typeof auditBlindView === 'function' ? auditBlindView(e, (typeof db !== 'undefined' && db.vehicles) || []) : e;
+            });
         },
         // [2.6.0] Integridad de lo que se está viendo + estado de la subida.
         get auditIntegrity() {
@@ -69009,17 +69121,10 @@ function authUpdateUI() {
         if (_t === 'liberacion' && _enApr && _as && _as.value && typeof loadApproval === 'function') loadApproval();
     } catch (e) {}
 
-    // Pre-select the logged-in operator in COP15 dropdowns
-    var opName = authState.currentUser.name;
-    ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'].forEach(function(id) {
-        var sel = document.getElementById(id);
-        if (sel && !sel.value && opName) {
-            // Only pre-select if no value is already selected
-            for (var i = 0; i < sel.options.length; i++) {
-                if (sel.options[i].value === opName) { sel.value = opName; break; }
-            }
-        }
-    });
+    // [3.38.2] Las listas de operador con quien acaba de entrar, y su propuesta donde toca
+    // (solo la etapa que se está haciendo: ver autoFillOperators en cop15.js).
+    if (typeof operatorSelectsSync === 'function') operatorSelectsSync();
+    if (typeof autoFillOperators === 'function') autoFillOperators();
 }
 
 
@@ -71922,6 +72027,7 @@ function fbPullApply(collections, results, showFeedback) {
                 // v16.6: proyectos — merge por id, y dentro de cada uno steps[]/log[] también por id
                 pnState.projects = _fbMergeProjects(_localProjectsPn, (remoteData && remoteData.projects) || []);
                 localStorage.setItem(PN_LS_KEY, JSON.stringify(pnState));
+                if (typeof pnSyncOperators === 'function') pnSyncOperators();   // [3.38.2] las listas de operador
                 if (typeof pnRender === 'function') pnRender();
                 pulled.push('Panel');
             }
@@ -74438,7 +74544,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202611131610' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612220807' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -92490,7 +92596,7 @@ function _fichaVehiculo(id) {
         if (fk && fk.replace(/\|/g, '')) m.relations.push({ kind: 'familia', ref: fk, label: _fichaFamLabel(fk), meta: 'Familia' });
     }
     (v.timeline || []).slice(-5).reverse().forEach(function(t) {
-        m.history.push({ when: t.timestamp, text: t.action + (t.user ? ' · ' + t.user : '') });
+        m.history.push({ when: t.timestamp, text: (typeof vehicleTimelineText === 'function' ? vehicleTimelineText(v, t) : t.action) + (t.user ? ' · ' + t.user : '') });
     });
     // [2.30.0] Prueba histórica (VETS): resultados, quién importó y quién confirmó.
     if (typeof vehicleIsHistoric === 'function' && vehicleIsHistoric(v) && typeof historicoFichaPatch === 'function') historicoFichaPatch(m, v);
@@ -95193,7 +95299,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10319,"mods":[[10322,"js/app.js",20972],[20976,"js/uiflow.js",21311],[21315,"js/cop15.js",32843],[32847,"js/inventory.js",40851],[40855,"js/cuarto.js",42985],[42989,"js/sitio.js",45172],[45176,"js/conslist.js",45784],[45788,"js/testplan.js",59391],[59395,"js/bloques.js",60023],[60027,"js/resumen.js",60436],[60440,"js/panel.js",65827],[65831,"js/projects.js",68120],[68124,"js/auth.js",69204],[69208,"js/signatures.js",69570],[69574,"js/firebase-sync.js",78278],[78282,"js/cop_validator.js",83232],[83236,"js/copreport.js",85386],[85390,"js/cophq.js",86200],[86204,"js/homolog.js",88101],[88105,"js/vets.js",89904],[89908,"js/historico.js",90822],[90826,"js/review.js",91295],[91299,"js/opcards.js",91748],[91752,"js/pasos.js",92103],[92107,"js/handoff.js",92386],[92390,"js/ficha.js",92896],[92900,"js/relevo.js",93280],[93284,"js/momentos.js",93421],[93425,"js/normas.js",93833],[93837,"js/digest.js",94765],[94769,"js/xlsxw.js",95149],[95153,"js/bugreport.js",96356]]};
+var BUG_LINE_MAP = {"tag":10319,"mods":[[10322,"js/app.js",20984],[20988,"js/uiflow.js",21323],[21327,"js/cop15.js",32972],[32976,"js/inventory.js",40980],[40984,"js/cuarto.js",43114],[43118,"js/sitio.js",45301],[45305,"js/conslist.js",45913],[45917,"js/testplan.js",59520],[59524,"js/bloques.js",60152],[60156,"js/resumen.js",60565],[60569,"js/panel.js",65939],[65943,"js/projects.js",68232],[68236,"js/auth.js",69309],[69313,"js/signatures.js",69675],[69679,"js/firebase-sync.js",78384],[78388,"js/cop_validator.js",83338],[83342,"js/copreport.js",85492],[85496,"js/cophq.js",86306],[86310,"js/homolog.js",88207],[88211,"js/vets.js",90010],[90014,"js/historico.js",90928],[90932,"js/review.js",91401],[91405,"js/opcards.js",91854],[91858,"js/pasos.js",92209],[92213,"js/handoff.js",92492],[92496,"js/ficha.js",93002],[93006,"js/relevo.js",93386],[93390,"js/momentos.js",93527],[93531,"js/normas.js",93939],[93943,"js/digest.js",94871],[94875,"js/xlsxw.js",95255],[95259,"js/bugreport.js",96462]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

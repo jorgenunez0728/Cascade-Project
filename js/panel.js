@@ -2025,28 +2025,8 @@ function pnVerifyPinAsync(idx, pin) {
 
 
 function pnSyncOperators() {
-    // Update CONFIG.operators and repopulate dropdowns
-    var activeOps = pnState.operators.filter(function(o) { return o.active; }).map(function(o) { return o.name; });
-    if (CONFIG) CONFIG.operators = activeOps;
-
-    // Repopulate all operator dropdowns
-    var dropdownIds = ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'];
-    dropdownIds.forEach(function(id) {
-        var sel = document.getElementById(id);
-        if (!sel) return;
-        var currentVal = sel.value;
-        // Keep first option (placeholder)
-        var firstOpt = sel.options[0] ? sel.options[0].outerHTML : '<option value="">Seleccionar…</option>';
-        sel.innerHTML = firstOpt;
-        activeOps.forEach(function(name) {
-            var opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            sel.appendChild(opt);
-        });
-        // Restore selection if still valid
-        if (currentVal) sel.value = currentVal;
-    });
+    // [3.38.2] Una sola definición de las listas de operador (cop15.js).
+    if (typeof operatorSelectsSync === 'function') operatorSelectsSync();
 }
 
 
@@ -4404,7 +4384,10 @@ function panelAlpineComponent() {
             });
         },
         get filteredAuditPage() {
-            return this.filteredAudit.slice(this.auditPage * 50, (this.auditPage + 1) * 50);
+            // [3.38.2] Se enmascara lo que se PINTA, no la lista: la integridad se verifica con el original.
+            return this.filteredAudit.slice(this.auditPage * 50, (this.auditPage + 1) * 50).map(function(e) {
+                return typeof auditBlindView === 'function' ? auditBlindView(e, (typeof db !== 'undefined' && db.vehicles) || []) : e;
+            });
         },
         // [2.6.0] Integridad de lo que se está viendo + estado de la subida.
         get auditIntegrity() {

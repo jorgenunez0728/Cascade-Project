@@ -114,7 +114,10 @@ const veh = (page, id) => page.evaluate(id => JSON.parse(JSON.stringify(db.vehic
     const lib = v.testData.gasResults.liberador;
     ok('se envía a aprobación como falla declarada', v.status === 'pending-approval' && lib.passedLimits === false && lib.failing.join() === 'NOx' &&
        /0\.071/.test(lib.failDeclared.note) && lib.failDeclared.byId === 'beto', JSON.stringify(lib));
-    ok('la línea de tiempo lo dice', /sobre el límite \(NOx\)/.test(v.timeline[v.timeline.length - 1].action));
+    // [3.38.2] Mientras está por aprobar NO lo dice (anulaba el doble ciego); ya aprobada, sí.
+    const tlx = await page.evaluate((id) => { const x = db.vehicles.find(y => y.id === id), t = x.timeline[x.timeline.length - 1];
+        return { pend: vehicleTimelineText(x, t), apr: vehicleTimelineText(Object.assign({}, x, { status: 'archived' }), t) }; }, v.id);
+    ok('la línea de tiempo lo dice solo cuando ya se aprobó', !/límite/.test(tlx.pend) && /sobre el límite \(NOx\)/.test(tlx.apr), JSON.stringify(tlx));
     // Segunda (para la falla válida) y tercera (para repetir)
     for (const id of ['vg']) {
         await liberar(page, id); await teclear(page, 'lib-gas-entry-content', GASES);
