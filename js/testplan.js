@@ -4256,7 +4256,7 @@ function tpSoakHoursFor(cfg) {
             return { hours: s.byRegulation[reg], source: 'regulacion', label: 'definido para ' + reg };
         }
     }
-    return { hours: s.defaultHours, source: 'laboratorio', label: 'default del laboratorio' };
+    return { hours: s.defaultHours, source: 'laboratorio', label: 'regla general del laboratorio' };
 }
 
 /** Días de calendario que hay entre preacondicionar y probar, dadas N horas de reposo. */

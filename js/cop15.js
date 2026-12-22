@@ -235,6 +235,24 @@ function _cascadeAfterLoad(sc) {
     _cascadeMarkPainted(sc);
 }
 
+// ── [3.39.0] El vehículo activo es el de la pantalla que se usa ─────────
+// Operación, Liberación y Aprobación comparten `activeVehicleId`, y solo cambiaba al CARGAR un
+// vehículo. Con A abierto en Operación, ir a Liberación, abrir B y regresar dejaba A en pantalla y
+// B como activo: lo que se capturaba (o se enviaba) en A se guardaba en B, sin aviso.
+/** Pone como activo el vehículo que pintó esa pantalla. Devuelve si lo encontró. */
+function cascadeClaimScreen(rootId) {
+    var p = _cascadePainted[rootId], root = document.getElementById(rootId);
+    if (!p || !root || root.style.display === 'none') return false;
+    if (String(activeVehicleId) !== p.id && (db.vehicles || []).some(function(v) { return String(v.id) === p.id; })) activeVehicleId = p.id;
+    return String(activeVehicleId) === p.id;
+}
+/** La pantalla de vehículo que se ve en este momento (o null). */
+function _cascadeVisibleScreen() {
+    return CASCADE_SCREENS.filter(function(sc) { var r = document.getElementById(sc.root); return r && r.getClientRects().length; })[0] || null;
+}
+/** Al cambiar de pestaña: manda la pantalla que quedó a la vista. */
+function cascadeClaimVisible() { var sc = _cascadeVisibleScreen(); return sc ? cascadeClaimScreen(sc.root) : false; }
+
 function _cascadeFieldText(el, v) {
     if (el && el.tagName === 'SELECT') {
         var o = [].filter.call(el.options || [], function(x) { return x.value === v; })[0];
@@ -403,6 +421,27 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
     };
     document.addEventListener('input', _cascadeTrackDirty, true);
     document.addEventListener('change', _cascadeTrackDirty, true);
+    // [3.39.0] Tocar una pantalla la hace la activa ANTES de que corra cualquier botón suyo (los
+    // pies de los pasos viven fuera del formulario: cuentan como de la pantalla que se ve).
+    var _cascadeTouch = function(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var r = t.closest('#op-content, #lib-content, #appr-content');
+        if (r) cascadeClaimScreen(r.id);
+        else if (t.closest('#oc-head, #oc-foot, #ls-head, #ls-foot')) cascadeClaimVisible();
+    };
+    ['pointerdown', 'touchstart', 'focusin', 'keydown', 'click', 'input', 'change'].forEach(function(ev) {
+        document.addEventListener(ev, _cascadeTouch, { capture: true, passive: true });
+    });
+    // Guardar Operación escribe SIEMPRE en el vehículo de su formulario, aunque la llame un
+    // temporizador con otra pantalla al frente (y entonces el activo se deja como estaba).
+    var _origSave = window.saveProgress;
+    if (typeof _origSave === 'function') window.saveProgress = function() {
+        var antes = activeVehicleId, sc = _cascadeVisibleScreen();
+        cascadeClaimScreen('op-content');
+        try { return _origSave.apply(this, arguments); }
+        finally { if (sc && sc.root !== 'op-content') activeVehicleId = antes; }
+    };
 }
 
 /** [R5-M2] Silent auto-save: calls saveProgress without UI fanfare */
@@ -1180,6 +1219,7 @@ function initCascadeTree() {
             a11yTablistSync(document.querySelector('#platform-cop15 .tabs'), tab);
         }
         localStorage.setItem('kia_cop15_activeTab', tab.dataset.tab);
+        cascadeClaimVisible();   // [3.39.0]
         if (tab.dataset.tab === 'kanban') renderKanban();
         var isOp = tab.dataset.tab === 'seguimiento';
         toggleActionBar(isOp && !!activeVehicleId);
@@ -1401,11 +1441,11 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
     if (d.dataset.singleOpen) return;
     d.dataset.singleOpen = '1';
     d.addEventListener('toggle', () => {
-      if (!d.open) return;
+      if (!d.open || document.body.classList.contains('op-cards')) return;   // [3.39.0] un paso junta campos de dos secciones
       accs.forEach(other => {
         if (other !== d) other.removeAttribute('open');
       });
-      setTimeout(() => d.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+      setTimeout(() => { if (!document.body.classList.contains('op-cards')) d.scrollIntoView({ behavior:'smooth', block:'start' }); }, 100);
     });
   });
 }
@@ -2657,6 +2697,99 @@ function cascadeFrequentValues(vehicles, configCode, path, opts) {
     .slice(0, opts.n || 3);
 }
 
+// ══════════════════════════════════════════════════════════════════════
+// [3.39.0] Lo que la app ya sabe de una prueba. Nada de esto se escribe solo: se propone a la
+// vista en el paso (js/opcards.js), se guarda cuando la persona guarda y se puede cambiar.
+// ══════════════════════════════════════════════════════════════════════
+
+// Campos que se repiten de un vehículo a otro y con quién se comparan si la configuración es nueva.
+var CASCADE_USUAL_FIELDS = {
+  tank_capacity:      { path: 'testData.preconditioning.tankCapacityL', like: 'motor' },
+  fuel_typein:        { path: 'testData.preconditioning.fuelTypeIn',    like: 'norma' },
+  fuel_typepre:       { path: 'testData.preconditioning.fuelTypePre',   like: 'norma' },
+  precond_cycle:      { path: 'testData.preconditioning.cycle',         like: 'norma' },
+  test_mex_waitcheck: { path: 'testData.testVerification.mexWaitCheck', like: 'norma' }
+};
+var CASCADE_USUAL_N = 3;
+
+/**
+ * LA forma de proponer un dato que se repite. PURA. Mira las últimas 3 pruebas ya liberadas de
+ * la misma configuración; si no hay, las del mismo modelo y motor (`like:'motor'`) o de la misma
+ * región y norma (`like:'norma'`). Solo propone si TODAS coinciden: ante una diferencia no
+ * adivina, se pregunta. → {value, n, scope} | null
+ */
+function cascadeUsualValue(vehicles, vehicle, path, like) {
+  var cfg = (vehicle && vehicle.config) || {};
+  var k = function(c, a, b) { return [c[a], c[b]].map(function(x) { return String(x || '').trim().toUpperCase(); }).join('|'); };
+  var cols = like === 'motor' ? ['Modelo', 'ENGINE CAPACITY'] : ['REGION', 'EMISSION REGULATION'];
+  var mine = k(cfg, cols[0], cols[1]);
+  var done = (vehicles || []).filter(function(v) {
+    return v && v !== vehicle && v.id !== (vehicle || {}).id && ['archived', 'pending-approval', 'ready-release'].indexOf(v.status) >= 0;
+  });
+  var scopes = [
+    { scope: 'config', ok: function(v) { return !!vehicle.configCode && v.configCode === vehicle.configCode; } },
+    { scope: like === 'motor' ? 'modelo y motor' : 'región y norma', ok: function(v) { return mine.replace(/\|/g, '') !== '' && k(v.config || {}, cols[0], cols[1]) === mine; } }
+  ];
+  for (var i = 0; i < scopes.length; i++) {
+    var rows = done.filter(scopes[i].ok).map(function(v) {
+      return { val: _histGetPath(v, path), at: String(v.archivedAt || v.lastModified || v.registeredAt || '') };
+    }).filter(function(r) { return !_histBlank(r.val); })
+      .sort(function(a, b) { return b.at.localeCompare(a.at); }).slice(0, CASCADE_USUAL_N);
+    if (!rows.length) continue;
+    var first = String(rows[0].val);
+    if (!rows.every(function(r) { return String(r.val) === first; })) return null;
+    return { value: rows[0].val, n: rows.length, scope: scopes[i].scope };
+  }
+  return null;
+}
+
+/**
+ * Todo lo que la app puede proponer para un vehículo. PURA. ctx = {user, now (hora local
+ * 'AAAA-MM-DDTHH:MM'), precondAt, testAt, required (cascadeSoakRequired), region}
+ * → {idDelCampo: {value, why, now?}}. `now:true` = la hora se toma al guardar.
+ */
+function opProposals(vehicle, vehicles, ctx) {
+  ctx = ctx || {};
+  var out = {};
+  if (ctx.user) ['op_recep', 'precond_responsible', 'test_responsible', 'simple_operator'].forEach(function(id) { out[id] = { value: ctx.user, why: 'tu sesión' }; });
+  if (ctx.now) ['op_datetime', 'precond_datetime', 'test_datetime', 'simple_datetime'].forEach(function(id) { out[id] = { value: ctx.now, now: true, why: 'al guardar' }; });
+  Object.keys(CASCADE_USUAL_FIELDS).forEach(function(id) {
+    // La verificación FTP75–HWY es de México: ahí se revisa, no se propone.
+    if (id === 'test_mex_waitcheck' && String(ctx.region || '').toUpperCase() === 'MEXICO') return;
+    var f = CASCADE_USUAL_FIELDS[id];
+    var u = cascadeUsualValue(vehicles, vehicle, f.path, f.like);
+    if (u) out[id] = { value: u.value, why: u.scope === 'config' ? (u.n === 1 ? 'como la anterior de esta configuración' : 'como las ' + u.n + ' anteriores de esta configuración')
+                                                                 : 'como otras pruebas del mismo ' + u.scope };
+  });
+  var h = cascadeSoakHours(ctx.precondAt, ctx.testAt || ctx.now);
+  if (h !== null) {
+    out.soak_time = { value: h, why: 'desde el preacondicionamiento' };
+    var ver = cascadePrecondVerdict(h, ctx.required);
+    // Solo se propone el "Sí". Un reposo corto lo contesta una persona.
+    if (ver && ver.value === 'yes') out.precond_ok = { value: 'yes', why: ver.text };
+  }
+  return out;
+}
+
+/** Lo conforme de cada punto de la celda. PURA. En México el capó va abierto. */
+function cascadeCellConforms(region) {
+  var mx = String(region || '').toUpperCase() === 'MEXICO';
+  return { test_dyno_on: 'on', test_inertia_ok: 'ok', test_chains: 'tight', test_slings: 'secured', test_hood: mx ? 'open' : 'closed',
+           test_rear_rollers: 'secured', test_screen: 'secured', test_mex_waitcheck: 'ok' };
+}
+
+/** "Todo conforme": marca los puntos SIN contestar. Lo que ya se marcó distinto no se toca. */
+function cascadeCellAllOk() {
+  var v = activeVehicleId && db.vehicles.find(function(x) { return x.id == activeVehicleId; });
+  if (!v || !_cascadeGate('test.operate', 'marcar la revisión de la celda')) return 0;
+  var ok = cascadeCellConforms((v.config || {})['REGION']), n = 0;
+  Object.keys(ok).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && !el.disabled && isEmptyValue(el)) { cascadeSetField(id, ok[id]); n++; }
+  });
+  return n;
+}
+
 /** Proveedor de sugerencias de uiNumEnhance para Operación (campo con data-num-path). */
 function cascadeNumSuggest(input) {
   var path = input && input.getAttribute('data-num-path');
@@ -3136,6 +3269,13 @@ const precondResponsible = document.getElementById('precond_responsible')?.value
     if (_antesMod) vehicle.lastModified = _antesMod;
     if (_antesUpd) vehicle.testData.lastUpdated = _antesUpd;
   }
+  // [3.39.0] Un paso que confirma algo (la revisión de la celda) deja su propio renglón, con quien
+  // tiene la sesión: no es un "se guardó" y no se suelta.
+  if (opts && opts.event) vehicle.timeline.push({
+    timestamp: new Date().toISOString(),
+    user: (typeof authGetCurrentUserName === 'function' ? authGetCurrentUserName('') : '') || vehicle.testData.operator || 'Sistema',
+    action: opts.event.action, data: opts.event.data || {}
+  });
   if (_cambio && timelineRoutineDue(vehicle.timeline, vehicle.testData.operator || 'Sistema', Date.now())) vehicle.timeline.push({
     timestamp: new Date().toISOString(),
     user: vehicle.testData.operator || 'Sistema',
@@ -3226,6 +3366,7 @@ function updateReadinessChecklist() {
 
 function checkAutoAdvance(vehicle) {
   if (!vehicle || !vehicle.testData) return;
+  if (document.body.classList.contains('op-cards')) return;   // [3.39.0] los pasos ya dicen qué sigue: una sola señal
   var status = vehicle.status;
   var td = vehicle.testData;
   var p = td.preconditioning || {};
@@ -3288,7 +3429,7 @@ function checkAutoAdvance(vehicle) {
   var icon = status === 'testing' ? '🏁' : '⚡';
   var html = '<span>' + icon + ' ' + suggestion + '</span>';
   if (nextStatus) {
-    html += '<button class="auto-advance-btn" onclick="applyAutoAdvance(\'' + nextStatus + '\')" style="background:var(--ok-fill);color:#fff;border:none;padding: var(--space-sm) var(--space-lg);border-radius: var(--radius-xl);font-size: var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;">Si</button>';
+    html += '<button class="auto-advance-btn" onclick="applyAutoAdvance(\'' + nextStatus + '\')" style="background:var(--ok-fill);color:#fff;border:none;padding: var(--space-sm) var(--space-lg);border-radius: var(--radius-xl);font-size: var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;">Sí</button>';
     html += '<button class="auto-advance-btn" onclick="this.parentElement.remove()" style="background:transparent;color:var(--muted);border:1px solid #475569;padding: var(--space-sm) var(--space-md);border-radius: var(--radius-xl);font-size: var(--fs-sm);cursor:pointer;">No</button>';
   } else {
     html += '<button onclick="this.parentElement.remove()" style="background:transparent;color:var(--muted);border:1px solid #475569;padding: var(--space-sm) var(--space-md);border-radius: var(--radius-xl);font-size: var(--fs-sm);cursor:pointer;">OK</button>';
@@ -3363,6 +3504,7 @@ function libSwitchSubtab(tab) {
     document.getElementById('lib-subtab-aprobador').classList.toggle('active', tab === 'aprobador');
     // [3.38.0] La pastilla se desliza entre Liberador y Aprobador.
     if (typeof uiPillSync === 'function') uiPillSync(document.getElementById('lib-subtabs'), '.tp-tab.active');
+    cascadeClaimVisible();   // [3.39.0]
 }
 
 // [v17.10] LA definición de "¿contra qué regulación se compara este vehículo?".
@@ -9956,8 +10098,11 @@ function soakTimerTick() {
         document.getElementById('soak_timer_btn_stop').style.display = 'none';
 
         // Auto-fill soak time field
+        // [3.39.0] Solo en SU vehículo y si no hay fecha de preacondicionamiento (con fechas el
+        // reposo se calcula). Antes escribía en el vehículo que estuviera abierto, fuera cual fuera.
         var soakField = document.getElementById('soak_time');
-        if (soakField) soakField.value = (_soakTimer.totalMs / 3600000).toFixed(1);
+        if (soakField && _soakDoneOf && _soakDoneOf.vehicleId == activeVehicleId &&
+            !(document.getElementById('precond_datetime') || {}).value) soakField.value = (_soakTimer.totalMs / 3600000).toFixed(1);
 
         // [2.15.0] Entra al canal de avisos de relevo (centro de notificaciones, con "Abrir").
         if (typeof handoffSoakDone === 'function') { try { handoffSoakDone(_soakDoneOf && _soakDoneOf.vehicleId, _soakDoneOf && _soakDoneOf.vin); } catch (e) {} }

@@ -142,7 +142,7 @@ function normaFacts(name, src) {
         A: src.co2A, nMin: src.co2Ns[0], nMax: src.co2Ns[src.co2Ns.length - 1], cite: NORMAS_CITAS.co2
     } : null;
 
-    var soak = src.soakFor ? src.soakFor(prof.name) : { hours: src.soakDefault, label: 'default del laboratorio' };
+    var soak = src.soakFor ? src.soakFor(prof.name) : { hours: src.soakDefault, label: 'regla general del laboratorio' };
     var configs = (src.configs || []).filter(function(c) { return _nmKey(c.judged) === key; });
     var redirected = (src.configs || []).filter(function(c) { return _nmKey(c.reg) === key && _nmKey(c.judged) !== key; });
     var famKeys = Object.keys((src.families || {})[prof.name] || {});

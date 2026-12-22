@@ -54,7 +54,7 @@ const SEED = () => {
     await page.waitForTimeout(800);
     // La persona escribe una nota y el odómetro (sin guardar), y se queda en la nota.
     await page.evaluate(() => {
-        if (typeof opCardsActive === 'function' && opCardsActive()) opCardsExit({ keepPref: true });
+        if (typeof opCardsActive === 'function' && opCardsActive()) opCardsExit({ user: true });
         const teclear = (id, v) => { const el = document.getElementById(id); el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
         teclear('op_odo', '150');
         teclear('op_notes', 'mi nota');
@@ -125,8 +125,8 @@ const SEED = () => {
     await page.waitForTimeout(600);
     const k0 = await page.evaluate(() => {
         opCardsEnter();
-        const keys = _opc.cards.map(c => c.key);
-        const k = keys[Math.min(3, keys.length - 1)];
+        const keys = _opc.steps.map(c => c.key);
+        const k = keys[2];
         opCardsGoToKey(k);
         return { k, cur: opCardsCurrentKey(), n: keys.length };
     });
@@ -139,7 +139,7 @@ const SEED = () => {
     const k1 = await page.evaluate(() => ({ cur: typeof opCardsCurrentKey === 'function' ? opCardsCurrentKey() : '', notes: document.getElementById('op_notes').value }));
     chk('sigue en la misma tarjeta tras el cambio remoto', k0.cur && k1.cur === k0.cur, JSON.stringify({ k0, k1 }));
     chk('y el dato remoto llegó', k1.notes === 'nota de otro equipo', k1.notes);
-    await page.evaluate(() => { if (opCardsActive()) opCardsExit({ keepPref: true }); });
+    await page.evaluate(() => { if (opCardsActive()) opCardsExit({ user: true }); });
 
     console.log('\n== Lo puntual sube rápido ==');
     await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });

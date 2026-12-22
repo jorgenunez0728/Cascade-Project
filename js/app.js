@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.38.2';
+var APP_VERSION = '3.39.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.38.2';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.39.0', date: '22 dic 2026', title: 'Operación en seis pasos',
+      bullets: ['En teléfono y tableta, Operación son seis pasos en vez de 40 tarjetas. Cada uno pide junto solo lo que hay que medir.',
+                'Quién, cuándo, tanque, combustible, ciclo y reposo los pone la app al guardar. Siempre a la vista, con de dónde salieron y un botón para cambiarlos.',
+                'La revisión de la celda es una lista con «Todo conforme». La historia dice quién revisó y qué no estaba bien.',
+                'La prueba de VETS se adjunta desde Operación: llena el dinamómetro, la fecha y los gases.',
+                'Corregido: con un vehículo abierto en Operación y otro en Liberación, lo capturado podía guardarse en el vehículo equivocado.'] },
     { version: '3.38.2', date: '22 dic 2026', title: 'Nombres, doble ciego e historia de la prueba',
       bullets: ['Las listas de operador traen a los operadores dados de alta en Datos → Usuarios. Antes eran cuatro nombres fijos: quien no estaba en ellos no aparecía.',
                 'Guardar una prueba ya no borra el nombre de alguien que no está en la lista.',
@@ -1675,8 +1681,12 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.12.2';
+var CASCADE_VERSION = '4.13.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.13.0', date: '22 dic 2026', app: '3.39.0', title: 'Operación en seis pasos',
+      bullets: ['Recepción, preacondicionamiento, después del reposo, prueba, revisión de la celda, y dinamómetro con VETS. Los datos y la hoja F05 son los mismos.',
+                'La app propone lo que ya sabe y lo guarda solo cuando la persona guarda. Un reposo corto no se da por bueno: se pregunta.',
+                '«Todo conforme» marca los puntos de la celda sin contestar; queda registrado quién revisó y qué no estaba conforme.'] },
     { version: '4.12.2', date: '22 dic 2026', app: '3.38.2', title: 'El doble ciego no se filtra',
       bullets: ['Por aprobar, el resultado del liberador queda reservado en la ficha, el historial, la auditoría y el Excel. La hoja F05 se imprime al aprobar.',
                 'El responsable de cada etapa se propone con quien inició sesión, no con el último nombre usado en el equipo.'] },
@@ -2872,7 +2882,8 @@ var UI_PREFS_DEFAULTS = {
     dashRange: 'hoy',      // [v23] HOY: 'hoy' | 'semana'
     nextStep: true,        // [v23.1] tira flotante "Siguiente:" en Pruebas (issue #109)
     dashOpenCat: '',       // [2.0.0] HOY: categoría desplegada ('' = ninguna)
-    cardMode: 'auto',      // [2.13.0] Operación una cosa a la vez: 'auto' (teléfono + técnico) | true | false
+    cardMode: 'auto',      // [2.13.0] Operación y Liberación por pasos: 'auto' (teléfono o tableta) | true | false
+    cardModeV: 1,          // [3.39.0] 2 = ya se le ofrecieron los pasos nuevos a quien los tenía apagados
     handoff: 'todos',      // [2.15.0] avisos de relevo: 'todos' | 'mios' | 'ninguno'
     dashSnooze: {},        // [2.23.0] HOY "Te toca": {persona: {idFila: hastaISO}} — posponer
     lastSeen: {},          // [2.25.0] relevo: {persona: ISO de su última vez en ESTE equipo}

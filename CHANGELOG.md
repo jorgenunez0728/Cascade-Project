@@ -20,6 +20,42 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.39.0 — Operación en seis pasos (2026-12-22)
+
+### Nuevo
+- **Seis pasos en vez de 40 tarjetas.** En teléfono y tableta, con cualquier rol: Recepción ·
+  Preacondicionamiento · Después del reposo · Prueba · Revisión de la celda · Dinamómetro y VETS.
+  Cada paso pide junto solo lo que nada más sabe quien opera.
+- **Lo demás lo pone la app**, a la vista, con de dónde salió y su botón ✏️ Cambiar: quién (la
+  sesión), cuándo (al tocar Guardar), reposo y si cumple (de las fechas), y tanque, combustible y
+  ciclo (como las últimas tres pruebas de la misma configuración, solo si coinciden). Si no lo sabe,
+  lo pregunta. Abrir o deslizar un paso no escribe nada.
+- **✓ Todo conforme** en la revisión de la celda, también en el formulario completo. Marca los puntos
+  sin contestar y respeta lo que ya se marcó distinto. Al guardar, la historia de la prueba dice
+  quién revisó y qué no estaba conforme.
+- **📎 VETS desde Operación.** Llena el dinamómetro, la fecha exacta y deja los gases listos para
+  Liberación. Si con la hora de VETS el reposo queda corto, se vuelve a preguntar si cumple.
+
+### Cambió
+- El reposo se cuenta desde el preacondicionamiento guardado, para todos los vehículos a la vez. El
+  temporizador del equipo arranca solo.
+- ✕ muestra el formulario de ese vehículo. Para no volver a ver los pasos en un equipo: «Usar siempre
+  el formulario en este equipo». A quien había apagado las tarjetas se le ofrecen los pasos una vez.
+- En la revisión de la celda, la respuesta buena de Parámetros de Inercia dice "Conforme" (decía
+  "Confirmar"). La hoja F05 no cambia.
+
+### Arreglado
+- **Lo capturado podía caer en otro vehículo.** Con A abierto en Operación, ir a Liberación, abrir B
+  y regresar dejaba A en pantalla pero guardaba en B. Pasaba igual entre Operación, Liberación y
+  Aprobación. Ahora manda siempre la pantalla que se usa.
+- El temporizador de reposo, al terminar, escribía sus horas en el vehículo que estuviera abierto.
+- Los avisos salían angostos en el teléfono, con el texto en seis renglones.
+
+### Para desarrollo
+- `opcards.js`: `OP_STEPS`, `opStepsFrom` (PURA). `cop15.js`: `cascadeUsualValue`, `opProposals`,
+  `cascadeCellConforms` (PURAS), `cascadeCellAllOk`, `cascadeClaimScreen`, `cascadeClaimVisible`.
+- Pruebas: `opcards.node.js` reescrita; `v3390.e2e.js` sustituye a `v2130.e2e.js`.
+
 ## 3.38.2 — Nombres, doble ciego e historia de la prueba (2026-12-22)
 
 ### Arreglado

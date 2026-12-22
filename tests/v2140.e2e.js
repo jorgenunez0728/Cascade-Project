@@ -190,7 +190,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
         await new Promise(r => setTimeout(r, 300));
         const el = document.querySelector('#oc-head [data-veh-cloud]');
         const r = el ? { st: el.getAttribute('data-state'), label: el.getAttribute('aria-label'), w: el.getBoundingClientRect().width } : null;
-        opCardsExit({ keepPref: true });
+        opCardsExit({ user: true });
         return r;
     });
     chk('compacto (solo ícono) y con su estado para lector de pantalla', oc && oc.st === 'nube' && /En la nube/.test(oc.label) && oc.w < 60, JSON.stringify(oc));

@@ -73,7 +73,7 @@ js/
   review.js             ← Revisión dirigida: flujo por vehículo, cinco bloques, candado de aprobación (~450 lines)
   vets.js               ← Importar la prueba de STARS VETS: lector .xlsx propio, política de verificaciones, OBFCM (~1,220 lines)
   historico.js          ← Pruebas anteriores a la plataforma: importar VETS por lote + confirmación del aprobador (~620 lines)
-  opcards.js            ← Operación en tarjetas (teléfono): una pregunta por pantalla (~420 lines)
+  opcards.js            ← Operación en seis pasos (teléfono y tableta): lo que la app sabe no se pregunta (~690 lines)
   pasos.js              ← Liberación y Aprobación por pasos (teléfono): las tarjetas de siempre, una a la vez (~300 lines)
   handoff.js            ← Avisos de relevo: "te toca a ti" (aprobar, devuelto, aprobado, soak) (~280 lines)
   ficha.js              ← Ficha universal: estado, acción siguiente, relaciones e historia de cualquier cosa (~460 lines)
@@ -4509,3 +4509,33 @@ Decisión del laboratorio (3-nov-2026): en todas las familias, los rines van jun
   nada no agrega evento, ni fecha, ni revisión (`_opContentKey`).
 - **Una prueba automática no depende del día en que corre**: con fechas relativas a hoy, el fin de
   año cae en otro año. Fijar el corte desde la misma fecha relativa que usan los datos.
+
+## 3.39.0 — Operación en seis pasos (`js/opcards.js`, `js/cop15.js`)
+
+Reemplaza lo que 2.13.0 dice de "una tarjeta = un campo" y de a quién se le abre solo. Sigue en pie
+lo demás: los campos NO se mueven de `#op-content`, deslizar solo navega, la preferencia es
+`uiPref('cardMode')`.
+
+- **`OP_STEPS` es LA definición de los pasos**: `ask` (se pregunta), `auto` (lo pone la app), `extra`
+  (opcional). `opStepsFrom` (PURA) decide preguntas y pendientes. Un campo nuevo que nadie liste sale
+  como pregunta en el paso de su sección; un obligatorio nuevo del F05 sin paso falla en
+  `tests/opcards.node.js`.
+- **Un campo `auto` necesita de dónde salir**: `opProposals` (PURA). Sin propuesta, se pregunta.
+  Lo que se repite sale de `cascadeUsualValue` (las últimas 3 pruebas liberadas, y solo si TODAS
+  coinciden): **nunca escribir un valor "típico" en el código**.
+- **Lo que pone la app se escribe SOLO en el toque de Guardar** (`_opcFillAuto`), nunca al abrir ni
+  al navegar, y va arriba de las preguntas: quien firma tiene que haberlo visto.
+- **Un reposo corto nunca se da por bueno**: solo se propone el "Sí". Si VETS corrige la hora y ya no
+  cumple, el "Sí" se quita y se pregunta (`opCardsAfterVets`).
+- **"Todo conforme" (`cascadeCellAllOk`) solo llena lo vacío** y se afirma al Guardar, con su renglón
+  en la línea de tiempo (`saveProgress({event})`). Lo conforme de cada punto vive en
+  `cascadeCellConforms(region)`.
+- `_opc.sticky` mantiene un campo a la vista mientras se contesta; `_opcKept` conserva el paso y lo
+  hecho cuando un cambio remoto repinta; `_opcOff` recuerda el ✕ de ese vehículo.
+- **`activeVehicleId` es compartido por Operación, Liberación y Aprobación.** Manda la pantalla que se
+  usa: `cascadeClaimScreen(root)` (al tocarla) y `cascadeClaimVisible()` (al cambiar de pestaña).
+  Una pantalla de vehículo nueva se agrega a `CASCADE_SCREENS`; un control suyo fuera de su raíz (un
+  pie fijo) se agrega a `_cascadeTouch`. `saveProgress` escribe siempre en el vehículo de su
+  formulario.
+- Un contenedor `position: fixed; left: 50%` se angosta a media pantalla si no lleva
+  `width: max-content`.
