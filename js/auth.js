@@ -886,17 +886,10 @@ function authUpdateUI() {
         if (_t === 'liberacion' && _enApr && _as && _as.value && typeof loadApproval === 'function') loadApproval();
     } catch (e) {}
 
-    // Pre-select the logged-in operator in COP15 dropdowns
-    var opName = authState.currentUser.name;
-    ['reg_operator', 'op_recep', 'test_responsible', 'precond_responsible', 'simple_operator'].forEach(function(id) {
-        var sel = document.getElementById(id);
-        if (sel && !sel.value && opName) {
-            // Only pre-select if no value is already selected
-            for (var i = 0; i < sel.options.length; i++) {
-                if (sel.options[i].value === opName) { sel.value = opName; break; }
-            }
-        }
-    });
+    // [3.38.2] Las listas de operador con quien acaba de entrar, y su propuesta donde toca
+    // (solo la etapa que se está haciendo: ver autoFillOperators en cop15.js).
+    if (typeof operatorSelectsSync === 'function') operatorSelectsSync();
+    if (typeof autoFillOperators === 'function') autoFillOperators();
 }
 
 

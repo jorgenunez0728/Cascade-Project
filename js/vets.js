@@ -1307,9 +1307,18 @@ function vetsFillRows(vehicle, rec, profile, currentGas) {
     return rows;
 }
 
+/**
+ * [3.39.0] ¿La captura de Liberación que está en pantalla es de ESTE vehículo? Desde Operación
+ * también se adjunta VETS, y ahí esos campos son de otro vehículo (o están vacíos).
+ */
+function _vetsLibIsHere() {
+    var s = document.getElementById('releaseVehSelect');
+    return !!(_vetsCtx && s && String(s.value) === String(_vetsCtx.vehicleId));
+}
+
 function _vetsLibCurrentGas(profile) {
     if (!profile || typeof _libCollectGasValues !== 'function') return {};
-    if (!document.getElementById('lib-gas-entry-content')) return {};
+    if (!document.getElementById('lib-gas-entry-content') || !_vetsLibIsHere()) return {};
     try { return _libCollectGasValues(profile, 'lib-gas-entry-content') || {}; } catch (e) { return {}; }
 }
 
@@ -1402,7 +1411,10 @@ function vetsPreviewOpen() {
             h += _vetsBox('warn', '⚠️ <b>' + dist.length + ' valor(es) ya capturados son distintos a VETS.</b> Se queda el tuyo salvo que marques:' +
                 '<ul class="vets-list">' + dist.map(function(r) {
                     var sh = _vetsShow(r, profile);
-                    return '<li><label class="vets-choice"><input type="checkbox" class="vets-over" data-id="' + escapeHtml(r.id) + '"> ' +
+                    // [3.39.0] Desde Operación la hora capturada es la de cuando se guardó el paso; la
+                    // exacta es la de VETS. Va marcada, a la vista, y se puede desmarcar.
+                    var ya = r.id === 'td:testDatetime' && _vetsCtx.mode === 'operacion' ? ' checked' : '';
+                    return '<li><label class="vets-choice"><input type="checkbox" class="vets-over" data-id="' + escapeHtml(r.id) + '"' + ya + '> ' +
                         '<b>' + escapeHtml(sh.label) + '</b>: en Cascade ' + escapeHtml(sh.current) + ' · en VETS <b>' + escapeHtml(sh.vets) + '</b> — usar el de VETS</label></li>';
                 }).join('') + '</ul>');
         }
@@ -1534,9 +1546,15 @@ function vetsFixVin() {
 }
 
 function vetsApplyFromModal() {
+    var _op = _vetsCtx && _vetsCtx.mode === 'operacion', _prevDt = (((_vetsVehicle() || {}).testData) || {}).testDatetime || '';
     var r = vetsApply(_vetsCtx && _vetsCtx.vehicleId, _vetsDecisions());
     if (!r.ok) { showToast(r.reason, 'error', 9000); return; }
     _vetsClose();
+    if (_op) {   // [3.39.0] desde Operación: se repinta el paso con lo que llenó VETS
+        if (typeof opCardsAfterVets === 'function') opCardsAfterVets(_prevDt);
+        showToast('Prueba VETS adjunta: ' + r.filled + ' valor(es) llenados. Los gases ya quedan listos para Liberación.', 'success', 7000);
+        return;
+    }
     showToast('Prueba VETS aplicada: ' + r.filled + ' valor(es) llenados. Revisa y firma como siempre.', 'success', 7000);
 }
 
@@ -1590,7 +1608,7 @@ function vetsApply(vehicleId, d) {
     if (nPol && typeof pnSave === 'function') pnSave();
 
     // Captura del liberador en pantalla (no se envía: el liberador revisa y firma)
-    if (Object.keys(gasFill).length && document.getElementById('lib-gas-entry-content') && view.profile) {
+    if (Object.keys(gasFill).length && document.getElementById('lib-gas-entry-content') && _vetsLibIsHere() && view.profile) {
         view.profile.gases.forEach(function(g) {
             if (!(g.field in gasFill)) return;
             var inp = document.querySelector('#lib-gas-entry-content .lib-gas-input[data-field="' + g.field + '"]');

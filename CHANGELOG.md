@@ -20,6 +20,68 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.39.0 — Operación en seis pasos (2026-12-22)
+
+### Nuevo
+- **Seis pasos en vez de 40 tarjetas.** En teléfono y tableta, con cualquier rol: Recepción ·
+  Preacondicionamiento · Después del reposo · Prueba · Revisión de la celda · Dinamómetro y VETS.
+  Cada paso pide junto solo lo que nada más sabe quien opera.
+- **Lo demás lo pone la app**, a la vista, con de dónde salió y su botón ✏️ Cambiar: quién (la
+  sesión), cuándo (al tocar Guardar), reposo y si cumple (de las fechas), y tanque, combustible y
+  ciclo (como las últimas tres pruebas de la misma configuración, solo si coinciden). Si no lo sabe,
+  lo pregunta. Abrir o deslizar un paso no escribe nada.
+- **✓ Todo conforme** en la revisión de la celda, también en el formulario completo. Marca los puntos
+  sin contestar y respeta lo que ya se marcó distinto. Al guardar, la historia de la prueba dice
+  quién revisó y qué no estaba conforme.
+- **📎 VETS desde Operación.** Llena el dinamómetro, la fecha exacta y deja los gases listos para
+  Liberación. Si con la hora de VETS el reposo queda corto, se vuelve a preguntar si cumple.
+
+### Cambió
+- El reposo se cuenta desde el preacondicionamiento guardado, para todos los vehículos a la vez. El
+  temporizador del equipo arranca solo.
+- ✕ muestra el formulario de ese vehículo. Para no volver a ver los pasos en un equipo: «Usar siempre
+  el formulario en este equipo». A quien había apagado las tarjetas se le ofrecen los pasos una vez.
+- En la revisión de la celda, la respuesta buena de Parámetros de Inercia dice "Conforme" (decía
+  "Confirmar"). La hoja F05 no cambia.
+
+### Arreglado
+- **Lo capturado podía caer en otro vehículo.** Con A abierto en Operación, ir a Liberación, abrir B
+  y regresar dejaba A en pantalla pero guardaba en B. Pasaba igual entre Operación, Liberación y
+  Aprobación. Ahora manda siempre la pantalla que se usa.
+- El temporizador de reposo, al terminar, escribía sus horas en el vehículo que estuviera abierto.
+- Los avisos salían angostos en el teléfono, con el texto en seis renglones.
+
+### Para desarrollo
+- `opcards.js`: `OP_STEPS`, `opStepsFrom` (PURA). `cop15.js`: `cascadeUsualValue`, `opProposals`,
+  `cascadeCellConforms` (PURAS), `cascadeCellAllOk`, `cascadeClaimScreen`, `cascadeClaimVisible`.
+- Pruebas: `opcards.node.js` reescrita; `v3390.e2e.js` sustituye a `v2130.e2e.js`.
+
+## 3.38.2 — Nombres, doble ciego e historia de la prueba (2026-12-22)
+
+### Arreglado
+- **Las listas de operador.** Recepción, preacondicionamiento, prueba, Alta y formato simple
+  ofrecían cuatro nombres escritos en el código. Ahora traen a los operadores activos de Datos →
+  Usuarios, y siempre a quien tiene la sesión abierta.
+- **Guardar borraba un nombre.** Si una prueba traía a alguien que no estaba en la lista, el campo
+  salía vacío y el siguiente guardado lo borraba. Ahora se muestra y se conserva.
+- **El responsable propuesto.** Se propone a quien inició sesión y solo en la etapa que toca.
+  Antes ponía al último nombre usado en el equipo, también en etapas que todavía no ocurren.
+- **El doble ciego se filtraba.** Con una prueba enviada como falla, quien aprueba podía leer
+  "sobre el límite (NOx)" en la ficha y en el historial, y los valores exactos en la auditoría. El
+  Excel del Historial y la hoja F05 los traían de cualquier prueba por aprobar. Todo eso queda
+  reservado hasta la aprobación; al aprobar se lee completo.
+- **La línea de tiempo perdía evidencia.** Al aprobar se quedaban los últimos 30 eventos, y como
+  cada "Guardar" agregaba uno, se perdían el alta y el motivo de un re-test. Ahora solo se sueltan
+  los avisos de "se guardó". Guardar sin cambiar nada ya no agrega un evento.
+- **Publicar en fin de año.** Una prueba automática fallaba en la última semana de diciembre y
+  detenía cualquier publicación.
+
+### Para desarrollo
+- `operatorNamesFor` (PURA) / `operatorSelectsSync` son LA definición de las listas de operador;
+  `data-chips-keep` conserva un valor guardado que ya no está en la lista.
+- `vehicleBlindPending(v)`, `vehicleTimelineText(v, t)` y `auditBlindView(e, vehicles)` (PURAS).
+- `timelineTrim(list)` y `timelineRoutineDue(...)` (PURAS). `tests/v3382.e2e.js`.
+
 ## 3.38.1 — Recuadros del Alta y captura del 🐞 (2026-11-13)
 
 ### Arreglado

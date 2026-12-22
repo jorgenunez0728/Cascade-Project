@@ -463,5 +463,39 @@ console.log('\n[3.19.0] Repintar por un cambio remoto (cascadeRepaintPlan)');
     ok('un campo que ya no existe en pantalla no se toca', P({}, {}, { '#n': '1' }, {}).flash.length === 0);
 }
 
+console.log('\n[3.38.2] Operadores, doble ciego y línea de tiempo');
+{
+    const O = ctx.operatorNamesFor;
+    ok('se ofrecen los operadores ACTIVOS del panel, no los del código',
+        O([{ name: 'Beto' }, { name: 'Gaby', active: false }, { name: ' Ana ' }], ['Fijo'], '').join() === 'Beto,Ana');
+    ok('quien tiene la sesión siempre aparece, una sola vez', O([{ name: 'Beto' }], [], 'Sara').join() === 'Beto,Sara' && O([{ name: 'Beto' }], [], 'Beto').join() === 'Beto');
+    ok('sin operadores en el panel se usa la lista de respaldo', O([], ['Fijo'], '').join() === 'Fijo');
+
+    const pend = { id: 5, status: 'pending-approval', purpose: 'COP-Emisiones' };
+    const apr = Object.assign({}, pend, { status: 'archived' });
+    ok('doble ciego en curso: solo por aprobar y de emisiones', ctx.vehicleBlindPending(pend) && !ctx.vehicleBlindPending(apr) &&
+        !ctx.vehicleBlindPending({ status: 'pending-approval', purpose: 'OBD2' }) && !ctx.vehicleBlindPending(null));
+    const viejo = { action: 'Enviado a Aprobación con resultado sobre el límite (NOx, CO)', data: { failing: ['NOx', 'CO'] } };
+    const nuevo = { action: 'Enviado a Aprobación', data: { failing: ['NOx'] } };
+    ok('por aprobar no se dice el resultado (evento nuevo y anterior)',
+        ctx.vehicleTimelineText(pend, viejo) === 'Enviado a Aprobación' && ctx.vehicleTimelineText(pend, nuevo) === 'Enviado a Aprobación');
+    ok('ya aprobada, sí', /sobre el límite \(NOx\)/.test(ctx.vehicleTimelineText(apr, nuevo)) && ctx.vehicleTimelineText(apr, viejo) === viejo.action);
+    const ev = { id: 'e', action: 'falla_declarada', entity: { type: 'vehicle', id: 5 }, details: 'NOx', before: {}, after: { valores: { NOx: 0.07 } }, hash: 'h' };
+    const m = ctx.auditBlindView(ev, [pend]);
+    ok('la auditoría reserva los valores y no toca el evento guardado', !/0\.07|NOx/.test(JSON.stringify(m)) && m.hash === 'h' && ev.after.valores.NOx === 0.07);
+    ok('al aprobar se lee completa; otros eventos pasan tal cual', ctx.auditBlindView(ev, [apr]) === ev && ctx.auditBlindView({ action: 'x', entity: { id: 5 } }, [pend]).action === 'x');
+
+    const R = 'Datos de prueba actualizados';
+    const tl = [{ action: 'Vehículo Registrado' }, { action: 'Prueba repetida', data: { discardedValues: { NOx: 0.071 } } }]
+        .concat(Array.from({ length: 80 }, (_, i) => ({ action: R, n: i })), [{ action: 'Archivado' }]);
+    const c = ctx.timelineTrim(tl, 60);
+    ok('se acorta soltando lo rutinario más viejo; el alta y el re-test se quedan',
+        c.length === 60 && c[0].action === 'Vehículo Registrado' && c[1].data.discardedValues.NOx === 0.071 && c[2].n === 23 && c[59].action === 'Archivado', JSON.stringify(c.slice(0, 3)));
+    ok('lo que es evidencia no se suelta aunque pase del tope', ctx.timelineTrim(Array.from({ length: 90 }, () => ({ action: 'Estado cambiado a: X' })), 60).length === 90);
+    const t0 = Date.parse('2026-12-22T15:00:00Z');
+    const D = (min, user) => ctx.timelineRoutineDue([{ action: R, user: 'Beto', timestamp: '2026-12-22T15:00:00Z' }], user, t0 + min * 60000);
+    ok('un "se guardó" por persona cada 15 minutos', !D(5, 'Beto') && D(16, 'Beto') && D(5, 'Ana') && ctx.timelineRoutineDue([], 'Beto', t0));
+}
+
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron');
 process.exit(fallaron ? 1 : 0);

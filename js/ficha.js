@@ -101,7 +101,7 @@ function _fichaVehiculo(id) {
         if (fk && fk.replace(/\|/g, '')) m.relations.push({ kind: 'familia', ref: fk, label: _fichaFamLabel(fk), meta: 'Familia' });
     }
     (v.timeline || []).slice(-5).reverse().forEach(function(t) {
-        m.history.push({ when: t.timestamp, text: t.action + (t.user ? ' · ' + t.user : '') });
+        m.history.push({ when: t.timestamp, text: (typeof vehicleTimelineText === 'function' ? vehicleTimelineText(v, t) : t.action) + (t.user ? ' · ' + t.user : '') });
     });
     // [2.30.0] Prueba histórica (VETS): resultados, quién importó y quién confirmó.
     if (typeof vehicleIsHistoric === 'function' && vehicleIsHistoric(v) && typeof historicoFichaPatch === 'function') historicoFichaPatch(m, v);
