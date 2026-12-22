@@ -6679,6 +6679,8 @@ function tpPickerHay(c) {
     var ep = typeof tpEpLabel === 'function' ? tpEpLabel(c.ep) : '';
     if (ep) parts.push(ep);
     if (typeof tpScoreFamLabel === 'function') { try { parts.push(tpScoreFamLabel(c)); } catch (e) {} }
+    // [3.40.0] La región también como se lee en pantalla: "europa", "medio oriente".
+    if (typeof uiLabel === 'function') parts.push(uiLabel('region', c.rgn));
     // Se escribe "híbrido" más que "HEV" o "CL4MH".
     if (/HEV/i.test(String(c.ep || '')) || /MH$/i.test(String(c.mod || ''))) parts.push('hibrido hybrid hev');
     return parts.filter(Boolean).join(' ');
@@ -7519,7 +7521,7 @@ function tpStartTestButton(weekIdx, itemIdx, item, isEdit) {
     return '<button onclick="tpStartTestFromPlan(' + (typeof weekIdx === 'string' ? "'" + weekIdx + "'" : weekIdx) + ',' + (typeof itemIdx === 'string' ? "'" + itemIdx + "'" : itemIdx) + ')" ' +
         'class="tp-btn tp-btn-primary" ' +
         'style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);white-space:nowrap;" ' +
-        'title="Abre Alta de COP15 con esta configuración precargada">' +
+        'title="Da de alta la unidad de esta fila: solo pide el VIN">' +
         '▶ Iniciar test</button>';
 }
 
@@ -7569,6 +7571,15 @@ function tpStartTestFromPlan(weekIdx, itemIdx) {
             tire: item.tire || '', engpkg: item.engpkg || ''
         }
     };
+
+    // [3.40.0] La configuración ya la dice la fila: solo falta el VIN. La hoja "Llegó una unidad"
+    // lo pide y nada más. Si la configuración no está en el catálogo, el Alta de siempre.
+    var _pre = window._pendingCop15Preload;
+    if (!tpItemIsActivity(item) && typeof diaLlegadaOpen === 'function' && tpPickerSource().list.some(function(c) { return c.desc === item.desc; })) {
+        window._pendingCop15Preload = null;
+        diaLlegadaOpen({ desc: item.desc, purpose: _pre.purpose, pre: _pre });
+        return;
+    }
 
     if (typeof showToast === 'function') {
         showToast('Abriendo Alta con configuración precargada…', 'info');
@@ -12683,12 +12694,11 @@ function tpGetAltaSuggestion(configText) {
     const deficit = Math.max(0, req - n);
 
     // Get weekly plan pending items
-    let weeklyPending = [];
-    const wps = tpState.weeklyPlans || [];
-    if (wps.length > 0) {
-        const lastWp = wps[wps.length - 1];
-        weeklyPending = lastWp.items.filter(i => !i.completed);
-    }
+    // [3.40.0] Las de ESTA semana, del plan vigente. Antes se leía el último plan creado, que
+    // puede ser el de otra semana, y se anunciaba como "Pendientes esta semana".
+    const wk = tpWeekPlanFor(tpMondayIso(localToday()));
+    const weeklyPending = [];
+    ((wk && wk.plans) || []).forEach(p => (p.items || []).forEach(i => { if (!i.completed && !tpItemIsActivity(i)) weeklyPending.push(i); }));
 
     return { cfg, tested: n, required: req, deficit, weeklyPending };
 }

@@ -6186,6 +6186,84 @@ body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 }
 /* [2.26.0] Al crecer desde la fila tocada la anima el JS (_fichaGrowFrom): sin la entrada de CSS. */
 .ficha-sheet.ficha-grow { animation: none; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   [3.40.0] Hoy y mañana (tarjeta de HOY) y "Llegó una unidad" (hoja del VIN).
+   Un botón por unidad; el color solo dice si urge.
+   ══════════════════════════════════════════════════════════════════════ */
+.dia-card { container-type: inline-size; margin-bottom: var(--space-lg); padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.dia-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
+.dia-title { margin: 0; font-size: var(--fs-md); font-weight: var(--weight-black); color: var(--text); }
+.dia-new {
+    min-height: var(--target-min); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-lg); cursor: pointer;
+    background: var(--kia-red); color: #fff; font-size: var(--fs-sm); font-weight: var(--weight-bold);
+}
+.dia-sec { margin: var(--space-md) 0 var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--muted); }
+/* En pantalla ancha las tres listas van lado a lado: HOY entero (pulso y categorías) sigue cabiendo sin bajar. */
+.dia-col { min-width: 0; }
+@container (min-width: 640px) { .dia-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 var(--space-lg); } .dia-col > .dia-sec:first-child { margin-top: var(--space-xs); } }
+.dia-more > summary { min-height: var(--target-min); display: flex; align-items: center; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+.dia-row-main { flex: 1 1 160px; min-width: 0; }
+.dia-row-name { font-size: var(--fs-base); color: var(--text); overflow-wrap: anywhere; }
+.dia-row-name .ficha-link { font-weight: var(--weight-bold); }
+.dia-row-why { font-size: var(--fs-sm); margin-top: var(--space-2xs); }
+.dia-ok { color: var(--ok-text); }
+.dia-warn { color: var(--warn-text); }
+.dia-info { color: var(--info-text); }
+.dia-muted { color: var(--muted); }
+.dia-tag { display: inline-block; margin-bottom: var(--space-2xs); padding: 0 var(--space-sm); border-radius: var(--radius-full); background: var(--ok-bg); color: var(--ok-text); font-size: var(--fs-sm); font-weight: var(--weight-bold); }
+.dia-go {
+    flex-shrink: 0; min-width: 92px; min-height: var(--target-min); padding: 0 var(--space-md); cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: var(--weight-bold);
+}
+.dia-go.is-main { border-color: var(--kia-red); background: var(--kia-red); color: #fff; }
+.dia-link {
+    display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); text-align: left;
+}
+.dia-link.is-soft { color: var(--info-text); font-weight: var(--weight-semibold); }
+.dia-none, .dia-done { margin: 0; padding: var(--space-xs) 0; font-size: var(--fs-sm); color: var(--muted); }
+.dia-done { color: var(--ok-text); }
+.dia-empty { padding: var(--space-md); border: 1px dashed var(--border); border-radius: var(--radius-lg); font-size: var(--fs-sm); color: var(--text); }
+.dia-empty.is-late { border-color: var(--warn-text); background: var(--warn-bg); color: var(--warn-text); }
+.dia-needs { margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--text); }
+.dia-needs ol { margin: var(--space-2xs) 0 0; padding-left: var(--space-lg); }
+.dia-needs li { padding: var(--space-2xs) 0; }
+.dia-needs li span { color: var(--muted); }
+.dia-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-md); padding: var(--space-md); border-radius: var(--radius-xl); background: var(--info-bg); color: var(--info-text); font-size: var(--fs-sm); }
+
+.dia-l-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-sm) var(--space-md) 0; }
+.dia-l-top h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--weight-black); color: var(--text); }
+.dia-l-scroll { padding-top: var(--space-sm); }
+.dia-l-lbl { display: block; margin: var(--space-md) 0 var(--space-2xs); font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--muted); }
+.dia-l-vin, .dia-l-q { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-base); }
+input.dia-l-vin { font-size: var(--fs-lg); font-weight: var(--weight-bold); letter-spacing: 0.06em; }
+.dia-l-vin::placeholder { font-weight: var(--weight-normal); letter-spacing: 0; }
+.dia-l-note { min-height: 1.6em; margin-top: var(--space-2xs); font-size: var(--fs-sm); color: var(--muted); }
+.dia-l-note.dia-ok { color: var(--ok-text); }
+.dia-l-note.dia-warn { color: var(--warn-text); }
+.dia-l-help { margin: var(--space-xs) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop { margin-top: var(--space-sm); padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.dia-prop-name { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--text); }
+.dia-prop-sub { margin-top: var(--space-2xs); font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop-need { margin-top: var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-semibold); }
+.dia-prop-btns { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop-btns span { width: 100%; }
+.dia-l-pick { min-height: var(--target-min); padding: 0 var(--space-md); border: 1px solid var(--kia-red); border-radius: var(--radius-lg); background: var(--surface); color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-l-pick.is-on { background: var(--kia-red); color: #fff; }
+.dia-l-other { display: block; width: 100%; min-height: var(--target-min); margin-top: var(--space-md); border: 0; background: none; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-verdict { margin-top: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-alt); color: var(--text); font-size: var(--fs-sm); }
+.dia-verdict b { font-size: var(--fs-base); }
+.dia-verdict.is-falta { background: var(--ok-bg); color: var(--ok-text); }
+.dia-verdict.is-cumplida { background: var(--warn-bg); color: var(--warn-text); }
+.dia-l-icms { margin-top: var(--space-sm); font-size: var(--fs-sm); }
+.dia-l-foot:empty { display: none; }
+.dia-l-foot { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--border); }
+.dia-l-main, .dia-l-second { width: 100%; min-height: 52px; font-size: var(--fs-base); }
+.dia-l-second { min-height: var(--target-min); font-size: var(--fs-sm); }
+/* En teléfono la hoja va alta: con el teclado abierto el VIN tiene que quedar arriba, a la vista. */
+@media (max-width: 640px) { .dia-llegada .ficha-sheet { height: 92vh; height: 92dvh; max-height: none; } }
 @keyframes fichaUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fichaFade { from { opacity: 0; } to { opacity: 1; } }
 .ficha-grip { width: 44px; height: 5px; margin: var(--space-sm) auto 0; border-radius: var(--radius-full); background: var(--border); }
@@ -7548,13 +7626,14 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
 /* 1. Respuesta al toque ─ comprimir rápido, soltar con resorte. */
 .btn, .btn-primary, .btn-secondary, .btn-reset, .tp-btn, .tp-tab, .ui-chip, .ui-subtab, .ui-tabgroup,
-.veh-card, .relcl-opt, .relcl-all, .dash-row-action, .bottom-nav-item, .miss-link, .uf-choice,
+.dia-go, .dia-new, .dia-l-pick, .veh-card, .relcl-opt, .relcl-all, .dash-row-action, .bottom-nav-item, .miss-link, .uf-choice,
 .oc-save, .oc-back, .oc-later, .uf-save, .uf-back, .uf-later {
     transition: background-color var(--dur-base), color var(--dur-base), border-color var(--dur-base),
                 box-shadow var(--dur-base), opacity var(--dur-base), transform var(--dur-slow) var(--ease-spring);
 }
 .btn:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled),
 .btn-reset:active:not(:disabled), .tp-btn:active:not(:disabled), .tp-tab:active, .ui-chip:active:not(:disabled),
+.dia-go:active, .dia-new:active, .dia-l-pick:active,
 .ui-subtab:active, .ui-tabgroup:active, .veh-card:active, .relcl-opt:active, .relcl-all:active,
 .dash-row-action:active, .bottom-nav-item:active, .miss-link:active, .uf-choice:active,
 .oc-save:active, .oc-back:active:not(:disabled), .oc-later:active,
@@ -7627,6 +7706,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
    por componente que pide la regla de 22.4 (no se agrega otro bloque `*`). */
 @media (prefers-reduced-motion: reduce) {
     .btn:active, .btn-primary:active, .btn-secondary:active, .btn-reset:active, .tp-btn:active, .tp-tab:active,
+    .dia-go:active, .dia-new:active, .dia-l-pick:active,
     .ui-chip:active, .ui-subtab:active, .ui-tabgroup:active, .veh-card:active, .relcl-opt:active, .relcl-all:active,
     .dash-row-action:active, .bottom-nav-item:active, .miss-link:active, .uf-choice:active,
     .oc-save:active, .oc-back:active, .oc-later:active, .uf-save:active, .uf-back:active, .uf-later:active { transform: none !important; }

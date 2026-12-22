@@ -783,6 +783,64 @@ function homoPreviousFichaForVin(vehicles, vin) {
     return best ? { vehicle: best, ficha: best.homolog } : null;
 }
 
+/** [3.40.0] La ficha que se copia a un re-test: la de su prueba anterior, con su procedencia. null si no hay. */
+function homoFichaFromPrevious(vin) {
+    var prev = homoPreviousFichaForVin(typeof db !== 'undefined' ? db.vehicles : [], vin);
+    return prev ? Object.assign({}, prev.ficha, { source: 'retest', prevSource: prev.ficha.source || '', fromVehicleId: prev.vehicle.id, edited: [] }) : null;
+}
+
+/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ficha del ICMS? PURA. */
+function homoNeedsIcms(v) {
+    if (!v || !homoIsEurope(v.config && v.config['REGION']) || HOMO_LOCKED_STATUS[v.status]) return false;
+    if (typeof isEmissionsPurpose === 'function' && !isEmissionsPurpose(v.purpose)) return false;
+    var h = v.homolog || {};
+    return !HOMO_FICHA_FIELDS.some(function(f) { return f[2] && h[f[0]] != null && h[f[0]] !== ''; });
+}
+
+/** [3.40.0] Lee un archivo del ICMS para UN vehículo. → Promise<{fileName, rows, row, tail, check}>. */
+function homoIcmsReadFor(vin, file) {
+    return homoReadFileGrid(file).then(function(grid) {
+        var p = homoIcmsRows(grid);
+        if (p.error || !p.rows.length) throw new Error(p.error || 'El archivo no trae ninguna fila con Work Order.');
+        var tail = p.rows.length === 1 ? homoIcmsVinTail(file.name) : '', chk = homoVinMatchesTail(vin, tail);
+        return { fileName: file.name, rows: p.rows, row: p.rows.length === 1 ? p.rows[0] : null, tail: tail,
+                 check: chk === true ? 'coincide' : chk === false ? 'no-coincide' : 'sin-dato' };
+    });
+}
+
+/**
+ * [3.40.0] Cargar el ICMS a una unidad que ya se dio de alta sin él. Solo LLENA lo vacío (con el
+ * mismo permiso del Alta); cambiar valores distintos sigue siendo de Datos → Homologación.
+ */
+function homoIcmsAttach(vehicleId) {
+    if (typeof authRequire === 'function' && !authRequire('test.register', 'cargar el ICMS de la unidad')) return;
+    var prev = document.getElementById('homo-attach-file'); if (prev) prev.remove();   // el selector se cerró sin elegir
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv'; inp.id = 'homo-attach-file'; inp.className = 'sr-only';
+    inp.onchange = function() {
+        var file = inp.files && inp.files[0], v = db.vehicles.filter(function(x) { return String(x.id) === String(vehicleId); })[0];
+        inp.remove();
+        if (!file || !v) return;
+        homoIcmsReadFor(v.vin, file).then(function(r) {
+            var usar = function(row) {
+                var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
+                if (!out) return;
+                if (out.error || !out.aplicados) { showToast(out.error || 'No se llenó nada: esta unidad ya tiene su ICMS.', out.error ? 'error' : 'info'); return; }
+                showToast('ICMS cargado: WO ' + (row.workOrder || '—'), 'success');
+            };
+            if (r.check === 'no-coincide') { showToast('Ese archivo es del VIN …' + r.tail + ' y esta unidad es …' + String(v.vin).slice(-6) + '. No se cargó.', 'error'); return; }
+            // El nombre del archivo es lo único que lo liga a un VIN: sin él, lo confirma una persona.
+            if (r.row && r.check === 'coincide') return usar(r.row);
+            if (r.row) return showConfirmDialog({ title: '¿Es el ICMS de …' + String(v.vin).slice(-6) + '?', type: 'warning', confirmText: 'Sí, cargarlo',
+                message: 'El nombre «' + escapeHtml(r.fileName) + '» no trae VIN, así que la app no puede comprobarlo. Trae la WO ' + escapeHtml(r.row.workOrder || '—') + '.', onConfirm: function() { usar(r.row); } });
+            showModal({ title: '¿Cuál es la Work Order de …' + String(v.vin).slice(-6) + '?', type: 'info', body: '<p>El archivo trae ' + r.rows.length + '.</p>',
+                buttons: r.rows.slice(0, 8).map(function(row) { return { label: 'WO ' + (row.workOrder || '—'), onclick: function() { var m = document.getElementById('globalModal'); if (m) m.remove(); usar(row); } }; }).concat([{ label: 'Cancelar' }]) });
+        }, function(e) { showToast('No se pudo leer el archivo: ' + e.message, 'error'); });
+    };
+    document.body.appendChild(inp);
+    inp.click();
+}
+
 /**
  * [3.7.0] Llena el bloque del Alta con la ficha de la prueba anterior del mismo VIN
  * (botón "Copiar config" del re-test). Devuelve true si llenó algo.
@@ -1210,17 +1268,19 @@ function homoIcmsBatchFiles(ev) {
  * que sigue teniendo la misma acción. picks = [{i, action}] (índice de `items` y la
  * acción que se mostró) o índices sueltos.
  */
-function homoIcmsBatchApply(items, picks) {
-    if (typeof authRequire === 'function' && !authRequire('homolog.manage', 'cargar el ICMS a los vehículos')) return null;
+function homoIcmsBatchApply(items, picks, opts) {
+    // [3.40.0] opts.vehicleId = una sola unidad (homoIcmsAttach): mismo permiso que el Alta, y solo llena lo vacío.
+    var uno = opts && opts.vehicleId != null ? String(opts.vehicleId) : null;
+    if (typeof authRequire === 'function' && !authRequire(uno !== null ? 'test.register' : 'homolog.manage', 'cargar el ICMS a los vehículos')) return null;
     homoInit();
     var who = (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) ? authGetCurrentUser().name : '';
     var now = new Date().toISOString();
-    var plan = homoIcmsBatchPlan(items, (typeof db !== 'undefined' && db.vehicles) || []);
+    var plan = homoIcmsBatchPlan(items, ((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) { return uno === null || String(v.id) === uno; }));
     var aplicados = 0, saltados = [], undo = [];
     (picks || []).forEach(function(pk) {
         var i = typeof pk === 'number' ? pk : pk.i;
         var e = plan[i];
-        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick) { saltados.push(i); return; }
+        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && e.action === 'corregir')) { saltados.push(i); return; }
         // Se aplica lo que la persona VIO: si el vehículo cambió mientras revisaba
         // (p. ej. llegó una ficha por sync y "llenar" pasó a "valores distintos"), se salta.
         if (typeof pk === 'object' && pk.action && pk.action !== e.action) { saltados.push(i); return; }
@@ -1245,6 +1305,7 @@ function homoIcmsBatchApply(items, picks) {
         });
         ['ocn', 'wvta', 'variant', 'version'].forEach(function(k) { if (!next[k] && ficha[k]) next[k] = ficha[k]; });
         next.source = 'icms'; next.icmsFile = e.fileName; next.by = who; next.at = now;
+        if (uno !== null && opts.vinCheck) next.vinCheck = opts.vinCheck;
         undo.push({ v: v, homolog: v.homolog, timelineLen: (v.timeline || []).length });
         v.homolog = next;
         v.timeline = v.timeline || [];

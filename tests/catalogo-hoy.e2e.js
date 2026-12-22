@@ -138,6 +138,7 @@ const SEED = () => {
             const t0 = tiles[0] ? tiles[0].getBoundingClientRect() : null;
             return {
                 pulseTiles: pulse ? pulse.querySelectorAll('.dash-pulse-tile').length : 0,
+                diaTop: root.querySelector('.dia-card').getBoundingClientRect().top + window.scrollY,
                 pulseTop: pr ? pr.top + window.scrollY : 1e9,
                 tilesTop: t0 ? t0.top + window.scrollY : 1e9,
                 tiles: tiles.length, next: next.length,
@@ -149,7 +150,9 @@ const SEED = () => {
         const tag = '@' + w + 'px';
         chk(tag + ': el Pulso tiene 5 indicadores', m.pulseTiles === 5, 'n=' + m.pulseTiles);
         chk(tag + ': ya no están los 6 KPIs, Mi turno ni Acceso rápido', !m.viejo);
-        chk(tag + ': el Pulso se ve sin bajar', m.pulseTop < h, 'top=' + m.pulseTop);
+        // [3.40.0] En el teléfono lo primero es qué va en la celda; el Pulso queda debajo.
+        chk(tag + ': "Hoy y mañana" se ve sin bajar', m.diaTop < h - 200, 'top=' + m.diaTop);
+        chk(tag + ': el Pulso se ve sin bajar (tablet y escritorio)', w < 700 || m.pulseTop < h, 'top=' + m.pulseTop);
         chk(tag + ': las categorías se ven sin bajar (tablet y escritorio)', w < 700 || m.tilesTop < h, 'top=' + Math.round(m.tilesTop));
         chk(tag + ': "Lo siguiente" muestra a lo más 5', m.next > 0 && m.next <= 5, 'n=' + m.next);
         chk(tag + ': sin desplazamiento horizontal', !m.hscroll);

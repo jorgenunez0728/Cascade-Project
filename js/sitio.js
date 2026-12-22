@@ -1396,6 +1396,7 @@ function siteUnitStartAlta(unitId) {
     if (u) _siteOpenAltaWithVin(u.vin);
 }
 function _siteOpenAltaWithVin(vin) {
+    if (typeof diaLlegadaOpen === 'function') { diaLlegadaOpen({ vin: vin }); return; }
     if (typeof dashGo === 'function') dashGo('cop15', 'alta');
     setTimeout(function() {
         var inp = document.getElementById('vin');

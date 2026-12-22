@@ -194,6 +194,9 @@
         <div id="help-banner-slot-cop15-alta"></div>
         <!-- Banner shown when this Alta was started from a weekly plan item -->
         <div id="plan-preload-banner" style="display:none;"></div>
+        <!-- [3.40.0] El alta corta: con el VIN la app propone la configuración -->
+        <div class="dia-banner"><span><b>¿Acaba de llegar la unidad?</b> Con el VIN basta: la app propone cuál es.</span>
+            <button type="button" class="dia-new" onclick="diaLlegadaOpen({ vin: document.getElementById('vin').value })">🚗 Empezar por el VIN</button></div>
         <div class="card">
             <div class="card-title">🎯 Propósito y Tipo</div>
             <!-- [V7-E1] Quick-Pick Purpose Buttons -->
@@ -2351,6 +2354,7 @@
     <script src="js/ficha.js"></script>
     <script src="js/relevo.js"></script>
     <script src="js/momentos.js"></script>
+    <script src="js/diaria.js"></script>
     <script src="js/normas.js"></script>
     <script src="js/digest.js"></script>
     <script src="js/xlsxw.js"></script>

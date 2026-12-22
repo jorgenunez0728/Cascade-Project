@@ -1579,8 +1579,16 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         }
 
         if(!isExternal) {
-            if(!currentFilters['Modelo']) {
-                return uiInvalid($('cfg_model'), 'Elige al menos el modelo.');
+            // [3.40.0] La configuración tiene que quedar COMPLETA. Antes bastaba el modelo: con 145
+            // posibles se guardaba como 'MANUAL' con un solo dato, y el vehículo quedaba sin familia,
+            // sin regla de reposo propia y sin poder acreditar su fila del plan.
+            const falta = altaConfigMissing(allConfigurations, currentFilters, Object.keys(fieldMapping));
+            if (falta.n !== 1) {
+                const tree = $('cascade-levels') || $('cfg_model');
+                if (tree && tree.scrollIntoView) tree.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast(falta.n === 0 ? 'Esa combinación no existe en el catálogo. Vuelve a elegir, o usa "Ingreso Manual".'
+                    : 'Falta elegir: ' + falta.fields.map(f => String(cascadeFieldLabels[f] || f).toLowerCase()).join(', ') + '. Quedan ' + falta.n + ' configuraciones posibles.', 'warning', 6000);
+                return false;
             }
         } else {
             const manModel = document.getElementById('man_model').value;
@@ -1672,141 +1680,35 @@ setAltaDatetimeIfEmpty(true);
         }
         
         const adhocEl = document.getElementById('vehicleAdhoc');
-        const isAdhoc = !!(adhocEl && adhocEl.checked);
-
-        // If this Alta was started from a weekly plan item, link the vehicle
-        // back to that item so tpCreditReleaseToWeek can find it later.
-        //
-        // [2.27.0] El enlace sobrevive a un cambio de VARIANTE. El aviso del Alta pide
-        // "si este vehículo es otra config, cámbiala" — y al cambiar el rin el enlace se
-        // perdía, así que la liberación ya no encontraba su fila. Ahora basta con que el
-        // NÚCLEO coincida (modelo, motor, transmisión, año, norma, región): la fila se
-        // acreditará como sustitución. Si cambia el núcleo es otra prueba y no se liga.
-        var planLink = null;
-        var _pre = window._pendingCop15Preload;
-        var _preFit = null;
-        if (_pre && _pre.source === 'weekly-plan' && _pre.configCode !== configCode &&
-            typeof tpConfigFit === 'function' && typeof _tpVehicleCfg === 'function' && typeof tpConfigByDesc === 'function') {
-            try {
-                _preFit = tpConfigFit(_tpVehicleCfg({ configCode: configCode, config: config }),
-                                      tpConfigByDesc(_pre.configCode) || _pre.planItem || {});
-            } catch (e) { _preFit = null; }
-        }
-        if (_pre && _pre.source === 'weekly-plan' &&
-            (_pre.configCode === configCode || (_preFit && _preFit.level !== 'otra'))) {
-            planLink = {
-                weekIdx: window._pendingCop15Preload.weekIdx,
-                itemIdx: window._pendingCop15Preload.itemIdx,
-                // v23: el par (planId, itemUid) es la identidad estable. `weekIdx`/
-                // `itemIdx` son índices de array y quedan solo como respaldo para los
-                // vehículos dados de alta antes de esta versión.
-                planId: window._pendingCop15Preload.planId || null,
-                itemUid: window._pendingCop15Preload.itemUid || null,
-                configCode: window._pendingCop15Preload.configCode,
-                variantChanged: window._pendingCop15Preload.configCode !== configCode
-            };
-            try {
-                if (!planLink.planId && typeof tpState === 'object' && tpState && tpState.weeklyPlans) {
-                    var _pl = tpState.weeklyPlans[planLink.weekIdx];
-                    if (_pl && typeof tpPlanId === 'function') planLink.planId = tpPlanId(_pl);
-                }
-            } catch (e) {}
-        }
-
         const regDtEl = document.getElementById('reg_datetime');
-        const regDtVal = regDtEl && regDtEl.value ? regDtEl.value : '';
-        let registeredAtIso;
-        if (regDtVal) {
-            const parsed = new Date(regDtVal);
-            if (isNaN(parsed.getTime())) {
-                if (typeof closeModal === 'function') closeModal('modalConfirm');
-                uiInvalid(regDtEl, 'La fecha y hora de alta no es válida.');
-                return;
-            }
-            registeredAtIso = parsed.toISOString();
-        } else {
-            registeredAtIso = new Date().toISOString();
-        }
+        const pl = altaPlanLink(window._pendingCop15Preload, configCode, config);
 
-        const newVehicle = {
-            id: nextVehicleId(),
+        const res = cascadeRegisterVehicle({
             vin: document.getElementById('vin').value,
             purpose: document.getElementById('vehiclePurpose').value,
             config: config,
             configCode: configCode,
-            adhoc: isAdhoc,
-            // v17.14: ficha de homologación (solo vehículos Europa). Se guarda EN EL
-            // VEHÍCULO, no por configuración, para que quede constancia de con qué
-            // coeficientes y contra qué CO2 declarado se corrió ESTE vehículo.
+            adhoc: !!(adhocEl && adhocEl.checked),
             homolog: (typeof homoAltaIsEurope === 'function' && homoAltaIsEurope()
                       && typeof homoAltaCollect === 'function') ? homoAltaCollect() : null,
-            fromPlanItem: planLink,
-            status: 'registered',
-            // El dropdown se conserva: es asignación de trabajo (a quién se le
-            // atribuye la prueba), no identidad. Junto a él se graba la identidad
-            // REAL de la sesión, inmutable, para que la bitácora no dependa de un
-            // campo que el usuario puede cambiar.
-            registeredBy: document.getElementById('reg_operator').value,
-            registeredSessionUser: (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '',
-            registeredSessionUserId: (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) ? authGetCurrentUser().id : null,
-            registeredDeviceId: (typeof FB_DEVICE_ID !== 'undefined') ? FB_DEVICE_ID : '',
-            registeredAt: registeredAtIso,
-            // [2.8.0] Sello de revisión dirigida: se decide AQUÍ, al dar de alta, y el
-            // vehículo termina con las reglas con las que empezó. Sin sello = doble ciego.
-            reviewFlow: (typeof reviewFlowSealFor === 'function' && typeof reviewFlowSettings === 'function' &&
-                         reviewFlowSealFor(reviewFlowSettings(), registeredAtIso)) ? 'dirigida' : undefined,
-            timeline: [
-                {
-                    timestamp: registeredAtIso,
-                    user: document.getElementById('reg_operator').value,
-                    action: 'Vehículo Registrado' + (isAdhoc ? ' (fuera de plan)' : ''),
-                    data: { status: 'registered', configCode: configCode, adhoc: isAdhoc, fromPlanItem: planLink }
-                }
-            ],
-            testData: {},
-            notes: []
-        };
-        
-        db.vehicles.push(newVehicle);
-        compactTimelineEntries();
-        saveDB();
-        auditLog('cop15', 'vehicle_registered', {type:'vehicle', id:newVehicle.id, label:newVehicle.vin}, 'Config: ' + configCode);
-        if (typeof fbPostVehicleRegistered === 'function') fbPostVehicleRegistered(newVehicle.vin, newVehicle.configCode);
-
-        // v17.14: deja constancia de los coeficientes usados y recuerda el enlace
-        // config → WO. [2.29.0] El enlace ya no autollena: solo se SUGIERE (cada WO
-        // trae sus propios valores) — ver homoAltaSync.
-        if (newVehicle.homolog && newVehicle.homolog.f0 != null) {
-            var _h = newVehicle.homolog;
-            auditLog('cop15', 'homologacion_capturada', { type: 'vehicle', id: newVehicle.id, label: newVehicle.vin },
-                'f0=' + _h.f0 + ' f1=' + _h.f1 + ' f2=' + _h.f2 +
-                ' TM=' + _h.tm + ' CO₂ target=' + _h.co2Target +
-                (_h.workOrder ? ' WO=' + _h.workOrder : '') +
-                (_h.source === 'icms' ? ' (archivo ICMS «' + (_h.icmsFile || '') + '»' +
-                    (_h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') +
-                    (_h.edited && _h.edited.length ? ', editado a mano: ' + _h.edited.join('/') : '') + ')' : '') +
-                (_h.source === 'retest' ? ' (copiado de la prueba anterior del VIN, vehículo ' + _h.fromVehicleId +
-                    (_h.edited && _h.edited.length ? ', editado a mano: ' + _h.edited.join('/') : '') + ')' : ''));
-            if (typeof homoLinkConfig === 'function' && (_h.workOrder || _h.mcCode)) {
-                homoLinkConfig(configCode, _h.workOrder || _h.mcCode);
-            }
+            planLink: pl.link,
+            operator: document.getElementById('reg_operator').value,
+            at: regDtEl ? regDtEl.value : ''
+        });
+        closeModal('modalConfirm');
+        if (!res.ok) {
+            const campo = { vin: 'vin', purpose: 'vehiclePurpose', operator: 'reg_operator', at: 'reg_datetime' }[res.field];
+            uiInvalid(campo ? document.getElementById(campo) : null, res.msg);
+            return;
         }
 
-        closeModal('modalConfirm');
         showToast('Vehículo registrado exitosamente', 'success');
-        if (planLink && planLink.variantChanged && _preFit && _preFit.level !== 'exacta' && typeof tpFitDiffText === 'function') {
+        if (pl.link && pl.link.variantChanged && pl.fit && pl.fit.level !== 'exacta' && typeof tpFitDiffText === 'function') {
             setTimeout(function() {
                 showToast('Quedó ligado a su fila del plan. Al liberarse la acreditará como sustitución — ' +
-                          tpFitDiffText(_preFit) + '.', 'info', 8000);
+                          tpFitDiffText(pl.fit) + '.', 'info', 8000);
             }, 900);
         }
-
-        // [V7-E1] Track purpose usage
-        v7TrackPurposeUsage(newVehicle.purpose);
-        // [V7-E2] Track config usage
-        v7TrackConfigUsage(newVehicle.configCode, newVehicle.config);
-        // [V7-A1] Emit event
-        if (typeof emitEvent === 'function') emitEvent('vehicle:registered', { vehicle: newVehicle });
 
 setAltaDatetimeIfEmpty(true);
         
@@ -1822,6 +1724,139 @@ setAltaDatetimeIfEmpty(true);
         refreshAllLists();
         updateProgressBar();
     }
+
+/**
+ * [3.40.0] Qué falta elegir para que quede UNA configuración. PURA.
+ * → {n: cuántas quedan, fields: los campos sin elegir que todavía las distinguen}.
+ */
+function altaConfigMissing(list, filters, fields) {
+    filters = filters || {};
+    var left = (list || []).filter(function(c) {
+        return c && Object.keys(filters).every(function(f) { return c[f] === filters[f]; });
+    });
+    var falta = left.length < 2 ? [] : (fields || []).filter(function(f) {
+        return !filters[f] && left.some(function(c) { return c[f] !== left[0][f]; });
+    });
+    return { n: left.length, fields: falta };
+}
+
+/**
+ * La fila del plan de la que salió un alta. → {link: fromPlanItem|null, fit}.
+ *
+ * [2.27.0] El enlace sobrevive a un cambio de VARIANTE: basta con que el NÚCLEO coincida
+ * (modelo, motor, transmisión, año, norma, región) y la fila se acreditará como sustitución.
+ * Si cambia el núcleo es otra prueba y no se liga.
+ */
+function altaPlanLink(pre, configCode, config) {
+    if (!pre || pre.source !== 'weekly-plan') return { link: null, fit: null };
+    var fit = null;
+    if (pre.configCode !== configCode &&
+        typeof tpConfigFit === 'function' && typeof _tpVehicleCfg === 'function' && typeof tpConfigByDesc === 'function') {
+        try {
+            fit = tpConfigFit(_tpVehicleCfg({ configCode: configCode, config: config }),
+                              tpConfigByDesc(pre.configCode) || pre.planItem || {});
+        } catch (e) { fit = null; }
+    }
+    if (pre.configCode !== configCode && !(fit && fit.level !== 'otra')) return { link: null, fit: fit };
+    var link = {
+        weekIdx: pre.weekIdx,
+        itemIdx: pre.itemIdx,
+        // v23: el par (planId, itemUid) es la identidad estable. `weekIdx`/`itemIdx` son índices
+        // de array y quedan solo como respaldo para los vehículos dados de alta antes.
+        planId: pre.planId || null,
+        itemUid: pre.itemUid || null,
+        configCode: pre.configCode,
+        variantChanged: pre.configCode !== configCode
+    };
+    try {
+        if (!link.planId && typeof tpState === 'object' && tpState && tpState.weeklyPlans) {
+            var pl = tpState.weeklyPlans[link.weekIdx];
+            if (pl && typeof tpPlanId === 'function') link.planId = tpPlanId(pl);
+        }
+    } catch (e) {}
+    return { link: link, fit: fit };
+}
+
+/**
+ * [3.40.0] EL único escritor de un alta: el formulario del Alta y "Llegó una unidad" pasan por
+ * aquí. No lee ni pinta pantallas.
+ * d = {vin, purpose, config, configCode, adhoc, homolog, planLink, operator, at:'' | fecha local}
+ * → {ok:true, vehicle} | {ok:false, field, msg}. Si no se pudo guardar, no queda en memoria.
+ */
+function cascadeRegisterVehicle(d) {
+    d = d || {};
+    if (!_cascadeGate('test.register', 'dar de alta un vehículo')) return { ok: false, field: '', msg: 'Tu usuario no puede dar de alta vehículos.' };
+    var vin = String(d.vin || '').toUpperCase();
+    if (!ALTA_CORR_VIN_RE.test(vin)) return { ok: false, field: 'vin', msg: 'El VIN debe tener 17 caracteres: letras y números, sin I, O ni Q. Tiene ' + vin.length + '.' };
+    if (db.vehicles.some(function(v) { return v.vin === vin && vehicleIsLive(v); })) {
+        return { ok: false, field: 'vin', msg: 'Este VIN ya está dado de alta y su prueba sigue abierta. Búscalo en Operación.' };
+    }
+    if (!d.purpose) return { ok: false, field: 'purpose', msg: 'Elige para qué es la prueba.' };
+    if (!d.operator) return { ok: false, field: 'operator', msg: 'Elige quién da de alta el vehículo.' };
+    if (!d.config || !d.config['Modelo']) return { ok: false, field: 'config', msg: 'Falta la configuración del vehículo.' };
+    var when = d.at ? new Date(d.at) : new Date();
+    if (isNaN(when.getTime())) return { ok: false, field: 'at', msg: 'La fecha y hora de alta no es válida.' };
+    var at = when.toISOString(), code = d.configCode || 'MANUAL', adhoc = !!d.adhoc, link = d.planLink || null;
+    var session = (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) || null;
+
+    var v = {
+        id: nextVehicleId(),
+        vin: vin,
+        purpose: d.purpose,
+        config: d.config,
+        configCode: code,
+        adhoc: adhoc,
+        // v17.14: ficha de homologación (solo vehículos Europa). Se guarda EN EL VEHÍCULO, no por
+        // configuración, para que quede constancia de con qué coeficientes y contra qué CO2
+        // declarado se corrió ESTE vehículo.
+        homolog: d.homolog || null,
+        fromPlanItem: link,
+        status: 'registered',
+        // El operador es asignación de trabajo, no identidad. Junto a él se graba la identidad
+        // REAL de la sesión, inmutable, para que la bitácora no dependa de un campo editable.
+        registeredBy: d.operator,
+        registeredSessionUser: (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '',
+        registeredSessionUserId: session ? session.id : null,
+        registeredDeviceId: (typeof FB_DEVICE_ID !== 'undefined') ? FB_DEVICE_ID : '',
+        registeredAt: at,
+        // [2.8.0] Sello de revisión dirigida: se decide AQUÍ, al dar de alta, y el vehículo
+        // termina con las reglas con las que empezó. Sin sello = doble ciego.
+        reviewFlow: (typeof reviewFlowSealFor === 'function' && typeof reviewFlowSettings === 'function' &&
+                     reviewFlowSealFor(reviewFlowSettings(), at)) ? 'dirigida' : undefined,
+        timeline: [{
+            timestamp: at, user: d.operator,
+            action: 'Vehículo Registrado' + (adhoc ? ' (fuera de plan)' : ''),
+            data: { status: 'registered', configCode: code, adhoc: adhoc, fromPlanItem: link }
+        }],
+        testData: {},
+        notes: []
+    };
+    db.vehicles.push(v);
+    compactTimelineEntries();
+    if (saveDB() === false) {
+        db.vehicles.splice(db.vehicles.indexOf(v), 1);
+        return { ok: false, field: '', msg: 'No se pudo guardar en este equipo, así que no quedó dado de alta. Revisa el espacio en Datos → Sistema y vuelve a intentar.' };
+    }
+    auditLog('cop15', 'vehicle_registered', { type: 'vehicle', id: v.id, label: v.vin }, 'Config: ' + code);
+    if (typeof fbPostVehicleRegistered === 'function') fbPostVehicleRegistered(v.vin, v.configCode);
+
+    // v17.14: deja constancia de los coeficientes usados y recuerda el enlace config → WO.
+    // [2.29.0] El enlace ya no autollena: solo se SUGIERE (cada WO trae sus propios valores).
+    var h = v.homolog;
+    if (h && h.f0 != null) {
+        var ed = h.edited && h.edited.length ? ', editado a mano: ' + h.edited.join('/') : '';
+        auditLog('cop15', 'homologacion_capturada', { type: 'vehicle', id: v.id, label: v.vin },
+            'f0=' + h.f0 + ' f1=' + h.f1 + ' f2=' + h.f2 + ' TM=' + h.tm + ' CO₂ target=' + h.co2Target +
+            (h.workOrder ? ' WO=' + h.workOrder : '') +
+            (h.source === 'icms' ? ' (archivo ICMS «' + (h.icmsFile || '') + '»' + (h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') + ed + ')' : '') +
+            (h.source === 'retest' ? ' (copiado de la prueba anterior del VIN, vehículo ' + h.fromVehicleId + ed + ')' : ''));
+        if (typeof homoLinkConfig === 'function' && (h.workOrder || h.mcCode)) homoLinkConfig(code, h.workOrder || h.mcCode);
+    }
+    v7TrackPurposeUsage(v.purpose);
+    v7TrackConfigUsage(v.configCode, v.config);
+    if (typeof emitEvent === 'function') emitEvent('vehicle:registered', { vehicle: v });
+    return { ok: true, vehicle: v };
+}
 
 
 // ======================================================================

@@ -20,6 +20,46 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.40.0 — Hoy y mañana, y el alta por el VIN (2026-12-22)
+
+### Nuevo
+- **Hoy y mañana**, al principio de HOY. Qué unidad se prueba hoy (y a qué hora cumple su reposo),
+  cuál mañana y cuáles están esperando, con un solo botón por unidad: Probar, Abrir o Preparar. No se
+  captura: al guardar el preacondicionamiento en Operación, la unidad pasa sola a «Mañana». Funciona
+  sin plan de la semana y respeta los asuetos.
+- **Las que esperan van en orden y dicen por qué**: «a su familia le faltan 2 de 3» o «su familia ya
+  cumplió». Con dos o más, la primera lleva «Conviene esta». Si no hay nada para mañana lo avisa
+  (después del mediodía, en ámbar) y dice qué familias faltan más, para saber qué unidad traer.
+- **＋ Llegó una unidad.** Se escribe el VIN y la app: revisa su dígito verificador, propone la
+  configuración por lo ya registrado con VINes parecidos (o lo del plan de la semana), pregunta la
+  llanta y dice si esa unidad sirve. «Dar de alta y preparar» la deja en el paso 1 de Operación.
+  - Un re-test copia configuración e ICMS sin preguntar. Un VIN ya abierto no se duplica: se abre.
+  - Sin historia, se elige en cascada o buscando, con el año modelo ya puesto por el VIN.
+  - Bajo la lista dice en cuántas de las unidades ya registradas la propuesta habría acertado.
+- **📥 Falta su ICMS**: una unidad de Europa dada de alta sin su archivo lo dice en HOY y se carga ahí,
+  con el mismo permiso del Alta. Solo llena lo vacío, y rechaza el archivo de otro VIN.
+
+### Cambió
+- «Te toca» ya no repite las unidades que salen en «Hoy y mañana». Siguen en su categoría.
+- **▶ Iniciar** en Mi semana y dar de alta desde el mapa abren esta hoja: con la fila del plan solo
+  falta el VIN. El Alta completa sigue en Pruebas, con un botón para empezar por el VIN.
+- Buscar configuración entiende la región en español («europa», «medio oriente»).
+
+### Arreglado
+- El Alta dejaba registrar con solo el modelo elegido: con 145 configuraciones posibles guardaba
+  «MANUAL», y la unidad quedaba sin familia ni forma de acreditar el plan. Ahora dice qué falta.
+- Si el equipo no pudo guardar, el alta se anunciaba como hecha. Ahora no queda y se dice.
+- «Pendientes esta semana», en el Alta, podía mostrar los de otra semana.
+
+### Para desarrollo
+- Módulo nuevo `js/diaria.js`. PURAS: `diaModel` (qué va hoy y mañana), `diaNeedFrom`,
+  `diaVinProposals`, `diaVinYearFrom`, `diaVinHits`, `diaCardHTML`. No guarda nada propio.
+- **`cascadeRegisterVehicle(d)` es el único escritor de un alta** (formulario y hoja del VIN);
+  `altaConfigMissing` y `altaPlanLink` se separaron de `saveNewVehicle`.
+- `homoIcmsBatchApply(items, picks, {vehicleId})`: una sola unidad, con `test.register`, sin corregir
+  valores. `homoNeedsIcms`, `homoFichaFromPrevious`, `homoIcmsReadFor`, `homoIcmsAttach`.
+- Pruebas: `tests/diaria.node.js` (52) y `tests/v3400.e2e.js`.
+
 ## 3.39.0 — Operación en seis pasos (2026-12-22)
 
 ### Nuevo
