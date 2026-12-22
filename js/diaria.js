@@ -38,7 +38,7 @@ function _diaWorkday(iso, isWork) {
  *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v)}
  * El día en que se prueba = día del preacondicionamiento + los días que pide el reposo
  * (tpSoakGapDays, mínimo uno), recorrido al siguiente día que se trabaja.
- * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, waiting:[fila], other:[fila], done:[vehículo]}
+ * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, startDay, isWork, waiting:[fila], other:[fila], done:[vehículo]}
  */
 function diaModel(src) {
     src = src || {};
@@ -48,7 +48,11 @@ function diaModel(src) {
     out.nextDay = _diaWorkday(tpIsoAddDays(today, 1), isWork);
     out.nextIsTomorrow = out.nextDay === tpIsoAddDays(today, 1);
     // ¿Lo que se prepare hoy se prueba el siguiente día de trabajo?
+    // [3.40.1] El laboratorio nunca prepara antes de un día sin trabajo (viernes, víspera de asueto).
     out.canPrep = isWork(today) && out.nextIsTomorrow;
+    // Primer día después de no trabajar (lunes): hoy se prepara y es normal que no haya prueba.
+    out.startDay = isWork(today) && !isWork(tpIsoAddDays(today, -1));
+    out.isWork = isWork(today);
     (src.vehicles || []).forEach(function(v) {
         if (!v) return;
         var td = v.testData || {}, testing = v.status === 'testing';
@@ -67,7 +71,10 @@ function diaModel(src) {
             return;
         }
         row.state = st.state; row.endsAt = st.endsAt; row.prepDay = String(pre.datetime).slice(0, 10);
-        row.testDay = _diaWorkday(tpIsoAddDays(row.prepDay, tpSoakGapDays(hours)), isWork);
+        var due = tpIsoAddDays(row.prepDay, tpSoakGapDays(hours));
+        row.testDay = _diaWorkday(due, isWork);
+        row.stretched = row.testDay !== due;      // un día sin trabajo le alargó el reposo
+        row.soakedH = Math.max(0, Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000));
         row.late = row.testDay < today;
         (row.testDay <= today ? out.today : out.next).push(row);
     });
@@ -181,6 +188,9 @@ function _diaIsWork() {
     };
 }
 
+/** ¿Lo que se prepare hoy se puede probar mañana? */
+function diaPrepToday() { var w = _diaIsWork(), t = localToday(); return w(t) && w(tpIsoAddDays(t, 1)); }
+
 /** El modelo de ahora mismo. */
 function diaModelNow() {
     return diaModel({
@@ -240,21 +250,24 @@ function diaCardHTML(m, o) {
         var o2 = { go: 'Probar', main: true, tone: 'ok', icms: icms(r.v) };
         if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
         else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
-        else o2.why = '✓ Reposo cumplido' + (r.late ? '. Se podía probar desde el ' + _diaDayName(r.testDay) : _diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
+        // Se quedó de otro día: no se felicita. Se dice cuánto lleva y lo decide una persona.
+        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo'; }
+        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
         h += _diaRowHTML(r, o2);
     });
-    if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : 'Ninguna unidad preparada para hoy.') + '</p>';
+    if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : m.startDay ? 'Ayer no se trabajó: hoy se prepara, no se prueba.' : !m.isWork ? 'Hoy no se trabaja.' : 'Ninguna unidad preparada para hoy.') + '</p>';
     if (m.done.length) h += '<p class="dia-done">✓ Probada' + (m.done.length === 1 ? '' : 's') + ' hoy: ' +
         m.done.map(function(v) { return fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))); }).join(', ') + '</p>';
 
-    h += '</div><div class="dia-col"><h3 class="dia-sec">' + (m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
+    h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
-        h += _diaRowHTML(r, { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+        h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), tone: 'warn',
+            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha' } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
             why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
                  (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
     });
     if (!m.next.length) {
-        if (!m.canPrep) h += '<p class="dia-none">Nada preparado.' + (m.nextIsTomorrow ? '' : ' Mañana no se trabaja.') + '</p>';
+        if (!m.canPrep) h += '<p class="dia-none">Ese día no hay prueba.' + (m.isWork ? ' Hoy ya no se prepara, porque mañana no se trabaja.' : '') + '</p>';
         else h += '<div class="dia-empty' + (o.hour >= 12 ? ' is-late' : '') + '"><b>' + (o.hour >= 12 ? '⚠️ Todavía nada para mañana.' : 'Todavía nada.') + '</b> ' +
             (m.waiting.length ? 'Elige abajo qué unidad se prepara hoy.' : 'No hay unidades esperando: da de alta la que se vaya a preparar.') +
             ' Si hoy no se prepara ninguna, mañana la celda se queda sin prueba.</div>';
@@ -266,7 +279,7 @@ function diaCardHTML(m, o) {
     if (m.waiting.length) {
         h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
             var n = r.need || {};
-            return _diaRowHTML(r, { go: 'Preparar', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
+            return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
                 tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
         }), 3, 'waiting');
     }
@@ -635,7 +648,7 @@ function diaIcmsPick(input) {
 }
 
 function _diaFootHTML() {
-    var em = isEmissionsPurpose(_diaL.purpose);
+    var em = isEmissionsPurpose(_diaL.purpose) && diaPrepToday();
     return '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaSave(true)">Dar de alta y ' + (em ? 'preparar' : 'abrir') + ' ▸</button>' +
         '<button type="button" class="btn-secondary dia-l-second" onclick="diaLlegadaSave(false)">Solo dar de alta</button>';
 }
@@ -659,7 +672,7 @@ function diaLlegadaSave(open) {
     if (!res.ok) { if (res.field === 'vin') uiInvalid(document.getElementById('dia-vin'), res.msg); else if (res.msg) showToast(res.msg, 'error'); return; }
     diaLlegadaClose();
     refreshAllLists();
-    if (open) { showToast('Dada de alta. Ahora su recepción y el preacondicionamiento.', 'success'); cascadeOpenInOperation(res.vehicle.id); }
+    if (open) { showToast('Dada de alta. Ahora su recepción' + (diaPrepToday() ? ' y el preacondicionamiento.' : '.'), 'success'); cascadeOpenInOperation(res.vehicle.id); }
     else showToast('Dada de alta. Quedó en HOY, esperando.', 'success');
 }
 function diaLlegadaGo(id) { diaLlegadaClose(); diaOpenVehicle(id); }
