@@ -6627,6 +6627,84 @@ body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 }
 /* [2.26.0] Al crecer desde la fila tocada la anima el JS (_fichaGrowFrom): sin la entrada de CSS. */
 .ficha-sheet.ficha-grow { animation: none; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   [3.40.0] Hoy y mañana (tarjeta de HOY) y "Llegó una unidad" (hoja del VIN).
+   Un botón por unidad; el color solo dice si urge.
+   ══════════════════════════════════════════════════════════════════════ */
+.dia-card { container-type: inline-size; margin-bottom: var(--space-lg); padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.dia-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
+.dia-title { margin: 0; font-size: var(--fs-md); font-weight: var(--weight-black); color: var(--text); }
+.dia-new {
+    min-height: var(--target-min); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-lg); cursor: pointer;
+    background: var(--kia-red); color: #fff; font-size: var(--fs-sm); font-weight: var(--weight-bold);
+}
+.dia-sec { margin: var(--space-md) 0 var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--muted); }
+/* En pantalla ancha las tres listas van lado a lado: HOY entero (pulso y categorías) sigue cabiendo sin bajar. */
+.dia-col { min-width: 0; }
+@container (min-width: 640px) { .dia-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 var(--space-lg); } .dia-col > .dia-sec:first-child { margin-top: var(--space-xs); } }
+.dia-more > summary { min-height: var(--target-min); display: flex; align-items: center; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+.dia-row-main { flex: 1 1 160px; min-width: 0; }
+.dia-row-name { font-size: var(--fs-base); color: var(--text); overflow-wrap: anywhere; }
+.dia-row-name .ficha-link { font-weight: var(--weight-bold); }
+.dia-row-why { font-size: var(--fs-sm); margin-top: var(--space-2xs); }
+.dia-ok { color: var(--ok-text); }
+.dia-warn { color: var(--warn-text); }
+.dia-info { color: var(--info-text); }
+.dia-muted { color: var(--muted); }
+.dia-tag { display: inline-block; margin-bottom: var(--space-2xs); padding: 0 var(--space-sm); border-radius: var(--radius-full); background: var(--ok-bg); color: var(--ok-text); font-size: var(--fs-sm); font-weight: var(--weight-bold); }
+.dia-go {
+    flex-shrink: 0; min-width: 92px; min-height: var(--target-min); padding: 0 var(--space-md); cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: var(--weight-bold);
+}
+.dia-go.is-main { border-color: var(--kia-red); background: var(--kia-red); color: #fff; }
+.dia-link {
+    display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); text-align: left;
+}
+.dia-link.is-soft { color: var(--info-text); font-weight: var(--weight-semibold); }
+.dia-none, .dia-done { margin: 0; padding: var(--space-xs) 0; font-size: var(--fs-sm); color: var(--muted); }
+.dia-done { color: var(--ok-text); }
+.dia-empty { padding: var(--space-md); border: 1px dashed var(--border); border-radius: var(--radius-lg); font-size: var(--fs-sm); color: var(--text); }
+.dia-empty.is-late { border-color: var(--warn-text); background: var(--warn-bg); color: var(--warn-text); }
+.dia-needs { margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--text); }
+.dia-needs ol { margin: var(--space-2xs) 0 0; padding-left: var(--space-lg); }
+.dia-needs li { padding: var(--space-2xs) 0; }
+.dia-needs li span { color: var(--muted); }
+.dia-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-md); padding: var(--space-md); border-radius: var(--radius-xl); background: var(--info-bg); color: var(--info-text); font-size: var(--fs-sm); }
+
+.dia-l-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-sm) var(--space-md) 0; }
+.dia-l-top h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--weight-black); color: var(--text); }
+.dia-l-scroll { padding-top: var(--space-sm); }
+.dia-l-lbl { display: block; margin: var(--space-md) 0 var(--space-2xs); font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--muted); }
+.dia-l-vin, .dia-l-q { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-base); }
+input.dia-l-vin { font-size: var(--fs-lg); font-weight: var(--weight-bold); letter-spacing: 0.06em; }
+.dia-l-vin::placeholder { font-weight: var(--weight-normal); letter-spacing: 0; }
+.dia-l-note { min-height: 1.6em; margin-top: var(--space-2xs); font-size: var(--fs-sm); color: var(--muted); }
+.dia-l-note.dia-ok { color: var(--ok-text); }
+.dia-l-note.dia-warn { color: var(--warn-text); }
+.dia-l-help { margin: var(--space-xs) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop { margin-top: var(--space-sm); padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.dia-prop-name { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--text); }
+.dia-prop-sub { margin-top: var(--space-2xs); font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop-need { margin-top: var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-semibold); }
+.dia-prop-btns { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+.dia-prop-btns span { width: 100%; }
+.dia-l-pick { min-height: var(--target-min); padding: 0 var(--space-md); border: 1px solid var(--kia-red); border-radius: var(--radius-lg); background: var(--surface); color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-l-pick.is-on { background: var(--kia-red); color: #fff; }
+.dia-l-other { display: block; width: 100%; min-height: var(--target-min); margin-top: var(--space-md); border: 0; background: none; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-verdict { margin-top: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-alt); color: var(--text); font-size: var(--fs-sm); }
+.dia-verdict b { font-size: var(--fs-base); }
+.dia-verdict.is-falta { background: var(--ok-bg); color: var(--ok-text); }
+.dia-verdict.is-cumplida { background: var(--warn-bg); color: var(--warn-text); }
+.dia-l-icms { margin-top: var(--space-sm); font-size: var(--fs-sm); }
+.dia-l-foot:empty { display: none; }
+.dia-l-foot { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--border); }
+.dia-l-main, .dia-l-second { width: 100%; min-height: 52px; font-size: var(--fs-base); }
+.dia-l-second { min-height: var(--target-min); font-size: var(--fs-sm); }
+/* En teléfono la hoja va alta: con el teclado abierto el VIN tiene que quedar arriba, a la vista. */
+@media (max-width: 640px) { .dia-llegada .ficha-sheet { height: 92vh; height: 92dvh; max-height: none; } }
 @keyframes fichaUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fichaFade { from { opacity: 0; } to { opacity: 1; } }
 .ficha-grip { width: 44px; height: 5px; margin: var(--space-sm) auto 0; border-radius: var(--radius-full); background: var(--border); }
@@ -7989,13 +8067,14 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
 /* 1. Respuesta al toque ─ comprimir rápido, soltar con resorte. */
 .btn, .btn-primary, .btn-secondary, .btn-reset, .tp-btn, .tp-tab, .ui-chip, .ui-subtab, .ui-tabgroup,
-.veh-card, .relcl-opt, .relcl-all, .dash-row-action, .bottom-nav-item, .miss-link, .uf-choice,
+.dia-go, .dia-new, .dia-l-pick, .veh-card, .relcl-opt, .relcl-all, .dash-row-action, .bottom-nav-item, .miss-link, .uf-choice,
 .oc-save, .oc-back, .oc-later, .uf-save, .uf-back, .uf-later {
     transition: background-color var(--dur-base), color var(--dur-base), border-color var(--dur-base),
                 box-shadow var(--dur-base), opacity var(--dur-base), transform var(--dur-slow) var(--ease-spring);
 }
 .btn:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled),
 .btn-reset:active:not(:disabled), .tp-btn:active:not(:disabled), .tp-tab:active, .ui-chip:active:not(:disabled),
+.dia-go:active, .dia-new:active, .dia-l-pick:active,
 .ui-subtab:active, .ui-tabgroup:active, .veh-card:active, .relcl-opt:active, .relcl-all:active,
 .dash-row-action:active, .bottom-nav-item:active, .miss-link:active, .uf-choice:active,
 .oc-save:active, .oc-back:active:not(:disabled), .oc-later:active,
@@ -8068,6 +8147,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
    por componente que pide la regla de 22.4 (no se agrega otro bloque `*`). */
 @media (prefers-reduced-motion: reduce) {
     .btn:active, .btn-primary:active, .btn-secondary:active, .btn-reset:active, .tp-btn:active, .tp-tab:active,
+    .dia-go:active, .dia-new:active, .dia-l-pick:active,
     .ui-chip:active, .ui-subtab:active, .ui-tabgroup:active, .veh-card:active, .relcl-opt:active, .relcl-all:active,
     .dash-row-action:active, .bottom-nav-item:active, .miss-link:active, .uf-choice:active,
     .oc-save:active, .oc-back:active, .oc-later:active, .uf-save:active, .uf-back:active, .uf-later:active { transform: none !important; }
@@ -8234,6 +8314,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
         <div id="help-banner-slot-cop15-alta"></div>
         <!-- Banner shown when this Alta was started from a weekly plan item -->
         <div id="plan-preload-banner" style="display:none;"></div>
+        <!-- [3.40.0] El alta corta: con el VIN la app propone la configuración -->
+        <div class="dia-banner"><span><b>¿Acaba de llegar la unidad?</b> Con el VIN basta: la app propone cuál es.</span>
+            <button type="button" class="dia-new" onclick="diaLlegadaOpen({ vin: document.getElementById('vin').value })">🚗 Empezar por el VIN</button></div>
         <div class="card">
             <div class="card-title">🎯 Propósito y Tipo</div>
             <!-- [V7-E1] Quick-Pick Purpose Buttons -->
@@ -10829,10 +10912,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612220826';
+var APP_BUILD = '202612221306';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = '260d3ce0df777f8f07899cf65bc3426646e6e6fb';
+var APP_COMMIT = 'a4bfdf08d18c538640355d3a136e4e6128ae3f34';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -10840,7 +10923,7 @@ var APP_COMMIT = '260d3ce0df777f8f07899cf65bc3426646e6e6fb';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.39.0';
+var APP_VERSION = '3.40.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -10848,6 +10931,12 @@ var APP_VERSION = '3.39.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.40.0', date: '22 dic 2026', title: 'Hoy y mañana, y el alta por el VIN',
+      bullets: ['HOY empieza por la celda: qué unidad se prueba hoy, cuál mañana y cuáles esperan. No se captura: sale del preacondicionamiento guardado y del reposo.',
+                'Las que esperan van en orden y dicen por qué: a su familia le faltan pruebas, o ya cumplió. Si no hay ninguna, dice qué familias faltan más.',
+                '«Llegó una unidad»: con el VIN la app propone qué configuración es, dice si sirve y la lleva directo a prepararla. Un re-test no pregunta nada.',
+                'El ICMS se puede cargar después, desde HOY, con el mismo permiso del Alta.',
+                'Corregido: el Alta dejaba registrar con solo el modelo elegido, y la unidad quedaba sin configuración ni familia.'] },
     { version: '3.39.0', date: '22 dic 2026', title: 'Operación en seis pasos',
       bullets: ['En teléfono y tableta, Operación son seis pasos en vez de 40 tarjetas. Cada uno pide junto solo lo que hay que medir.',
                 'Quién, cuándo, tanque, combustible, ciclo y reposo los pone la app al guardar. Siempre a la vista, con de dónde salieron y un botón para cambiarlos.',
@@ -12046,8 +12135,12 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.13.0';
+var CASCADE_VERSION = '4.14.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.14.0', date: '22 dic 2026', app: '3.40.0', title: 'El alta empieza por el VIN',
+      bullets: ['Con el VIN se propone la configuración; la persona la confirma con la llanta que trae la unidad. El Alta completa sigue igual.',
+                'La configuración tiene que quedar completa para registrar. Fuera del catálogo: Ingreso Manual.',
+                'El ICMS de una unidad de Europa se puede cargar después del alta; solo llena lo vacío.'] },
     { version: '4.13.0', date: '22 dic 2026', app: '3.39.0', title: 'Operación en seis pasos',
       bullets: ['Recepción, preacondicionamiento, después del reposo, prueba, revisión de la celda, y dinamómetro con VETS. Los datos y la hoja F05 son los mismos.',
                 'La app propone lo que ya sabe y lo guarda solo cuando la persona guarda. Un reposo corto no se da por bueno: se pregunta.',
@@ -12179,14 +12272,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612220826' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612221306' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612220826' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612221306' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12202,7 +12295,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612220826' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612221306' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -15618,6 +15711,11 @@ function dailyDashRender() {
     }
     html += '</div>';
 
+    // ── [3.40.0] Hoy y mañana: qué va en la celda y qué unidad se prepara. Va primero porque es
+    // lo que se decide a diario; lo que sale aquí no se repite en "Te toca" (inboxGrouped).
+    var dia = null;
+    if (typeof diaModelNow === 'function') { try { dia = diaModelNow(); html += diaRenderCard(dia); } catch (e) { dia = null; void 0; } }
+
     // ── [2.0.0] Pulso (fuente única: renderLabOverview, sección 'pulse') ──
     html += '<div id="hoy-lab-overview"></div>';
 
@@ -15629,6 +15727,7 @@ function dailyDashRender() {
         html += dashRenderWeek();
     } else {
         var acts = dashCollectActivities();
+        if (dia) { var enDia = diaShownIds(dia); acts.forEach(function(a) { if (a.vehicleId != null && enDia[String(a.vehicleId)]) a.inboxGrouped = true; }); }
         html += dashRenderBoard(acts, currentOp);
     }
 
@@ -15664,10 +15763,11 @@ function _dashRegisterHelp() {
         'dash-task-due': { title: 'Fecha límite', text: 'Cuándo debe estar lista la tarea. Se usa para marcarla urgente cuando se acerca la fecha.' }
     });
     if (typeof HELP_TABS !== 'undefined') {
-        HELP_TABS['today'] = { title: 'Tu día en un vistazo', text: 'Arriba el pulso del laboratorio (cinco indicadores que se tocan para abrir su pantalla), luego "Te toca" (lo que a ti te toca hacer, según tu rol) y las categorías como recuadros: el detalle está a un toque, no a varias pantallas de distancia.', tips: [
+        HELP_TABS['today'] = { title: 'Tu día en un vistazo', text: 'Primero qué unidad va hoy en la celda, cuál mañana y cuáles esperan. Luego el pulso del laboratorio (cinco indicadores que se tocan para abrir su pantalla), "Te toca" (lo que a ti te toca hacer, según tu rol) y las categorías como recuadros: el detalle está a un toque, no a varias pantallas de distancia.', tips: [
             'Cada recuadro del pulso abre la pantalla de donde sale su número.',
             '"Te toca" es tuyo: lo que tu rol no puede hacer se cuenta abajo y queda en su categoría. ⏰ (o deslizar a la izquierda) pospone una fila hasta mañana, solo para ti y en este equipo.',
             'Toca una categoría (Vehículos, Plan de hoy, Inventario…) para ver su lista completa; tócala otra vez para cerrarla.',
+            '"Hoy y mañana" dice qué unidad se prueba hoy, cuál mañana y cuáles esperan. Se llena sola con el preacondicionamiento que se guarda en Operación.',
             'El stepper N/8 muestra en qué paso del proceso va cada vehículo activo.',
             'El chip 📅 de fecha es la liberación esperada — tócalo para fijarla manualmente.',
             'Usa "➕ Actividad" para anotar pendientes que no vienen de otro módulo.'
@@ -19224,6 +19324,7 @@ function _uiNumRender(input) {
 // verbo aquí, o queda invisible desde el botón Crear.
 // ══════════════════════════════════════════════════════════════════════
 var UI_CREATE_ACTIONS = [
+    { icon: '🚗', label: 'Llegó una unidad',      fn: 'diaLlegadaOpen',      hint: 'Con el VIN: qué es, si sirve y su alta' },
     { icon: '📝', label: 'Actividad de hoy',      fn: 'dashTaskModalOpen',   hint: 'Un pendiente suelto en el tablero de HOY' },
     { icon: '🔴', label: 'Cilindro de gas',       fn: 'invShowAddGas',       hint: 'Alta en Consumibles' },
     { icon: '📖', label: 'Ronda de lecturas',     fn: 'invStartReadingRound',hint: 'Recorrido para capturar presiones y nivel' },
@@ -22960,8 +23061,16 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         }
 
         if(!isExternal) {
-            if(!currentFilters['Modelo']) {
-                return uiInvalid($('cfg_model'), 'Elige al menos el modelo.');
+            // [3.40.0] La configuración tiene que quedar COMPLETA. Antes bastaba el modelo: con 145
+            // posibles se guardaba como 'MANUAL' con un solo dato, y el vehículo quedaba sin familia,
+            // sin regla de reposo propia y sin poder acreditar su fila del plan.
+            const falta = altaConfigMissing(allConfigurations, currentFilters, Object.keys(fieldMapping));
+            if (falta.n !== 1) {
+                const tree = $('cascade-levels') || $('cfg_model');
+                if (tree && tree.scrollIntoView) tree.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast(falta.n === 0 ? 'Esa combinación no existe en el catálogo. Vuelve a elegir, o usa "Ingreso Manual".'
+                    : 'Falta elegir: ' + falta.fields.map(f => String(cascadeFieldLabels[f] || f).toLowerCase()).join(', ') + '. Quedan ' + falta.n + ' configuraciones posibles.', 'warning', 6000);
+                return false;
             }
         } else {
             const manModel = document.getElementById('man_model').value;
@@ -23053,141 +23162,35 @@ setAltaDatetimeIfEmpty(true);
         }
         
         const adhocEl = document.getElementById('vehicleAdhoc');
-        const isAdhoc = !!(adhocEl && adhocEl.checked);
-
-        // If this Alta was started from a weekly plan item, link the vehicle
-        // back to that item so tpCreditReleaseToWeek can find it later.
-        //
-        // [2.27.0] El enlace sobrevive a un cambio de VARIANTE. El aviso del Alta pide
-        // "si este vehículo es otra config, cámbiala" — y al cambiar el rin el enlace se
-        // perdía, así que la liberación ya no encontraba su fila. Ahora basta con que el
-        // NÚCLEO coincida (modelo, motor, transmisión, año, norma, región): la fila se
-        // acreditará como sustitución. Si cambia el núcleo es otra prueba y no se liga.
-        var planLink = null;
-        var _pre = window._pendingCop15Preload;
-        var _preFit = null;
-        if (_pre && _pre.source === 'weekly-plan' && _pre.configCode !== configCode &&
-            typeof tpConfigFit === 'function' && typeof _tpVehicleCfg === 'function' && typeof tpConfigByDesc === 'function') {
-            try {
-                _preFit = tpConfigFit(_tpVehicleCfg({ configCode: configCode, config: config }),
-                                      tpConfigByDesc(_pre.configCode) || _pre.planItem || {});
-            } catch (e) { _preFit = null; }
-        }
-        if (_pre && _pre.source === 'weekly-plan' &&
-            (_pre.configCode === configCode || (_preFit && _preFit.level !== 'otra'))) {
-            planLink = {
-                weekIdx: window._pendingCop15Preload.weekIdx,
-                itemIdx: window._pendingCop15Preload.itemIdx,
-                // v23: el par (planId, itemUid) es la identidad estable. `weekIdx`/
-                // `itemIdx` son índices de array y quedan solo como respaldo para los
-                // vehículos dados de alta antes de esta versión.
-                planId: window._pendingCop15Preload.planId || null,
-                itemUid: window._pendingCop15Preload.itemUid || null,
-                configCode: window._pendingCop15Preload.configCode,
-                variantChanged: window._pendingCop15Preload.configCode !== configCode
-            };
-            try {
-                if (!planLink.planId && typeof tpState === 'object' && tpState && tpState.weeklyPlans) {
-                    var _pl = tpState.weeklyPlans[planLink.weekIdx];
-                    if (_pl && typeof tpPlanId === 'function') planLink.planId = tpPlanId(_pl);
-                }
-            } catch (e) {}
-        }
-
         const regDtEl = document.getElementById('reg_datetime');
-        const regDtVal = regDtEl && regDtEl.value ? regDtEl.value : '';
-        let registeredAtIso;
-        if (regDtVal) {
-            const parsed = new Date(regDtVal);
-            if (isNaN(parsed.getTime())) {
-                if (typeof closeModal === 'function') closeModal('modalConfirm');
-                uiInvalid(regDtEl, 'La fecha y hora de alta no es válida.');
-                return;
-            }
-            registeredAtIso = parsed.toISOString();
-        } else {
-            registeredAtIso = new Date().toISOString();
-        }
+        const pl = altaPlanLink(window._pendingCop15Preload, configCode, config);
 
-        const newVehicle = {
-            id: nextVehicleId(),
+        const res = cascadeRegisterVehicle({
             vin: document.getElementById('vin').value,
             purpose: document.getElementById('vehiclePurpose').value,
             config: config,
             configCode: configCode,
-            adhoc: isAdhoc,
-            // v17.14: ficha de homologación (solo vehículos Europa). Se guarda EN EL
-            // VEHÍCULO, no por configuración, para que quede constancia de con qué
-            // coeficientes y contra qué CO2 declarado se corrió ESTE vehículo.
+            adhoc: !!(adhocEl && adhocEl.checked),
             homolog: (typeof homoAltaIsEurope === 'function' && homoAltaIsEurope()
                       && typeof homoAltaCollect === 'function') ? homoAltaCollect() : null,
-            fromPlanItem: planLink,
-            status: 'registered',
-            // El dropdown se conserva: es asignación de trabajo (a quién se le
-            // atribuye la prueba), no identidad. Junto a él se graba la identidad
-            // REAL de la sesión, inmutable, para que la bitácora no dependa de un
-            // campo que el usuario puede cambiar.
-            registeredBy: document.getElementById('reg_operator').value,
-            registeredSessionUser: (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '',
-            registeredSessionUserId: (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) ? authGetCurrentUser().id : null,
-            registeredDeviceId: (typeof FB_DEVICE_ID !== 'undefined') ? FB_DEVICE_ID : '',
-            registeredAt: registeredAtIso,
-            // [2.8.0] Sello de revisión dirigida: se decide AQUÍ, al dar de alta, y el
-            // vehículo termina con las reglas con las que empezó. Sin sello = doble ciego.
-            reviewFlow: (typeof reviewFlowSealFor === 'function' && typeof reviewFlowSettings === 'function' &&
-                         reviewFlowSealFor(reviewFlowSettings(), registeredAtIso)) ? 'dirigida' : undefined,
-            timeline: [
-                {
-                    timestamp: registeredAtIso,
-                    user: document.getElementById('reg_operator').value,
-                    action: 'Vehículo Registrado' + (isAdhoc ? ' (fuera de plan)' : ''),
-                    data: { status: 'registered', configCode: configCode, adhoc: isAdhoc, fromPlanItem: planLink }
-                }
-            ],
-            testData: {},
-            notes: []
-        };
-        
-        db.vehicles.push(newVehicle);
-        compactTimelineEntries();
-        saveDB();
-        auditLog('cop15', 'vehicle_registered', {type:'vehicle', id:newVehicle.id, label:newVehicle.vin}, 'Config: ' + configCode);
-        if (typeof fbPostVehicleRegistered === 'function') fbPostVehicleRegistered(newVehicle.vin, newVehicle.configCode);
-
-        // v17.14: deja constancia de los coeficientes usados y recuerda el enlace
-        // config → WO. [2.29.0] El enlace ya no autollena: solo se SUGIERE (cada WO
-        // trae sus propios valores) — ver homoAltaSync.
-        if (newVehicle.homolog && newVehicle.homolog.f0 != null) {
-            var _h = newVehicle.homolog;
-            auditLog('cop15', 'homologacion_capturada', { type: 'vehicle', id: newVehicle.id, label: newVehicle.vin },
-                'f0=' + _h.f0 + ' f1=' + _h.f1 + ' f2=' + _h.f2 +
-                ' TM=' + _h.tm + ' CO₂ target=' + _h.co2Target +
-                (_h.workOrder ? ' WO=' + _h.workOrder : '') +
-                (_h.source === 'icms' ? ' (archivo ICMS «' + (_h.icmsFile || '') + '»' +
-                    (_h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') +
-                    (_h.edited && _h.edited.length ? ', editado a mano: ' + _h.edited.join('/') : '') + ')' : '') +
-                (_h.source === 'retest' ? ' (copiado de la prueba anterior del VIN, vehículo ' + _h.fromVehicleId +
-                    (_h.edited && _h.edited.length ? ', editado a mano: ' + _h.edited.join('/') : '') + ')' : ''));
-            if (typeof homoLinkConfig === 'function' && (_h.workOrder || _h.mcCode)) {
-                homoLinkConfig(configCode, _h.workOrder || _h.mcCode);
-            }
+            planLink: pl.link,
+            operator: document.getElementById('reg_operator').value,
+            at: regDtEl ? regDtEl.value : ''
+        });
+        closeModal('modalConfirm');
+        if (!res.ok) {
+            const campo = { vin: 'vin', purpose: 'vehiclePurpose', operator: 'reg_operator', at: 'reg_datetime' }[res.field];
+            uiInvalid(campo ? document.getElementById(campo) : null, res.msg);
+            return;
         }
 
-        closeModal('modalConfirm');
         showToast('Vehículo registrado exitosamente', 'success');
-        if (planLink && planLink.variantChanged && _preFit && _preFit.level !== 'exacta' && typeof tpFitDiffText === 'function') {
+        if (pl.link && pl.link.variantChanged && pl.fit && pl.fit.level !== 'exacta' && typeof tpFitDiffText === 'function') {
             setTimeout(function() {
                 showToast('Quedó ligado a su fila del plan. Al liberarse la acreditará como sustitución — ' +
-                          tpFitDiffText(_preFit) + '.', 'info', 8000);
+                          tpFitDiffText(pl.fit) + '.', 'info', 8000);
             }, 900);
         }
-
-        // [V7-E1] Track purpose usage
-        v7TrackPurposeUsage(newVehicle.purpose);
-        // [V7-E2] Track config usage
-        v7TrackConfigUsage(newVehicle.configCode, newVehicle.config);
-        // [V7-A1] Emit event
-        if (typeof emitEvent === 'function') emitEvent('vehicle:registered', { vehicle: newVehicle });
 
 setAltaDatetimeIfEmpty(true);
         
@@ -23203,6 +23206,139 @@ setAltaDatetimeIfEmpty(true);
         refreshAllLists();
         updateProgressBar();
     }
+
+/**
+ * [3.40.0] Qué falta elegir para que quede UNA configuración. PURA.
+ * → {n: cuántas quedan, fields: los campos sin elegir que todavía las distinguen}.
+ */
+function altaConfigMissing(list, filters, fields) {
+    filters = filters || {};
+    var left = (list || []).filter(function(c) {
+        return c && Object.keys(filters).every(function(f) { return c[f] === filters[f]; });
+    });
+    var falta = left.length < 2 ? [] : (fields || []).filter(function(f) {
+        return !filters[f] && left.some(function(c) { return c[f] !== left[0][f]; });
+    });
+    return { n: left.length, fields: falta };
+}
+
+/**
+ * La fila del plan de la que salió un alta. → {link: fromPlanItem|null, fit}.
+ *
+ * [2.27.0] El enlace sobrevive a un cambio de VARIANTE: basta con que el NÚCLEO coincida
+ * (modelo, motor, transmisión, año, norma, región) y la fila se acreditará como sustitución.
+ * Si cambia el núcleo es otra prueba y no se liga.
+ */
+function altaPlanLink(pre, configCode, config) {
+    if (!pre || pre.source !== 'weekly-plan') return { link: null, fit: null };
+    var fit = null;
+    if (pre.configCode !== configCode &&
+        typeof tpConfigFit === 'function' && typeof _tpVehicleCfg === 'function' && typeof tpConfigByDesc === 'function') {
+        try {
+            fit = tpConfigFit(_tpVehicleCfg({ configCode: configCode, config: config }),
+                              tpConfigByDesc(pre.configCode) || pre.planItem || {});
+        } catch (e) { fit = null; }
+    }
+    if (pre.configCode !== configCode && !(fit && fit.level !== 'otra')) return { link: null, fit: fit };
+    var link = {
+        weekIdx: pre.weekIdx,
+        itemIdx: pre.itemIdx,
+        // v23: el par (planId, itemUid) es la identidad estable. `weekIdx`/`itemIdx` son índices
+        // de array y quedan solo como respaldo para los vehículos dados de alta antes.
+        planId: pre.planId || null,
+        itemUid: pre.itemUid || null,
+        configCode: pre.configCode,
+        variantChanged: pre.configCode !== configCode
+    };
+    try {
+        if (!link.planId && typeof tpState === 'object' && tpState && tpState.weeklyPlans) {
+            var pl = tpState.weeklyPlans[link.weekIdx];
+            if (pl && typeof tpPlanId === 'function') link.planId = tpPlanId(pl);
+        }
+    } catch (e) {}
+    return { link: link, fit: fit };
+}
+
+/**
+ * [3.40.0] EL único escritor de un alta: el formulario del Alta y "Llegó una unidad" pasan por
+ * aquí. No lee ni pinta pantallas.
+ * d = {vin, purpose, config, configCode, adhoc, homolog, planLink, operator, at:'' | fecha local}
+ * → {ok:true, vehicle} | {ok:false, field, msg}. Si no se pudo guardar, no queda en memoria.
+ */
+function cascadeRegisterVehicle(d) {
+    d = d || {};
+    if (!_cascadeGate('test.register', 'dar de alta un vehículo')) return { ok: false, field: '', msg: 'Tu usuario no puede dar de alta vehículos.' };
+    var vin = String(d.vin || '').toUpperCase();
+    if (!ALTA_CORR_VIN_RE.test(vin)) return { ok: false, field: 'vin', msg: 'El VIN debe tener 17 caracteres: letras y números, sin I, O ni Q. Tiene ' + vin.length + '.' };
+    if (db.vehicles.some(function(v) { return v.vin === vin && vehicleIsLive(v); })) {
+        return { ok: false, field: 'vin', msg: 'Este VIN ya está dado de alta y su prueba sigue abierta. Búscalo en Operación.' };
+    }
+    if (!d.purpose) return { ok: false, field: 'purpose', msg: 'Elige para qué es la prueba.' };
+    if (!d.operator) return { ok: false, field: 'operator', msg: 'Elige quién da de alta el vehículo.' };
+    if (!d.config || !d.config['Modelo']) return { ok: false, field: 'config', msg: 'Falta la configuración del vehículo.' };
+    var when = d.at ? new Date(d.at) : new Date();
+    if (isNaN(when.getTime())) return { ok: false, field: 'at', msg: 'La fecha y hora de alta no es válida.' };
+    var at = when.toISOString(), code = d.configCode || 'MANUAL', adhoc = !!d.adhoc, link = d.planLink || null;
+    var session = (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) || null;
+
+    var v = {
+        id: nextVehicleId(),
+        vin: vin,
+        purpose: d.purpose,
+        config: d.config,
+        configCode: code,
+        adhoc: adhoc,
+        // v17.14: ficha de homologación (solo vehículos Europa). Se guarda EN EL VEHÍCULO, no por
+        // configuración, para que quede constancia de con qué coeficientes y contra qué CO2
+        // declarado se corrió ESTE vehículo.
+        homolog: d.homolog || null,
+        fromPlanItem: link,
+        status: 'registered',
+        // El operador es asignación de trabajo, no identidad. Junto a él se graba la identidad
+        // REAL de la sesión, inmutable, para que la bitácora no dependa de un campo editable.
+        registeredBy: d.operator,
+        registeredSessionUser: (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '',
+        registeredSessionUserId: session ? session.id : null,
+        registeredDeviceId: (typeof FB_DEVICE_ID !== 'undefined') ? FB_DEVICE_ID : '',
+        registeredAt: at,
+        // [2.8.0] Sello de revisión dirigida: se decide AQUÍ, al dar de alta, y el vehículo
+        // termina con las reglas con las que empezó. Sin sello = doble ciego.
+        reviewFlow: (typeof reviewFlowSealFor === 'function' && typeof reviewFlowSettings === 'function' &&
+                     reviewFlowSealFor(reviewFlowSettings(), at)) ? 'dirigida' : undefined,
+        timeline: [{
+            timestamp: at, user: d.operator,
+            action: 'Vehículo Registrado' + (adhoc ? ' (fuera de plan)' : ''),
+            data: { status: 'registered', configCode: code, adhoc: adhoc, fromPlanItem: link }
+        }],
+        testData: {},
+        notes: []
+    };
+    db.vehicles.push(v);
+    compactTimelineEntries();
+    if (saveDB() === false) {
+        db.vehicles.splice(db.vehicles.indexOf(v), 1);
+        return { ok: false, field: '', msg: 'No se pudo guardar en este equipo, así que no quedó dado de alta. Revisa el espacio en Datos → Sistema y vuelve a intentar.' };
+    }
+    auditLog('cop15', 'vehicle_registered', { type: 'vehicle', id: v.id, label: v.vin }, 'Config: ' + code);
+    if (typeof fbPostVehicleRegistered === 'function') fbPostVehicleRegistered(v.vin, v.configCode);
+
+    // v17.14: deja constancia de los coeficientes usados y recuerda el enlace config → WO.
+    // [2.29.0] El enlace ya no autollena: solo se SUGIERE (cada WO trae sus propios valores).
+    var h = v.homolog;
+    if (h && h.f0 != null) {
+        var ed = h.edited && h.edited.length ? ', editado a mano: ' + h.edited.join('/') : '';
+        auditLog('cop15', 'homologacion_capturada', { type: 'vehicle', id: v.id, label: v.vin },
+            'f0=' + h.f0 + ' f1=' + h.f1 + ' f2=' + h.f2 + ' TM=' + h.tm + ' CO₂ target=' + h.co2Target +
+            (h.workOrder ? ' WO=' + h.workOrder : '') +
+            (h.source === 'icms' ? ' (archivo ICMS «' + (h.icmsFile || '') + '»' + (h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') + ed + ')' : '') +
+            (h.source === 'retest' ? ' (copiado de la prueba anterior del VIN, vehículo ' + h.fromVehicleId + ed + ')' : ''));
+        if (typeof homoLinkConfig === 'function' && (h.workOrder || h.mcCode)) homoLinkConfig(code, h.workOrder || h.mcCode);
+    }
+    v7TrackPurposeUsage(v.purpose);
+    v7TrackConfigUsage(v.configCode, v.config);
+    if (typeof emitEvent === 'function') emitEvent('vehicle:registered', { vehicle: v });
+    return { ok: true, vehicle: v };
+}
 
 
 // ======================================================================
@@ -44713,6 +44849,7 @@ function siteUnitStartAlta(unitId) {
     if (u) _siteOpenAltaWithVin(u.vin);
 }
 function _siteOpenAltaWithVin(vin) {
+    if (typeof diaLlegadaOpen === 'function') { diaLlegadaOpen({ vin: vin }); return; }
     if (typeof dashGo === 'function') dashGo('cop15', 'alta');
     setTimeout(function() {
         var inp = document.getElementById('vin');
@@ -52795,6 +52932,8 @@ function tpPickerHay(c) {
     var ep = typeof tpEpLabel === 'function' ? tpEpLabel(c.ep) : '';
     if (ep) parts.push(ep);
     if (typeof tpScoreFamLabel === 'function') { try { parts.push(tpScoreFamLabel(c)); } catch (e) {} }
+    // [3.40.0] La región también como se lee en pantalla: "europa", "medio oriente".
+    if (typeof uiLabel === 'function') parts.push(uiLabel('region', c.rgn));
     // Se escribe "híbrido" más que "HEV" o "CL4MH".
     if (/HEV/i.test(String(c.ep || '')) || /MH$/i.test(String(c.mod || ''))) parts.push('hibrido hybrid hev');
     return parts.filter(Boolean).join(' ');
@@ -53635,7 +53774,7 @@ function tpStartTestButton(weekIdx, itemIdx, item, isEdit) {
     return '<button onclick="tpStartTestFromPlan(' + (typeof weekIdx === 'string' ? "'" + weekIdx + "'" : weekIdx) + ',' + (typeof itemIdx === 'string' ? "'" + itemIdx + "'" : itemIdx) + ')" ' +
         'class="tp-btn tp-btn-primary" ' +
         'style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);white-space:nowrap;" ' +
-        'title="Abre Alta de COP15 con esta configuración precargada">' +
+        'title="Da de alta la unidad de esta fila: solo pide el VIN">' +
         '▶ Iniciar test</button>';
 }
 
@@ -53685,6 +53824,15 @@ function tpStartTestFromPlan(weekIdx, itemIdx) {
             tire: item.tire || '', engpkg: item.engpkg || ''
         }
     };
+
+    // [3.40.0] La configuración ya la dice la fila: solo falta el VIN. La hoja "Llegó una unidad"
+    // lo pide y nada más. Si la configuración no está en el catálogo, el Alta de siempre.
+    var _pre = window._pendingCop15Preload;
+    if (!tpItemIsActivity(item) && typeof diaLlegadaOpen === 'function' && tpPickerSource().list.some(function(c) { return c.desc === item.desc; })) {
+        window._pendingCop15Preload = null;
+        diaLlegadaOpen({ desc: item.desc, purpose: _pre.purpose, pre: _pre });
+        return;
+    }
 
     if (typeof showToast === 'function') {
         showToast('Abriendo Alta con configuración precargada…', 'info');
@@ -58799,12 +58947,11 @@ function tpGetAltaSuggestion(configText) {
     const deficit = Math.max(0, req - n);
 
     // Get weekly plan pending items
-    let weeklyPending = [];
-    const wps = tpState.weeklyPlans || [];
-    if (wps.length > 0) {
-        const lastWp = wps[wps.length - 1];
-        weeklyPending = lastWp.items.filter(i => !i.completed);
-    }
+    // [3.40.0] Las de ESTA semana, del plan vigente. Antes se leía el último plan creado, que
+    // puede ser el de otra semana, y se anunciaba como "Pendientes esta semana".
+    const wk = tpWeekPlanFor(tpMondayIso(localToday()));
+    const weeklyPending = [];
+    ((wk && wk.plans) || []).forEach(p => (p.items || []).forEach(i => { if (!i.completed && !tpItemIsActivity(i)) weeklyPending.push(i); }));
 
     return { cfg, tested: n, required: req, deficit, weeklyPending };
 }
@@ -74744,7 +74891,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612220826' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612221306' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -87292,6 +87439,64 @@ function homoPreviousFichaForVin(vehicles, vin) {
     return best ? { vehicle: best, ficha: best.homolog } : null;
 }
 
+/** [3.40.0] La ficha que se copia a un re-test: la de su prueba anterior, con su procedencia. null si no hay. */
+function homoFichaFromPrevious(vin) {
+    var prev = homoPreviousFichaForVin(typeof db !== 'undefined' ? db.vehicles : [], vin);
+    return prev ? Object.assign({}, prev.ficha, { source: 'retest', prevSource: prev.ficha.source || '', fromVehicleId: prev.vehicle.id, edited: [] }) : null;
+}
+
+/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ficha del ICMS? PURA. */
+function homoNeedsIcms(v) {
+    if (!v || !homoIsEurope(v.config && v.config['REGION']) || HOMO_LOCKED_STATUS[v.status]) return false;
+    if (typeof isEmissionsPurpose === 'function' && !isEmissionsPurpose(v.purpose)) return false;
+    var h = v.homolog || {};
+    return !HOMO_FICHA_FIELDS.some(function(f) { return f[2] && h[f[0]] != null && h[f[0]] !== ''; });
+}
+
+/** [3.40.0] Lee un archivo del ICMS para UN vehículo. → Promise<{fileName, rows, row, tail, check}>. */
+function homoIcmsReadFor(vin, file) {
+    return homoReadFileGrid(file).then(function(grid) {
+        var p = homoIcmsRows(grid);
+        if (p.error || !p.rows.length) throw new Error(p.error || 'El archivo no trae ninguna fila con Work Order.');
+        var tail = p.rows.length === 1 ? homoIcmsVinTail(file.name) : '', chk = homoVinMatchesTail(vin, tail);
+        return { fileName: file.name, rows: p.rows, row: p.rows.length === 1 ? p.rows[0] : null, tail: tail,
+                 check: chk === true ? 'coincide' : chk === false ? 'no-coincide' : 'sin-dato' };
+    });
+}
+
+/**
+ * [3.40.0] Cargar el ICMS a una unidad que ya se dio de alta sin él. Solo LLENA lo vacío (con el
+ * mismo permiso del Alta); cambiar valores distintos sigue siendo de Datos → Homologación.
+ */
+function homoIcmsAttach(vehicleId) {
+    if (typeof authRequire === 'function' && !authRequire('test.register', 'cargar el ICMS de la unidad')) return;
+    var prev = document.getElementById('homo-attach-file'); if (prev) prev.remove();   // el selector se cerró sin elegir
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv'; inp.id = 'homo-attach-file'; inp.className = 'sr-only';
+    inp.onchange = function() {
+        var file = inp.files && inp.files[0], v = db.vehicles.filter(function(x) { return String(x.id) === String(vehicleId); })[0];
+        inp.remove();
+        if (!file || !v) return;
+        homoIcmsReadFor(v.vin, file).then(function(r) {
+            var usar = function(row) {
+                var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
+                if (!out) return;
+                if (out.error || !out.aplicados) { showToast(out.error || 'No se llenó nada: esta unidad ya tiene su ICMS.', out.error ? 'error' : 'info'); return; }
+                showToast('ICMS cargado: WO ' + (row.workOrder || '—'), 'success');
+            };
+            if (r.check === 'no-coincide') { showToast('Ese archivo es del VIN …' + r.tail + ' y esta unidad es …' + String(v.vin).slice(-6) + '. No se cargó.', 'error'); return; }
+            // El nombre del archivo es lo único que lo liga a un VIN: sin él, lo confirma una persona.
+            if (r.row && r.check === 'coincide') return usar(r.row);
+            if (r.row) return showConfirmDialog({ title: '¿Es el ICMS de …' + String(v.vin).slice(-6) + '?', type: 'warning', confirmText: 'Sí, cargarlo',
+                message: 'El nombre «' + escapeHtml(r.fileName) + '» no trae VIN, así que la app no puede comprobarlo. Trae la WO ' + escapeHtml(r.row.workOrder || '—') + '.', onConfirm: function() { usar(r.row); } });
+            showModal({ title: '¿Cuál es la Work Order de …' + String(v.vin).slice(-6) + '?', type: 'info', body: '<p>El archivo trae ' + r.rows.length + '.</p>',
+                buttons: r.rows.slice(0, 8).map(function(row) { return { label: 'WO ' + (row.workOrder || '—'), onclick: function() { var m = document.getElementById('globalModal'); if (m) m.remove(); usar(row); } }; }).concat([{ label: 'Cancelar' }]) });
+        }, function(e) { showToast('No se pudo leer el archivo: ' + e.message, 'error'); });
+    };
+    document.body.appendChild(inp);
+    inp.click();
+}
+
 /**
  * [3.7.0] Llena el bloque del Alta con la ficha de la prueba anterior del mismo VIN
  * (botón "Copiar config" del re-test). Devuelve true si llenó algo.
@@ -87719,17 +87924,19 @@ function homoIcmsBatchFiles(ev) {
  * que sigue teniendo la misma acción. picks = [{i, action}] (índice de `items` y la
  * acción que se mostró) o índices sueltos.
  */
-function homoIcmsBatchApply(items, picks) {
-    if (typeof authRequire === 'function' && !authRequire('homolog.manage', 'cargar el ICMS a los vehículos')) return null;
+function homoIcmsBatchApply(items, picks, opts) {
+    // [3.40.0] opts.vehicleId = una sola unidad (homoIcmsAttach): mismo permiso que el Alta, y solo llena lo vacío.
+    var uno = opts && opts.vehicleId != null ? String(opts.vehicleId) : null;
+    if (typeof authRequire === 'function' && !authRequire(uno !== null ? 'test.register' : 'homolog.manage', 'cargar el ICMS a los vehículos')) return null;
     homoInit();
     var who = (typeof authGetCurrentUser === 'function' && authGetCurrentUser()) ? authGetCurrentUser().name : '';
     var now = new Date().toISOString();
-    var plan = homoIcmsBatchPlan(items, (typeof db !== 'undefined' && db.vehicles) || []);
+    var plan = homoIcmsBatchPlan(items, ((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) { return uno === null || String(v.id) === uno; }));
     var aplicados = 0, saltados = [], undo = [];
     (picks || []).forEach(function(pk) {
         var i = typeof pk === 'number' ? pk : pk.i;
         var e = plan[i];
-        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick) { saltados.push(i); return; }
+        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && e.action === 'corregir')) { saltados.push(i); return; }
         // Se aplica lo que la persona VIO: si el vehículo cambió mientras revisaba
         // (p. ej. llegó una ficha por sync y "llenar" pasó a "valores distintos"), se salta.
         if (typeof pk === 'object' && pk.action && pk.action !== e.action) { saltados.push(i); return; }
@@ -87754,6 +87961,7 @@ function homoIcmsBatchApply(items, picks) {
         });
         ['ocn', 'wvta', 'variant', 'version'].forEach(function(k) { if (!next[k] && ficha[k]) next[k] = ficha[k]; });
         next.source = 'icms'; next.icmsFile = e.fileName; next.by = who; next.at = now;
+        if (uno !== null && opts.vinCheck) next.vinCheck = opts.vinCheck;
         undo.push({ v: v, homolog: v.homolog, timelineLen: (v.timeline || []).length });
         v.homolog = next;
         v.timeline = v.timeline || [];
@@ -94006,6 +94214,690 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 }
 
 
+// @@module js/diaria.js
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  [3.40.0] HOY Y MAÑANA + LLEGÓ UNA UNIDAD                             ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+//
+// Qué va hoy en la celda, qué va mañana y qué unidades están esperando. El laboratorio
+// decide a diario qué unidad se prepara: lo preparado hoy es lo que se prueba mañana, así
+// que la lista de mañana NO se captura — se DERIVA de la hora del preacondicionamiento y
+// del reposo (siteSoakStatus + tpSoakHoursFor). No guarda nada propio y no necesita un plan.
+//
+// "Llegó una unidad" es el alta que empieza por el VIN: propone la configuración por lo que
+// ya se registró con VINes parecidos, dice si esa unidad sirve (si a su familia le faltan
+// pruebas) y la lleva directo a prepararla. Escribe SOLO con cascadeRegisterVehicle.
+//
+// REGLAS:
+//  - diaModel, diaNeedFrom, diaVinProposals, diaVinYearFrom, diaVinHits y diaCardHTML son PURAS.
+//  - "¿Sirve?" compone las definiciones que ya existen (tpCopReqSummary para corporativo,
+//    tpTireGroupFor para las reglas del laboratorio). Aquí no se calcula ningún REQ.
+//  - Una unidad ya registrada no se cuenta contra sí misma.
+//  - El VIN propone, nunca impone: la configuración la confirma una persona.
+
+// ── Lo de hoy y lo de mañana ─────────────────────────────────────────────
+
+var DIA_PREP_STATUS = { 'registered': true, 'in-progress': true };
+var DIA_DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+/** Lunes a viernes, si nadie dice otra cosa. PURA. */
+function _diaWeekday(iso) { var d = tpIsoWeekday(iso); return d >= 1 && d <= 5; }
+
+/** El primer día que se trabaja desde `iso` (incluido). PURA. */
+function _diaWorkday(iso, isWork) {
+    for (var i = 0; i < 21; i++) { var d = tpIsoAddDays(iso, i); if (isWork(d)) return d; }
+    return iso;
+}
+
+/**
+ * LA definición de qué va hoy, qué va después y qué está esperando. PURA.
+ * src = {vehicles, today:'AAAA-MM-DD', nowMs, soakFor(v)→horas, needFor(v)→necesidad,
+ *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v)}
+ * El día en que se prueba = día del preacondicionamiento + los días que pide el reposo
+ * (tpSoakGapDays, mínimo uno), recorrido al siguiente día que se trabaja.
+ * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, waiting:[fila], other:[fila], done:[vehículo]}
+ */
+function diaModel(src) {
+    src = src || {};
+    var today = src.today, isWork = src.isWork || _diaWeekday;
+    var isLive = src.isLive || vehicleIsLive, isEm = src.isEmissions || isEmissionsPurpose, testDate = src.testDate || vehicleTestDate;
+    var out = { day: today, today: [], next: [], waiting: [], other: [], done: [] };
+    out.nextDay = _diaWorkday(tpIsoAddDays(today, 1), isWork);
+    out.nextIsTomorrow = out.nextDay === tpIsoAddDays(today, 1);
+    // ¿Lo que se prepare hoy se prueba el siguiente día de trabajo?
+    out.canPrep = isWork(today) && out.nextIsTomorrow;
+    (src.vehicles || []).forEach(function(v) {
+        if (!v) return;
+        var td = v.testData || {}, testing = v.status === 'testing';
+        if (!testing && testDate(v) === today) { out.done.push(v); return; }
+        if (!isLive(v) || !(testing || DIA_PREP_STATUS[v.status])) return;
+        var row = { v: v, state: testing ? 'probando' : '' };
+        if (!isEm(v.purpose)) { out.other.push(row); return; }
+        var hours = src.soakFor ? src.soakFor(v) : 24;
+        var pre = td.preconditioning || {}, st = siteSoakStatus({ preconditioning: pre }, hours, src.nowMs);
+        if (testing) { out.today.push(row); return; }
+        if (td.testDatetime) return;              // ya se probó otro día: lo que sigue es liberarla
+        if (st.state === 'sin-precon') {
+            row.state = 'esperando';
+            row.need = src.needFor ? src.needFor(v) : null;
+            out.waiting.push(row);
+            return;
+        }
+        row.state = st.state; row.endsAt = st.endsAt; row.prepDay = String(pre.datetime).slice(0, 10);
+        row.testDay = _diaWorkday(tpIsoAddDays(row.prepDay, tpSoakGapDays(hours)), isWork);
+        row.late = row.testDay < today;
+        (row.testDay <= today ? out.today : out.next).push(row);
+    });
+    var ord = { probando: 0, listo: 1, reposando: 2 };
+    var porHora = function(a, b) { return (ord[a.state] - ord[b.state]) || ((a.endsAt || 0) - (b.endsAt || 0)); };
+    out.today.sort(porHora);
+    out.next.sort(function(a, b) { return (a.testDay < b.testDay ? -1 : a.testDay > b.testDay ? 1 : 0) || porHora(a, b); });
+    var rank = { falta: 0, otro: 1, desconocida: 1, 'sin-regla': 2, cumplida: 2 };
+    out.waiting.sort(function(a, b) {
+        var x = a.need || {}, y = b.need || {};
+        return ((rank[x.level] || 0) - (rank[y.level] || 0)) || ((y.score || 0) - (x.score || 0)) ||
+               String(a.v.registeredAt || '').localeCompare(String(b.v.registeredAt || ''));
+    });
+    // "Conviene esta" solo si hay de dónde escoger y de verdad hace falta.
+    if (out.waiting.length > 1 && out.waiting[0].need && out.waiting[0].need.level === 'falta') out.waiting[0].best = true;
+    return out;
+}
+
+// ── ¿Sirve? ──────────────────────────────────────────────────────────────
+
+/**
+ * LA respuesta a "¿hace falta esta unidad?". PURA.
+ * f = {known, counts, purpose:'texto', scope:'cop'|'lab', excluded, inPlan, req, done, others}
+ * others = en proceso SIN contar esta unidad. → {level:'falta'|'cumplida'|'sin-regla'|'otro'|'desconocida', missing, text}
+ */
+function diaNeedFrom(f) {
+    f = f || {};
+    var Su = f.scope === 'cop' ? 'Su familia' : 'Esta configuración', A = 'A ' + Su.charAt(0).toLowerCase() + Su.slice(1);
+    if (!f.known) return { level: 'desconocida', missing: 0, text: 'Su configuración no está en el catálogo: no se sabe si hace falta.' };
+    if (!f.counts) return { level: 'otro', missing: 0, text: (f.purpose || 'Este propósito') + ': no cuenta para ' + (f.scope === 'cop' ? 'el CoP.' : 'las pruebas que pide el plan.') };
+    if (f.excluded) return { level: 'otro', missing: 0, text: 'Su familia está fuera del reporte de CoP.' };
+    var req = f.req || 0, done = f.done || 0, others = f.others || 0;
+    if (req <= 0) return { level: 'sin-regla', missing: 0, text: f.inPlan ? 'No se le piden pruebas: ' + (f.scope === 'cop' ? 'su familia no tiene producción este año.' : 'ninguna regla del plan la incluye.')
+                                                                           : 'No está en el plan de producción: no se le piden pruebas.' };
+    var miss = Math.max(0, req - done - others);
+    var enProceso = others ? others + (others === 1 ? ' que ya está' : ' que ya están') + ' en proceso' : '';
+    if (miss > 0) return { level: 'falta', missing: miss, text: A + (miss === 1 ? ' le falta 1 de ' : ' le faltan ' + miss + ' de ') + req + (others ? ', aparte de ' + enProceso : '') + '.' };
+    return { level: 'cumplida', missing: 0, text: done >= req ? Su + ' ya cumplió: ' + done + ' de ' + req + '.' : Su + ' queda cubierta con ' + enProceso + ' (' + done + ' de ' + req + ' hechas).' };
+}
+
+/** La necesidad de una configuración con un propósito, sin contar al vehículo `exceptId`. */
+function diaNeed(cfg, purpose, exceptId) {
+    var f = { known: !!(cfg && cfg.desc && cfg.mod && tpConfigByDesc(cfg.desc)), purpose: uiLabel('purpose', purpose) };
+    if (!f.known) return diaNeedFrom(f);
+    var vehs = (typeof db !== 'undefined' && db && db.vehicles) || [];
+    f.inPlan = (tpState.planData || []).some(function(c) { return c && c.desc === cfg.desc; });
+    var ctx = _diaCtx(), S = ctx.S, base = ctx.base;
+    var hq = S && copInScope(cfg).ok && copHqRuleFor(cfg) ? copYearKeyOf(tpFamilyKeyForCfg(cfg), S.year) : null;
+    if (hq) {
+        var fam = S.byKey[hq] || {}, self = exceptId != null && base && base.inFlightIds[String(exceptId)] ? 1 : 0;
+        f.scope = 'cop'; f.counts = copPurposeCounts(purpose); f.excluded = !!fam.excluded;
+        f.inPlan = f.inPlan || !!fam.key;
+        f.req = fam.req; f.done = (fam.done || 0) + (fam.declared || 0); f.others = Math.max(0, (fam.inFlight || 0) - self);
+    } else {
+        var g = tpTireGroupFor(cfg), key = tpTireGroupKey(cfg);
+        f.scope = 'lab'; f.counts = TP_PURPOSES_VALID.indexOf(purpose) !== -1 && tpPurposeCountsForReq(purpose);
+        f.req = g ? g.req : 0; f.done = g ? g.n : 0;
+        f.others = vehs.filter(function(v) {
+            return vehicleIsLive(v) && String(v.id) !== String(exceptId) && TP_PURPOSES_VALID.indexOf(v.purpose) !== -1 &&
+                   tpPurposeCountsForReq(v.purpose) && tpTireGroupKey(_tpVehicleCfg(v)) === key;
+        }).length;
+    }
+    var r = diaNeedFrom(f);
+    if (r.level === 'falta') r.score = ctx.score[cfg.desc] || ctx.score['~' + tpScoreFamKey(cfg)] || 0;
+    return r;
+}
+
+/** El REQ de corporativo y los scores, una vez por análisis vigente (tpGetAnalysis ya está memoizado). */
+var _diaCtxMemo = { src: null, data: null };
+function _diaCtx() {
+    var an = tpGetAnalysis();
+    if (_diaCtxMemo.src === an) return _diaCtxMemo.data;
+    var by = {}, S = typeof tpCopReqSummary === 'function' ? tpCopReqSummary() : null;
+    an.forEach(function(a) { by[a.desc] = a.score || 0; var k = '~' + tpScoreFamKey(a); by[k] = Math.max(by[k] || 0, a.score || 0); });
+    _diaCtxMemo = { src: an, data: { S: S, base: S ? tpCopReqBase() : null, score: by } };
+    return _diaCtxMemo.data;
+}
+
+/**
+ * Lo que más falta ahora, por familia y en el orden de la tabla de prioridad: sirve para saber
+ * qué unidad traer cuando no hay ninguna esperando. → [{desc, label, need}]
+ */
+function diaTopNeeds(n) {
+    var seen = {}, out = [];
+    tpGetAnalysis().filter(function(a) { return a.deficit > 0; })
+        .sort(function(a, b) { return (b.score || 0) - (a.score || 0); })
+        .some(function(a) {
+            var k = tpScoreFamKey(a);
+            if (seen[k]) return false;
+            seen[k] = true;
+            var need = diaNeed(a, tpPurposeForCfg(a), null);
+            if (need.level === 'falta') out.push({ desc: a.desc, label: tpScoreFamLabel(a), need: need });
+            return out.length >= n;
+        });
+    return out;
+}
+
+/** Horas de reposo de un vehículo (familia → norma → laboratorio). */
+function _diaSoakHours(v) {
+    var r = typeof cascadeSoakRequired === 'function' ? cascadeSoakRequired(v) : null;
+    return (r && r.hours) || tpSoakCfg().defaultHours;
+}
+
+/** ¿Se trabaja ese día? Lo dice la semana del plan (asuetos incluidos). */
+function _diaIsWork() {
+    var memo = {};
+    return function(iso) {
+        var mon = tpMondayIso(iso);
+        var wd = memo[mon] || (memo[mon] = tpWeekSetupModelFor(mon).workDays);
+        return !!wd[TP_DAY_ORDER[tpIsoWeekday(iso)]];
+    };
+}
+
+/** El modelo de ahora mismo. */
+function diaModelNow() {
+    return diaModel({
+        vehicles: (typeof db !== 'undefined' && db && db.vehicles) || [], today: localToday(), nowMs: Date.now(),
+        soakFor: _diaSoakHours, isWork: _diaIsWork(),
+        needFor: function(v) { return diaNeed(_tpVehicleCfg(v), v.purpose, v.id); }
+    });
+}
+
+/** Los vehículos que ya salen en la tarjeta: HOY no los repite en "Te toca". */
+function diaShownIds(m) {
+    var out = {};
+    if (m) [].concat(m.today, m.next, m.waiting, m.other).forEach(function(r) { out[String(r.v.id)] = true; });
+    return out;
+}
+
+// ── La tarjeta de HOY ────────────────────────────────────────────────────
+
+function _diaDayName(iso) { return DIA_DAYS[tpIsoWeekday(iso)] + ' ' + Number(String(iso).slice(8, 10)); }
+function _diaHour(ms) { return new Date(ms).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); }
+/** Cómo se dice una configuración: "CL4 1.6 KAPPA PE 6DCT MY27", sin región ni norma. PURA. */
+function diaName(c) {
+    return (c && c.mod && tpFamilyShortLabel(Object.assign({}, c, { reg: '', body: '', ep: '' }))) || 'Sin configuración';
+}
+function _diaVehName(v) { return diaName(_tpVehicleCfg(v)); }
+
+/** Una fila: qué unidad, cómo va, y UN botón. */
+function _diaRowHTML(r, o) {
+    var v = r.v, id = _fichaArg(v.id);
+    return '<div class="dia-row' + (r.best ? ' is-best' : '') + '" data-dia-veh="' + escapeHtml(String(v.id)) + '">' +
+        '<div class="dia-row-main">' + (r.best ? '<span class="dia-tag">Conviene esta</span>' : '') +
+            '<div class="dia-row-name">' + fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))) + ' ' + escapeHtml(_diaVehName(v)) + '</div>' +
+            '<div class="dia-row-why dia-' + (o.tone || 'muted') + '">' + o.why + '</div>' +
+            (o.icms ? '<button type="button" class="dia-link is-soft" onclick="homoIcmsAttach(\'' + id + '\')">📥 Falta su ICMS</button>' : '') +
+        '</div>' +
+        '<button type="button" class="dia-go' + (o.main ? ' is-main' : '') + '" onclick="diaOpenVehicle(\'' + id + '\')">' + o.go + '</button></div>';
+}
+
+/** Las primeras `keep` filas; el resto, plegado y contado. Lo abierto se recuerda (HOY se repinta cada minuto). */
+var _diaMoreOpen = {};
+function _diaMore(rows, keep, key) {
+    if (rows.length <= keep) return rows.join('');
+    return rows.slice(0, keep).join('') + '<details class="dia-more"' + (_diaMoreOpen[key] ? ' open' : '') + ' ontoggle="_diaMoreOpen.' + key + '=this.open"><summary>' +
+        (rows.length - keep) + ' más</summary>' + rows.slice(keep).join('') + '</details>';
+}
+
+/** La tarjeta "Hoy y mañana". PURA respecto al estado: todo llega en `m` y `o` = {hour, needs, icms(v)}. */
+function diaCardHTML(m, o) {
+    o = o || {};
+    var icms = o.icms || function() { return false; };
+    var h = '<section class="dia-card" aria-labelledby="dia-title">' +
+        '<div class="dia-head"><h2 class="dia-title" id="dia-title" data-help="dia-card-help">Hoy y mañana</h2>' +
+        '<button type="button" class="dia-new" onclick="diaLlegadaOpen()">＋ Llegó una unidad</button></div><div class="dia-cols">';
+
+    h += '<div class="dia-col"><h3 class="dia-sec">Hoy se prueba</h3>';
+    m.today.forEach(function(r) {
+        var o2 = { go: 'Probar', main: true, tone: 'ok', icms: icms(r.v) };
+        if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
+        else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
+        else o2.why = '✓ Reposo cumplido' + (r.late ? '. Se podía probar desde el ' + _diaDayName(r.testDay) : _diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
+        h += _diaRowHTML(r, o2);
+    });
+    if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : 'Ninguna unidad preparada para hoy.') + '</p>';
+    if (m.done.length) h += '<p class="dia-done">✓ Probada' + (m.done.length === 1 ? '' : 's') + ' hoy: ' +
+        m.done.map(function(v) { return fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))); }).join(', ') + '</p>';
+
+    h += '</div><div class="dia-col"><h3 class="dia-sec">' + (m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
+    m.next.forEach(function(r) {
+        h += _diaRowHTML(r, { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+            why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
+                 (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
+    });
+    if (!m.next.length) {
+        if (!m.canPrep) h += '<p class="dia-none">Nada preparado.' + (m.nextIsTomorrow ? '' : ' Mañana no se trabaja.') + '</p>';
+        else h += '<div class="dia-empty' + (o.hour >= 12 ? ' is-late' : '') + '"><b>' + (o.hour >= 12 ? '⚠️ Todavía nada para mañana.' : 'Todavía nada.') + '</b> ' +
+            (m.waiting.length ? 'Elige abajo qué unidad se prepara hoy.' : 'No hay unidades esperando: da de alta la que se vaya a preparar.') +
+            ' Si hoy no se prepara ninguna, mañana la celda se queda sin prueba.</div>';
+    }
+    if (o.needs && o.needs.length) h += diaNeedsHTML(o.needs);
+
+    h += '</div>';
+    if (m.waiting.length || m.other.length) h += '<div class="dia-col">';
+    if (m.waiting.length) {
+        h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
+            var n = r.need || {};
+            return _diaRowHTML(r, { go: 'Preparar', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
+                tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
+        }), 3, 'waiting');
+    }
+    if (m.other.length) {
+        h += '<h3 class="dia-sec">Otras, sin preacondicionamiento</h3>' + _diaMore(m.other.map(function(r) {
+            return _diaRowHTML(r, { go: 'Abrir', why: escapeHtml(uiLabel('purpose', r.v.purpose) || 'Sin propósito') + (r.state === 'probando' ? ' · en prueba' : '') }); }), 2, 'other');
+    }
+    if (m.waiting.length || m.other.length) h += '</div>';
+    return h + '</div></section>';
+}
+
+/** "Lo que más falta": para saber qué unidad traer. PURA. */
+function diaNeedsHTML(needs) {
+    return '<div class="dia-needs"><b>Lo que más falta ahora</b><ol>' + needs.map(function(x) {
+        return '<li>' + fichaLinkHTML('config', x.desc, escapeHtml(x.label)) + ' <span>' + (x.need.missing === 1 ? 'falta 1' : 'faltan ' + x.need.missing) + '</span></li>';
+    }).join('') + '</ol></div>';
+}
+
+/** Día local de un instante. PURA. */
+function _diaIso(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/** Lo que pinta HOY. `m` = diaModelNow() (HOY lo usa también para no repetir filas). */
+function diaRenderCard(m) {
+    var needs = m.canPrep && !m.next.length && !m.waiting.some(function(r) { return r.need && r.need.level === 'falta'; }) ? diaTopNeeds(3) : [];
+    return diaCardHTML(m, { hour: new Date().getHours(), needs: needs, icms: function(v) { return typeof homoNeedsIcms === 'function' && homoNeedsIcms(v); } });
+}
+
+/** Abre la unidad en Operación, en el paso que le toca. */
+function diaOpenVehicle(id) {
+    if (typeof refreshAllLists === 'function') refreshAllLists();
+    cascadeOpenInOperation(id);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// LLEGÓ UNA UNIDAD — el alta empieza por el VIN
+// ══════════════════════════════════════════════════════════════════════
+
+// Año modelo por la posición 10 del VIN (el catálogo llama a ese campo "MODEL YEAR (VIN)").
+var DIA_VIN_YEARS = { P: 23, R: 24, S: 25, T: 26, V: 27, W: 28, X: 29, Y: 30, 1: 31 };
+
+/**
+ * Año modelo que dice un VIN. PURA. Manda lo que el laboratorio ya registró con esa letra; si
+ * esos registros se contradicen, no se afirma nada (null). `known` = [{vin, my: número}].
+ */
+function diaVinYearFrom(vin, known) {
+    var c = String(vin || '').charAt(9), seen = {};
+    if (!c) return null;
+    (known || []).forEach(function(k) { if (k.my && String(k.vin || '').charAt(9) === c) seen[k.my] = true; });
+    var ys = Object.keys(seen);
+    if (ys.length === 1) return Number(ys[0]);
+    if (ys.length > 1) return null;
+    return DIA_VIN_YEARS[c] || null;
+}
+
+/**
+ * Qué configuraciones proponer para un VIN. PURA.
+ * src = {vehicles:[{vin, configCode, registeredAt}], groupOf(desc)→clave sin rin ('' = no está en el
+ *        catálogo), planDescs:[desc], yearOk(desc)→bool, modOf(desc)→modelo, max}
+ * Orden: el mismo VIN → mismas posiciones 1–8, 10 y 11 (modelo, año y planta) → 1–8 y 10 → las
+ * del plan de la semana del mismo año → 1–8 de otro año. Por grupo de rin: el VIN no dice la llanta.
+ * → [{desc, group, why:'retest'|'igual'|'parecida'|'plan', n, like}]
+ */
+function diaVinProposals(vin, src) {
+    vin = String(vin || '').toUpperCase(); src = src || {};
+    var by = {}, max = src.max || 4;
+    var add = function(desc, tier, like, at) {
+        var g = src.groupOf(desc);
+        if (!g) return;
+        var e = by[g] || (by[g] = { desc: desc, group: g, tier: tier, n: 0, like: like, at: at || '' });
+        if (tier > e.tier) { e.tier = tier; e.n = 0; e.desc = desc; e.like = like; e.at = at || ''; }
+        if (tier === e.tier) { e.n++; if ((at || '') > e.at) { e.at = at || ''; e.desc = desc; e.like = like; } }
+    };
+    (src.vehicles || []).forEach(function(v) {
+        var o = String((v && v.vin) || '').toUpperCase();
+        if (o.length !== 17 || !v.configCode) return;
+        var tier = o === vin ? 5 : o.slice(0, 8) !== vin.slice(0, 8) ? 0
+            : o.charAt(9) !== vin.charAt(9) ? 1 : o.charAt(10) === vin.charAt(10) ? 4 : 3;
+        if (tier === 1 && src.yearOk && !src.yearOk(v.configCode)) return;
+        if (tier) add(v.configCode, tier, o.slice(-6), v.registeredAt);
+    });
+    (src.planDescs || []).forEach(function(d) { if (!src.yearOk || src.yearOk(d)) add(d, 2, '', ''); });
+    var list = Object.keys(by).map(function(k) { return by[k]; })
+        .sort(function(a, b) { return (b.tier - a.tier) || (b.n - a.n) || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0) || (a.desc < b.desc ? -1 : 1); });
+    // Si el VIN ya dijo qué modelo es, lo del plan de otro modelo solo estorba.
+    var mod = src.modOf || function() { return ''; }, vistos = {};
+    list.forEach(function(e) { if (e.tier >= 3) vistos[mod(e.desc)] = true; });
+    if (Object.keys(vistos).length) list = list.filter(function(e) { return e.tier !== 2 || vistos[mod(e.desc)]; });
+    // El mismo VIN es la misma unidad: no se ofrece nada más.
+    if (list.length && list[0].tier === 5) list = list.slice(0, 1);
+    return list.slice(0, max).map(function(e) {
+        return { desc: e.desc, group: e.group, why: e.tier === 5 ? 'retest' : e.tier === 2 ? 'plan' : e.tier === 1 ? 'parecida' : 'igual', n: e.n, like: e.like };
+    });
+}
+
+/**
+ * Qué tan seguido acierta la propuesta, medido con lo que ya está registrado: a cada unidad se
+ * le esconde su propio VIN y se ve si su configuración sale en la lista. PURA. → {n, hits, first}
+ */
+function diaVinHits(vehicles, src) {
+    var seen = {}, r = { n: 0, hits: 0, first: 0 };
+    (vehicles || []).forEach(function(v) {
+        var vin = String((v && v.vin) || '').toUpperCase(), g = v && v.configCode ? src.groupOf(v.configCode) : '';
+        if (vin.length !== 17 || !g || seen[vin]) return;
+        seen[vin] = true;
+        var p = diaVinProposals(vin, Object.assign({}, src, { planDescs: [], vehicles: vehicles.filter(function(o) { return String((o && o.vin) || '').toUpperCase() !== vin; }) }));
+        r.n++;
+        var i = p.map(function(x) { return x.group; }).indexOf(g);
+        if (i >= 0) r.hits++;
+        if (i === 0) r.first++;
+    });
+    return r;
+}
+
+var _diaL = null;   // la hoja abierta: {vin, desc, purpose, pick, q, pre, icms, closeDialog}
+
+/** Lo que las PURAS necesitan del catálogo y de la semana. */
+function _diaVinSrc() {
+    var vehs = (db.vehicles || []).filter(function(v) { return v && v.vin && v.configCode && v.configCode !== 'MANUAL'; });
+    var year = diaVinYearFrom(_diaL.vin, vehs.map(function(v) { return { vin: v.vin, my: tpMyNum((v.config || {})['MODEL YEAR (VIN)']) }; }));
+    var wk = tpWeekPlanFor(tpMondayIso(localToday())), grupo = {};   // diaVinHits pregunta lo mismo n² veces
+    return {
+        vehicles: vehs, year: year, planDescs: wk && wk.plans ? [].concat.apply([], wk.plans.map(function(p) {
+            return (p.items || []).filter(function(i) { return _tpRowOpen(i) && !tpItemIsActivity(i); }).map(function(i) { return i.desc; }); })) : [],
+        groupOf: function(d) { if (grupo[d] === undefined) { var c = _diaCfg(d); grupo[d] = c ? tpTireGroupKey(c) : ''; } return grupo[d]; },
+        modOf: function(d) { var c = _diaCfg(d); return c ? c.mod : ''; },
+        yearOk: function(d) { var c = _diaCfg(d); return !year || !c || tpMyNum(c.my) === null || tpMyNum(c.my) === year; }
+    };
+}
+/** La configuración del CATÁLOGO del Alta (lo que se puede dar de alta), con los datos del plan encima. */
+function _diaCfg(desc) {
+    var src = tpPickerSource();
+    if (_diaCfg.src !== src) { _diaCfg.src = src; _diaCfg.by = {}; src.list.forEach(function(c) { _diaCfg.by[c.desc] = c; }); }
+    return _diaCfg.by[desc] || null;
+}
+/** Las configuraciones del mismo grupo: solo cambia la llanta. */
+function _diaMates(cfg) {
+    var k = tpTireGroupKey(cfg);
+    return tpPickerSource().list.filter(function(c) { return tpTireGroupKey(c) === k; })
+        .sort(function(a, b) { return String(tpTireShort(a.tire)).localeCompare(String(tpTireShort(b.tire))) || (a.tire < b.tire ? -1 : 1); });
+}
+
+/**
+ * Abre la hoja. opts = {vin, desc, purpose, pre} — `pre` es la fila del plan de la que salió
+ * (la misma forma que usa el Alta: altaPlanLink decide el enlace).
+ */
+function diaLlegadaOpen(opts) {
+    if (typeof authRequire === 'function' && !authRequire('test.register', 'dar de alta un vehículo')) return false;
+    if (_diaL) diaLlegadaClose();
+    opts = opts || {};
+    var el = document.createElement('div');
+    el.id = 'dia-llegada';
+    el.className = 'ficha dia-llegada';
+    el.innerHTML = '<div class="ficha-backdrop" onclick="diaLlegadaClose()"></div>' +
+        '<div class="ficha-sheet" role="document"><div class="dia-l-top"><h2 id="dia-l-title">🚗 Llegó una unidad</h2>' +
+            '<button type="button" class="ficha-x" onclick="diaLlegadaClose()" aria-label="Cerrar">✕</button></div>' +
+        '<div class="ficha-body dia-l-scroll">' +
+            '<label class="dia-l-lbl" for="dia-vin">VIN de la unidad</label>' +
+            '<input id="dia-vin" class="dia-l-vin" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 caracteres" oninput="diaVinInput(this)">' +
+            '<div id="dia-vin-note" class="dia-l-note" aria-live="polite"></div>' +
+            '<div id="dia-l-body"></div></div>' +
+        '<div class="dia-l-foot" id="dia-l-foot"></div></div>';
+    document.body.appendChild(el);
+    document.body.classList.add('ficha-open');
+    _diaL = { vin: '', desc: '', purpose: opts.purpose || '', pick: null, q: '', pre: opts.pre || null, icms: null, closeDialog: null };
+    if (opts.desc && _diaCfg(opts.desc)) _diaL.desc = opts.desc;
+    ['touchstart', 'touchmove', 'touchend'].forEach(function(ev) { el.addEventListener(ev, function(e) { e.stopPropagation(); }, { passive: true }); });
+    if (typeof a11yDialog === 'function') _diaL.closeDialog = a11yDialog(el, { labelId: 'dia-l-title', onClose: function() { if (_diaL) { _diaL.closeDialog = null; diaLlegadaClose(); } } });
+    var inp = document.getElementById('dia-vin');
+    inp.value = String(opts.vin || '');
+    diaVinInput(inp);
+    if (_diaL && _diaL.vin.length < 17) { try { inp.focus(); } catch (e) {} }
+    return true;
+}
+
+function diaLlegadaClose() {
+    if (!_diaL) return;
+    var c = _diaL.closeDialog; _diaL = null;
+    var el = document.getElementById('dia-llegada');
+    if (el) el.remove();
+    if (!document.getElementById('ficha')) document.body.classList.remove('ficha-open');
+    if (c) { try { c(); } catch (e) {} }
+}
+
+/** Cada tecla del VIN. O, Q e I no existen en un VIN: se cambian por 0 y 1, y se dice. */
+function diaVinInput(inp) {
+    if (!_diaL) return;
+    var raw = String(inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var vin = raw.replace(/[OQ]/g, '0').replace(/I/g, '1').slice(0, 17);
+    if (inp.value !== vin) { var p = inp.selectionStart; inp.value = vin; try { if (p < vin.length) inp.setSelectionRange(p, p); } catch (e) {} }
+    if (raw.slice(0, 17) !== vin) _diaL.fixed = true;
+    if (!vin) _diaL.fixed = false;
+    var changed = vin !== _diaL.vin;
+    _diaL.vin = vin;
+    // Otro VIN: lo elegido para el anterior ya no vale (salvo lo que viene del plan).
+    if (changed) { if (!_diaL.pre) { _diaL.desc = ''; _diaL.purpose = ''; } _diaL.pick = null; _diaL.icms = null; _diaL.props = null; _diaL.purposeByHand = false; _diaL.why = ''; }
+    var note = document.getElementById('dia-vin-note'), chk = vin.length === 17 ? vinCheckDigit(vin) : null;
+    note.className = 'dia-l-note' + (chk ? (chk.valid ? ' dia-ok' : ' dia-warn') : '');
+    note.textContent = (!vin ? '' : !chk ? vin.length + ' de 17' : chk.valid ? '✓ VIN correcto'
+        : '⚠️ El dígito verificador no cuadra (posición 9: dice ' + chk.actual + ', tocaría ' + chk.expected + '). Revisa que no haya un carácter mal.') +
+        (_diaL.fixed ? ' Un VIN no lleva O, Q ni I: los cambié por 0 y 1.' : '');
+    if (chk && changed && document.activeElement === inp && chk.valid) inp.blur();   // baja el teclado: lo que sigue está abajo
+    if (changed || !document.getElementById('dia-l-body').innerHTML) _diaLPaint();
+}
+
+/** ¿En qué va la hoja? 'vin' | 'viva' | 'elegir' | 'lista' */
+function _diaLStage() {
+    var L = _diaL;
+    if (L.vin.length < 17) return 'vin';
+    L.live = db.vehicles.filter(function(v) { return v.vin === L.vin && vehicleIsLive(v); })[0] || null;
+    if (L.live) return 'viva';
+    return L.desc && !L.pick ? 'lista' : 'elegir';
+}
+
+/** Al completarse el VIN: qué proponer. Un re-test es la misma unidad: no hay nada que preguntar. */
+function _diaLPropose() {
+    var L = _diaL;
+    if (L.props || _diaLStage() !== 'elegir') return;
+    L.src = _diaVinSrc(); L.year = L.src.year;
+    L.props = diaVinProposals(L.vin, L.src);
+    if (L.props.length && L.props[0].why === 'retest') _diaLSet(L.props[0].desc, 'retest');
+    else if (!L.props.length) { L.pick = { picks: {}, q: '' }; _diaPickYear(); }
+}
+
+function _diaLPaint() {
+    if (!_diaL) return;
+    _diaLPropose();
+    var st = _diaLStage(), body = document.getElementById('dia-l-body'), foot = document.getElementById('dia-l-foot');
+    if (!body) return;
+    var L = _diaL, h = '', f = '';
+    if (st === 'vin') {
+        if (L.desc) h = '<div class="dia-verdict"><b>Del plan</b><div>' + escapeHtml(diaName(_diaCfg(L.desc))) + '</div></div>';
+        else h = '<p class="dia-l-help">Con el VIN la app propone qué configuración es y te dice si sirve.</p>';
+    } else if (st === 'viva') {
+        h = '<div class="dia-verdict"><b>Esta unidad ya está dada de alta</b><div>' + escapeHtml(_diaVehName(L.live)) + ' · ' + escapeHtml(CONFIG.statusLabels[L.live.status] || L.live.status) + '</div></div>';
+        f = DIA_PREP_STATUS[L.live.status] || L.live.status === 'testing'
+            ? '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaGo(\'' + _fichaArg(L.live.id) + '\')">Abrirla en Operación ▸</button>'
+            : '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaClose();v7GoToVehicle(\'' + _fichaArg(L.live.id) + '\')">Abrirla ▸</button>';
+    } else if (st === 'elegir') h = L.pick ? _diaPickHTML() : _diaPropsHTML();
+    else { h = _diaReadyHTML(); f = _diaFootHTML(); }
+    body.innerHTML = h;
+    foot.innerHTML = f;
+    if (L.pick) _diaPickPaint();
+}
+
+/** Una configuración que se puede elegir: con varias llantas, el botón ES la llanta. */
+function _diaOptHTML(cfg, why) {
+    var mates = _diaMates(cfg), need = diaNeed(cfg, tpPurposeForCfg(cfg), null);
+    var nz = function(x) { return x && x !== '0' ? x : ''; };
+    var sub = [uiLabel('region', cfg.rgn), cfg.reg, cfg.body, nz(cfg.ep) && tpEpLabel(cfg.ep), cfg.drv].filter(Boolean).join(' · ');
+    var btn = function(c, txt) { return '<button type="button" class="dia-l-pick" onclick="diaLlegadaChoose(\'' + _fichaArg(c.desc) + '\')">' + txt + '</button>'; };
+    return '<div class="dia-prop"><div class="dia-prop-name">' + escapeHtml(diaName(cfg)) + '</div>' +
+        '<div class="dia-prop-sub">' + escapeHtml(sub) + '</div>' + (why ? '<div class="dia-prop-sub">' + why + '</div>' : '') +
+        '<div class="dia-prop-need dia-' + (need.level === 'falta' ? 'ok' : 'muted') + '">' + escapeHtml(need.text) + '</div>' +
+        '<div class="dia-prop-btns">' + (mates.length > 1
+            ? '<span>¿Qué llanta trae?</span>' + mates.map(function(c) { return btn(c, escapeHtml(c.tire || 'Sin dato')); }).join('')
+            : btn(cfg, 'Es esta')) + '</div></div>';
+}
+
+function _diaPropsHTML() {
+    var L = _diaL, src = L.src, props = L.props;
+    var h = '<h3 class="dia-sec">¿Cuál es?</h3>' + props.map(function(p) {
+        return _diaOptHTML(_diaCfg(p.desc), p.why === 'igual' ? 'VIN como el de …' + escapeHtml(p.like) + (p.n > 1 ? ' y ' + (p.n - 1) + ' más' : '')
+            : p.why === 'parecida' ? 'VIN parecido al de …' + escapeHtml(p.like) + ', de otro año' : 'Está en el plan de esta semana');
+    }).join('') + '<button type="button" class="dia-l-other" onclick="diaLlegadaOther()">Es otra configuración ▸</button>';
+    var k = diaVinHits(src.vehicles, src);
+    if (k.n >= 5 && props[0].why === 'igual') h += '<p class="dia-l-help">Con las ' + k.n + ' unidades ya registradas, la correcta sale en esta lista en ' + k.hits + '.</p>';
+    return h;
+}
+
+/** Elegir a mano: el año ya va puesto si el VIN lo dice (y se puede quitar). */
+function _diaPickYear() {
+    var L = _diaL, y = L.year && tpPickerSource().list.filter(function(c) { return tpMyNum(c.my) === L.year; })[0];
+    if (y) L.pick.picks.my = y.my;
+}
+function diaLlegadaOther() {
+    if (!_diaL) return;
+    if (_diaL.year === undefined) _diaL.year = _diaVinSrc().year;
+    _diaL.desc = ''; _diaL.why = ''; _diaL.pick = { picks: {}, q: '' };
+    _diaPickYear(); _diaLPaint();
+}
+function _diaPickHTML() {
+    return '<h3 class="dia-sec">¿Qué configuración es?</h3>' +
+        '<input id="dia-pick-q" class="dia-l-q" type="search" placeholder="Busca: modelo, motor, región…" aria-label="Buscar configuración" value="' + escapeHtml(_diaL.pick.q) + '" oninput="_diaL.pick.q=this.value;_diaPickPaint()">' +
+        '<div id="dia-pick"></div>' +
+        '<button type="button" class="dia-l-other" onclick="diaLlegadaFull()">No está en la lista: abrir el Alta completa ▸</button>';
+}
+function _diaPickPaint() {
+    var host = document.getElementById('dia-pick'), L = _diaL;
+    if (!host || !L || !L.pick) return;
+    var q = L.pick.q.trim(), all = tpPickerSource().list;
+    var M = tpPickerModel(q ? all.filter(function(c) { return tpSearchMatch(tpPickerHay(c), q); }) : all, L.pick.picks, TP_PICK_LEVELS);
+    var an = {}; tpGetAnalysis().forEach(function(a) { an[a.desc] = a; });
+    var rows = tpPickerRows(M.matches, an), h = '';
+    // Se listan TODOS los que filtran (tpPickerModel solo nombra los anteriores al que se pregunta):
+    // el año que puso el VIN esconde configuraciones y tiene que verse.
+    var puestos = TP_PICK_LEVELS.filter(function(l) { return L.pick.picks[l[0]] !== undefined; })
+        .map(function(l) { return { field: l[0], label: l[1], value: L.pick.picks[l[0]] }; });
+    if (puestos.length) h += '<div class="tp-pick-crumbs">' + puestos.map(function(c) {
+        return '<button type="button" class="tp-pick-crumb" onclick="diaPickSet(\'' + c.field + '\',null)" title="Quitar">' + escapeHtml(c.label) + ': <strong>' + escapeHtml(c.value || '—') + '</strong>' +
+            (c.field === 'my' && L.year && tpMyNum(c.value) === L.year ? ' (por el VIN)' : '') + ' ✕</button>';
+    }).join('') + '</div>';
+    if (!rows.length) h += '<p class="dia-none">Ninguna coincide. Quita algo o abre el Alta completa.</p>';
+    else if (M.level && rows.length > 3) h += '<div class="dia-l-lbl">' + escapeHtml(M.level.label) + '</div><div class="tp-pick-opts">' + M.options.map(function(o) {
+        return '<button type="button" class="tp-pick-opt" onclick="diaPickSet(\'' + M.level.field + '\',\'' + _fichaArg(o.value) + '\')">' + escapeHtml(o.value || 'Ninguno') + '</button>';
+    }).join('') + '</div><p class="dia-l-help">Quedan ' + rows.length + '.</p>';
+    else h += rows.map(function(r) { return _diaOptHTML(r.c, ''); }).join('');
+    host.innerHTML = h;
+}
+function diaPickSet(field, value) {
+    if (!_diaL || !_diaL.pick) return;
+    if (value === null) delete _diaL.pick.picks[field]; else _diaL.pick.picks[field] = value;
+    _diaPickPaint();
+}
+
+function diaLlegadaChoose(desc) { if (_diaL) { _diaLSet(desc, _diaL.why); _diaLPaint(); } }
+function _diaLSet(desc, why) {
+    var c = _diaCfg(desc), L = _diaL;
+    if (!c) return;
+    L.desc = desc; L.pick = null; L.why = why || '';
+    var master = (db.siteMasters || []).some(function(m) { return m && !m.deleted && String(m.vin || '').toUpperCase() === L.vin; });
+    if (!L.purpose || !L.purposeByHand) L.purpose = L.pre && L.pre.purpose ? L.pre.purpose : master ? 'Correlacion' : tpPurposeForCfg(c);
+}
+function diaLlegadaPurpose(sel) { if (!_diaL) return; _diaL.purpose = sel.value; _diaL.purposeByHand = true; _diaLPaint(); }
+
+/** Ya se sabe cuál es: el veredicto, para qué es la prueba y, en Europa, su ICMS. */
+function _diaReadyHTML() {
+    var L = _diaL, c = _diaCfg(L.desc), mates = _diaMates(c), need = diaNeed(c, L.purpose, null), nz = function(x) { return x && x !== '0' ? x : ''; };
+    var head = { falta: '✅ Sí te sirve', cumplida: 'No hace falta', 'sin-regla': 'No se le piden pruebas', otro: 'No suma al conteo', desconocida: 'No se sabe si hace falta' }[need.level];
+    var h = '<div class="dia-verdict is-' + need.level + '"><b>' + head + '</b><div>' + escapeHtml(need.text) + '</div></div>';
+    h += '<div class="dia-prop"><div class="dia-prop-name">' + escapeHtml(diaName(c)) + '</div><div class="dia-prop-sub">' +
+        escapeHtml([uiLabel('region', c.rgn), c.reg, c.body, nz(c.ep) && tpEpLabel(c.ep), c.drv, c.tire].filter(Boolean).join(' · ')) + '</div>' +
+        (L.why === 'retest' ? '<div class="dia-prop-sub">Es un re-test: la misma configuración de su prueba anterior.</div>' : '') +
+        // La fila del plan nombra una llanta, pero el rin no separa pruebas: se confirma la que trae.
+        (L.pre && mates.length > 1 ? '<div class="dia-prop-btns"><span>¿Qué llanta trae?</span>' + mates.map(function(m) {
+            return '<button type="button" class="dia-l-pick' + (m.desc === c.desc ? ' is-on' : '') + '" aria-pressed="' + (m.desc === c.desc) + '" onclick="diaLlegadaChoose(\'' + _fichaArg(m.desc) + '\')">' + escapeHtml(m.tire || 'Sin dato') + '</button>'; }).join('') + '</div>' : '') +
+        '<button type="button" class="dia-link" onclick="diaLlegadaOther()">Cambiar configuración</button></div>';
+    var opts = [].slice.call(document.querySelectorAll('#vehiclePurpose option')).filter(function(o) { return o.value; });
+    h += '<label class="dia-l-lbl" for="dia-purpose">Para qué es</label><select id="dia-purpose" class="dia-l-q" onchange="diaLlegadaPurpose(this)">' +
+        opts.map(function(o) { return '<option value="' + escapeHtml(o.value) + '"' + (o.value === L.purpose ? ' selected' : '') + '>' + escapeHtml(uiLabel('purpose', o.value)) + '</option>'; }).join('') + '</select>';
+    if (typeof homoIsEurope === 'function' && homoIsEurope(c.rgn)) h += _diaIcmsHTML();
+    if (need.level !== 'falta' && need.level !== 'otro') { var t = diaTopNeeds(3); if (t.length) h += diaNeedsHTML(t); }
+    return h;
+}
+function _diaIcmsHTML() {
+    var L = _diaL, prev = homoFichaFromPrevious(L.vin), i = L.icms;
+    if (prev) return '<div class="dia-l-icms dia-ok">✓ ICMS: el de su prueba anterior' + (prev.workOrder ? ' (WO ' + escapeHtml(prev.workOrder) + ')' : '') + '</div>';
+    var file = '<label class="dia-link">' + (i ? 'Elegir otro archivo' : '📥 Cargar su ICMS ahora') + '<input type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="diaIcmsPick(this)"></label>';
+    if (!i) return '<div class="dia-l-icms">' + file + '<div class="dia-l-help">Opcional: también se puede cargar después, desde HOY.</div></div>';
+    if (i.error) return '<div class="dia-l-icms"><div class="dia-warn">⚠️ ' + escapeHtml(i.error) + '</div>' + file + '</div>';
+    if (!i.row) return '<div class="dia-l-icms"><div>«' + escapeHtml(i.fileName) + '» trae ' + i.rows.length + ' Work Orders. ¿Cuál es la de esta unidad?</div><div class="tp-pick-opts">' +
+        i.rows.map(function(r, k) { return '<button type="button" class="tp-pick-opt" onclick="_diaL.icms.row=_diaL.icms.rows[' + k + '];_diaLPaint()">' + escapeHtml(r.workOrder || '—') + '</button>'; }).join('') + '</div>' + file + '</div>';
+    var ok = i.check === 'coincide';
+    return '<div class="dia-l-icms"><div class="dia-' + (ok ? 'ok' : 'warn') + '">' + (ok ? '✓ ICMS cargado: WO ' + escapeHtml(i.row.workOrder || '—') + ', y es de este VIN.'
+        : i.check === 'no-coincide' ? '⚠️ El archivo es del VIN …' + escapeHtml(i.tail) + ', que no es éste. No se va a usar.' : '✓ ICMS cargado: WO ' + escapeHtml(i.row.workOrder || '—') + '. El nombre del archivo no trae VIN: revisa que sea el de esta unidad.') + '</div>' + file + '</div>';
+}
+function diaIcmsPick(input) {
+    var file = input.files && input.files[0], vin = _diaL && _diaL.vin;
+    if (!file || !vin) return;
+    homoIcmsReadFor(vin, file).then(function(r) { return r; }, function(e) { return { error: e.message }; }).then(function(r) {
+        if (!_diaL || _diaL.vin !== vin) return;
+        _diaL.icms = r; _diaLPaint();
+    });
+}
+
+function _diaFootHTML() {
+    var em = isEmissionsPurpose(_diaL.purpose);
+    return '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaSave(true)">Dar de alta y ' + (em ? 'preparar' : 'abrir') + ' ▸</button>' +
+        '<button type="button" class="btn-secondary dia-l-second" onclick="diaLlegadaSave(false)">Solo dar de alta</button>';
+}
+
+/** Da de alta y, si se pidió, abre la unidad en Operación para prepararla. */
+function diaLlegadaSave(open) {
+    var L = _diaL;
+    if (!L || !L.desc) return;
+    var row = allConfigurations.filter(function(c) { return c && c.codigo_config_text === L.desc; })[0];
+    if (!row) { showToast('Esa configuración ya no está en el catálogo. Elige otra.', 'warning'); diaLlegadaOther(); return; }
+    var config = altaConfigFromCatalog(row, Object.keys(fieldMapping)), who = authGetCurrentUserName('');
+    var homolog = null;
+    if (homoIsEurope(config['REGION'])) {
+        homolog = homoFichaFromPrevious(L.vin);
+        if (!homolog && L.icms && L.icms.row && L.icms.check !== 'no-coincide') {
+            homolog = Object.assign(homoFichaFromIcms(L.icms.row, { fileName: L.icms.fileName, by: who, at: new Date().toISOString() }), { vinCheck: L.icms.check, edited: [] });
+        }
+    }
+    var res = cascadeRegisterVehicle({ vin: L.vin, purpose: L.purpose, config: config, configCode: L.desc, homolog: homolog,
+        planLink: altaPlanLink(L.pre, L.desc, config).link, operator: who });
+    if (!res.ok) { if (res.field === 'vin') uiInvalid(document.getElementById('dia-vin'), res.msg); else if (res.msg) showToast(res.msg, 'error'); return; }
+    diaLlegadaClose();
+    refreshAllLists();
+    if (open) { showToast('Dada de alta. Ahora su recepción y el preacondicionamiento.', 'success'); cascadeOpenInOperation(res.vehicle.id); }
+    else showToast('Dada de alta. Quedó en HOY, esperando.', 'success');
+}
+function diaLlegadaGo(id) { diaLlegadaClose(); diaOpenVehicle(id); }
+
+/** Lo que esta hoja no resuelve (configuración fuera del catálogo) sigue en el Alta de siempre, con su VIN. */
+function diaLlegadaFull() {
+    var vin = _diaL ? _diaL.vin : '';
+    diaLlegadaClose();
+    dashGo('cop15', 'alta');
+    setTimeout(function() {
+        var inp = document.getElementById('vin');
+        if (inp && vin && !inp.value) { inp.value = vin; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, 350);
+}
+
+// ── Ayuda ────────────────────────────────────────────────────────────────
+if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
+    'dia-card-help': { title: 'Hoy y mañana', text: 'Qué unidad se prueba hoy, cuál mañana y cuáles están esperando. No se captura: sale de la hora en que se guardó el preacondicionamiento y del reposo que pide su familia. "Preparar" abre la recepción y el preacondicionamiento; al guardarlo, la unidad pasa sola a "Mañana". Las que esperan van en orden: primero las de familias a las que les faltan pruebas.' }
+});
+
+
 // @@module js/normas.js
 // ╔══════════════════════════════════════════════════════════════════════╗
 // ║  [3.21.0] MAPA REGULATORIO — cada norma, contada por lo que la app    ║
@@ -95778,7 +96670,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10363,"mods":[[10366,"js/app.js",21039],[21043,"js/uiflow.js",21378],[21382,"js/cop15.js",33172],[33176,"js/inventory.js",41180],[41184,"js/cuarto.js",43314],[43318,"js/sitio.js",45501],[45505,"js/conslist.js",46113],[46117,"js/testplan.js",59720],[59724,"js/bloques.js",60352],[60356,"js/resumen.js",60765],[60769,"js/panel.js",66139],[66143,"js/projects.js",68432],[68436,"js/auth.js",69509],[69513,"js/signatures.js",69875],[69879,"js/firebase-sync.js",78584],[78588,"js/cop_validator.js",83538],[83542,"js/copreport.js",85692],[85696,"js/cophq.js",86506],[86510,"js/homolog.js",88407],[88411,"js/vets.js",90228],[90232,"js/historico.js",91146],[91150,"js/review.js",91619],[91623,"js/opcards.js",92333],[92337,"js/pasos.js",92688],[92692,"js/handoff.js",92971],[92975,"js/ficha.js",93481],[93485,"js/relevo.js",93865],[93869,"js/momentos.js",94006],[94010,"js/normas.js",94418],[94422,"js/digest.js",95350],[95354,"js/xlsxw.js",95734],[95738,"js/bugreport.js",96941]]};
+var BUG_LINE_MAP = {"tag":10446,"mods":[[10449,"js/app.js",21140],[21144,"js/uiflow.js",21479],[21483,"js/cop15.js",33308],[33312,"js/inventory.js",41316],[41320,"js/cuarto.js",43450],[43454,"js/sitio.js",45638],[45642,"js/conslist.js",46250],[46254,"js/testplan.js",59867],[59871,"js/bloques.js",60499],[60503,"js/resumen.js",60912],[60916,"js/panel.js",66286],[66290,"js/projects.js",68579],[68583,"js/auth.js",69656],[69660,"js/signatures.js",70022],[70026,"js/firebase-sync.js",78731],[78735,"js/cop_validator.js",83685],[83689,"js/copreport.js",85839],[85843,"js/cophq.js",86653],[86657,"js/homolog.js",88615],[88619,"js/vets.js",90436],[90440,"js/historico.js",91354],[91358,"js/review.js",91827],[91831,"js/opcards.js",92541],[92545,"js/pasos.js",92896],[92900,"js/handoff.js",93179],[93183,"js/ficha.js",93689],[93693,"js/relevo.js",94073],[94077,"js/momentos.js",94214],[94218,"js/diaria.js",94898],[94902,"js/normas.js",95310],[95314,"js/digest.js",96242],[96246,"js/xlsxw.js",96626],[96630,"js/bugreport.js",97833]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

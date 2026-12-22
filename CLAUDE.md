@@ -20,7 +20,7 @@ no-login operator picker, synced change history).
 
 | Root Tab | Contains | Internal Section IDs |
 |----------|----------|---------------------|
-| **Hoy** | **2.0.0**: Pulso del laboratorio (5 indicadores) → categorías como recuadros-filtro → Lo siguiente (5 acciones). **v23**: selector **Hoy \| Esta semana** — la semana usa el mismo formato de calendario del Plan y suma proyectos y calibraciones que vencen; el plan de pruebas aparece sólo una vez ACEPTADO | `platform-today` |
+| **Hoy** | **3.40.0**: Hoy y mañana (qué se prueba hoy, qué mañana, qué espera) → **2.0.0**: Pulso del laboratorio (5 indicadores) → categorías como recuadros-filtro → Lo siguiente (5 acciones). **v23**: selector **Hoy \| Esta semana** — la semana usa el mismo formato de calendario del Plan y suma proyectos y calibraciones que vencen; el plan de pruebas aparece sólo una vez ACEPTADO | `platform-today` |
 | **Plan** | **2.33.0**: abre en el **🗓️ Calendario** (vista de planeación); el ▸ de cada semana la abre en **📅 Mi semana** — el tablero por día Y el armador en la MISMA pantalla. Más **🚑 Recuperación** (pronóstico), familias, simulador, producción | `platform-testplan` |
 | **Pruebas** | COP15 (Alta, Operacion, Liberacion, Cola, Historial) + Consumibles (Inventory; **3.34.0**: 8 pestañas, las demás son secciones) | `platform-cop15`, `platform-inventory` |
 | **Datos** | Panel (dashboard, **📤 Reportes**, alerts, 🔍 Auditoría, system, **☁️ Archivos**, **🗂️ Proyectos**) | `platform-panel` |
@@ -79,6 +79,7 @@ js/
   ficha.js              ← Ficha universal: estado, acción siguiente, relaciones e historia de cualquier cosa (~460 lines)
   relevo.js             ← Desde tu última vez: lo que cambió mientras no estabas (~380 lines)
   momentos.js           ← Momentos de cierre: semana cumplida, calibraciones al día, familia concordante (~140 lines)
+  diaria.js             ← Hoy y mañana (qué va en la celda) + "Llegó una unidad": el alta que empieza por el VIN (~670 lines)
   normas.js             ← 📚 Mapa regulatorio: cada norma desde las constantes que la app aplica, "¿Por qué?", exportar .md (~330 lines)
   digest.js             ← Avisos del laboratorio: resumen diario, escalación, plan aceptado (correo/ntfy/Web Push) (~770 lines)
   xlsxw.js              ← Escritor de .xlsx propio (sin CDN): estilos, fórmulas, listas, colores (~380 lines)
@@ -118,6 +119,7 @@ CHANGELOG.md            ← Detailed changelog
 | Ficha universal | `js/ficha.js` | `ficha` | `_ficha` (pila de fichas abiertas) | — |
 | Desde tu última vez | `js/relevo.js` | `relevo` | `_relevo` (la última vez de esta sesión) | — (`uiPref('lastSeen')`) |
 | Momentos de cierre | `js/momentos.js` | `moment` | `_momentPrev` (línea base de la sesión) | — (`uiPref('moments')`) |
+| Hoy y mañana / alta por VIN | `js/diaria.js` | `dia` | `_diaL` (la hoja abierta) | — (no guarda nada; se deriva) |
 | Avisos del laboratorio | `js/digest.js` | `digest` | `_digestUi` (ajustes leídos) | — (`settings/digest`, `pushsubs`, `digest/state` en Firestore) |
 | Reporte de Bugs | `js/bugreport.js` | `bug` | cola local (sin state global) | `kia_bug_queue`, `kia_bug_settings` |
 
@@ -200,7 +202,7 @@ en el cliente sumando metadatos antes de subir.
 ## Script Load Order (matters!)
 
 `app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
-`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`homolog.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
+`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`homolog.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
 justo después; panel.js llama de vuelta con guardas `typeof`. `initializeSystem()` in app.js runs on `DOMContentLoaded` and bootstraps everything.
@@ -4539,3 +4541,29 @@ lo demás: los campos NO se mueven de `#op-content`, deslizar solo navega, la pr
   formulario.
 - Un contenedor `position: fixed; left: 50%` se angosta a media pantalla si no lleva
   `width: max-content`.
+
+## 3.40.0 — Hoy y mañana, y el alta por el VIN (`js/diaria.js`, `js/cop15.js`)
+
+- **El laboratorio decide a diario**: lo que se prepara hoy es lo que se prueba mañana. "Mañana" NO se
+  captura ni se planea: `diaModel` (PURA) lo deriva del preacondicionamiento guardado y del reposo.
+  No agregar un campo "va mañana": sería una segunda verdad que alguien tendría que mantener.
+  - Día en que se prueba = día del preacondicionamiento + `tpSoakGapDays(horas)`, recorrido al
+    siguiente día que se trabaja (`tpWeekSetupModelFor`, asuetos incluidos).
+  - Una unidad en `testing` sigue en "hoy" aunque ya tenga su hora de prueba.
+- **`diaNeed(cfg, propósito, exceptId)` es LA respuesta a "¿hace falta esta unidad?"**. Compone
+  `tpCopReqSummary` (corporativo, por año) o `tpTireGroupFor` (reglas del laboratorio) más lo que está
+  en proceso; no calcula ningún REQ. **Una unidad registrada pasa su id**, o se contaría contra sí misma.
+- **`cascadeRegisterVehicle(d)` es el ÚNICO escritor de un alta.** Valida, guarda, audita y no toca
+  pantallas; si `saveDB()` devuelve `false`, la unidad no queda en memoria. Un camino nuevo que dé de
+  alta lo llama; nunca `db.vehicles.push` de un vehículo nuevo por fuera (salvo históricos de VETS).
+- **El Alta exige una configuración completa** (`altaConfigMissing`, PURA). Lo que no está en el
+  catálogo va por Ingreso Manual, que es el único camino legítimo a `configCode: 'MANUAL'`.
+- **El VIN propone, no decide.** `diaVinProposals` aprende de lo ya registrado (posiciones 1–8, 10 y
+  11) y agrupa por `tpTireGroupKey`: el VIN no dice la llanta, así que se pregunta. No prometer más de
+  lo que mide `diaVinHits`, que se calcula con los datos del propio laboratorio y se muestra.
+  - `diaVinYearFrom`: manda lo registrado; si se contradice, `null`. Filtra el selector y se ve.
+- **Lo que sale en "Hoy y mañana" no se repite en "Te toca"** (`inboxGrouped` por `vehicleId`); en su
+  categoría sí está.
+- Las unidades de la tarjeta son las REGISTRADAS en Cascade, nunca las del mapa (cruzar el mapa con el
+  plan está descartado).
+- Orden de carga: `… momentos.js → diaria.js → normas.js …`.

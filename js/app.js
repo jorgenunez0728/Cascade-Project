@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.39.0';
+var APP_VERSION = '3.40.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.39.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.40.0', date: '22 dic 2026', title: 'Hoy y mañana, y el alta por el VIN',
+      bullets: ['HOY empieza por la celda: qué unidad se prueba hoy, cuál mañana y cuáles esperan. No se captura: sale del preacondicionamiento guardado y del reposo.',
+                'Las que esperan van en orden y dicen por qué: a su familia le faltan pruebas, o ya cumplió. Si no hay ninguna, dice qué familias faltan más.',
+                '«Llegó una unidad»: con el VIN la app propone qué configuración es, dice si sirve y la lleva directo a prepararla. Un re-test no pregunta nada.',
+                'El ICMS se puede cargar después, desde HOY, con el mismo permiso del Alta.',
+                'Corregido: el Alta dejaba registrar con solo el modelo elegido, y la unidad quedaba sin configuración ni familia.'] },
     { version: '3.39.0', date: '22 dic 2026', title: 'Operación en seis pasos',
       bullets: ['En teléfono y tableta, Operación son seis pasos en vez de 40 tarjetas. Cada uno pide junto solo lo que hay que medir.',
                 'Quién, cuándo, tanque, combustible, ciclo y reposo los pone la app al guardar. Siempre a la vista, con de dónde salieron y un botón para cambiarlos.',
@@ -1681,8 +1687,12 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.13.0';
+var CASCADE_VERSION = '4.14.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.14.0', date: '22 dic 2026', app: '3.40.0', title: 'El alta empieza por el VIN',
+      bullets: ['Con el VIN se propone la configuración; la persona la confirma con la llanta que trae la unidad. El Alta completa sigue igual.',
+                'La configuración tiene que quedar completa para registrar. Fuera del catálogo: Ingreso Manual.',
+                'El ICMS de una unidad de Europa se puede cargar después del alta; solo llena lo vacío.'] },
     { version: '4.13.0', date: '22 dic 2026', app: '3.39.0', title: 'Operación en seis pasos',
       bullets: ['Recepción, preacondicionamiento, después del reposo, prueba, revisión de la celda, y dinamómetro con VETS. Los datos y la hoja F05 son los mismos.',
                 'La app propone lo que ya sabe y lo guarda solo cuando la persona guarda. Un reposo corto no se da por bueno: se pregunta.',
@@ -5253,6 +5263,11 @@ function dailyDashRender() {
     }
     html += '</div>';
 
+    // ── [3.40.0] Hoy y mañana: qué va en la celda y qué unidad se prepara. Va primero porque es
+    // lo que se decide a diario; lo que sale aquí no se repite en "Te toca" (inboxGrouped).
+    var dia = null;
+    if (typeof diaModelNow === 'function') { try { dia = diaModelNow(); html += diaRenderCard(dia); } catch (e) { dia = null; console.error('hoy y mañana:', e); } }
+
     // ── [2.0.0] Pulso (fuente única: renderLabOverview, sección 'pulse') ──
     html += '<div id="hoy-lab-overview"></div>';
 
@@ -5264,6 +5279,7 @@ function dailyDashRender() {
         html += dashRenderWeek();
     } else {
         var acts = dashCollectActivities();
+        if (dia) { var enDia = diaShownIds(dia); acts.forEach(function(a) { if (a.vehicleId != null && enDia[String(a.vehicleId)]) a.inboxGrouped = true; }); }
         html += dashRenderBoard(acts, currentOp);
     }
 
@@ -5299,10 +5315,11 @@ function _dashRegisterHelp() {
         'dash-task-due': { title: 'Fecha límite', text: 'Cuándo debe estar lista la tarea. Se usa para marcarla urgente cuando se acerca la fecha.' }
     });
     if (typeof HELP_TABS !== 'undefined') {
-        HELP_TABS['today'] = { title: 'Tu día en un vistazo', text: 'Arriba el pulso del laboratorio (cinco indicadores que se tocan para abrir su pantalla), luego "Te toca" (lo que a ti te toca hacer, según tu rol) y las categorías como recuadros: el detalle está a un toque, no a varias pantallas de distancia.', tips: [
+        HELP_TABS['today'] = { title: 'Tu día en un vistazo', text: 'Primero qué unidad va hoy en la celda, cuál mañana y cuáles esperan. Luego el pulso del laboratorio (cinco indicadores que se tocan para abrir su pantalla), "Te toca" (lo que a ti te toca hacer, según tu rol) y las categorías como recuadros: el detalle está a un toque, no a varias pantallas de distancia.', tips: [
             'Cada recuadro del pulso abre la pantalla de donde sale su número.',
             '"Te toca" es tuyo: lo que tu rol no puede hacer se cuenta abajo y queda en su categoría. ⏰ (o deslizar a la izquierda) pospone una fila hasta mañana, solo para ti y en este equipo.',
             'Toca una categoría (Vehículos, Plan de hoy, Inventario…) para ver su lista completa; tócala otra vez para cerrarla.',
+            '"Hoy y mañana" dice qué unidad se prueba hoy, cuál mañana y cuáles esperan. Se llena sola con el preacondicionamiento que se guarda en Operación.',
             'El stepper N/8 muestra en qué paso del proceso va cada vehículo activo.',
             'El chip 📅 de fecha es la liberación esperada — tócalo para fijarla manualmente.',
             'Usa "➕ Actividad" para anotar pendientes que no vienen de otro módulo.'
@@ -8859,6 +8876,7 @@ function _uiNumRender(input) {
 // verbo aquí, o queda invisible desde el botón Crear.
 // ══════════════════════════════════════════════════════════════════════
 var UI_CREATE_ACTIONS = [
+    { icon: '🚗', label: 'Llegó una unidad',      fn: 'diaLlegadaOpen',      hint: 'Con el VIN: qué es, si sirve y su alta' },
     { icon: '📝', label: 'Actividad de hoy',      fn: 'dashTaskModalOpen',   hint: 'Un pendiente suelto en el tablero de HOY' },
     { icon: '🔴', label: 'Cilindro de gas',       fn: 'invShowAddGas',       hint: 'Alta en Consumibles' },
     { icon: '📖', label: 'Ronda de lecturas',     fn: 'invStartReadingRound',hint: 'Recorrido para capturar presiones y nivel' },
