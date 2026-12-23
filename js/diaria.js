@@ -232,7 +232,8 @@ function _diaRowHTML(r, o) {
         '<div class="dia-row-main">' + (r.best ? '<span class="dia-tag">Conviene esta</span>' : '') +
             '<div class="dia-row-name">' + fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))) + ' ' + escapeHtml(_diaVehName(v)) + '</div>' +
             '<div class="dia-row-why dia-' + (o.tone || 'muted') + '">' + o.why + '</div>' +
-            (o.icms ? '<button type="button" class="dia-link is-soft" onclick="homoIcmsAttach(\'' + id + '\')">📥 Falta su ICMS</button>' : '') +
+            (o.icms ? '<button type="button" class="dia-link is-soft" onclick="homoIcmsAttach(\'' + id + '\')">📷 ' + (o.dyno ? 'Falta su CO₂ declarado' : 'Falta su ICMS') + '</button>' : '') +
+            (o.dyno ? '<button type="button" class="dia-link is-soft" onclick="homoDynoOpen(\'' + id + '\')">🎯 Números para el dinamómetro</button>' : '') +
         '</div>' +
         '<button type="button" class="dia-go' + (o.main ? ' is-main' : '') + '" onclick="diaOpenVehicle(\'' + id + '\')">' + o.go + '</button></div>';
 }
@@ -248,14 +249,14 @@ function _diaMore(rows, keep, key) {
 /** La tarjeta "Hoy y mañana". PURA respecto al estado: todo llega en `m` y `o` = {hour, needs, icms(v)}. */
 function diaCardHTML(m, o) {
     o = o || {};
-    var icms = o.icms || function() { return false; };
+    var icms = o.icms || function() { return false; }, dyno = o.dyno || function() { return false; };
     var h = '<section class="dia-card" aria-labelledby="dia-title">' +
         '<div class="dia-head"><h2 class="dia-title" id="dia-title" data-help="dia-card-help">Hoy y mañana</h2>' +
         '<button type="button" class="dia-new" onclick="diaLlegadaOpen()">＋ Llegó una unidad</button></div><div class="dia-cols">';
 
     h += '<div class="dia-col"><h3 class="dia-sec">Hoy se prueba</h3>';
     m.today.forEach(function(r) {
-        var o2 = { go: 'Probar', main: true, tone: 'ok', icms: icms(r.v) };
+        var o2 = { go: 'Probar', main: true, tone: 'ok', icms: icms(r.v), dyno: dyno(r.v) };
         if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
         else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
         // Se quedó de otro día: no se felicita. Se dice cuánto lleva y lo decide una persona.
@@ -269,10 +270,10 @@ function diaCardHTML(m, o) {
 
     h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
-        h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), tone: 'warn',
+        h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), dyno: dyno(r.v), tone: 'warn',
             why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: ' + (r.willExpire
                 ? 'el reposo máximo se cumple el ' + _diaDayName(_diaIso(r.limitAt)) + ' y habrá que prepararla de nuevo'
-                : 'no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha') } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+                : 'no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha') } : { go: 'Abrir', icms: icms(r.v), dyno: dyno(r.v), tone: 'muted',
             why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
                  (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
     });
@@ -290,9 +291,9 @@ function diaCardHTML(m, o) {
         h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
             var n = r.need || {};
             // [3.41.0] Pasó del reposo máximo: ya no se puede probar así.
-            if (r.expired) return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', icms: icms(r.v), tone: 'warn',
+            if (r.expired) return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', icms: icms(r.v), dyno: dyno(r.v), tone: 'warn',
                 why: '⚠️ El reposo se venció: lleva ' + r.soakedH + ' h. Hay que prepararla de nuevo.' });
-            return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
+            return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v), dyno: dyno(r.v),
                 tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
         }), 3, 'waiting');
     }
@@ -322,7 +323,8 @@ function _diaIso(ms) {
 /** Lo que pinta HOY. `m` = diaModelNow() (HOY lo usa también para no repetir filas). */
 function diaRenderCard(m) {
     var needs = m.canPrep && !m.next.length && !m.waiting.some(function(r) { return r.need && r.need.level === 'falta'; }) ? diaTopNeeds(3) : [];
-    return diaCardHTML(m, { hour: new Date().getHours(), needs: needs, icms: function(v) { return typeof homoNeedsIcms === 'function' && homoNeedsIcms(v); } });
+    return diaCardHTML(m, { hour: new Date().getHours(), needs: needs, icms: function(v) { return typeof homoNeedsIcms === 'function' && homoNeedsIcms(v); },
+        dyno: function(v) { return typeof homoDynoFor === 'function' && isEmissionsPurpose(v.purpose) && !!homoDynoFor(v); } });
 }
 
 /** Abre la unidad en Operación, en el paso que le toca. */
@@ -644,14 +646,22 @@ function _diaReadyHTML() {
 function _diaIcmsHTML() {
     var L = _diaL, prev = homoFichaFromPrevious(L.vin), i = L.icms;
     if (prev) return '<div class="dia-l-icms dia-ok">✓ ICMS: el de su prueba anterior' + (prev.workOrder ? ' (WO ' + escapeHtml(prev.workOrder) + ')' : '') + '</div>';
-    var file = '<label class="dia-link">' + (i ? 'Elegir otro archivo' : '📥 Cargar su ICMS ahora') + '<input type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="diaIcmsPick(this)"></label>';
-    if (!i) return '<div class="dia-l-icms">' + file + '<div class="dia-l-help">Opcional: también se puede cargar después, desde HOY.</div></div>';
+    var file = '<button type="button" class="dia-link" onclick="diaIcmsPhoto()">📷 ' + (i ? 'Otra foto del ICMS' : 'Foto de su ICMS') + '</button><label class="dia-link ifo-or">' + (i ? 'Otro Excel' : 'o el Excel') + '<input type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="diaIcmsPick(this)"></label>';
+    if (!i) return '<div class="dia-l-icms">' + file + '<div class="dia-l-help">Opcional: también se puede después, desde HOY.</div></div>';
     if (i.error) return '<div class="dia-l-icms"><div class="dia-warn">⚠️ ' + escapeHtml(i.error) + '</div>' + file + '</div>';
     if (!i.row) return '<div class="dia-l-icms"><div>«' + escapeHtml(i.fileName) + '» trae ' + i.rows.length + ' Work Orders. ¿Cuál es la de esta unidad?</div><div class="tp-pick-opts">' +
         i.rows.map(function(r, k) { return '<button type="button" class="tp-pick-opt" onclick="_diaL.icms.row=_diaL.icms.rows[' + k + '];_diaLPaint()">' + escapeHtml(r.workOrder || '—') + '</button>'; }).join('') + '</div>' + file + '</div>';
+    if (i.row.photo) return '<div class="dia-l-icms"><div class="dia-ok">✓ ICMS leído y comprobado: WO ' + escapeHtml(i.row.workOrder || '—') + (i.row.co2Combined == null ? '. Falta su CO₂ declarado.' : '.') + '</div>' + file + '</div>';
     var ok = i.check === 'coincide';
     return '<div class="dia-l-icms"><div class="dia-' + (ok ? 'ok' : 'warn') + '">' + (ok ? '✓ ICMS cargado: WO ' + escapeHtml(i.row.workOrder || '—') + ', y es de este VIN.'
         : i.check === 'no-coincide' ? '⚠️ El archivo es del VIN …' + escapeHtml(i.tail) + ', que no es éste. No se va a usar.' : '✓ ICMS cargado: WO ' + escapeHtml(i.row.workOrder || '—') + '. El nombre del archivo no trae VIN: revisa que sea el de esta unidad.') + '</div>' + file + '</div>';
+}
+/** [3.42.0] La foto de la pantalla del ICMS, desde el alta. */
+function diaIcmsPhoto() {
+    var vin = _diaL && _diaL.vin;
+    if (!vin) return;
+    var i = _diaL.icms;
+    icmsPhotoOpen({ vin: vin, have: i && i.row && i.row.photo ? homoFichaFromIcms(i.row, {}) : null, onUse: function(r) { if (_diaL && _diaL.vin === vin) { _diaL.icms = r; _diaLPaint(); } } });
 }
 function diaIcmsPick(input) {
     var file = input.files && input.files[0], vin = _diaL && _diaL.vin;

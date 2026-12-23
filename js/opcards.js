@@ -304,12 +304,13 @@ function _opcSay(a) {
 /** Título del paso y lo que conviene saber antes de capturar. */
 function _opcStepHTML(s) {
     var v = _opcVehicle(), h = '<h2 class="oc-step-title">' + escapeHtml(s.title) + '</h2>';
-    if (s.key === 'precond') h += '<p class="oc-note">Al guardar empieza a contar el reposo.</p>';
+    if (s.key === 'precond') h += '<p class="oc-note">Al guardar empieza a contar el reposo.</p>' + _opcDynoNote(v);
     if (s.key === 'previo') h += _opcSoakNote(v);
     if (s.key === 'prueba') {
         var t = [['ETW', 'etw', 'kg'], ['A', 'tA', 'N'], ['B', 'tB', ''], ['C', 'tC', '']].filter(function(x) { return !_opBlank(_opcVal(x[1])) && Number(_opcVal(x[1])) !== 0; });
         if (t.length) h += '<p class="oc-note"><b>Carga en el dinamómetro:</b> ' + t.map(function(x) {
             return x[0] + ' ' + escapeHtml(_opcVal(x[1])) + (x[2] && (typeof currentUnitSystem === 'undefined' || currentUnitSystem === 'SI') ? ' ' + x[2] : ''); }).join(' · ') + '</p>';
+        h += _opcDynoNote(v, t.length > 0);
     }
     if (s.key === 'celda') {
         var faltan = s.missing.length;
@@ -323,6 +324,18 @@ function _opcStepHTML(s) {
                   '<p class="oc-note">Llena esta pantalla, la fecha de la prueba y los gases de Liberación. Si no la tienes, escribe los valores:</p>';
     }
     return h;
+}
+
+/**
+ * [3.42.0] Europa: los números son los del ICMS de ESA unidad, y hacen falta desde que se sube al dinamómetro
+ * a preacondicionar. Sin ellos, primero se carga su ICMS (basta una foto).
+ */
+function _opcDynoNote(v, sinNumeros) {
+    var id = v ? escapeHtml(String(v.id)) : '', d = typeof homoDynoFor === 'function' ? homoDynoFor(v) : null;
+    if (d) return (sinNumeros ? '' : '<p class="oc-note"><b>Carga en el dinamómetro:</b> A ' + d.a + ' · B ' + d.b + ' · C ' + d.c + ' · inercia ' + d.inertia + ' kg</p>') +
+        '<button type="button" class="btn-secondary oc-allok" onclick="homoDynoOpen(\'' + id + '\')">🎯 Verlos en grande</button>';
+    if (v && typeof homoNeedsIcms === 'function' && homoNeedsIcms(v)) return '<button type="button" class="btn-secondary oc-allok" onclick="homoIcmsAttach(\'' + id + '\')">📷 Falta su ICMS</button><p class="oc-note">Sin él no se sabe con qué números va el dinamómetro, y la prueba no cuenta para CoP.</p>';
+    return '';
 }
 
 /** Cuánto lleva en reposo, calculado del preacondicionamiento (nada que iniciar a mano). */
@@ -568,6 +581,12 @@ function opCardsCellAllOk() {
     if (!_opc) return;
     cascadeCellAllOk();
     _opcRebuild(); _opcPaint(0);
+}
+
+/** [3.42.0] La unidad abierta acaba de recibir su ICMS: los Target vacíos se llenan y el paso se repinta. */
+function opCardsAfterIcms(v) {
+    if (cascadePrefillTargetsFromHomolog(v) && typeof markUnsaved === 'function') markUnsaved();
+    if (_opc) { _opcRebuild(); _opcPaint(0); }
 }
 
 /** 📎 Adjuntar VETS desde el paso: primero se guarda lo tecleado, para compararlo contra el archivo. */

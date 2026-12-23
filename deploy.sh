@@ -41,6 +41,8 @@ cp -r "$DIR/icons" "$DIST/"
 # engordar el arranque): el bundle lo pide como vendor/chart.umd.min.js.
 mkdir -p "$DIST/vendor"
 cp "$DIR/vendor/chart.umd.min.js" "$DIST/vendor/"
+# [3.42.0] El lector de la foto del ICMS: se baja solo cuando alguien lo usa.
+cp -r "$DIR/vendor/tess" "$DIST/vendor/"
 
 echo "   dist/ contents:"
 ls -1 "$DIST"

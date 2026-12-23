@@ -395,8 +395,9 @@
 
   <!-- [2.29.0] El ICMS de la unidad llena todo sin teclear (homoAltaIcmsPick, homolog.js). -->
   <div class="homo-icms-load">
-    <button type="button" class="tp-btn tp-btn-primary" onclick="document.getElementById('homo_icms_file').click()">📥 Cargar el ICMS de esta unidad</button>
-    <span class="homo-icms-hint" data-help="homo-icms-help">El Excel que bajas del ICMS con la Work Order (VIN_…xlsx). Llena f0, f1, f2, TM, MR y CO₂ sin teclear.</span>
+    <button type="button" class="tp-btn tp-btn-primary" onclick="homoAltaIcmsPhoto()">📷 Foto de la pantalla del ICMS</button>
+    <button type="button" class="tp-btn tp-btn-ghost" onclick="document.getElementById('homo_icms_file').click()">📄 Su Excel</button>
+    <span class="homo-icms-hint" data-help="homo-icms-help">Llena f0, f1, f2, TM, MR y CO₂ sin teclear.</span>
     <input type="file" id="homo_icms_file" accept=".xlsx,.csv" hidden aria-label="Archivo del ICMS de esta unidad"
            onchange="if(typeof homoAltaIcmsPick==='function')homoAltaIcmsPick(event)">
     <div id="homo-alta-icms" role="status"></div>
@@ -2346,6 +2347,7 @@
 <script src="js/cophq.js"></script>
 <script src="js/copeu.js"></script>
 <script src="js/homolog.js"></script>
+<script src="js/icmsfoto.js"></script>
 <script src="js/vets.js"></script>
 <script src="js/historico.js"></script>
 <script src="js/review.js"></script>

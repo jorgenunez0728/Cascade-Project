@@ -408,13 +408,14 @@ var HOMO_FICHA_FIELDS = [
 /** Registro del ICMS → ficha de vehículo (`vehicle.homolog`). PURA. */
 function homoFichaFromIcms(row, meta) {
     meta = meta || {};
-    return {
+    // [3.42.0] De la pantalla (foto o tecleado): se guarda con qué se comprobó, para poder repetir la cuenta.
+    return Object.assign(row.photo && row.photo.via ? { photo: row.photo } : {}, {
         mcCode: row.mcCode || '', workOrder: row.workOrder || '', ocn: row.ocn || '', wvta: row.wvta || '',
         variant: row.variant || '', version: row.version || '',
         f0: row.f0, f1: row.f1, f2: row.f2, tm: row.tm, mr: row.mr,
         co2Target: row.co2Combined, fcCombined: row.fcCombined,
-        source: 'icms', icmsFile: meta.fileName || '', by: meta.by || '', at: meta.at || ''
-    };
+        source: row.photo && row.photo.via ? 'icms-' + row.photo.via : 'icms', icmsFile: meta.fileName || '', by: meta.by || '', at: meta.at || ''
+    });
 }
 
 /**
@@ -503,16 +504,20 @@ function _homoCatalogUpsert(records, who, now) {
     homoState.catalog.forEach(function(r) { byKey[homoRowKey(r)] = r; });
     var nuevas = 0, actualizadas = 0;
     (records || []).forEach(function(src) {
-        var rec = Object.assign({}, src), key = homoRowKey(rec);
+        var rec = Object.assign({}, src), key = homoRowKey(rec), photo = !!rec.photo;
         if (!key) return;
+        if (photo) rec.photo = true;
         var existing = byKey[key];
         if (existing) {
             // Solo se rellena/actualiza lo que trae valor: la segunda descarga no
             // borra lo que puso la primera.
             Object.keys(rec).forEach(function(k) {
                 var v = rec[k];
+                // [3.42.0] La pantalla no pisa lo que trajo el Excel (que tiene más decimales): solo completa.
+                if (photo && !existing.photo && existing[k] != null && existing[k] !== '' || k === 'photo' && !existing.photo) return;
                 if (v !== null && v !== '') existing[k] = v;
             });
+            if (!photo) delete existing.photo;
             existing.at = now; existing.by = who;
             actualizadas++;
         } else {
@@ -746,7 +751,7 @@ function homoAltaUpdateStatus() {
     if (d.co2Target == null) missing.push('CO₂ target');
     var inr = homoWltpInertia(d);
     var inrLine = inr ? '<div class="homo-inertia-line">⚙️ Inercia (ETW): <b>' + inr.inertia + ' kg</b> <span>= TM ' + inr.tm + ' + MR ' + inr.mr + '</span></div>' : '';
-    if (d.source === 'icms') inrLine = _homoVinLineHTML(d.vinCheck, _homoAltaIcms && _homoAltaIcms.tail) + inrLine +
+    if (/^icms/.test(d.source)) inrLine = _homoVinLineHTML(d.vinCheck, _homoAltaIcms && _homoAltaIcms.tail) + inrLine +
         (d.edited && d.edited.length ? '<div class="homo-icms-note">✏️ Cambiaste a mano: ' + escapeHtml(d.edited.join(', ')) +
             '. Se guarda lo que está en los campos y queda anotado que difiere del archivo.</div>' : '');
     if (d.source === 'retest' && d.edited && d.edited.length) inrLine += '<div class="homo-icms-note">✏️ Cambiaste a mano: ' +
@@ -782,7 +787,7 @@ function homoAltaCollect() {
     if (ic && ic.applied) {
         var f = homoFichaFromIcms(ic.row, { fileName: ic.fileName });
         ['mcCode', 'workOrder', 'ocn', 'wvta', 'variant', 'version', 'fcCombined', 'icmsFile'].forEach(function(k) { d[k] = f[k]; });
-        d.source = 'icms';
+        d.source = f.source; if (f.photo) d.photo = f.photo;
         d.edited = [['f0', 'f0'], ['f1', 'f1'], ['f2', 'f2'], ['tm', 'TM'], ['mr', 'MR'], ['co2Target', 'CO₂']]
             .filter(function(p) { return _homoNum(f[p[0]]) !== d[p[0]]; })
             .map(function(p) { return p[1]; });
@@ -918,6 +923,34 @@ function homoIcmsReadFor(vin, file) {
  */
 function homoIcmsAttach(vehicleId) {
     if (typeof authRequire === 'function' && !authRequire('test.register', 'cargar el ICMS de la unidad')) return;
+    var v = db.vehicles.filter(function(x) { return String(x.id) === String(vehicleId); })[0];
+    if (!v) return;
+    // [3.42.0] Con la foto de la pantalla no hay que bajar el Excel ni abrir la plataforma en esa computadora.
+    icmsPhotoOpen({ vin: v.vin, have: v.homolog, onFile: function() { homoIcmsAttachFile(vehicleId); }, onUse: function(r) { _homoIcmsUse(vehicleId, r, r.row); } });
+}
+
+/** Escribe en la unidad el registro del ICMS ya elegido (del Excel o de la pantalla) y dice en qué quedó. */
+function _homoIcmsUse(vehicleId, r, row) {
+    var v = db.vehicles.filter(function(x) { return String(x.id) === String(vehicleId); })[0];
+    if (!v) { showToast('Esa unidad ya no está en la lista.', 'warning'); return; }
+    var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
+    if (!out) return;
+    if (out.error || !out.aplicados) { showToast(out.error || (out.distinto ? 'No se llenó: esta unidad ya tiene otros valores. Se corrigen con «Cargar archivos del ICMS» en CoP → Europa.'
+        : 'No se llenó nada: esta unidad ya tiene su ICMS.'), out.error || out.distinto ? 'warning' : 'info'); return; }
+    var c = homoCocCheck(v), probada = !!(v.testData && v.testData.testDatetime);
+    showToast('ICMS cargado: WO ' + (row.workOrder || '—') + (probada ? (c.ok ? '. La prueba corrió con esos coeficientes: ya tiene respaldo.' : '. Ojo: ' + c.text + '.') : ''), probada && !c.ok ? 'warning' : 'success');
+    if (typeof copEuRefresh === 'function') copEuRefresh();
+    if (typeof activeVehicleId !== 'undefined' && String(activeVehicleId) === String(v.id)) {
+        if (typeof vetsRenderActionNote === 'function') vetsRenderActionNote(v);
+        if (typeof vetsRenderApprovalNote === 'function') vetsRenderApprovalNote(v);
+        var op = document.getElementById('op-content');
+        if (op && op.offsetParent !== null && typeof opCardsAfterIcms === 'function') opCardsAfterIcms(v);
+    }
+    if (!probada && homoDynoFor(v)) homoDynoOpen(v.id);
+}
+
+/** El camino del Excel: lee el archivo, comprueba de qué VIN es y lo escribe. */
+function homoIcmsAttachFile(vehicleId) {
     var prev = document.getElementById('homo-attach-file'); if (prev) prev.remove();   // el selector se cerró sin elegir
     var inp = document.createElement('input');
     inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv'; inp.id = 'homo-attach-file'; inp.className = 'sr-only';
@@ -926,19 +959,7 @@ function homoIcmsAttach(vehicleId) {
         inp.remove();
         if (!file || !v) return;
         homoIcmsReadFor(v.vin, file).then(function(r) {
-            var usar = function(row) {
-                var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
-                if (!out) return;
-                if (out.error || !out.aplicados) { showToast(out.error || (out.distinto ? 'No se llenó: esta unidad ya tiene otros valores. Se corrigen con «Cargar archivos del ICMS» en CoP → Europa.'
-                    : 'No se llenó nada: esta unidad ya tiene su ICMS.'), out.error || out.distinto ? 'warning' : 'info'); return; }
-                var c = homoCocCheck(v), probada = !!(v.testData && v.testData.testDatetime);
-                showToast('ICMS cargado: WO ' + (row.workOrder || '—') + (probada ? (c.ok ? '. La prueba corrió con esos coeficientes: ya tiene respaldo.' : '. Ojo: ' + c.text + '.') : ''), probada && !c.ok ? 'warning' : 'success');
-                if (typeof copEuRefresh === 'function') copEuRefresh();
-                if (typeof activeVehicleId !== 'undefined' && String(activeVehicleId) === String(v.id)) {
-                    if (typeof vetsRenderActionNote === 'function') vetsRenderActionNote(v);
-                    if (typeof vetsRenderApprovalNote === 'function') vetsRenderApprovalNote(v);
-                }
-            };
+            var usar = function(row) { _homoIcmsUse(vehicleId, r, row); };
             if (r.check === 'no-coincide') { showToast('Ese archivo es del VIN …' + r.tail + ' y esta unidad es …' + String(v.vin).slice(-6) + '. No se cargó.', 'error'); return; }
             // El nombre del archivo es lo único que lo liga a un VIN: sin él, lo confirma una persona.
             if (r.row && r.check === 'coincide') return usar(r.row);
@@ -950,6 +971,28 @@ function homoIcmsAttach(vehicleId) {
     };
     document.body.appendChild(inp);
     inp.click();
+}
+
+// ─── [3.42.0] LO QUE SE TECLEA EN EL DINAMÓMETRO ──────────────────────────────
+// Lo primero que la app DA por cargar el ICMS a tiempo: los números de esa unidad, grandes, en la tableta que
+// está junto a la celda. Son los Target (f0, f1, f2) y la inercia; los Dyno los saca el dinamómetro.
+
+/** Los cuatro números de una unidad de Europa con su ICMS, o null. PURA. */
+function homoDynoFor(v) {
+    if (!v || !homoIsEurope(v.config && v.config['REGION'])) return null;
+    var h = v.homolog || {}, inr = homoWltpInertia(h), n = [h.f0, h.f1, h.f2].map(_homoNum);
+    return inr && n.indexOf(null) < 0 ? { a: n[0], b: n[1], c: n[2], inertia: inr.inertia, tm: inr.tm, mr: inr.mr, workOrder: h.workOrder || '', source: h.source || '' } : null;
+}
+
+function homoDynoOpen(vehicleId) {
+    var v = db.vehicles.filter(function(x) { return String(x.id) === String(vehicleId); })[0], d = homoDynoFor(v);
+    if (!d) { showToast('A esta unidad le falta su ICMS: sin él no se sabe con qué números va.', 'warning'); return; }
+    var row = function(k, val, u) { return '<div class="homo-dyno-row"><span>' + k + '<i>' + u + '</i></span><b>' + val + '</b></div>'; };
+    showModal({ title: 'Dinamómetro · …' + String(v.vin).slice(-6), type: 'info', body:
+        '<div class="homo-dyno">' + row('Target A', d.a, 'N') + row('Target B', d.b, 'N/(km/h)') + row('Target C', d.c, 'N/(km/h)²') + row('Inercia', d.inertia, 'kg') + '</div>' +
+        '<p class="homo-dyno-note">Inercia = TM ' + d.tm + ' + MR ' + d.mr + '.' + (d.workOrder ? ' WO ' + escapeHtml(d.workOrder) + '.' : '') + '</p>' +
+        '<p class="homo-dyno-note">Teclea estos cuatro. Al adjuntar la prueba de VETS, la app comprueba que haya corrido con ellos; si no, no cuenta para CoP.</p>',
+        buttons: [{ label: 'Listo', cls: 'btn-primary' }] });
 }
 
 /**
@@ -1042,6 +1085,15 @@ function homoAltaIcmsPick(ev) {
         _homoAltaIcms = null;
         if (host) host.innerHTML = '<div class="homo-icms-vin homo-icms-vin--bad" role="alert">⚠️ ' + escapeHtml(e.message) + '</div>';
     });
+}
+
+/** [3.42.0] Lo mismo, con la foto de la pantalla del ICMS. Ya viene revisado: llena los campos directo. */
+function homoAltaIcmsPhoto() {
+    var vinEl = document.getElementById('vin');
+    icmsPhotoOpen({ vin: vinEl ? vinEl.value.trim().toUpperCase() : '', onFile: function() { var f = document.getElementById('homo_icms_file'); if (f) f.click(); }, onUse: function(r) {
+        _homoAltaIcms = { fileName: r.fileName, tail: r.tail, rows: r.rows, faltan: [], row: r.row, applied: false };
+        homoAltaIcmsUse();
+    } });
 }
 
 /** Pinta la vista previa (o la lista de WO si el archivo trae varias). */
@@ -1414,11 +1466,17 @@ function homoIcmsBatchApply(items, picks, opts) {
             if (prev != null && prev !== '' &&
                 (isNum ? _homoNum(prev) === _homoNum(val) : _homoNorm(prev) === _homoNorm(val))) return;
             changes.push({ campo: _homoFieldLabel(k), key: k, antes: prev == null ? '' : prev, despues: val,
-                           razon: 'Archivo del ICMS «' + e.fileName + '»' });
+                           razon: ficha.photo ? e.fileName : 'Archivo del ICMS «' + e.fileName + '»' });
             next[k] = val;
         });
         ['ocn', 'wvta', 'variant', 'version'].forEach(function(k) { if (!next[k] && ficha[k]) next[k] = ficha[k]; });
-        next.source = 'icms'; next.icmsFile = e.fileName; next.by = who; next.at = now;
+        next.source = ficha.source; next.icmsFile = e.fileName; next.by = who; next.at = now;
+        if (ficha.photo) next.photo = ficha.photo; else delete next.photo;
+        // [3.42.0] Si solo se completó lo que faltaba (el CO₂), la procedencia sigue siendo la de los coeficientes.
+        if (e.action === 'completar' && before && before.f0 != null && before.source && (before.photo || ficha.photo) && !changes.some(function(c) { return /^(f0|f1|f2|tm|mr)$/.test(c.key); })) {
+            ['source', 'icmsFile', 'by', 'at'].forEach(function(k) { next[k] = before[k]; });
+            if (before.photo) next.photo = Object.assign({}, before.photo, ficha.photo && ficha.photo.co2 ? { co2: ficha.photo.co2 } : {}); else delete next.photo;
+        }
         if (uno !== null && opts.vinCheck) next.vinCheck = opts.vinCheck;
         undo.push({ v: v, homolog: v.homolog, timelineLen: (v.timeline || []).length });
         v.homolog = next;
@@ -1427,7 +1485,7 @@ function homoIcmsBatchApply(items, picks, opts) {
             timestamp: now, user: who,
             action: (/^corregir/.test(e.action) ? 'Ficha de homologación corregida' : 'Ficha de homologación cargada') +
                     ' desde el ICMS (WO ' + (e.row.workOrder || '—') + ')',
-            data: { modified: changes, source: 'icms', icmsFile: e.fileName }
+            data: { modified: changes, source: ficha.source, icmsFile: e.fileName }
         });
         aplicados++;
         if (typeof auditLog === 'function') {
@@ -1486,7 +1544,7 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     homo_mr: { title: 'MR (masa rotativa)', text: 'Masa rotativa equivalente, tal como viene en el ICMS. La inercia (ETW) que va al dinamómetro es TM + MR, y la app la calcula sola en Operación.' },
     'pn-homolog-help': { title: 'Catálogo del ICMS', text: 'Cada fila es una Work Order del ICMS (varias WO comparten MC code con coeficientes y CO₂ distintos). De ahí salen los coeficientes con los que se carga el dinamómetro y el CO₂ declarado contra el que se compara lo medido.' },
     'homo_mc': { title: 'Work Order / MC code', text: 'Lo más seguro es "📥 Cargar el ICMS de esta unidad". Si no tienes el archivo, escribe la Work Order y elige de la lista. Los valores cambian de una WO a otra, así que no reuses los de otra unidad aunque sea la misma configuración.' },
-    'homo-icms-help': { title: 'Cargar el ICMS de esta unidad', text: 'Elige el Excel que bajas del ICMS con la Work Order de la unidad (VIN_…xlsx). La app lee los valores WLTP (nunca los NEDC del mismo archivo), te los muestra y comprueba que el VIN del nombre del archivo coincida con el que capturaste. Con "Usar estos valores" se llenan los campos; puedes corregirlos y queda anotado.' },
+    'homo-icms-help': { title: 'Cargar el ICMS de esta unidad', text: 'Lo más rápido es una foto de la pantalla del ICMS: la app lee los números y vuelve a calcular la energía del ciclo; si un dígito se leyó mal, no cuadra y no lo acepta. También sirve el Excel que bajas con la Work Order (VIN_…xlsx): se leen los valores WLTP y se comprueba que el VIN del nombre sea el de la unidad.' },
     'homo-icms-batch-help': { title: 'ICMS de unidades ya registradas', text: 'Selecciona uno o varios archivos del ICMS. Cada uno se liga a su vehículo por el VIN del nombre del archivo (la Work Order no basta: varias unidades comparten WO). Antes de aplicar ves qué se llena; una prueba ya enviada a aprobación o liberada no se reescribe con valores distintos.' },
     'homo_f0': { title: 'f0 (N)', text: 'Coeficiente constante de la resistencia al avance, del apartado WLTP Driving energy del ICMS. Es uno de los tres valores con los que se carga el dinamómetro.' },
     'homo_f1': { title: 'f1 (N/(km/h))', text: 'Coeficiente lineal de la resistencia al avance, del ICMS.' },
