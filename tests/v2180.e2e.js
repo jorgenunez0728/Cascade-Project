@@ -94,7 +94,8 @@ const SEED = () => {
         const cfgRow = allConfigurations.find(x => /EUROPE/i.test(x.REGION || '') && x['EMISSION REGULATION'] === 'PRE-EURO 7');
         const cfg = altaConfigFromCatalog(cfgRow, keys);
         db.vehicles = [{ id: 'v48', vin: '3KPFX51BXTE433243', status: 'ready-release', purpose: 'COP-Emisiones', configCode: cfgRow.codigo_config_text,
-            config: cfg, registeredAt: '2026-09-29T15:00:00.000Z', timeline: [], testData: {} }];
+            config: cfg, registeredAt: '2026-09-29T15:00:00.000Z', timeline: [], testData: {},
+            homolog: { f0: 113.7, f1: 0.147, f2: 0.03473, tm: 1543.75, mr: 43.2, co2Target: 129 } }];
         saveDB();
         return { role: authState.currentUser && authState.currentUser.role };
     });

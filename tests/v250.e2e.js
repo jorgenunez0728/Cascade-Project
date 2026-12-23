@@ -246,10 +246,35 @@ const SEED = () => {
     chk('la comparación se guarda sin cambiar ningún valor ni el estado', val.x && val.x.allOk === false && val.st === 'archived' && val.co === 0.1955);
     chk('y queda en el historial de cambios', val.aud);
 
+    console.log('\n== [3.41.0] Prueba cerrada que coincide con VETS: respalda su COC ==');
+    await page.evaluate(() => {
+        delete db.vehicles.find(x => x.id === 'e1').testData.vets;   // la misma prueba no respalda a dos registros
+        const v = db.vehicles.find(x => x.id === 'e3'), g = { CO: 0.1955, NOx: 0.0063, CO2: 135.4 };
+        v.testData = Object.assign(v.testData, { testDatetime: new Date().getFullYear() + '-08-25T10:12', targetA: 102.5, targetB: 0.147, targetC: 0.03544, etw: 1507 });
+        v.testData.gasResults = { liberador: { values: g }, aprobador: { values: Object.assign({}, g) } };
+        v.homolog = { f0: 102.5, f1: 0.147, f2: 0.03544, tm: 1507, mr: 43.2, co2Target: 129 };
+        saveDB(); switchPlatform('cop'); copSetView('europe');
+    });
+    await page.waitForTimeout(400);
+    const fila = page.locator('[data-cop-coc-row="no-coincide"]', { hasText: '407968' });
+    chk('la vista Europa la lista: corrió con otros datos', await fila.count() === 1);
+    const [fc2] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), fila.locator('button', { hasText: 'Comparar con VETS' }).click()]);
+    await fc2.setFiles({ name: 'prueba.xlsx', mimeType: 'application/octet-stream', buffer: EU_XLSX });
+    await page.waitForFunction(() => window._vetsCtx && window._vetsCtx.view, null, { timeout: 8000 });
+    m = await modal();
+    chk('dice con qué corrió y que al guardar queda comprobado', /102\.5 \/ 0\.147 \/ 0\.03544 · inercia 1550\.2 kg/.test(m.txt) && /Al guardar queda comprobado/.test(m.txt), m.txt.replace(/\s+/g, " ").slice(0, 900));
+    await page.evaluate(() => window._vetsCtx.overlay.querySelector('[data-modal-btn="1"]').click());
+    await page.waitForTimeout(400);
+    chk('empieza a contar y sale de la lista, sin tocar lo tecleado', await fila.count() === 0 && await page.evaluate(() => { const v = db.vehicles.find(x => x.id === 'e3'); return copTestCounts(v) && v.testData.etw === 1507; }));
+    await page.evaluate(() => { const v = db.vehicles.find(x => x.id === 'e3'); delete v.testData.vetsValidation; saveDB(); });
+
     console.log('\n== CoP → Expediente: OBFCM de la familia ==');
     await page.evaluate(() => {
         const v = db.vehicles.find(x => x.id === 'e3');
         v.testData.vets = { testNumber: 782, testStart: '2026-08-25T10:12', obfcm: { fuelL: 1.37, accuracyPct: -0.0255827, distKm: 23 } };
+        // [3.41.0] corrida con los datos de su ICMS (si no, no cuenta para CoP)
+        Object.assign(v.testData, { targetA: 102.5, targetB: 0.147, targetC: 0.03544, etw: 1550.2 });
+        v.homolog = { f0: 102.5, f1: 0.147, f2: 0.03544, tm: 1507, mr: 43.2, co2Target: 129 };
         saveDB();
     });
     const cop = await page.evaluate(async () => {
@@ -260,7 +285,7 @@ const SEED = () => {
         await new Promise(r => setTimeout(r, 300));
         return document.getElementById('platform-cop').innerText;
     });
-    chk('la tarjeta OBFCM aparece con la exactitud', /OBFCM — exactitud por vehículo/.test(cop) && /-0\.0256 %/.test(cop), (cop.match(/OBFCM[\s\S]{0,200}/) || ['(no aparece)'])[0]);
+    chk('la tarjeta OBFCM aparece con la exactitud', /OBFCM/.test(cop) && /-0\.026 %/.test(cop) && /hacen falta 3/.test(cop), (cop.match(/OBFCM[\s\S]{0,200}/) || ['(no aparece)'])[0]);
 
     console.log('\n== Sin errores ==');
     chk('ningún error de JavaScript ni diálogo nativo', errores.length === 0, errores.join(' | '));

@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.40.1';
+var APP_VERSION = '3.41.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,14 @@ var APP_VERSION = '3.40.1';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.41.0', date: '23 dic 2026', title: 'CoP de Europa con respaldo del COC',
+      bullets: ['Un ensayo de Europa cuenta para CoP solo si se comprueba que corrió con los datos del ICMS (COC) de su unidad: la app compara esos datos con los que usó el dinamómetro.',
+                'CoP → 🇪🇺 Europa: qué ensayos no cuentan y por qué, y dónde cargar sus archivos del ICMS, muchos a la vez. También sirve para las pruebas de antes.',
+                'Una prueba ya cerrada se puede respaldar con su archivo de VETS (Comparar con VETS): si los gases coinciden, de ahí se toma con qué corrió el dinamómetro.',
+                'Por familia, lo que pide la norma: ensayos, COC, gases, PM, PN, CO₂, OBFCM, trazo de manejo y reposo.',
+                'La familia es concordante solo si pasa en gases y en CO₂. De un VIN con varias pruebas cuenta la primera válida.',
+                'Dos hojas de Excel con fórmulas: el respaldo del COC, ensayo por ensayo, y el cálculo del OBFCM.',
+                'Reposo de 12 a 36 horas. Pasadas las 36, la app pide preacondicionar de nuevo.'] },
     { version: '3.40.1', date: '22 dic 2026', title: 'Viernes y lunes en «Hoy y mañana»',
       bullets: ['El viernes y la víspera de un asueto ya no se ofrece preparar: dice qué día se prepara la siguiente.',
                 'El lunes dice que hoy se prepara y no se prueba, en vez de «ninguna unidad preparada».',
@@ -1691,8 +1699,11 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.14.0';
+var CASCADE_VERSION = '4.15.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.15.0', date: '23 dic 2026', app: '3.41.0', title: 'Reposo de 12 a 36 horas',
+      bullets: ['El reposo se da por bueno entre 12 y 36 horas. Si pasa de 36, hay que preacondicionar de nuevo.',
+                'Liberación y Aprobación avisan cuando una prueba de Europa no va a contar para CoP por no tener el respaldo de su ICMS. No detiene la prueba.'] },
     { version: '4.14.0', date: '22 dic 2026', app: '3.40.0', title: 'El alta empieza por el VIN',
       bullets: ['Con el VIN se propone la configuración; la persona la confirma con la llanta que trae la unidad. El Alta completa sigue igual.',
                 'La configuración tiene que quedar completa para registrar. Fuera del catálogo: Ingreso Manual.',
@@ -9761,7 +9772,7 @@ function helpShowTab(tabId) {
 
 // ── Glosario del laboratorio (v16.0 · C5) ──
 var HELP_GLOSSARY = [
-    { term: 'Soak', def: 'Tiempo de reposo térmico del vehículo en la cámara climatizada antes de la prueba, para que el motor y los fluidos lleguen a una temperatura estable y controlada (mínimo 12h estándar).' },
+    { term: 'Soak', def: 'Tiempo de reposo térmico del vehículo en la cámara climatizada antes de la prueba, para que el motor y los fluidos lleguen a una temperatura estable y controlada.' },
     { term: 'Preacondicionamiento', def: 'Conjunto de pasos previos a la prueba (ciclo de manejo, verificación de combustible/llantas/DTCs) que aseguran que el vehículo llega en condiciones válidas para medir emisiones.' },
     { term: 'Doble ciego', def: 'El Liberador captura los resultados de gases y firma; después el Aprobador los vuelve a capturar SIN ver los del Liberador. Si coinciden, se libera; si no, se marca desacuerdo y se revisa.' },
     { term: 'CoP (Conformity of Production)', def: 'Conformidad de Producción: validación estadística de que los vehículos que salen de línea siguen cumpliendo los límites de emisión certificados, usando muestreo secuencial de varios VINes de la misma familia.' },

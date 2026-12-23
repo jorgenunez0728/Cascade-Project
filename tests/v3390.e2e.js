@@ -163,7 +163,7 @@ const guardar = async (page) => { await page.click('#oc-foot .oc-save'); await p
     await page.fill('#tire_pressure', '33'); await page.fill('#fuel_levelpre', '20'); await guardar(page);
     v = await V(page); p = await paso(page);
     chk('dos datos y queda completo', v.td.preconditioning.tirePressurePsi === 33 && v.td.preconditioning.fuelTypePre === 'Euro6' && v.td.preconditioning.cycle === 'WLTP' && v.td.preconditioning.responsible === 'Beto Técnico', JSON.stringify(v.td.preconditioning));
-    chk('el reposo empezó solo y dice cuánto falta', p.key === 'previo' && /En reposo: faltan 2[34] h/.test(p.txt), p.txt);
+    chk('el reposo empezó solo y dice cuánto falta', p.key === 'previo' && /En reposo: faltan 1[12] h/.test(p.txt), p.txt);
     chk('el temporizador del equipo arrancó con las horas de la norma', await page.evaluate(() => (JSON.parse(localStorage.getItem('kia_soak_timer') || '{}').vehicleId) === 'n1'));
     // Al día siguiente
     const recorre = (h) => page.evaluate((h) => { const v = db.vehicles.find(x => x.id === 'n1'); const d = new Date(Date.now() - h * 3600e3); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -227,13 +227,13 @@ const guardar = async (page) => { await page.click('#oc-foot .oc-save'); await p
     console.log('\n== La hora de VETS deja corto el reposo ==');
     const corto = await page.evaluate(async () => {
         const v = db.vehicles.find(x => x.id === 'n1'), t = '2026-12-20T20:00';
-        v.testData.preconditioning.datetime = '2026-12-19T18:00'; v.testData.testDatetime = '2026-12-20T10:00';   // VETS: 16 h
+        v.testData.preconditioning.datetime = '2026-12-19T18:00'; v.testData.testDatetime = '2026-12-20T04:00';   // VETS: 10 h, menos que el mínimo de 12
         v.testData.preconditioning.soakTimeH = cascadeSoakHours('2026-12-19T18:00', t); v.testData.preconditioning.ok = 'yes'; saveDB(); loadVehicle();
         await new Promise(r => setTimeout(r, 400)); opCardsGoToKey('dyno'); opCardsAfterVets(t); await new Promise(r => setTimeout(r, 700));
         const s = _opc.steps[_opc.idx];
         return { key: opCardsCurrentKey(), soak: db.vehicles.find(x => x.id === 'n1').testData.preconditioning, ask: s && s.ask };
     });
-    chk('recalcula el reposo y vuelve a preguntar si cumple', corto.key === 'prueba' && Number(corto.soak.soakTimeH) === 16 && !corto.soak.ok && corto.ask.includes('precond_ok'), JSON.stringify(corto));
+    chk('recalcula el reposo y vuelve a preguntar si cumple', corto.key === 'prueba' && Number(corto.soak.soakTimeH) === 10 && !corto.soak.ok && corto.ask.includes('precond_ok'), JSON.stringify(corto));
 
     console.log('\n== Dos vehículos abiertos en dos pantallas: cada quien escribe en el suyo ==');
     const cruz = await page.evaluate(async () => {

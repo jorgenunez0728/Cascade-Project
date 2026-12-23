@@ -20,6 +20,48 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.41.0 — CoP de Europa con respaldo del COC (2026-12-23)
+
+### Nuevo
+- **CoP → 🇪🇺 Europa.** Lo que pide la norma y cómo va cada familia del año: ensayos, datos del COC, gases,
+  PM, PN, CO₂, OBFCM, trazo de manejo y reposo. Al final dice lo que la app no puede comprobar.
+- **Respaldo del COC.** Lista los ensayos que no cuentan, con su motivo: falta cargar su ICMS, la ficha está
+  incompleta, no hay coeficientes capturados, o corrió con otros datos. Los archivos del ICMS se cargan ahí
+  mismo, muchos a la vez, también para pruebas ya cerradas. Si el catálogo trae una sola Work Order con
+  los coeficientes que usó la prueba, la propone y una persona la confirma.
+- **Comparar con VETS sirve de respaldo.** En una prueba ya cerrada, si los gases del archivo coinciden con
+  los capturados, la app conserva con qué corrió el dinamómetro según VETS, y de ahí también PM/PN, OBFCM y el
+  trazo de manejo. Lo capturado no se modifica. Una misma prueba de VETS no respalda a dos vehículos.
+- **Excel del respaldo**: cada ensayo con lo del ICMS, lo que usó el dinamómetro y la diferencia, con fórmulas.
+- **Hoja del OBFCM**: el cálculo de la norma (UN R154, Ap. 2 §3.4) con fórmulas y la tabla.
+- Liberación, Aprobación, la ficha y el Historial avisan si una prueba de Europa no va a contar.
+
+### Cambió
+- **Un ensayo de Europa cuenta para CoP solo si se comprueba que corrió con los datos del ICMS de su
+  unidad.** Aplica al Panorama, al Validador, al estatus semanal y su correo, y a lo que pide el Plan. La carta de
+  control no cambia: mide el proceso, no la conformidad.
+  Nada se borra: al cargar el ICMS correcto, el ensayo empieza a contar.
+- **La familia es concordante solo si pasa en todos los gases y en CO₂.** Antes la palabra salía solo de los
+  gases. Si falta el CO₂ o el FCF de la familia, dice «CO₂ por decidir».
+- **PM y PN** entran al veredicto con 3 ensayos o más con dato.
+- **De un VIN con varias pruebas cuenta la primera válida**, no la más reciente. Un VIN es un ensayo del año.
+- **Reposo de 12 a 36 horas.** Pasadas las 36, HOY, Operación y el mapa piden preacondicionar de nuevo.
+- Los factores FCF y EvC de una familia sirven para la del año calendario; se dice de dónde vienen.
+- El estatus de la semana dice cuántos ensayos reportados antes ya no cuentan, si los hay.
+
+### Arreglado
+- Una ficha del ICMS tecleada con coma de miles («1,507») se leía como 1.507.
+- Cargar el ICMS de un VIN con varias pruebas pedía elegir una y dejaba las demás sin ficha.
+- El OBFCM se promediaba sin decidir. Ahora se juzga con su tabla.
+- Al abrir una familia desde el Panorama, el Validador no siempre reconocía que es de Europa.
+
+### Para desarrollo
+- `js/copeu.js` (vista Europa, OBFCM, los dos Excel). `homoCocCheck` / `HOMO_COC_TOL` (homolog.js) y
+  `copFamilyCriteria` (cop_validator.js). Los juicios guardados no se reescriben; los nuevos congelan además
+  `gasDecision` y `co2Open`.
+- `tests/copeu.node.js` recalcula los dos Excel con LibreOffice. `tests/v3410.e2e.js`.
+- `tests/deadcode.node.js` falla si una función global está definida dos veces.
+
 ## 3.40.1 — Viernes y lunes en «Hoy y mañana» (2026-12-22)
 
 ### Arreglado

@@ -35,7 +35,9 @@ function _diaWorkday(iso, isWork) {
 /**
  * LA definición de qué va hoy, qué va después y qué está esperando. PURA.
  * src = {vehicles, today:'AAAA-MM-DD', nowMs, soakFor(v)→horas, needFor(v)→necesidad,
- *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v)}
+ *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v), maxH: reposo máximo}
+ * [3.41.0] Una unidad que pasó del reposo máximo ya no se prueba: regresa a "esperando"
+ * (expired) porque lo que sigue es preacondicionarla de nuevo.
  * El día en que se prueba = día del preacondicionamiento + los días que pide el reposo
  * (tpSoakGapDays, mínimo uno), recorrido al siguiente día que se trabaja.
  * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, startDay, isWork, waiting:[fila], other:[fila], done:[vehículo]}
@@ -61,21 +63,27 @@ function diaModel(src) {
         var row = { v: v, state: testing ? 'probando' : '' };
         if (!isEm(v.purpose)) { out.other.push(row); return; }
         var hours = src.soakFor ? src.soakFor(v) : 24;
-        var pre = td.preconditioning || {}, st = siteSoakStatus({ preconditioning: pre }, hours, src.nowMs);
+        var pre = td.preconditioning || {}, st = siteSoakStatus({ preconditioning: pre }, hours, src.nowMs, src.maxH);
         if (testing) { out.today.push(row); return; }
         if (td.testDatetime) return;              // ya se probó otro día: lo que sigue es liberarla
-        if (st.state === 'sin-precon') {
+        if (st.state === 'sin-precon' || st.state === 'vencido') {
             row.state = 'esperando';
+            if (st.state === 'vencido') {
+                row.expired = true;
+                row.soakedH = Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000);
+            }
             row.need = src.needFor ? src.needFor(v) : null;
             out.waiting.push(row);
             return;
         }
-        row.state = st.state; row.endsAt = st.endsAt; row.prepDay = String(pre.datetime).slice(0, 10);
+        row.state = st.state; row.endsAt = st.endsAt; row.limitAt = st.limitAt || null; row.limitLeftH = st.limitAt ? (st.limitAt - src.nowMs) / 3600000 : null; row.prepDay = String(pre.datetime).slice(0, 10);
         var due = tpIsoAddDays(row.prepDay, tpSoakGapDays(hours));
         row.testDay = _diaWorkday(due, isWork);
         row.stretched = row.testDay !== due;      // un día sin trabajo le alargó el reposo
         row.soakedH = Math.max(0, Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000));
         row.late = row.testDay < today;
+        // ¿El máximo se cumple antes de que se vuelva a trabajar?
+        row.willExpire = !!row.limitAt && row.testDay > today && _diaIso(row.limitAt) < row.testDay;
         (row.testDay <= today ? out.today : out.next).push(row);
     });
     var ord = { probando: 0, listo: 1, reposando: 2 };
@@ -194,7 +202,7 @@ function diaPrepToday() { var w = _diaIsWork(), t = localToday(); return w(t) &&
 /** El modelo de ahora mismo. */
 function diaModelNow() {
     return diaModel({
-        vehicles: (typeof db !== 'undefined' && db && db.vehicles) || [], today: localToday(), nowMs: Date.now(),
+        vehicles: (typeof db !== 'undefined' && db && db.vehicles) || [], today: localToday(), nowMs: Date.now(), maxH: TP_SOAK_MAX_H,
         soakFor: _diaSoakHours, isWork: _diaIsWork(),
         needFor: function(v) { return diaNeed(_tpVehicleCfg(v), v.purpose, v.id); }
     });
@@ -251,8 +259,8 @@ function diaCardHTML(m, o) {
         if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
         else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
         // Se quedó de otro día: no se felicita. Se dice cuánto lleva y lo decide una persona.
-        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo'; }
-        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
+        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo' + _diaLimitTxt(r); }
+        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '') + _diaLimitTxt(r);
         h += _diaRowHTML(r, o2);
     });
     if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : m.startDay ? 'Ayer no se trabajó: hoy se prepara, no se prueba.' : !m.isWork ? 'Hoy no se trabaja.' : 'Ninguna unidad preparada para hoy.') + '</p>';
@@ -262,7 +270,9 @@ function diaCardHTML(m, o) {
     h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
         h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), tone: 'warn',
-            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha' } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: ' + (r.willExpire
+                ? 'el reposo máximo se cumple el ' + _diaDayName(_diaIso(r.limitAt)) + ' y habrá que prepararla de nuevo'
+                : 'no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha') } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
             why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
                  (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
     });
@@ -279,6 +289,9 @@ function diaCardHTML(m, o) {
     if (m.waiting.length) {
         h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
             var n = r.need || {};
+            // [3.41.0] Pasó del reposo máximo: ya no se puede probar así.
+            if (r.expired) return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', icms: icms(r.v), tone: 'warn',
+                why: '⚠️ El reposo se venció: lleva ' + r.soakedH + ' h. Hay que prepararla de nuevo.' });
             return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
                 tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
         }), 3, 'waiting');
@@ -299,6 +312,8 @@ function diaNeedsHTML(needs) {
 }
 
 /** Día local de un instante. PURA. */
+/** Hasta qué hora se puede probar, cuando faltan pocas horas para el reposo máximo. */
+function _diaLimitTxt(r) { return r.limitLeftH !== null && r.limitLeftH < 6 ? '. Se puede probar hasta las ' + _diaHour(r.limitAt) : ''; }
 function _diaIso(ms) {
     var d = new Date(ms);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

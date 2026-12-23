@@ -105,6 +105,8 @@ function getRegulationProfile(name) {
         || labRegionBuiltinProfile(name);
 }`, sb);
     vm.runInContext(src('vets.js'), sb, { filename: 'vets.js' });
+    // [3.41.0] homoCocCheck decide qué ensayos de Europa cuentan: sin homolog.js el correo contaría de más.
+    vm.runInContext(src('homolog.js'), sb, { filename: 'homolog.js' });
     vm.runInContext(src('cop_validator.js') + '\nvar __copSet = function(s){ Object.keys(s || {}).forEach(function(k){ copState[k] = s[k]; }); _copLoaded = true; copInvalidateCache(); };',
         sb, { filename: 'cop_validator.js' });
     vm.runInContext(src('copreport.js'), sb, { filename: 'copreport.js' });

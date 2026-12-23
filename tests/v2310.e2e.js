@@ -53,7 +53,7 @@ const SEED = () => {
             };
             const mk = (id, vin, co, s, status, co2) => ({ id: id, vin: vin, status: status || 'archived', purpose: 'COP-Emisiones', configCode: code,
                 config: Object.assign({}, cfg), registeredAt: '2026-09-0' + (id % 9 + 1) + 'T09:00:00', archivedAt: '2026-09-1' + (id % 9) + 'T09:00:00',
-                timeline: [], homolog: { co2Target: 129 }, testData: { vets: s, testDatetime: '2026-09-0' + (id % 9 + 1) + 'T10:00', gasResults: {
+                timeline: [], homolog: { co2Target: 129, f0: 102.5, f1: 0.147, f2: 0.03544, tm: 1507, mr: 43.2 }, testData: { vets: s, testDatetime: '2026-09-0' + (id % 9 + 1) + 'T10:00', gasResults: {
                     liberador: { values: { CO: co, THC: 0.05, NMHC: 0.03, NOx: 0.02, PM: 0.0002, CO2: co2 }, capturedAt: '2026-09-0' + (id % 9 + 1) + 'T11:00:00', releasedBy: 'Ana Manager' },
                     aprobador: status === 'pending-approval' ? undefined : { values: { CO: co, THC: 0.05, NMHC: 0.03, NOx: 0.02, PM: 0.0002, CO2: co2 }, capturedAt: '2026-09-0' + (id % 9 + 1) + 'T12:00:00' } } } });
             // CO₂ de las 5 buenas = el Excel "statistika" del laboratorio (declarado 129).

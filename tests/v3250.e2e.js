@@ -33,9 +33,11 @@ const SEED = () => {
     const vals = (i) => ({ CO: 0.30 + (i % 3) / 100, CO2: 140 + (i % 4), THC: 0.050 + (i % 2) / 1000, NOx: 0.020 + (i % 3) / 1000, NMHC: 0.030 });
     const hist = [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ id: 'h' + i, vin: 'KNAHIST0000000' + String(i).padStart(3, '0'), status: 'archived',
         purpose: 'COP-Emisiones', configCode: 'CL4-26-WGN', config: cfg, registeredAt: '2026-0' + (i + 1) + '-01T08:00:00.000Z',
-        testData: { testDatetime: '2026-0' + (i + 1) + '-02T10:00', gasResults: { aprobador: { values: vals(i) }, liberador: { values: vals(i) } } } }));
+        // [3.41.0] corrida con los datos de su ICMS: si no, no cuenta para CoP
+        homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 }, testData: { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2, testDatetime: '2026-0' + (i + 1) + '-02T10:00', gasResults: { aprobador: { values: vals(i) }, liberador: { values: vals(i) } } } }));
     const ready = (id, vin) => ({ id: id, vin: vin, status: 'ready-release', purpose: 'COP-Emisiones', configCode: 'CL4-26-WGN', config: cfg,
-        registeredAt: '2026-10-20T08:00:00.000Z', timeline: [], testData: { testDatetime: '2026-10-21T10:00' } });
+        registeredAt: '2026-10-20T08:00:00.000Z', timeline: [],
+        homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 }, testData: { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2, testDatetime: '2026-10-21T10:00' } });
     const MV = 'KNAMASTER00000123';
     const masterTest = (i, co2) => ({ id: 'mt' + i, vin: MV, status: 'archived', purpose: 'Correlacion', configCode: 'CL4-26-WGN', config: cfg,
         registeredAt: '2026-0' + (i + 1) + '-05T08:00:00.000Z', timeline: [],

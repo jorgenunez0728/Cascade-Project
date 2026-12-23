@@ -151,7 +151,8 @@ function reviewBlocks(vehicle, ctx) {
         var h = (new Date(when).getTime() - new Date(pre).getTime()) / 3600000;
         if (!(h > 0)) add('identidad', 'warn', 'La prueba (' + when.replace('T', ' ') + ') no es posterior al preacondicionamiento (' + String(pre).replace('T', ' ') + ').');
         else if (ctx.soakRequired && ctx.soakRequired.hours && h < ctx.soakRequired.hours) add('identidad', 'warn', 'Reposo de ' + _reviewFmt(h, 3) + ' h; se requieren ' + ctx.soakRequired.hours + ' h.');
-        else add('identidad', 'ok', 'Reposo de ' + _reviewFmt(h, 3) + ' h' + (ctx.soakRequired && ctx.soakRequired.hours ? ' (requerido ' + ctx.soakRequired.hours + ' h)' : '') + '.');
+        else if (ctx.soakRequired && ctx.soakRequired.max && h > ctx.soakRequired.max) add('identidad', 'warn', 'Reposo de ' + _reviewFmt(h, 3) + ' h; el máximo son ' + ctx.soakRequired.max + ' h.');   // [3.41.0]
+        else add('identidad', 'ok', 'Reposo de ' + _reviewFmt(h, 3) + ' h' + (ctx.soakRequired && ctx.soakRequired.hours ? ' (requerido ' + ctx.soakRequired.hours + (ctx.soakRequired.max ? ' a ' + ctx.soakRequired.max : '') + ' h)' : '') + '.');
     }
     var proc = String(s.procedure || s.testName || '');
     if (proc) {
@@ -197,6 +198,7 @@ function reviewBlocks(vehicle, ctx) {
     if (typeof vetsDriveTraceInvalid === 'function') vetsDriveTraceInvalid(s).forEach(function(r) {
         add('validez', 'ok', '⊘ No contará para CoP (validador, SPC ni REQ del plan): ' + r.text + '.');
     });
+    if (ctx.noCoc) add('validez', 'ok', '⊘ No contará para CoP: ' + ctx.noCoc + '.');
     var dr = s.drive || {};
     if ((dr.driverErrors || 0) > 0 || (dr.violations || 0) > 0) add('validez', 'warn', 'Errores de manejo: ' + (dr.driverErrors || 0) + ' · violaciones: ' + (dr.violations || 0) + '.');
 
@@ -290,7 +292,8 @@ function reviewContextFor(vehicle) {
             Object.keys(summary.gases).forEach(function(k) { rec.gases[k] = { value: summary.gases[k].v, unit: summary.gases[k].u }; });
             return vetsGasValue(rec, field, unit);
         },
-        implausible: (typeof _libValueImplausible === 'function') ? _libValueImplausible : null
+        implausible: (typeof _libValueImplausible === 'function') ? _libValueImplausible : null,
+        noCoc: (typeof copNoCocText === 'function') ? copNoCocText(vehicle) : ''   // [3.41.0]
     };
 }
 

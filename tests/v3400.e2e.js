@@ -59,7 +59,7 @@ const SEED = () => {
         const v0 = mk(gr[0][1], 'KNA6BA1D5T1000065', 'archived', { testDatetime: '2026-09-10T10:00', gasResults: res }, '2026-09-09T10:00:00Z');
         v0.homolog = { f0: 100, f1: 0.5, f2: 0.03, tm: 1500, mr: 45, co2Target: 130, workOrder: 'WO1', source: 'icms' };
         mk(gr[1][0], 'KNA6BA1D5T5000333', 'archived', { testDatetime: '2026-09-15T10:00', gasResults: res }, '2026-09-14T10:00:00Z');
-        mk(gr[1][0], 'KNA6BA1D7T1000201', 'in-progress', { preconditioning: { datetime: '2026-10-19T09:30' } }, '2026-10-19T14:00:00Z').homolog = { f0: 1 };
+        mk(gr[1][0], 'KNA6BA1D7T1000201', 'in-progress', { preconditioning: { datetime: '2026-10-19T09:30' } }, '2026-10-19T14:00:00Z').homolog = { f0: 100, f1: 0.5, f2: 0.03, tm: 1500, mr: 45, co2Target: 130 };
         mk(gr[1][0], 'KNA6BA1D7T1432873', 'registered', {}, '2026-10-20T15:00:00Z');
         saveDB(); tpSave(); tpInvalidateCache(); dailyDashRender();
     });
@@ -68,7 +68,7 @@ const SEED = () => {
 
     console.log('\n== HOY: hoy, mañana y esperando ==');
     let c = await card();
-    chk('hoy: la que cumplió su reposo, con Probar', c['Hoy se prueba'].length === 1 && /000201.*Reposo cumplido a las 9:30.*Probar/.test(c['Hoy se prueba'][0]), JSON.stringify(c));
+    chk('hoy: la que cumplió su reposo, con Probar', c['Hoy se prueba'].length === 1 && /000201.*Reposo cumplido.*Probar/.test(c['Hoy se prueba'][0]), JSON.stringify(c));
     chk('mañana vacío lo dice, y abajo está con qué llenarlo', /Todavía nada/.test(await page.innerText('.dia-empty')) && c['Están aquí, esperando'].length === 1 && /432873.*le faltan? \d de \d.*Preparar/.test(c['Están aquí, esperando'][0]), JSON.stringify(c['Están aquí, esperando']));
     const toca = await page.evaluate(() => ({ inbox: (document.querySelector('.dash-inbox') || document.querySelector('.dash-board')).innerText, cat: document.querySelector('.dash-cat-tile--cascade, .dash-cat-tile').innerText }));
     chk('"Te toca" no las repite, pero su categoría sí las cuenta', !/000201|432873/.test(toca.inbox) && /2 pendientes/.test(toca.cat), JSON.stringify(toca).slice(0, 300));
@@ -108,7 +108,7 @@ const SEED = () => {
     await page.evaluate(() => { cascadeSetField('precond_datetime', '2026-10-20T09:45'); cascadeSetField('precond_responsible', 'Beto Técnico'); saveProgress({ silent: true }); switchPlatform('today'); });
     await paso(1500);
     c = await card();
-    chk('sin capturar nada más', (c['Mañana se prueba'] || []).length === 1 && /000222.*En reposo hasta mañana a las 9:45/.test(c['Mañana se prueba'][0]) && !/000222/.test(JSON.stringify(c['Están aquí, esperando'])), JSON.stringify(c));
+    chk('sin capturar nada más', (c['Mañana se prueba'] || []).length === 1 && /000222.*En reposo hasta hoy a las 9:45/.test(c['Mañana se prueba'][0]) && !/000222/.test(JSON.stringify(c['Están aquí, esperando'])), JSON.stringify(c));
 
     [fc] = await Promise.all([page.waitForEvent('filechooser'), page.tap('.dia-row:has-text("000222") .dia-link')]);
     await fc.setFiles({ name: 'coeficientes.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(ICMS) }); await page.waitForTimeout(600); await paso(400);

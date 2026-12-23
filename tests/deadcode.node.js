@@ -173,6 +173,15 @@ defs.forEach(d => {
     if (hits <= defCount[d.name]) orphans.push(d);
 });
 
+// [3.41.0] Dos funciones con el mismo nombre: en alcance global gana la última y la otra queda muerta
+// SIN aviso. Así, `_homoNum` leía "1,507" kg como 1.507 (la buena estaba arriba y nunca corría).
+const dups = Object.keys(defCount).filter(n => defCount[n] > 1);
+if (dups.length) {
+    console.error('\n✗ función(es) definidas más de una vez (gana la última):\n');
+    dups.forEach(n => console.error('   ' + n + '  ' + defs.filter(d => d.name === n).map(d => d.file + ':' + d.line).join('  ')));
+    process.exit(1);
+}
+
 if (orphans.length) {
     console.error('\n✗ ' + orphans.length + ' función(es) de nivel superior sin ninguna referencia:\n');
     orphans.forEach(o => console.error('   ' + o.file + ':' + o.line + '  ' + o.name));

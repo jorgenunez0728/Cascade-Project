@@ -373,8 +373,9 @@ function copHqModelFor(j) {
         if (g.rule === 'CONTINUE') warnings.push(g.name + ': la norma pide otra medición, pero la hoja de HQ escribe "Fail" (no tiene ese caso).');
     });
     var sheetGas = chk.gases.length ? (chk.gases.every(function(g) { return g.sheet === 'Pass'; }) ? 'PASS' : 'FAIL') : null;
-    if (sheetGas && j.decision && j.decision !== sheetGas && j.decision !== 'CONTINUE') {
-        warnings.push('Gases: la hoja da ' + sheetGas + ' y el juicio guardado dice ' + j.decision + '.');
+    var jGas = j.gasDecision || j.decision;   // [3.41.0] desde entonces `decision` incluye el CO₂
+    if (sheetGas && jGas && jGas !== sheetGas && jGas !== 'CONTINUE') {
+        warnings.push('Gases: la hoja da ' + sheetGas + ' y el juicio guardado dice ' + jGas + '.');
     }
     if (chk.co2 && j.co2 && j.co2.decision) {
         var want = { PASS: 'PASS', FAIL: 'FAIL', CONTINUE: 'ADD' }[j.co2.decision];
@@ -535,7 +536,7 @@ function copMasterSameValue(stored, master) {
 
 function _cmExt(v) { return (v && v.testData && v.testData.extResults && v.testData.extResults.values) || {}; }
 function _cmVets(v, k) {
-    var g = v && v.testData && v.testData.vets && v.testData.vets.gases && v.testData.vets.gases[k];
+    var e = typeof vetsEvidence === 'function' ? vetsEvidence(v) : (v && v.testData && v.testData.vets), g = e && e.gases && e.gases[k];
     return g ? g : null;
 }
 

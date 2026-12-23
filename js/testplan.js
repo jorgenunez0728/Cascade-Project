@@ -4226,6 +4226,11 @@ var TP_DAY_LABELS = {dom:'Domingo',lun:'Lunes',mar:'Martes',mie:'Miércoles',jue
 // Dos letras: 'M' sola no distingue martes de miércoles en la tira de la tarjeta.
 var TP_DAY_SHORT  = {dom:'Do',lun:'Lu',mar:'Ma',mie:'Mi',jue:'Ju',vie:'Vi',sab:'Sa'};
 var TP_SOAK_DEFAULT_H = 24;   // el mismo default que el <select> de soak de la app
+// [3.41.0] El reposo que ACEPTA el laboratorio (lo confirmó el 23-dic-2026). UN R154 Anexo B6
+// §2.7.2 pide de 6 a 36 h; el mínimo de 12 es del laboratorio. TP_SOAK_DEFAULT_H es otra cosa: con
+// cuántas horas se PLANEA (el hueco entre el día de preparar y el de probar). Juzgar una prueba con
+// 24 h marcaba "No cumple" a un reposo válido de 14 h, y sin máximo daba por bueno uno de 60 h.
+var TP_SOAK_MIN_H = 12, TP_SOAK_MAX_H = 36;
 
 /** Estado del soak. Se siembra en 24 h para TODO: no se inventan datos físicos del laboratorio. */
 function tpSoakCfg() {

@@ -34,7 +34,7 @@ console.log('\n== diaModel: lo preparado hoy es lo de mañana ==');
 let n = 0;
 const V = (o) => Object.assign({ id: 'v' + (++n), vin: 'KNA' + String(n).padStart(14, '0'), purpose: 'COP-Emisiones', status: 'in-progress', registeredAt: '2026-10-1' + (n % 10) + 'T08:00', testData: {} }, o);
 const pre = (dt, o) => V(Object.assign({ testData: { preconditioning: { datetime: dt } } }, o));
-const model = (vehs, o) => P.diaModel(Object.assign({ vehicles: vehs, today: '2026-10-20', nowMs: ms('2026-10-20T09:40'), soakFor: () => 24, needFor: v => v.need }, o));
+const model = (vehs, o) => P.diaModel(Object.assign({ vehicles: vehs, today: '2026-10-20', nowMs: ms('2026-10-20T09:40'), maxH: 36, soakFor: () => 24, needFor: v => v.need }, o));
 const ids = l => l.map(x => x.v.id).join();
 {
     const a = pre('2026-10-19T09:30'), b = pre('2026-10-19T14:20'), c = pre('2026-10-20T09:10'), d = V({ status: 'registered' });
@@ -62,8 +62,13 @@ const ids = l => l.map(x => x.v.id).join();
     const asueto = model([pre('2026-10-20T09:00')], { isWork: i => i !== '2026-10-21' && P._diaWeekday(i) });
     ok('un asueto en medio la recorre', asueto.next[0].testDay === '2026-10-22' && asueto.nextDay === '2026-10-22' && !asueto.canPrep);
     ok('48 h de reposo: dos días', model([pre('2026-10-20T09:00')], { soakFor: () => 48 }).next[0].testDay === '2026-10-22');
-    const tarde = model([pre('2026-10-16T09:00')]);
-    ok('la que ya se podía probar se queda en hoy y lo dice', tarde.today[0].late && tarde.today[0].testDay === '2026-10-19', J(tarde.today[0].testDay));
+    const tarde = model([pre('2026-10-18T23:00')]);
+    ok('la que ya se podía probar se queda en hoy y lo dice', tarde.today[0].late && tarde.today[0].testDay === '2026-10-19', J(tarde.today));
+    // [3.41.0] El laboratorio acepta de 12 a 36 h de reposo.
+    const venc = model([pre('2026-10-16T09:00')]);
+    ok('pasó de 36 h: ya no va en "hoy", regresa a esperando con sus horas', !venc.today.length && venc.waiting.length === 1 && venc.waiting[0].expired && venc.waiting[0].soakedH === 96, J(venc.waiting));
+    const doce = model([pre('2026-10-19T20:00')], { soakFor: () => 12 });
+    ok('con 12 h de mínimo, la de anoche ya está lista en la mañana', doce.today[0].state === 'listo' && doce.today[0].limitAt === ms('2026-10-21T08:00'), J(doce.today[0]));
 }
 {
     const x = V({ status: 'registered', need: { level: 'cumplida' } }), y = V({ status: 'registered', need: { level: 'falta', score: 10 } }), z = V({ status: 'registered', need: { level: 'falta', score: 40 } });
@@ -86,8 +91,9 @@ console.log('\n== La tarjeta ==');
     ok('lunes: hoy se prepara, y sí avisa si no hay nada para el martes', /hoy se prepara, no se prueba/.test(card([], { hour: 13 }, lun)) && /is-late/.test(card([], { hour: 13 }, lun)));
     ok('víspera de asueto: como el viernes', !/dia-empty/.test(card([], { hour: 13 }, { isWork: i => i !== '2026-10-21' && P._diaWeekday(i) })) && /El jueves 22 se prepara/.test(card([], {}, { isWork: i => i !== '2026-10-21' && P._diaWeekday(i) })));
     const queda = card([pre('2026-10-22T13:00')], {}, lun);
-    ok('la que se quedó del jueves: horas a la vista, sin "Reposo cumplido" ni "Probar"', /Preparada el jueves 22: lleva 96 h en reposo/.test(queda) && !/Reposo cumplido|>Probar/.test(queda), queda);
-    ok('una preparada en viernes pide revisar la fecha', /Preparada el viernes 23, antes de un día sin trabajo.*lunes 26\. Revisa la fecha/.test(card([pre('2026-10-23T09:00')], {}, vie)));
+    ok('la que se quedó del jueves: reposo vencido, sin "Reposo cumplido" ni "Probar"', /El reposo se venció: lleva 96 h\. Hay que prepararla de nuevo/.test(queda) && !/Reposo cumplido|>Probar/.test(queda), queda);
+    ok('una preparada en viernes: el máximo se cumple antes del lunes', /Preparada el viernes 23, antes de un día sin trabajo: el reposo máximo se cumple el sábado 24 y habrá que prepararla de nuevo/.test(card([pre('2026-10-23T09:00')], {}, vie)), card([pre('2026-10-23T09:00')], {}, vie));
+    ok('a pocas horas del máximo dice hasta qué hora; si no, no estorba', /Reposo cumplido a las 6:00.*Se puede probar hasta las 6:00/.test(card([pre('2026-10-19T06:00', { config: {} })], {}, { nowMs: ms('2026-10-20T13:00') })) && !/Se puede probar hasta/.test(card([a])));
     ok('martes normal: sigue en verde con Probar', /Reposo cumplido a las 9:30/.test(card([a])) && !/lleva/.test(card([a])));
     const cinco = card([1, 2, 3, 4, 5].map(() => V({ status: 'registered', need: { level: 'falta', text: 'x', score: 1 } })));
     ok('cinco esperando: tres a la vista y las demás contadas', /<summary>2 más<\/summary>/.test(cinco) && (cinco.match(/data-dia-veh/g) || []).length === 5);
@@ -113,7 +119,9 @@ const row = c => ({ codigo_config_text: c.desc, Modelo: c.mod, 'MODEL YEAR (VIN)
 const plan = [cfg('EU'), cfg('EU17', { tire: '225/45 R17' }), cfg('MX', { rgn: 'MEXICO', reg: 'EURO-5', mod: 'BL7m' }), cfg('MX17', { rgn: 'MEXICO', reg: 'EURO-5', mod: 'BL7m', tire: '215/60 R17' })];
 const RES = { gasResults: { aprobador: { values: { CO: 0.2, THC: 0.03, NMHC: 0.02, NOx: 0.01 } } } };
 const veh = (code, status, o) => { const c = plan.find(x => x.desc === code); return Object.assign({ id: 'k' + (++n), vin: 'KNA6BA1D5T' + String(1e6 + n), configCode: code, config: row(c), status, purpose: 'COP-Emisiones',
-    registeredAt: '2026-10-01T08:00:00Z', testData: status === 'archived' ? Object.assign({ testDatetime: '2026-10-05T10:00' }, RES) : {} }, o || {}); };
+    registeredAt: '2026-10-01T08:00:00Z', // [3.41.0] corrida con los datos de su ICMS: si no, no cuenta para CoP
+    homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 },
+    testData: status === 'archived' ? Object.assign({ testDatetime: '2026-10-05T10:00', targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2 }, RES) : {} }, o || {}); };
 function setup(vehs, tested) {
     P.allConfigurations = plan.map(row);
     P.db.vehicles = vehs;
@@ -189,7 +197,8 @@ console.log('\n== Un solo escritor, y la configuración completa ==');
 }
 {
     const e = veh('EU', 'registered');
-    ok('Europa sin ficha: falta su ICMS; con ficha, México o ya enviada, no', P.homoNeedsIcms(e) && !P.homoNeedsIcms(Object.assign({}, e, { homolog: { f0: 1 } })) && !P.homoNeedsIcms(veh('MX', 'registered')) && !P.homoNeedsIcms(Object.assign({}, e, { status: 'pending-approval' })));
+    e.homolog = null;
+    ok('Europa sin ficha o con la ficha a medias: falta su ICMS; completa, México o ya enviada, no', P.homoNeedsIcms(e) && P.homoNeedsIcms(Object.assign({}, e, { homolog: { f0: 1 } })) && !P.homoNeedsIcms(Object.assign({}, e, { homolog: { f0: 1, f1: 1, f2: 1, tm: 1500, mr: 40, co2Target: 120 } })) && !P.homoNeedsIcms(veh('MX', 'registered')) && !P.homoNeedsIcms(Object.assign({}, e, { status: 'pending-approval' })));
     P.db.vehicles = [Object.assign(veh('EU', 'archived'), { vin: 'KNA6BA1D5T1000065', homolog: { f0: 5, workOrder: 'W1', source: 'icms' } })];
     const f = P.homoFichaFromPrevious('KNA6BA1D5T1000065');
     ok('el re-test copia la ficha con su procedencia', f.f0 === 5 && f.source === 'retest' && f.prevSource === 'icms' && f.fromVehicleId === P.db.vehicles[0].id && P.homoFichaFromPrevious('OTRO') === null);

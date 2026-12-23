@@ -293,6 +293,7 @@ function copRepStatus(req, done, verdict) {
     if (!done) return { id: 'todo', label: 'Sin iniciar' };
     if (done < req) return { id: 'run', label: 'En progreso' };
     if (verdict === 'PASS') return { id: 'ok', label: 'Cumplido' };
+    if (verdict === 'CO2') return { id: 'co2', label: 'CO₂ por decidir' };   // [3.41.0] gases listos, CO₂ no
     return { id: 'open', label: 'Muestreo abierto' };
 }
 
@@ -595,7 +596,7 @@ function copRepCritical(m) {
     (m.rows || []).forEach(function(r) {
         var reasons = [], score = 0;
         if (r.status.id === 'fail') { reasons.push({ k: 'fail' }); score += 1000; }
-        if (r.status.id === 'open') { reasons.push({ k: 'open' }); score += 80; }
+        if (r.status.id === 'open' || r.status.id === 'co2') { reasons.push({ k: r.status.id }); score += 80; }
         if (r.pending > 0) {
             reasons.push({ k: r.done ? 'pending' : 'todo', p: r.pending, req: r.req }); score += 20 * r.pending + (r.done ? 0 : 10);
         }
@@ -611,7 +612,7 @@ function copRepCritical(m) {
 
 /**
  * Puntos clave de la semana, como datos (el texto lo pone el idioma). PURA.
- * [{k:'added', n, names[]}, {k:'none'}, {k:'complete', name, done, req},
+ * [{k:'added', n, names[]}, {k:'none'}, {k:'removed', n}, {k:'complete', name, done, req},
  *  {k:'req', name, from, to, vol}, {k:'fail', name}, {k:'off', monday, note}]
  */
 function copRepHighlights(m) {
@@ -619,6 +620,9 @@ function copRepHighlights(m) {
     var added = rows.filter(function(r) { return r.added > 0; });
     var n = added.reduce(function(s, r) { return s + r.added; }, 0);
     H.push(n ? { k: 'added', n: n, names: added.map(function(r) { return r.name; }), groups: added.map(function(r) { return r.group.id; }) } : { k: 'none' });
+    // [3.41.0] Se reportaron y ya no cuentan: se dice, o la baja se lee como un error del reporte.
+    var gone = rows.reduce(function(s, r) { return s + Math.max(0, -r.added); }, 0);
+    if (gone) H.push({ k: 'removed', n: gone });
     rows.forEach(function(r) {
         var g = r.group.id;
         if (r.status.id === 'fail' && r.prevVerdict !== 'FAIL') H.push({ k: 'fail', name: r.name, group: g });
@@ -751,7 +755,7 @@ var COP_REP_TXT = {
         },
         kProgress: 'Avance', kTests: 'Ensayos', kPace: 'Ritmo', kFam: 'Familias cumplidas',
         vsLast: function(d) { return d + ' vs. semana anterior'; },
-        thisWeek: function(n) { return n ? '<b style="color:#047857;">+' + n + '</b> esta semana' : 'ninguno esta semana'; },
+        thisWeek: function(n) { return n ? '<b style="color:' + (n > 0 ? '#047857' : '#b91c1c') + ';">' + _crSigned(n) + '</b> esta semana' : 'ninguno esta semana'; },
         extra: function(n) { return ' · ' + n + ' de más'; },
         perWeek: '/sem.',
         need: function(n, ok) { return '<span style="color:' + (ok ? '#047857' : '#b91c1c') + ';font-weight:700;">hacen falta ' + n + '/sem.</span> para el 31 dic'; },
@@ -763,6 +767,7 @@ var COP_REP_TXT = {
         nothingCritical: 'Ninguna familia tiene ensayos pendientes ni riesgo de cambiar de REQ.',
         rFail: 'Resultado NO CONCORDANTE: revisar antes de seguir ensayando.',
         rOpen: 'REQ cubierto, pero el muestreo sigue abierto: hace falta otro ensayo.',
+        rCo2: 'REQ cubierto y gases concordantes, pero el CO₂ sigue sin decidirse.',
         rPending: function(r) { return (r.p === 1 ? 'Falta ' : 'Faltan ') + r.p + ' de ' + r.req + ' ' + _crPlural(r.req, 'ensayo', 'ensayos') + '.'; },
         rTodo: function(r) { return 'Sin iniciar: ' + r.p + ' de ' + r.req + ' ' + _crPlural(r.req, 'ensayo', 'ensayos') + ' por hacer.'; },
         rNearLot: function(r) { return 'A ' + _crNum(r.n) + ' unidades del siguiente lote (+' + r.t + ' ensayos).'; },
@@ -827,6 +832,7 @@ var COP_REP_TXT = {
         secKey: 'Puntos clave', secNote: 'Nota del laboratorio',
         hAdded: function(h) { return '<b>+' + h.n + ' ' + _crPlural(h.n, 'ensayo', 'ensayos') + '</b> esta semana: ' + h.names.map(_crEsc).join(', ') + '.'; },
         hNone: 'Sin ensayos nuevos esta semana.',
+        hRemoved: function(h) { return h.n === 1 ? '1 ensayo reportado antes ya no cuenta, tras revisar su expediente.' : h.n + ' ensayos reportados antes ya no cuentan, tras revisar sus expedientes.'; },
         hComplete: function(h) { return '<b>' + _crEsc(h.name) + '</b> queda cumplida (' + h.done + '/' + h.req + ').'; },
         hReq: function(h) { return '<b>' + _crEsc(h.name) + '</b>: el REQ pasa de ' + h.from + ' a <b>' + h.to + '</b> (' + _crNum(h.vol) + ' unidades en el año).'; },
         hFail: function(h) { return '<b style="color:#b91c1c;">' + _crEsc(h.name) + ': resultado no concordante.</b>'; },
@@ -837,9 +843,9 @@ var COP_REP_TXT = {
         thFamily: 'Familia', thProdShort: 'Producción', thProd: function(y) { return 'Producción ' + y; }, thReq: 'REQ', thDone: 'Hechas', thProgress: 'Avance', thStatus: 'Estatus',
         toDate: 'a la fecha', yearTotal: function(n) { return 'año: ' + _crNum(n); },
         lastTest: function(d) { return 'último ensayo ' + d; },
-        verdict: function(v) { return 'veredicto: ' + (v === 'PASS' ? 'concordante' : v === 'FAIL' ? 'no concordante' : v === 'CONTINUE' ? 'sin decidir' : 'n &lt; 3'); },
+        verdict: function(v) { return 'veredicto: ' + (v === 'PASS' ? 'concordante' : v === 'FAIL' ? 'no concordante' : v === 'CO2' ? 'gases concordantes, CO₂ sin decidir' : v === 'CONTINUE' ? 'sin decidir' : 'n &lt; 3'); },
         noPlan: 'sin producción en el plan', noModel: '(sin modelo)',
-        status: { ok: 'Cumplido', run: 'En progreso', open: 'Muestreo abierto', todo: 'Sin iniciar', fail: 'No concordante', none: 'Sin producción', extra: 'Sin producción' },
+        status: { ok: 'Cumplido', run: 'En progreso', open: 'Muestreo abierto', co2: 'CO₂ por decidir', todo: 'Sin iniciar', fail: 'No concordante', none: 'Sin producción', extra: 'Sin producción' },
         groups: { hev: 'Híbrido', '5dr': '5 puertas', wgn: 'Wagon', '4dr': '4 puertas', otra: 'Otras' },
         regions: { 'EUROPE': 'Europa', 'GENERAL': 'General · EURO-6C', 'MIDDLE EAST': 'Medio Oriente' },
         missing: function(list, real, y) {
@@ -848,7 +854,7 @@ var COP_REP_TXT = {
         },
         noPrev: 'Sin corte guardado de la semana anterior: los ensayos de la semana pasada salen por su fecha de prueba y la producción se compara contra la de hoy.',
         footRule: function(lines) { return '<b>Regla de muestreo</b> (año calendario). ' + lines + ' Los ensayos deben resultar concordantes (UN R154).'; },
-        footCounts: function(y) { return '<b>Cuentan</b> los ensayos registrados como conformidad de la producción, aprobados y válidos para CoP, con fecha de prueba en ' + y + ' hasta el corte. El avance suma lo cubierto de cada familia hasta su REQ: los ensayos de más en una familia no cubren a otra.'; },
+        footCounts: function(y) { return '<b>Cuentan</b> los ensayos registrados como conformidad de la producción, aprobados y válidos para CoP, con fecha de prueba en ' + y + ' hasta el corte. En Europa, solo los corridos con los datos del certificado (COC) de su vehículo. El avance suma lo cubierto de cada familia hasta su REQ: los ensayos de más en una familia no cubren a otra.'; },
         footReq: 'El REQ sale de la producción esperada del año completo (lo producido + lo planeado).',
         footCompare: function(d, saved) { return 'Comparación contra el corte del ' + d + (saved ? ' (corte guardado)' : '') + '.'; },
         footGen: function(at, by) { return ' Generado ' + at + (by ? ' por ' + by : '') + '.'; },
@@ -867,7 +873,7 @@ var COP_REP_TXT = {
         },
         kProgress: 'Progress', kTests: 'Tests', kPace: 'Pace', kFam: 'Families complete',
         vsLast: function(d) { return d + ' vs. last week'; },
-        thisWeek: function(n) { return n ? '<b style="color:#047857;">+' + n + '</b> this week' : 'none this week'; },
+        thisWeek: function(n) { return n ? '<b style="color:' + (n > 0 ? '#047857' : '#b91c1c') + ';">' + _crSigned(n) + '</b> this week' : 'none this week'; },
         extra: function(n) { return ' · ' + n + ' extra'; },
         perWeek: '/wk',
         need: function(n, ok) { return '<span style="color:' + (ok ? '#047857' : '#b91c1c') + ';font-weight:700;">' + n + '/wk needed</span> to close by Dec 31'; },
@@ -879,6 +885,7 @@ var COP_REP_TXT = {
         nothingCritical: 'No family has pending tests or is close to a higher requirement.',
         rFail: 'NON-CONFORMING result: review before testing further.',
         rOpen: 'Requirement met, but sampling is still open: one more test needed.',
+        rCo2: 'Requirement met and gases conforming, but CO₂ is still undecided.',
         rPending: function(r) { return r.p + ' of ' + r.req + ' ' + _crPlural(r.req, 'test', 'tests') + ' to go.'; },
         rTodo: function(r) { return 'Not started: ' + r.p + ' of ' + r.req + ' ' + _crPlural(r.req, 'test', 'tests') + ' to go.'; },
         rNearLot: function(r) { return _crNum(r.n) + ' units from the next lot (+' + r.t + ' tests).'; },
@@ -942,6 +949,7 @@ var COP_REP_TXT = {
         secKey: 'Key points', secNote: 'Note from the lab',
         hAdded: function(h) { return '<b>+' + h.n + ' ' + _crPlural(h.n, 'test', 'tests') + '</b> this week: ' + h.names.map(_crEsc).join(', ') + '.'; },
         hNone: 'No new tests this week.',
+        hRemoved: function(h) { return h.n === 1 ? '1 previously reported test no longer counts, after a records review.' : h.n + ' previously reported tests no longer count, after a records review.'; },
         hComplete: function(h) { return '<b>' + _crEsc(h.name) + '</b> is now complete (' + h.done + '/' + h.req + ').'; },
         hReq: function(h) { return '<b>' + _crEsc(h.name) + '</b> now needs <b>' + h.to + '</b> tests (was ' + h.from + '): ' + _crNum(h.vol) + ' units expected this year.'; },
         hFail: function(h) { return '<b style="color:#b91c1c;">' + _crEsc(h.name) + ': non-conforming result.</b>'; },
@@ -952,9 +960,9 @@ var COP_REP_TXT = {
         thFamily: 'Family', thProdShort: 'Production', thProd: function(y) { return 'Production ' + y; }, thReq: 'Required', thDone: 'Done', thProgress: 'Progress', thStatus: 'Status',
         toDate: 'to date', yearTotal: function(n) { return 'year: ' + _crNum(n); },
         lastTest: function(d) { return 'last test ' + d; },
-        verdict: function(v) { return 'verdict: ' + (v === 'PASS' ? 'conforming' : v === 'FAIL' ? 'non-conforming' : v === 'CONTINUE' ? 'not decided yet' : 'n &lt; 3'); },
+        verdict: function(v) { return 'verdict: ' + (v === 'PASS' ? 'conforming' : v === 'FAIL' ? 'non-conforming' : v === 'CO2' ? 'gases conforming, CO₂ not decided' : v === 'CONTINUE' ? 'not decided yet' : 'n &lt; 3'); },
         noPlan: 'no production in the plan', noModel: '(no model)',
-        status: { ok: 'Complete', run: 'In progress', open: 'Sampling open', todo: 'Not started', fail: 'Non-conforming', none: 'No production', extra: 'No production' },
+        status: { ok: 'Complete', run: 'In progress', open: 'Sampling open', co2: 'CO₂ pending', todo: 'Not started', fail: 'Non-conforming', none: 'No production', extra: 'No production' },
         groups: { hev: 'Hybrid', '5dr': '5-door', wgn: 'Wagon', '4dr': '4-door', otra: 'Other' },
         regions: { 'EUROPE': 'Europe', 'GENERAL': 'General · EURO-6C', 'MIDDLE EAST': 'Middle East' },
         missing: function(list, real, y) {
@@ -963,7 +971,7 @@ var COP_REP_TXT = {
         },
         noPrev: 'No saved cut from last week: last week’s tests are taken by test date and production is compared against today’s.',
         footRule: function(lines) { return '<b>Sampling rule</b> (calendar year). ' + lines + ' Tests must be conforming (UN R154).'; },
-        footCounts: function(y) { return '<b>Counted:</b> tests registered as conformity of production, approved and valid for CoP, with a test date in ' + y + ' up to the cut. Progress adds each family up to its requirement: extra tests in one family do not cover another.'; },
+        footCounts: function(y) { return '<b>Counted:</b> tests registered as conformity of production, approved and valid for CoP, with a test date in ' + y + ' up to the cut. In Europe, only tests run with the data of the vehicle\'s certificate (COC). Progress adds each family up to its requirement: extra tests in one family do not cover another.'; },
         footReq: 'Required tests come from the expected production for the full year (built + planned).',
         footCompare: function(d, saved) { return 'Compared against the cut of ' + d + (saved ? ' (saved cut)' : '') + '.'; },
         footGen: function(at, by) { return ' Generated ' + at + (by ? ' by ' + by : '') + '.'; },
@@ -986,6 +994,7 @@ var COP_REP_TONE = {
     ok:    { fg: '#065f46', bg: '#d1fae5', bar: '#059669' },
     run:   { fg: '#1e3a8a', bg: '#dbeafe', bar: '#2563eb' },
     open:  { fg: '#92400e', bg: '#fef3c7', bar: '#d97706' },
+    co2:   { fg: '#92400e', bg: '#fef3c7', bar: '#d97706' },
     todo:  { fg: '#9f1239', bg: '#ffe4e6', bar: '#e11d48' },
     fail:  { fg: '#991b1b', bg: '#fee2e2', bar: '#dc2626' },
     none:  { fg: '#475569', bg: '#e2e8f0', bar: '#94a3b8' },
@@ -993,6 +1002,9 @@ var COP_REP_TONE = {
 };
 var _CR_NAVY = '#05141f', _CR_RED = '#bb162b', _CR_INK = '#0f172a', _CR_MUTED = '#64748b', _CR_LINE = '#e2e8f0', _CR_SOFT = '#f8fafc';
 var _CR_FONT = "font-family:'Segoe UI',Helvetica,Arial,sans-serif;";
+
+/** Un cambio con su signo: "+3" o "−2" (3.41.0: salía "+-2" cuando un ensayo dejaba de contar). PURA. */
+function _crSigned(n) { return (n < 0 ? '−' : '+') + Math.abs(n); }
 
 /** Delta con signo y color (n en las unidades que se pasen). PURA. */
 function _crDelta(n, unit) {
@@ -1029,6 +1041,7 @@ function _crFamName(r, X) { return _crEsc(r.name || '') || X.noModel; }
 function _crReasonText(rs, X) {
     if (rs.k === 'fail') return X.rFail;
     if (rs.k === 'open') return X.rOpen;
+    if (rs.k === 'co2') return X.rCo2;
     if (rs.k === 'pending') return X.rPending(rs);
     if (rs.k === 'todo') return X.rTodo(rs);
     if (rs.k === 'nearLot') return X.rNearLot(rs);
@@ -1041,6 +1054,7 @@ function _crHighlightText(hl, X, lang) {
     else if (hl.name !== undefined) hl = Object.assign({}, hl, { name: withG(hl.name, hl.group) });
     if (hl.k === 'added') return X.hAdded(hl);
     if (hl.k === 'none') return X.hNone;
+    if (hl.k === 'removed') return X.hRemoved(hl);
     if (hl.k === 'complete') return X.hComplete(hl);
     if (hl.k === 'req') return X.hReq(hl);
     if (hl.k === 'fail') return X.hFail(hl);
@@ -1462,31 +1476,32 @@ function copYearReportDocument(m, opts) {
 /** El año del reporte: el del día de hoy. */
 function copRepYear() { return Number(String(localToday()).slice(0, 4)); }
 
-/** Veredicto del muestreo secuencial con estos ensayos (mismos gases y límites que el Panorama). */
-function _copRepVerdict(tests) {
-    if (!tests || !tests.length || typeof copFamilyGases !== 'function') return null;
-    var fam = { tests: tests.map(function(t) { return { vin: t.vin, date: t.date, values: t.values || {} }; }), regName: tests[0].regName };
-    var decisions = [];
-    copFamilyGases(fam).forEach(function(g) {
-        var vals = copSpcSeries(fam, g.field).map(function(p) { return p.v; });
-        var st = copCalcStats(vals, g.limit, typeof copGasDf === 'function' ? copGasDf(g.field) : null);
-        if (st) decisions.push(st.decision);
-    });
-    if (!decisions.length) return null;
-    if (decisions.indexOf('FAIL') >= 0) return 'FAIL';
-    return decisions.every(function(d) { return d === 'PASS'; }) ? 'PASS' : 'CONTINUE';
+/**
+ * Veredicto de una familia del año con estos ensayos: copFamilyCriteria, el mismo del Panorama y del
+ * Validador. [3.41.0] 'CO2' = los gases ya concuerdan y el CO₂ sigue sin decidir (Europa).
+ */
+function _copRepVerdict(key, tests) {
+    if (!tests || !tests.length || typeof copFamilyCriteria !== 'function') return null;
+    var by = {};
+    db.vehicles.forEach(function(v) { if (v) by[String(v.id)] = v; });
+    var c = copFamilyCriteria(key, tests.map(function(t) { return by[String(t.id)]; }).filter(Boolean), tests[0].regName);
+    return c.verdict === 'CONTINUE' && c.gasVerdict === 'PASS' && c.co2 && !c.parts.some(function(x) { return x.id !== 'CO2' && x.decision !== 'PASS'; }) ? 'CO2' : c.verdict;
 }
 
-/** Ensayos del año que cuentan para CoP, con su familia de año calendario. */
+/**
+ * Ensayos del año que cuentan para CoP, con su familia de año calendario. [3.41.0] Uno por VIN (el
+ * primero): la norma cuenta vehículos, y repetir la misma unidad no avanza la familia.
+ */
 function copRepYearTests(year) {
     var out = [];
-    ((typeof db !== 'undefined' && db.vehicles) || []).forEach(function(v) {
-        if (!v || !copInScope(v).ok || !copTestCounts(v)) return;
+    copFirstPerVin(((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) {
+        if (!v || !copInScope(v).ok || !copTestCounts(v)) return false;
         var d = vehicleTestDate(v);
-        if (!d || Number(d.slice(0, 4)) !== year) return;
-        var c = v.config || {};
+        return !!d && Number(d.slice(0, 4)) === year;
+    })).forEach(function(v) {
+        var d = vehicleTestDate(v), c = v.config || {};
         out.push({
-            yk: copYearKeyOf(copVehicleFamilyKey(v), year), date: d, vin: v.vin || '', purpose: v.purpose || '',
+            id: v.id, yk: copYearKeyOf(copVehicleFamilyKey(v), year), date: d, vin: v.vin || '', purpose: v.purpose || '',
             region: c['REGION'] || '', values: _copFinalGasValues(v),
             regName: (typeof _libGetVehicleRegulation === 'function') ? _libGetVehicleRegulation(v) : c['EMISSION REGULATION'],
             fam: { mod: c['Modelo'] || '', eng: c['ENGINE CAPACITY'] || '', tx: c['TRANSMISSION'] || '', reg: c['EMISSION REGULATION'] || '',
@@ -1615,6 +1630,7 @@ function copRepYearAudit(year, model) {
         out.push({ id: v.id, vin: v.vin || '', date: d, purpose: v.purpose || '', status: v.status || '',
                    yk: yk, family: rows[yk] ? rows[yk].label : (excl[yk] ? excl[yk].label : yk),
                    my: (v.config && v.config['MODEL YEAR (VIN)']) || '', counts: counts && !excl[yk], why: why,
+                   coc: !counts && copPurposeCounts(v.purpose) && copTestUsable(v).usable && copResultApproved(v) && !copCocCheck(v).ok,
                    inReport: !!rows[yk] });
     });
     out.sort(function(a, b) { return (a.family < b.family ? -1 : a.family > b.family ? 1 : 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
@@ -1649,7 +1665,7 @@ function copYearReportModel(opts) {
         otherPurpose: _copRepOtherPurpose(year, cut),
         weekOff: _copRepWeekOff(year),
         note: (copState.yearNotes && copState.yearNotes[copRepMonday(cut)]) || null,
-        verdictOf: function(k, tests) { return _copRepVerdict(tests); },
+        verdictOf: _copRepVerdict,
         prevSaved: cuts[_copRepAddDays(copRepMonday(cut), -7)] || null,
         exclude: copState.yearExclude || {},
         outOfScope: outOfScope
@@ -1850,8 +1866,9 @@ function copRepAuditOpen() {
     var list = copRepYearAudit(m.year, m);
     var nOk = list.filter(function(x) { return x.counts; }).length;
     var body = '<p style="font-size: var(--fs-sm);margin:0 0 var(--space-sm);">Ensayos con fecha en ' + m.year + ' de familias del alcance CoP. ' +
-               'Cuentan <b>' + nOk + '</b> de ' + list.length + ': solo los registrados como conformidad de la producción, aprobados y válidos. ' +
-               'Si uno se registró con el propósito equivocado, corrígelo con ✏️ (queda en su historial).</p>';
+               'Cuentan <b>' + nOk + '</b> de ' + list.length + ': solo los registrados como conformidad de la producción, aprobados, válidos y (en Europa) corridos con los datos de su COC. Un vehículo cuenta una vez. ' +
+               'Si uno se registró con el propósito equivocado, corrígelo con ✏️ (queda en su historial).</p>' +
+               (list.some(function(x) { return x.coc; }) && typeof copCocOpen === 'function' ? '<p class="cop-note cop-note--warn">A ' + list.filter(function(x) { return x.coc; }).length + ' les falta el respaldo de su COC (ICMS). <button type="button" class="btn btn-sm" onclick="copCocOpen()">Revisar el respaldo</button></p>' : '');
     if (!list.length) body += '<p class="u-muted">No hay ensayos del alcance en ' + m.year + '.</p>';
     else {
         body += '<div class="cop-rep-prod-wrap"><table class="u-cards cop-rep-audit"><thead><tr><th>Familia</th><th>VIN</th><th>Fecha</th><th>Propósito</th><th>¿Cuenta?</th><th></th></tr></thead><tbody>';
@@ -1931,7 +1948,7 @@ function copRepPlainText(m, lang) {
     var L = [en ? 'CoP ' + m.year + ' — status as of ' + _crDayL(m.cut, lang) + ' (week ' + m.week + ')'
                 : 'CoP ' + m.year + ' — estatus al corte ' + _crDay(m.cut) + ' (semana ' + m.week + ')',
              (en ? 'Overall progress ' : 'Avance global ') + _crPct(T.progress) + ' · ' + T.covered + '/' + T.req + (en ? ' tests · ' : ' ensayos · ') +
-             (T.added >= 0 ? '+' : '') + T.added + (en ? ' this week · ' + T.pending + ' to go' : ' esta semana · faltan ' + T.pending)];
+             _crSigned(T.added) + (en ? ' this week · ' + T.pending + ' to go' : ' esta semana · faltan ' + T.pending)];
     if (P.pending) L.push((en ? 'Pace: ' : 'Ritmo: ') + _crDec(P.recent) + X.perWeek + (en ? ' (last 4 weeks) · needed ' : ' (últimas 4 semanas) · hacen falta ') +
                           (P.needed === null ? '—' : _crDec(P.needed) + X.perWeek));
     var C = (m.critical || []).slice(0, 5);
@@ -1945,7 +1962,7 @@ function copRepPlainText(m, lang) {
         L.push('', (X.regions[rg.id] || rg.label) + ': ' + _crPct(rg.total.progress) + ' (' + rg.total.covered + '/' + rg.total.req + ')');
         rg.rows.forEach(function(r) {
             L.push('  · ' + (r.name || X.noModel) + ' ' + (X.groups[r.group.id] || '') + ' — ' + _crNum(r.volToDate) + ' u · ' + r.done + '/' + r.req +
-                   (r.added ? ' (+' + r.added + ')' : '') + ' · ' + ((X.status[r.status.id]) || r.status.label));
+                   (r.added ? ' (' + _crSigned(r.added) + ')' : '') + ' · ' + ((X.status[r.status.id]) || r.status.label));
         });
     });
     if (m.cell && m.cell.now && m.cell.now.total.blocks) {
@@ -2049,7 +2066,7 @@ function copRepOverviewCardHTML() {
     var h = '<div class="cop-rep-card">' +
         '<div class="cop-rep-card-main"><div class="cop-rep-card-k">🏁 CoP ' + m.year + ' · año calendario</div>' +
         '<div class="cop-rep-card-v"><b>' + _crPct(T.progress) + '</b> de avance · ' + T.done + ' de ' + T.req + ' ensayos · ' +
-        (T.added ? '<b>+' + T.added + '</b> esta semana · ' : '') + T.pending + ' por hacer</div>' +
+        (T.added ? '<b>' + _crSigned(T.added) + '</b> esta semana · ' : '') + T.pending + ' por hacer</div>' +
         '<div class="cop-rep-card-bar"><span style="width:' + Math.round(T.progress * 100) + '%"></span></div>' +
         (m.pace && m.pace.pending ? '<div class="cop-rep-card-pace">Ritmo: <b>' + _crDec(m.pace.recent) + '/sem.</b> (últimas 4) · ' +
             (m.pace.needed === null ? 'ya no quedan semanas con celda' : 'hacen falta <b>' + _crDec(m.pace.needed) + '/sem.</b> para el 31 dic') +
@@ -2144,8 +2161,8 @@ function copRepSubject(m, lang) {
     var T = m.total;
     if (copRepLang(lang) === 'en') {
         return 'CoP ' + m.year + ' status · week ' + m.week + ' — ' + _crPct(T.progress) + ' complete (' + T.covered + '/' + T.req + ' tests' +
-               (T.added ? ', +' + T.added + ' this week' : '') + ')';
+               (T.added ? ', ' + _crSigned(T.added) + ' this week' : '') + ')';
     }
     return 'CoP ' + m.year + ' · semana ' + m.week + ' — ' + _crPct(T.progress) + ' de avance (' +
-           T.covered + '/' + T.req + ' ensayos' + (T.added ? ', +' + T.added + ' esta semana' : '') + ')';
+           T.covered + '/' + T.req + ' ensayos' + (T.added ? ', ' + _crSigned(T.added) + ' esta semana' : '') + ')';
 }
