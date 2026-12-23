@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.42.0';
+var APP_VERSION = '3.43.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.42.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.43.0', date: '23 dic 2026', title: 'El reporte de VETS se lee con la cámara',
+      bullets: ['La PC de VETS muestra el reporte en un código QR y la tableta lo lee con la cámara. No hace falta USB, adaptador ni conectar esa computadora.',
+                'La unidad se encuentra sola por su VIN: se abre desde HOY, Operación, Liberación, el Historial o ＋ Crear.',
+                'Lo que llega es idéntico a leer el Excel, con los mismos avisos y candados. Si es de otra unidad, dice de cuál.',
+                'La PC de VETS necesita una página, una sola vez: se baja de ＋ Crear, «Reporte de VETS». No instala nada ni se conecta a nada.',
+                'Funciona sin internet. Si la cámara no abre, sirve una foto del código, y el Excel sigue igual.'] },
     { version: '3.42.0', date: '23 dic 2026', title: 'El ICMS con una foto, y los números para el dinamómetro',
       bullets: ['Dos fotos de la pantalla del ICMS llenan f0, f1, f2, TM, MR, CO₂ y la Work Order. No hay que bajar ni pasar ningún archivo.',
                 'La app comprueba la lectura: vuelve a calcular la energía del ciclo y la compara con la que muestra el ICMS. Si un dígito no cuadra, no deja usarlo y dice cuál revisar.',
@@ -1705,8 +1711,10 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.16.0';
+var CASCADE_VERSION = '4.17.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.17.0', date: '23 dic 2026', app: '3.43.0', title: 'VETS por código QR',
+      bullets: ['La prueba de VETS se adjunta o se compara leyendo un código QR de la PC de VETS. Los pasos y los candados son los mismos.'] },
     { version: '4.16.0', date: '23 dic 2026', app: '3.42.0', title: 'ICMS por foto',
       bullets: ['El ICMS de una unidad de Europa se puede cargar con una foto de su pantalla o tecleado; la app comprueba los números con la energía del ciclo.',
                 'Operación muestra en grande los números que van al dinamómetro.'] },
@@ -8901,6 +8909,7 @@ function _uiNumRender(input) {
 // ══════════════════════════════════════════════════════════════════════
 var UI_CREATE_ACTIONS = [
     { icon: '🚗', label: 'Llegó una unidad',      fn: 'diaLlegadaOpen',      hint: 'Con el VIN: qué es, si sirve y su alta' },
+    { icon: '📷', label: 'Reporte de VETS',       fn: 'vqOpen',              hint: 'Con los códigos QR de la PC de VETS o con el Excel. Encuentra la unidad sola' },
     { icon: '📝', label: 'Actividad de hoy',      fn: 'dashTaskModalOpen',   hint: 'Un pendiente suelto en el tablero de HOY' },
     { icon: '🔴', label: 'Cilindro de gas',       fn: 'invShowAddGas',       hint: 'Alta en Consumibles' },
     { icon: '📖', label: 'Ronda de lecturas',     fn: 'invStartReadingRound',hint: 'Recorrido para capturar presiones y nivel' },
@@ -9783,6 +9792,7 @@ function helpShowTab(tabId) {
 var HELP_GLOSSARY = [
     { term: 'Soak', def: 'Tiempo de reposo térmico del vehículo en la cámara climatizada antes de la prueba, para que el motor y los fluidos lleguen a una temperatura estable y controlada.' },
     { term: 'Preacondicionamiento', def: 'Conjunto de pasos previos a la prueba (ciclo de manejo, verificación de combustible/llantas/DTCs) que aseguran que el vehículo llega en condiciones válidas para medir emisiones.' },
+    { term: 'VETS a QR', def: 'Página que se abre en la computadora de VETS y muestra el reporte de una prueba en un código QR para leerlo con la tableta. No se instala ni se conecta a nada. Se baja en ＋ Crear, «Reporte de VETS».' },
     { term: 'Doble ciego', def: 'El Liberador captura los resultados de gases y firma; después el Aprobador los vuelve a capturar SIN ver los del Liberador. Si coinciden, se libera; si no, se marca desacuerdo y se revisa.' },
     { term: 'CoP (Conformity of Production)', def: 'Conformidad de Producción: validación estadística de que los vehículos que salen de línea siguen cumpliendo los límites de emisión certificados, usando muestreo secuencial de varios VINes de la misma familia.' },
     { term: 'Quality Audit', def: 'Auditoría de calidad interna (no regulatoria): verificación periódica de una familia fuera del esquema CoP, aplicable según la política del laboratorio por región.' },

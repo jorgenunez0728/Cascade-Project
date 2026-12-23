@@ -20,6 +20,10 @@
 // ║  · El F05 no cambia: solo se llenan campos que ya imprime.           ║
 // ╚══════════════════════════════════════════════════════════════════════╝
 
+// [3.43.0] Versión de lo que se lee de un reporte. SUBE cuando cambia algo de aquí a @@vets-lector-fin: la
+// página de la PC de VETS lleva una copia, y así la tableta avisa si se quedó con la anterior.
+var VETS_EXTRACT_VERSION = 1;
+
 var VETS_SHEETS = ['TestDetails', 'CycleResults', 'CycleLimitResults', 'SampleLimitResults', 'PostTestMonitoredLimits',
     'PollutantMonitoredLimits', 'CustomFields', 'Entity', 'OBDIIResults', 'OBD II Vehicle Info Logger', 'STARSDataSet',
     // [2.17.1] El reporte visible: de ahí se lee cuando la exportación no trae las tablas de datos.
@@ -665,6 +669,8 @@ function vetsExtract(sheets) {
     return rec;
 }
 
+// @@vets-lector-fin — hasta aquí lo copia la página de la PC de VETS (tools/vets-qr/build.node.js).
+
 // ══════════════════════════════════════════════════════════════════════
 // Decisiones (PURAS)
 // ══════════════════════════════════════════════════════════════════════
@@ -1119,7 +1125,7 @@ function vetsSummary(rec, meta, classified, decisions) {
         regulationSpec: rec.regulationSpec, vehicleName: rec.vehicleName, fuelName: rec.fuelName,
         testStart: rec.testStart, operator: rec.operator, driver: rec.driver, startKm: rec.startKm, endKm: rec.endKm,
         vinFile: rec.vinFile, vinEcu: rec.vinEcu || '', vinStatus: decisions.vinStatus || '', vinJustification: decisions.vinJustification || '',
-        fileName: (meta || {}).fileName || '', sha256: (meta || {}).sha256 || '', importedAt: (meta || {}).at || '', importedBy: (meta || {}).by || '',
+        fileName: (meta || {}).fileName || '', sha256: (meta || {}).sha256 || '', importedAt: (meta || {}).at || '', importedBy: (meta || {}).by || '', via: (meta || {}).via || 'excel',
         gases: Object.keys(rec.gases || {}).reduce(function(o, k) { o[k] = { v: rec.gases[k].value, u: rec.gases[k].unit }; return o; }, {}),
         checksFail: fallas, checksPass: (rec.checks || []).filter(function(c) { return c.status === 'PASS'; }).length,
         vetsLimits: (rec.vetsLimits || []).map(function(l) { return { name: l.name, pass: l.pass }; }),
@@ -1180,17 +1186,29 @@ function _vetsSha256(buf) {
     }).catch(function() { return ''; });
 }
 
-/** Abre el selector de archivo. mode = 'liberar' (Liberación) | 'comparar' (Historial). */
-function vetsAttachStart(mode, vehicleId) {
-    mode = mode || 'liberar';
-    var id = vehicleId != null ? vehicleId : (typeof activeVehicleId !== 'undefined' ? activeVehicleId : null);
-    var v = (db.vehicles || []).find(function(x) { return x && x.id == id; });
-    if (!v) { showToast('Primero elige el vehículo.', 'warning'); return; }
+/** Prepara la prueba para ESE vehículo. mode = 'liberar' | 'operacion' | 'comparar' (Historial, CoP). → el vehículo, o null si no se puede. */
+function vetsBegin(mode, vehicleId) {
+    var v = (db.vehicles || []).find(function(x) { return x && x.id == vehicleId; });
+    if (!v) { showToast('Primero elige el vehículo.', 'warning'); return null; }
     // [2.18.0] Adjuntar: también Técnico y Especialista (test.vets). Decidir las fallas nuevas
     // sigue siendo del liberador (test.release): ver vetsCanDecide / vetsPendingDecisions.
     var perm = mode === 'comparar' ? 'test.retro_edit' : 'test.vets';
-    if (typeof _cascadeGate === 'function' && !_cascadeGate(perm, mode === 'comparar' ? 'comparar contra VETS' : 'adjuntar la prueba VETS')) return;
+    if (typeof _cascadeGate === 'function' && !_cascadeGate(perm, mode === 'comparar' ? 'comparar contra VETS' : 'adjuntar la prueba VETS')) return null;
     _vetsCtx = { mode: mode, vehicleId: v.id };
+    return v;
+}
+
+/** Adjuntar o comparar la prueba de VETS. En tableta y teléfono se leen los códigos QR (3.43.0); en una computadora, el Excel. */
+function vetsAttachStart(mode, vehicleId) {
+    var id = vehicleId != null ? vehicleId : (typeof activeVehicleId !== 'undefined' ? activeVehicleId : null);
+    var v = vetsBegin(mode || 'liberar', id);
+    if (!v) return;
+    if (vqTouch()) vqOpen({ mode: _vetsCtx.mode, vehicleId: v.id });
+    else vetsPickFile(_vetsCtx.mode, v.id);
+}
+
+/** Selector del Excel. Sin vehículo, la prueba va a la unidad que diga su VIN (vqRoute). */
+function vetsPickFile(mode, vehicleId) {
     var inp = document.getElementById('vets-file-input');
     if (!inp) {
         inp = document.createElement('input');
@@ -1198,13 +1216,14 @@ function vetsAttachStart(mode, vehicleId) {
         inp.addEventListener('change', function() { vetsOnFileChosen(inp); });
         document.body.appendChild(inp);
     }
+    inp._for = { mode: mode || '', vehicleId: vehicleId === undefined ? null : vehicleId };
     inp.value = '';
     inp.click();
 }
 
 function vetsOnFileChosen(input) {
-    var f = input && input.files && input.files[0];
-    if (!f || !_vetsCtx) return;
+    var f = input && input.files && input.files[0], para = input && input._for;
+    if (!f || !para) return;
     if (!/\.xlsx$/i.test(f.name)) { showToast('Elige el reporte de Excel (.xlsx) que exporta VETS.', 'warning'); return; }
     if (f.size > 25 * 1024 * 1024) { showToast('El archivo pesa ' + Math.round(f.size / 1048576) + ' MB: no parece el reporte de una prueba de VETS.', 'warning'); return; }
     showToast('Leyendo el archivo de VETS…', 'info', 2500);
@@ -1213,12 +1232,20 @@ function vetsOnFileChosen(input) {
     }).then(function(r) {
         var rec = vetsExtract(r[0]);
         var who = (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '';
-        _vetsCtx.rec = rec;
-        _vetsCtx.meta = { fileName: f.name, size: f.size, sha256: r[1], at: new Date().toISOString(), by: who };
-        if (_vetsCtx.mode === 'comparar') vetsCompareOpen(); else vetsPreviewOpen();
+        var meta = { fileName: f.name, size: f.size, sha256: r[1], at: new Date().toISOString(), by: who };
+        if (para.vehicleId === null) vqRoute(rec, meta);
+        else if (vetsBegin(para.mode, para.vehicleId)) vetsOnRecord(rec, meta);
     }).catch(function(err) {
         showToast('No se pudo leer el archivo de VETS: ' + ((err && err.message) || err), 'error', 10000);
     });
+}
+
+/** La prueba ya leída (del Excel o de los códigos QR) → su vista previa. Antes, vetsBegin. */
+function vetsOnRecord(rec, meta) {
+    if (!_vetsCtx) return;
+    _vetsCtx.rec = rec;
+    _vetsCtx.meta = meta;
+    if (_vetsCtx.mode === 'comparar') vetsCompareOpen(); else vetsPreviewOpen();
 }
 
 function _vetsVehicle() {
@@ -1311,7 +1338,8 @@ function _vetsHead(rec, meta) {
     return '<p class="miss-intro">Prueba VETS <b>#' + escapeHtml(String(rec.testNumber || '—')) + '</b> · ' +
         escapeHtml(rec.procedure || rec.testName || '') + (rec.testStart ? ' · ' + escapeHtml(rec.testStart.replace('T', ' ')) : '') +
         '<br><span class="u-muted" style="font-size:var(--fs-xs);">' + escapeHtml(meta.fileName) +
-        (meta.sha256 ? ' · huella ' + escapeHtml(meta.sha256.slice(0, 12)) + '…' : '') + '</span></p>';
+        (meta.sha256 ? ' · huella ' + escapeHtml(meta.sha256.slice(0, 12)) + '…' : '') + (meta.via === 'qr' ? ' · leído por QR' : '') + '</span></p>' +
+        (meta.oldPage ? _vetsBox('warn', '⚠️ La página «VETS a QR» de la PC de VETS es de una versión anterior y puede no traer todo. Cámbiala: ＋ Crear, «Reporte de VETS», «Falta la página en la PC de VETS».') : '');
 }
 
 function _vetsBox(tone, html) {
@@ -1595,7 +1623,7 @@ function vetsApply(vehicleId, d) {
             'Prueba VETS #' + (rec.testNumber || '') + ' (' + (rec.testRef || '') + ') · ' + filled.length + ' valores · ' +
             view.classified.length + ' verificaciones fallidas' +
             (view.decides ? '' : ' (' + vetsPendingDecisions(td.vets, vetsPolicy()).length + ' por decidir al aprobar)') +
-            ' · VIN ' + view.vin.status + (meta.sha256 ? ' · huella ' + meta.sha256.slice(0, 16) : ''));
+            ' · VIN ' + view.vin.status + (meta.sha256 ? ' · huella ' + meta.sha256.slice(0, 16) : '') + (meta.via === 'qr' ? ' · por QR' : ''));
     }
     _vetsStoreFull(rec, meta, v);
     if (typeof vetsRenderLibStatus === 'function') vetsRenderLibStatus(v);

@@ -29,6 +29,12 @@ var LOCAL_ASSETS = ['./vendor/chart.umd.min.js'];
 // en una caché aparte que sobrevive a las versiones (sus archivos no cambian).
 var TESS_CACHE = 'kia-emlab-tess-5.1.1';
 
+// [3.43.0] El lector de códigos QR (~1 MB) SÍ se precarga, para que funcione sin red junto al dinamómetro; va en su
+// propia caché para no bajarlo otra vez con cada versión. Cambiar de versión del lector = cambiar este nombre.
+var ZXING_CACHE = 'kia-emlab-zxing-2.2.4';
+var ZXING_ASSETS = ['./vendor/zxing/zxing-reader.js', './vendor/zxing/zxing_reader.wasm'];
+var VENDOR_CACHES = [{ path: '/vendor/tess/', cache: TESS_CACHE }, { path: '/vendor/zxing/', cache: ZXING_CACHE }];
+
 // Install: precache CDN assets
 self.addEventListener('install', function(event) {
     event.waitUntil(
@@ -37,6 +43,11 @@ self.addEventListener('install', function(event) {
             return Promise.all([
                 cache.addAll(LOCAL_ASSETS).catch(function(err) {
                     console.warn('[SW] Local assets failed to cache:', err);
+                }),
+                caches.open(ZXING_CACHE).then(function(qr) {
+                    return Promise.all(ZXING_ASSETS.map(function(f) { return qr.match(f).then(function(hit) { return hit || qr.add(f); }); }));
+                }).catch(function(err) {
+                    console.warn('[SW] QR reader failed to cache:', err);
                 }),
                 cache.addAll(CDN_ASSETS).catch(function(err) {
                     console.warn('[SW] Some CDN assets failed to cache:', err);
@@ -53,7 +64,7 @@ self.addEventListener('activate', function(event) {
         caches.keys().then(function(cacheNames) {
             return Promise.all(
                 cacheNames
-                    .filter(function(name) { return name !== CACHE_NAME && name !== TESS_CACHE; })
+                    .filter(function(name) { return name !== CACHE_NAME && !VENDOR_CACHES.some(function(v) { return v.cache === name; }); })
                     .map(function(name) {
                         console.log('[SW] Deleting old cache:', name);
                         return caches.delete(name);
@@ -98,9 +109,10 @@ self.addEventListener('fetch', function(event) {
         return;
     }
 
-    if (event.request.method === 'GET' && url.indexOf('/vendor/tess/') !== -1) {
+    var vendor = event.request.method === 'GET' && VENDOR_CACHES.filter(function(v) { return url.indexOf(v.path) !== -1; })[0];
+    if (vendor) {
         event.respondWith(
-            caches.open(TESS_CACHE).then(function(cache) {
+            caches.open(vendor.cache).then(function(cache) {
                 return cache.match(event.request).then(function(cached) {
                     return cached || fetch(event.request).then(function(response) {
                         if (response.ok) cache.put(event.request, response.clone());

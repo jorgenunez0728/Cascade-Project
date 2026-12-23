@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- GENERADO por tools/vets-qr/build.node.js — la plantilla es tools/vets-qr/pagina.html -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<!-- Con esto el navegador PROHÍBE cualquier conexión desde esta página: el reporte no puede salir de esta computadora más que por la pantalla. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VETS a QR</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; font-size: 17px; line-height: 1.45; }
+h1 { font-size: 22px; margin: 0; }
+p { margin: 0 0 12px; }
+.muted { color: #4b5563; font-size: 15px; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 13px 20px; background: #b91c2b; color: #fff; cursor: pointer; }
+button.sec { background: #e5e7eb; color: #111827; }
+button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.start { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+.drop { background: #fff; border: 3px dashed #9ca3af; border-radius: 16px; padding: 56px 24px; margin: 20px 0; text-align: center; font-size: 20px; }
+.over .drop { border-color: #1d4ed8; background: #eff6ff; }
+.err { background: #fef2f2; border: 1px solid #b91c1c; color: #7f1d1d; border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+.show { display: flex; height: 100%; }
+.code { flex: 1; min-width: 0; background: #fff; display: flex; align-items: center; justify-content: center; }
+.code canvas { display: block; }
+.side { width: 320px; flex-shrink: 0; padding: 18px 18px; overflow-y: auto; border-left: 1px solid #d1d5db; }
+.side.is-over { background: #eff6ff; }
+.facts { margin: 14px 0; padding: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid #e5e7eb; }
+.facts dt { color: #4b5563; }
+.facts dd { margin: 0; font-weight: 700; text-align: right; word-break: break-word; }
+.dots { display: flex; gap: 6px; margin: 0 0 10px; }
+.dots span { flex: 1; height: 8px; border-radius: 4px; background: #d1d5db; }
+.dots span.on { background: #b91c2b; }
+.side button { display: block; width: 100%; margin: 0 0 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<section class="start" id="start">
+    <h1>VETS a QR</h1>
+    <p class="muted">Muestra el reporte de una prueba en un código para leerlo con la tableta.</p>
+    <div class="err" id="err" role="alert" hidden></div>
+    <div class="drop" id="drop">
+        <p>Arrastra aquí el Excel que exportó VETS</p>
+        <button type="button" onclick="document.getElementById('file').click()">Elegir el archivo</button>
+    </div>
+    <p class="muted" id="equipo"></p>
+</section>
+<section class="show" id="show" hidden>
+    <div class="code"><canvas id="qr" role="img" aria-label="Código QR del reporte"></canvas></div>
+    <div class="side" id="side">
+        <h1>Prueba <span id="num"></span></h1>
+        <dl class="facts" id="facts"></dl>
+        <p id="how"></p>
+        <div class="dots" id="dots"></div>
+        <div class="err" id="err2" role="alert" hidden></div>
+        <button type="button" class="sec" id="bigger">¿No lo lee? Más grande</button>
+        <button type="button" onclick="document.getElementById('file').click()">Otro reporte</button>
+        <p class="muted">O arrástralo a esta ventana. Puede quedarse abierta todo el día.</p>
+        <p class="muted" id="ver"></p>
+    </div>
+</section>
+<input type="file" id="file" accept=".xlsx" hidden>
+<script>
+// Primero, lo que corre en CUALQUIER navegador: decir cuál es este y si alcanza.
+var EQUIPO = (function () {
+    var ua = navigator.userAgent, m, nav = 'un navegador no reconocido';
+    if ((m = /Edg\/(\d+)/.exec(ua))) nav = 'Edge ' + m[1];
+    else if ((m = /Firefox\/(\d+)/.exec(ua))) nav = 'Firefox ' + m[1];
+    else if ((m = /Edge\/(\d+)/.exec(ua))) nav = 'Edge antiguo ' + m[1];
+    else if ((m = /Chrome\/(\d+)/.exec(ua))) nav = 'Chrome ' + m[1];
+    else if (/Trident|MSIE/.test(ua)) nav = 'Internet Explorer';
+    var so = /Windows NT 10/.test(ua) ? ', Windows 10 u 11' : /Windows NT 6\.[23]/.test(ua) ? ', Windows 8' : /Windows NT 6\.1/.test(ua) ? ', Windows 7' : '';
+    var ok = typeof Promise !== 'undefined' && typeof TextDecoder !== 'undefined' && typeof TextEncoder !== 'undefined' && typeof FileReader !== 'undefined' && !!Object.assign;
+    document.getElementById('equipo').innerHTML = 'No instala nada, no guarda nada y no tiene conexión. Este equipo usa ' + nav + so + '.';
+    if (!ok) {
+        document.getElementById('err').removeAttribute('hidden');
+        document.getElementById('err').innerHTML = 'Este navegador es demasiado viejo para leer el reporte. Abre este mismo archivo con Chrome o Edge: clic derecho sobre el archivo, «Abrir con».';
+        document.getElementById('drop').setAttribute('hidden', '');
+    }
+    return ok;
+})();
+</script>
+<script>/*@@FFLATE@@*/</script>
+<script>/*@@QR@@*/</script>
+<script>/*@@VETS@@*/</script>
+<script>/*@@FORMATO@@*/</script>
+<script>
+(function () {
+    if (!EQUIPO) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var MIN_PX = 6, SHOW_MS = 900, data = null, parts = [], codes = [], extra = 0, at = 0, timer = null;
+    var deflate = function (bytes, dict) { return fflate.deflateSync(bytes, { level: 9, mem: 12, dictionary: dict }); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    $('ver').innerHTML = 'Página versión ' + VETS_EXTRACT_VERSION + '.';
+
+    function fail(msg) {
+        var e = data ? $('err2') : $('err');
+        e.innerHTML = esc(msg); e.removeAttribute('hidden');
+    }
+    function sha(buf) {
+        if (!window.crypto || !crypto.subtle) return Promise.resolve('');
+        return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+            return Array.prototype.map.call(new Uint8Array(h), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+        })['catch'](function () { return ''; });
+    }
+    function make(text) { var q = qrcode(0, 'M'); q.addData(text, 'Alphanumeric'); q.make(); return q; }
+
+    // Los menos códigos posibles con cuadritos que la cámara distinga bien en ESTE monitor.
+    function fit() {
+        if (!data) return;
+        var box = $('qr').parentNode, side = Math.min(box.clientWidth, box.clientHeight) - 8, n, q, px, base = 0;
+        for (n = 1; n <= 12; n++) {
+            parts = vqSplit(data, n);
+            if (parts[0].length > VQ_PART_MAX) continue;
+            q = parts.map(make);
+            px = side / (q[0].getModuleCount() + 8);
+            if (px >= MIN_PX || n === 12) { if (!base) base = n; if (n >= base + extra) break; }
+        }
+        codes = q; at = 0;
+        paint();
+        clearInterval(timer);
+        if (codes.length > 1) timer = setInterval(function () { at = (at + 1) % codes.length; paint(); }, SHOW_MS);
+        $('dots').innerHTML = codes.length > 1 ? codes.map(function (c, i) { return '<span' + (i === at ? ' class="on"' : '') + '></span>'; }).join('') : '';
+        $('how').innerHTML = codes.length > 1 ? 'Son <b>' + codes.length + ' códigos</b> que se turnan solos. Apunta la tableta y no la muevas hasta que diga «Listo».' : 'Apunta la tableta hasta que el código llene el cuadro.';
+    }
+    // Se dibuja en puntos reales de la pantalla: con el zoom de Windows, los cuadritos salen todos iguales.
+    function paint() {
+        var c = $('qr'), box = c.parentNode, q = codes[at], m = q.getModuleCount(), dpr = window.devicePixelRatio || 1;
+        var cell = Math.max(1, Math.floor((Math.min(box.clientWidth, box.clientHeight) - 8) * dpr / (m + 8))), size = cell * (m + 8), x = c.getContext('2d'), r, k;
+        c.width = c.height = size; c.style.width = c.style.height = size / dpr + 'px';
+        x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#000';
+        for (r = 0; r < m; r++) for (k = 0; k < m; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+        Array.prototype.forEach.call($('dots').children, function (d, i) { d.className = i === at ? 'on' : ''; });
+    }
+    function show(rec, file, size, hash) {
+        var g = rec.gases || {}, f = [['VIN', rec.vinEcu || rec.vinFile || 'sin capturar'], ['Fecha', (rec.testStart || '—').replace('T', ' ')], ['Ciclo', rec.procedure || '—']];
+        Object.keys(g).forEach(function (k) { if (!/^(HCNOX|THCNOX|NMHCNOX|CH4)$/.test(k)) f.push([k, Number(g[k].value.toPrecision(5)) + ' ' + g[k].unit]); });
+        $('num').innerHTML = esc(rec.testNumber || '');
+        $('facts').innerHTML = f.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
+        data = vqEncode({ f: 1, x: VETS_EXTRACT_VERSION, file: file, size: size, sha: hash, rec: rec }, deflate);
+        extra = 0;
+        $('err').setAttribute('hidden', ''); $('err2').setAttribute('hidden', '');
+        $('start').setAttribute('hidden', ''); $('show').removeAttribute('hidden');
+        fit();
+    }
+    function read(file) {
+        if (!file) return;
+        if (!/\.xlsx$/i.test(file.name)) return fail('Ese archivo no es el Excel (.xlsx) que exporta VETS.');
+        var r = new FileReader();
+        r.onerror = function () { fail('No se pudo abrir el archivo. Si está abierto en Excel, ciérralo.'); };
+        r.onload = function () {
+            var u8 = new Uint8Array(r.result);
+            Promise.all([vetsReadWorkbook(u8, VETS_SHEETS, function (b) { return Promise.resolve(fflate.inflateSync(b)); }), sha(r.result)])
+                .then(function (x) { show(vetsExtract(x[0]), file.name, file.size, x[1]); })
+                ['catch'](function (e) { fail((e && e.message) || 'No se pudo leer el archivo.'); });
+        };
+        r.readAsArrayBuffer(file);
+    }
+    $('file').onchange = function () { read(this.files[0]); this.value = ''; };
+    $('bigger').onclick = function () { extra++; fit(); };
+    window.onresize = fit;
+    var over = function (on) { document.body.className = on ? 'over' : ''; $('side').className = 'side' + (on ? ' is-over' : ''); };
+    document.ondragover = function (e) { e.preventDefault(); over(true); };
+    document.ondragleave = function () { over(false); };
+    document.ondrop = function (e) { e.preventDefault(); over(false); read(e.dataTransfer.files[0]); };
+})();
+</script>
+</body>
+</html>

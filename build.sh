@@ -16,6 +16,9 @@ BUILD_TS=$(date +"%Y%m%d%H%M")
 
 echo "Building $OUTPUT (build $BUILD_TS)..."
 
+# [3.43.0] La página de la PC de VETS: lleva el mismo lector y el mismo formato que la plataforma.
+node "$DIR/tools/vets-qr/build.node.js"
+
 cat > "$DIR/$OUTPUT" <<'HEADER'
 <!DOCTYPE html>
 <html lang="es" class="booting">
@@ -74,7 +77,7 @@ sed -n '/<body>/,/<!-- JS Modules/{ /<!-- JS Modules/d; p; }' "$DIR/index.html" 
 # Inline all JS modules into a single <script> block
 echo "<script>" >> "$DIR/$OUTPUT"
 
-for jsfile in app.js uiflow.js cop15.js inventory.js cuarto.js sitio.js conslist.js testplan.js bloques.js resumen.js panel.js projects.js auth.js signatures.js firebase-sync.js cop_validator.js copreport.js cophq.js copeu.js homolog.js icmsfoto.js vets.js historico.js review.js opcards.js pasos.js handoff.js ficha.js relevo.js momentos.js diaria.js normas.js digest.js xlsxw.js bugreport.js; do
+for jsfile in app.js uiflow.js cop15.js inventory.js cuarto.js sitio.js conslist.js testplan.js bloques.js resumen.js panel.js projects.js auth.js signatures.js firebase-sync.js cop_validator.js copreport.js cophq.js copeu.js homolog.js icmsfoto.js vets.js vetsqr.js historico.js review.js opcards.js pasos.js handoff.js ficha.js relevo.js momentos.js diaria.js normas.js digest.js xlsxw.js bugreport.js; do
     echo "" >> "$DIR/$OUTPUT"
     # [2.10.0] Marca de módulo: de aquí sale el mapa de líneas del reporte de fallas.
     echo "// @@module js/$jsfile" >> "$DIR/$OUTPUT"

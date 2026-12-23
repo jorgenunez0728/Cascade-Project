@@ -20,6 +20,36 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.43.0 — El reporte de VETS se lee con la cámara (2026-12-23)
+
+### Nuevo
+- **📷 Reporte de VETS por código QR.** La PC de VETS no tiene red y a la tableta no le entra una USB. Ahora esa
+  computadora muestra el reporte en un código y la tableta lo lee con la cámara. No se conecta ni se instala nada.
+- **La unidad se encuentra sola**, por el VIN del reporte (el que leyó VETS del vehículo o el tecleado). Se abre desde HOY
+  («Leer su reporte de VETS»), Operación, Liberación, Historial → Comparar con VETS, CoP → Europa y ＋ Crear.
+- **La página para la PC de VETS** (*VETS a QR*) se baja de la misma pantalla y se copia una sola vez. Se puede quedar
+  abierta todo el día: solo se arrastra el Excel de cada prueba. Enseña VIN, fecha y gases para confirmar cuál es.
+- En un monitor normal es un solo código. En uno chico son dos que se turnan solos: se apunta y se espera.
+
+### Cambió
+- En teléfono y tableta, adjuntar o comparar una prueba de VETS abre la cámara. El Excel sigue ahí («Tengo el Excel») y en
+  una computadora es lo primero, como antes.
+- Con el Excel tampoco hay que elegir antes la unidad si se entra por ＋ Crear: también la busca por su VIN.
+- Si el reporte es de otra unidad, lo dice y ofrece llevarlo a la correcta. Si nadie tiene ese VIN, deja elegir la unidad o
+  darla de alta. Si la prueba ya estaba adjunta, también lo dice.
+- La vista previa, los candados y la firma son los mismos. En la historia queda que llegó por QR, con la huella del Excel.
+- Si la PC de VETS se quedó con una página anterior a la que hace falta, la tableta avisa.
+
+### Para desarrollo
+- `js/vetsqr.js`: formato (`vqEncode`/`vqSplit`/`vqParse`/`vqAdd`/`vqDecode`, PUROS), `vqMatch` (PURA: de quién es la
+  prueba) y la hoja de la cámara. `vetsBegin` + `vetsOnRecord` (vets.js) son el camino común del QR y del Excel.
+- `vets-qr.html` se GENERA (`tools/vets-qr/build.node.js`, la corre `build.sh`) con el lector de `js/vets.js` y el formato
+  de `js/vetsqr.js`: nunca editarla a mano.
+- Lector de códigos: ZXing 2.2.4 en `vendor/zxing/` (~1 MB, diferido, precargado por el SW en su propia caché). `vendor/qr/`
+  solo va dentro de la página de la PC.
+- Pruebas: `tests/vetsqr.node.js` (46) y `tests/v3430.e2e.js` (la pantalla de la PC grabada por una cámara simulada).
+  Sin probar todavía con la tableta y la PC reales.
+
 ## 3.42.0 — El ICMS con una foto, y los números para el dinamómetro (2026-12-23)
 
 ### Nuevo

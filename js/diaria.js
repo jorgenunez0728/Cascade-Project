@@ -246,7 +246,7 @@ function _diaMore(rows, keep, key) {
         (rows.length - keep) + ' más</summary>' + rows.slice(keep).join('') + '</details>';
 }
 
-/** La tarjeta "Hoy y mañana". PURA respecto al estado: todo llega en `m` y `o` = {hour, needs, icms(v)}. */
+/** La tarjeta "Hoy y mañana". PURA respecto al estado: todo llega en `m` y `o` = {hour, needs, icms(v), dyno(v), vets}. */
 function diaCardHTML(m, o) {
     o = o || {};
     var icms = o.icms || function() { return false; }, dyno = o.dyno || function() { return false; };
@@ -267,6 +267,8 @@ function diaCardHTML(m, o) {
     if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : m.startDay ? 'Ayer no se trabajó: hoy se prepara, no se prueba.' : !m.isWork ? 'Hoy no se trabaja.' : 'Ninguna unidad preparada para hoy.') + '</p>';
     if (m.done.length) h += '<p class="dia-done">✓ Probada' + (m.done.length === 1 ? '' : 's') + ' hoy: ' +
         m.done.map(function(v) { return fichaLinkHTML('vehiculo', v.id, '…' + escapeHtml(String(v.vin || '').slice(-6))); }).join(', ') + '</p>';
+    // [3.43.0] Ya se probó y su reporte sigue en la PC de VETS: se lee desde aquí, sin abrir la unidad.
+    if (o.vets) h += '<button type="button" class="dia-link is-soft" onclick="vqOpen()">📷 Leer su reporte de VETS</button>';
 
     h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
@@ -324,7 +326,9 @@ function _diaIso(ms) {
 function diaRenderCard(m) {
     var needs = m.canPrep && !m.next.length && !m.waiting.some(function(r) { return r.need && r.need.level === 'falta'; }) ? diaTopNeeds(3) : [];
     return diaCardHTML(m, { hour: new Date().getHours(), needs: needs, icms: function(v) { return typeof homoNeedsIcms === 'function' && homoNeedsIcms(v); },
-        dyno: function(v) { return typeof homoDynoFor === 'function' && isEmissionsPurpose(v.purpose) && !!homoDynoFor(v); } });
+        dyno: function(v) { return typeof homoDynoFor === 'function' && isEmissionsPurpose(v.purpose) && !!homoDynoFor(v); },
+        vets: m.today.filter(function(r) { return r.state === 'probando'; }).map(function(r) { return r.v; }).concat(m.done).some(function(v) {
+            return isEmissionsPurpose(v.purpose) && vehicleIsLive(v) && v.status !== 'pending-approval' && !(v.testData && v.testData.vets); }) });
 }
 
 /** Abre la unidad en Operación, en el paso que le toca. */

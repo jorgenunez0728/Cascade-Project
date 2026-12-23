@@ -11050,7 +11050,8 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
             'Selecciona primero el vehículo en el selector rojo de arriba.',
             'Los acordeones se abren de uno en uno — al abrir el siguiente se cierra el anterior automáticamente.',
             'El botón 💾 GUARDAR AVANCE no cambia el estado del vehículo por sí solo: usa el selector "Estado" cuando termines cada etapa.',
-            'El temporizador de Soak sigue corriendo aunque cambies de pestaña o cierres el navegador — se reanuda solo.'
+            'El temporizador de Soak sigue corriendo aunque cambies de pestaña o cierres el navegador — se reanuda solo.',
+            'El reporte de VETS se lee con la cámara: en la PC de VETS se arrastra el Excel a la página «VETS a QR» y aquí se apunta al código. Llena el dinamómetro, la fecha y los gases.'
         ]
     },
     'cop15-liberacion': {
