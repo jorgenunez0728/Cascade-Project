@@ -38,7 +38,7 @@ async function recorrido(page, et) {
         document.getElementById('vin').value = '3KPFT51B7TE433258';   // otra unidad
     });
     await page.waitForTimeout(300);
-    chk('el Alta Europa muestra "Cargar el ICMS de esta unidad"', await page.isVisible('text=Cargar el ICMS de esta unidad'));
+    chk('el Alta Europa ofrece cargar el ICMS: foto o Excel', await page.isVisible('text=Foto de la pantalla del ICMS') && await page.isVisible('.homo-icms-load >> text=Su Excel'));
     await page.setInputFiles('#homo_icms_file', FIXTURE);
     await page.waitForSelector('#homo-alta-icms .homo-icms-card', { timeout: 5000 });
     let prev = await page.evaluate(() => document.getElementById('homo-alta-icms').innerText.replace(/\s+/g, ' '));

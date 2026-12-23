@@ -25,6 +25,10 @@ var CDN_ASSETS = [
 // funcionen sin red desde la primera instalación; después las sirve el network-first.
 var LOCAL_ASSETS = ['./vendor/chart.umd.min.js'];
 
+// [3.42.0] El lector de la foto del ICMS (~7 MB) no se precarga: se guarda la primera vez que alguien lo usa,
+// en una caché aparte que sobrevive a las versiones (sus archivos no cambian).
+var TESS_CACHE = 'kia-emlab-tess-5.1.1';
+
 // Install: precache CDN assets
 self.addEventListener('install', function(event) {
     event.waitUntil(
@@ -49,7 +53,7 @@ self.addEventListener('activate', function(event) {
         caches.keys().then(function(cacheNames) {
             return Promise.all(
                 cacheNames
-                    .filter(function(name) { return name !== CACHE_NAME; })
+                    .filter(function(name) { return name !== CACHE_NAME && name !== TESS_CACHE; })
                     .map(function(name) {
                         console.log('[SW] Deleting old cache:', name);
                         return caches.delete(name);
@@ -88,6 +92,20 @@ self.addEventListener('fetch', function(event) {
                     var clone = response.clone();
                     caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, clone); });
                     return response;
+                });
+            })
+        );
+        return;
+    }
+
+    if (event.request.method === 'GET' && url.indexOf('/vendor/tess/') !== -1) {
+        event.respondWith(
+            caches.open(TESS_CACHE).then(function(cache) {
+                return cache.match(event.request).then(function(cached) {
+                    return cached || fetch(event.request).then(function(response) {
+                        if (response.ok) cache.put(event.request, response.clone());
+                        return response;
+                    });
                 });
             })
         );

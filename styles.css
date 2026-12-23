@@ -7742,3 +7742,47 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
 /* [3.39.0] "Todo conforme" en el formulario completo de Operación. */
 .cell-allok-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); font-size: var(--fs-sm); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   [3.42.0] ICMS por foto (js/icmsfoto.js) y los números para el dinamómetro.
+   Cada número junto a su recorte de la foto: comparar es mirar un renglón.
+   ══════════════════════════════════════════════════════════════════════ */
+.ifo-lead { margin: var(--space-sm) 0; font-size: var(--fs-base); color: var(--text); }
+.ifo-shots { margin: 0 0 var(--space-md); padding: 0; list-style: none; counter-reset: ifo; display: grid; gap: var(--space-sm); }
+.ifo-shots li { counter-increment: ifo; position: relative; padding: var(--space-md) var(--space-md) var(--space-md) 56px; border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: var(--fs-base); color: var(--text); }
+.ifo-shots li::before { content: counter(ifo); position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--info-bg); color: var(--info-text); font-size: var(--fs-sm); font-weight: var(--weight-bold); line-height: 28px; text-align: center; }
+.ifo-shots span { display: block; font-size: var(--fs-sm); color: var(--muted); }
+.ifo-alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-lg); }
+.ifo-or { margin-left: var(--space-md); color: var(--muted); }
+.ifo-busy { padding: var(--space-xl) 0; font-size: var(--fs-base); color: var(--text); text-align: center; }
+.ifo-bar { height: 6px; margin: var(--space-md) auto var(--space-sm); max-width: 320px; border-radius: var(--radius-full); background: var(--surface-alt); overflow: hidden; }
+.ifo-bar span { display: block; height: 100%; background: var(--kia-red); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.ifo-sec { padding: var(--space-md) 0; border-top: 1px solid var(--border); }
+.ifo-sec:first-of-type { border-top: 0; padding-top: var(--space-xs); }
+.ifo-sec h3 { margin: 0 0 var(--space-xs); font-size: var(--fs-base); font-weight: var(--weight-black); color: var(--text); }
+.ifo-row { display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(112px, 38%); align-items: center; gap: var(--space-sm); min-height: 52px; }
+.ifo-row label { font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--text); }
+.ifo-row input { width: 100%; box-sizing: border-box; min-height: var(--target-min); padding: 0 var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: var(--fs-base); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+/* El número va pegado a la derecha de su recuadro: el recorte se alinea ahí y lo que sobra se corta a la izquierda. */
+.ifo-crop { width: 100%; height: 40px; object-fit: cover; object-position: right center; border-radius: var(--radius-md); background: #fff; }
+.ifo-crop.is-none { background: none; }
+/* La Work Order no cabe junto a su recorte en un teléfono: el campo va abajo, completo. */
+.ifo-row.is-wide { grid-template-columns: 88px minmax(0, 1fr); padding: var(--space-xs) 0; }
+.ifo-row.is-wide input { grid-column: 2; }
+.ifo-row.is-wide .ifo-crop { object-fit: contain; object-position: left center; }
+.ifo-row.is-wide .ifo-crop.is-none { display: none; }
+.ifo-msg { margin: var(--space-xs) 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); font-size: var(--fs-sm); background: var(--surface-alt); color: var(--text); }
+.ifo-msg.is-ok { background: var(--ok-bg); color: var(--ok-text); }
+.ifo-msg.is-no { background: var(--warn-bg); color: var(--warn-text); }
+.ifo-sug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin: var(--space-xs) 0 var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+.ifo-inr { padding: var(--space-xs) 0; font-size: var(--fs-sm); color: var(--text); }
+.ifo-inr:empty { display: none; }
+.ifo-det summary { min-height: var(--target-min); display: flex; align-items: center; cursor: pointer; font-size: var(--fs-sm); font-weight: var(--weight-semibold); color: var(--info-text); }
+.ifo-more { width: 100%; min-height: 52px; margin: var(--space-xs) 0; font-size: var(--fs-sm); }
+
+.homo-dyno { display: grid; gap: var(--space-xs); }
+.homo-dyno-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); background: var(--surface-alt); }
+.homo-dyno-row span { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--text); }
+.homo-dyno-row i { display: block; font-style: normal; font-size: var(--fs-sm); font-weight: var(--weight-normal); color: var(--muted); white-space: nowrap; }
+.homo-dyno-row b { font-size: clamp(28px, 9vw, 44px); line-height: 1.1; font-weight: var(--weight-black); font-variant-numeric: tabular-nums; color: var(--text); }
+.homo-dyno-note { margin: var(--space-sm) 0 0; font-size: var(--fs-sm); color: var(--muted); }

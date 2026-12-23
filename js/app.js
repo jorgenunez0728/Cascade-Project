@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.41.0';
+var APP_VERSION = '3.42.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.41.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.42.0', date: '23 dic 2026', title: 'El ICMS con una foto, y los números para el dinamómetro',
+      bullets: ['Dos fotos de la pantalla del ICMS llenan f0, f1, f2, TM, MR, CO₂ y la Work Order. No hay que bajar ni pasar ningún archivo.',
+                'La app comprueba la lectura: vuelve a calcular la energía del ciclo y la compara con la que muestra el ICMS. Si un dígito no cuadra, no deja usarlo y dice cuál revisar.',
+                'Si no se puede tomar la foto, los números se teclean y pasan por la misma comprobación. El Excel sigue sirviendo.',
+                '🎯 Números para el dinamómetro: Target A, B y C e inercia en grande, desde HOY y desde Operación.',
+                'HOY marca qué unidad de Europa no tiene su ICMS y lo abre con un toque.'] },
     { version: '3.41.0', date: '23 dic 2026', title: 'CoP de Europa con respaldo del COC',
       bullets: ['Un ensayo de Europa cuenta para CoP solo si se comprueba que corrió con los datos del ICMS (COC) de su unidad: la app compara esos datos con los que usó el dinamómetro.',
                 'CoP → 🇪🇺 Europa: qué ensayos no cuentan y por qué, y dónde cargar sus archivos del ICMS, muchos a la vez. También sirve para las pruebas de antes.',
@@ -1699,8 +1705,11 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.15.0';
+var CASCADE_VERSION = '4.16.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.16.0', date: '23 dic 2026', app: '3.42.0', title: 'ICMS por foto',
+      bullets: ['El ICMS de una unidad de Europa se puede cargar con una foto de su pantalla o tecleado; la app comprueba los números con la energía del ciclo.',
+                'Operación muestra en grande los números que van al dinamómetro.'] },
     { version: '4.15.0', date: '23 dic 2026', app: '3.41.0', title: 'Reposo de 12 a 36 horas',
       bullets: ['El reposo se da por bueno entre 12 y 36 horas. Si pasa de 36, hay que preacondicionar de nuevo.',
                 'Liberación y Aprobación avisan cuando una prueba de Europa no va a contar para CoP por no tener el respaldo de su ICMS. No detiene la prueba.'] },

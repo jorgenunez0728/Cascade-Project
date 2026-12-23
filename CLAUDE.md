@@ -72,6 +72,7 @@ js/
   copeu.js              ← CoP de Europa: respaldo del COC, requisitos por familia, OBFCM y sus dos Excel (~415 lines)
   homolog.js            ← Homologación EU: catálogo ICMS + f0/f1/f2/TM + CO₂ + familias IP del WVTA (~1,280 lines)
   review.js             ← Revisión dirigida: flujo por vehículo, cinco bloques, candado de aprobación (~450 lines)
+  icmsfoto.js           ← ICMS por foto o tecleado: lector local + comprobación por la energía del ciclo WLTC (~825 líneas)
   vets.js               ← Importar la prueba de STARS VETS: lector .xlsx propio, política de verificaciones, OBFCM (~1,220 lines)
   historico.js          ← Pruebas anteriores a la plataforma: importar VETS por lote + confirmación del aprobador (~620 lines)
   opcards.js            ← Operación en seis pasos (teléfono y tableta): lo que la app sabe no se pregunta (~690 lines)
@@ -204,7 +205,7 @@ en el cliente sumando metadatos antes de subir.
 ## Script Load Order (matters!)
 
 `app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
-`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
+`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
 justo después; panel.js llama de vuelta con guardas `typeof`. `initializeSystem()` in app.js runs on `DOMContentLoaded` and bootstraps everything.
@@ -229,7 +230,9 @@ parecer necesario, se menciona solo si cambió un hecho concreto, y se dice cuá
 
 **Descartadas:**
 - OCR o lectura de imágenes, en cualquier forma: ampliarlo, mejorarlo o volverlo camino
-  principal. Se queda como respaldo, como está.
+  principal. Se queda como respaldo, como está. **Excepción pedida por el laboratorio (23-dic-2026):
+  la foto de la pantalla del ICMS (3.42.0)**, porque trae con qué comprobarse. El OCR de
+  Consumibles sigue igual.
 - Publicar `firestore.rules` / "cerrar la base" como mejora propuesta (28-oct-2026). El hecho
   técnico de 2.3.0 sigue siendo cierto; solo no se propone como ronda.
 - Indicador de tiempo de ciclo (alta → aprobación, etapa donde se atora) (28-oct-2026).
@@ -3016,7 +3019,7 @@ abría, y Vincular escondía vehículos).
   dispositivo con contraseña de laboratorio (Firebase Email/Password) — juntos, no solo cosméticos.
   Las **Security Rules** (`firestore.rules`) son la protección real de los datos; el PIN es atribución
   fuerte. Ver README → "Seguridad — setup una sola vez". WebAuthn queda como acceso rápido opcional.
-- **CDN deps**: JsBarcode, html5-qrcode, Firebase SDK (la firma es propia desde 3.24.1). **Excel**: se escribe con `js/xlsxw.js` (propio, 2.32.0). **Vendorizados** (`vendor/`): jsPDF, Alpine, Chart.js 4.4.7 (2.28.1).
+- **CDN deps**: JsBarcode, html5-qrcode, Firebase SDK (la firma es propia desde 3.24.1). **Excel**: se escribe con `js/xlsxw.js` (propio, 2.32.0). **Vendorizados** (`vendor/`): jsPDF, Alpine, Chart.js 4.4.7 (2.28.1), Tesseract.js 5.1.1 (`vendor/tess/`, diferido, 3.42.0).
 - `CSV_CONFIGURATIONS` in `app.js` holds the embedded vehicle configuration catalog. Las
   configuraciones dadas de alta a mano (`kia_manual_configs`, Gestor de Configuraciones) se
   fusionan al final de **`parseCSV()`** vía `_mergeManualConfigsIntoAll()` — **v17.9**: antes solo
@@ -4614,3 +4617,31 @@ a UN R154 §8 y sus Apéndices.
 - Qué se compara contra la norma y qué no puede ver la app: `COP_EU_GROUPS` y `COP_EU_NOT_CHECKED`.
 - Una función global definida dos veces falla en CI: gana la última en cargar y la otra miente.
 - Orden de carga: `… cophq.js → copeu.js → homolog.js …`.
+
+## 3.42.0 — ICMS por foto y números para el dinamómetro (`js/icmsfoto.js`, `js/homolog.js`)
+
+- **`icmsEnergyCheck(r)` (PURA) es LA respuesta a "¿se leyó bien?"**: recalcula la energía del ciclo WLTC clase 3b
+  (`ICMS_WLTC_B62`, UN R154 Anexo B7 §5) con f0/f1/f2/TM y la compara con la que muestra el ICMS. Nada que venga de una
+  foto o de los dedos se guarda sin `icmsReview(...).ready`. Verificada contra el Excel real del repositorio y contra una
+  pantalla real: todo dígito mal leído que aún cuadra mueve la resistencia ≤ 0.4 % (tolerancia del COC: 0.5 %).
+  - La pantalla puede mostrar f2 con 3 decimales: se resuelve el resto con la energía (`f2Solved`).
+  - MR = 3 % de (CVW + 100) y CO₂ combinado = fases por distancia: comprueban lo que la energía no ve.
+  - **La Work Order no tiene dígito verificador**: solo su forma (`ICMS_SHAPES`). Si el lector dudó, `doubt.workOrder`
+    obliga a que una persona elija. No quitar ese paso.
+- **Dos fotos de Work Order distintas nunca se mezclan** (`icmsSameWo`, PURA): dos Work Order seguidas cambian en un solo dígito,
+  así que solo un 0/1 dudoso puede ser la misma. Y la pantalla no trae el VIN: `ifo-st-wo` pide confirmarlo.
+- Una ficha sin CO₂ se retoma desde lo guardado (`icmsRecFromFicha`, `opts.have`); completar no cambia la procedencia de los
+  coeficientes.
+- **Entre varias lecturas escoge la física** (`icmsPick`), no la confianza del lector. Si no cierra, `icmsReadPhoto` relee con
+  otra nitidez antes de preguntar. **Una foto nueva que falle se arregla con más lecturas o mejor recorte, nunca
+  aflojando la tolerancia.**
+- `ICMS_ANCHORS` / `ICMS_CELLS` son el molde de la pantalla (dónde está cada letrero y cada valor). Si el ICMS cambia de
+  acomodo, se editan ahí; una foto que no empata dice "no se reconoció", no se fuerza.
+- **La foto no se guarda ni se sube**, y **ninguna foto real del ICMS entra al repositorio** (es público): las pruebas dibujan
+  una pantalla inventada.
+- `homolog.source` = `icms` | `icms-foto` | `icms-tecleado`; `homolog.photo` guarda con qué se comprobó. **El Excel manda
+  sobre la foto** en el catálogo (`_homoCatalogUpsert`): la foto solo llena lo vacío.
+- **`homoDynoFor(v)` (PURA) es LA respuesta a "¿qué se teclea en el dinamómetro?"**: Target A/B/C = f0/f1/f2 e
+  inercia = TM + MR, los cuatro o ninguno. El *Dyno set* no sale de aquí: es el resultado del dinamómetro y lo trae VETS.
+- El lector (`vendor/tess/`, ~7 MB) se pide al usarse; `sw.js` lo guarda en su propia caché (`TESS_CACHE`), que no se borra
+  con cada versión. Cambiar de versión del lector = cambiar ese nombre.

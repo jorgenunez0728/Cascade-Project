@@ -1848,7 +1848,7 @@ function cascadeRegisterVehicle(d) {
         auditLog('cop15', 'homologacion_capturada', { type: 'vehicle', id: v.id, label: v.vin },
             'f0=' + h.f0 + ' f1=' + h.f1 + ' f2=' + h.f2 + ' TM=' + h.tm + ' CO₂ target=' + h.co2Target +
             (h.workOrder ? ' WO=' + h.workOrder : '') +
-            (h.source === 'icms' ? ' (archivo ICMS «' + (h.icmsFile || '') + '»' + (h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') + ed + ')' : '') +
+            (/^icms/.test(h.source) ? ' (' + (h.photo ? '«' : 'archivo ICMS «') + (h.icmsFile || '') + '»' + (h.vinCheck === 'no-coincide' ? ', VIN del archivo NO coincide' : '') + ed + ')' : '') +
             (h.source === 'retest' ? ' (copiado de la prueba anterior del VIN, vehículo ' + h.fromVehicleId + ed + ')' : ''));
         if (typeof homoLinkConfig === 'function' && (h.workOrder || h.mcCode)) homoLinkConfig(code, h.workOrder || h.mcCode);
     }

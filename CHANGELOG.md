@@ -20,6 +20,31 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.42.0 — El ICMS con una foto, y los números para el dinamómetro (2026-12-23)
+
+### Nuevo
+- **📷 Foto de la pantalla del ICMS.** Dos fotos (*WLTP Driving energy* y *WLTP - ICE/HEV*) llenan f0, f1, f2, TM, MR, el
+  CO₂ por fase y combinado, la Work Order, la variante y la versión. Se abre desde HOY, «Llegó una unidad», el Alta,
+  Operación y CoP → Europa. No hay que bajar ningún archivo ni pasarlo a la tableta.
+- **La lectura se comprueba sola.** El ICMS muestra también la energía del ciclo. La app la vuelve a calcular con los
+  números que leyó: si un dígito está mal, la cuenta no cierra, no deja usarlos y dice con qué valor sí cerraría. MR se
+  comprueba con el CVW y el CO₂ combinado con el de sus fases. Cada número sale junto a su recorte de la foto.
+- **Teclear los números**, con la misma comprobación, si la foto no se puede tomar. El Excel del ICMS sigue sirviendo.
+- **🎯 Números para el dinamómetro**: Target A, B y C e inercia en grande, para teclearlos en el dinamómetro.
+
+### Cambió
+- HOY marca qué unidad de Europa no tiene su ICMS y lo abre con un toque; con él, ofrece los números.
+- Con la primera foto ya hay números para probar. HOY recuerda que falta el CO₂ y la segunda foto se agrega después.
+- Dos fotos de Work Order distintas no se mezclan en una misma unidad: la app lo dice y no toma la segunda.
+- La pantalla no muestra el VIN, así que la app pide confirmar que esa Work Order es la de la unidad.
+- Una Work Order que el lector vio de dos formas (un 0 o un 1) no se usa hasta que alguien la elige.
+- La foto se lee en el equipo y no se guarda ni se sube. La primera vez baja un lector de unos 7 MB; después funciona
+  sin red.
+
+### Para desarrollo
+- `js/icmsfoto.js` (nuevo) y `vendor/tess/` (Tesseract.js 5.1.1, copia local). `icmsEnergyCheck` es la definición de
+  «se leyó bien». Pruebas: `tests/icmsfoto.node.js` (48) y `tests/v3420.e2e.js` (en teléfono y tableta, con una pantalla inventada).
+
 ## 3.41.0 — CoP de Europa con respaldo del COC (2026-12-23)
 
 ### Nuevo

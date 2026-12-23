@@ -75,8 +75,12 @@ const SEED = () => {
 
     console.log('\n== Falta su ICMS: se carga desde HOY ==');
     chk('la que no tiene ICMS lo dice; la que lo tiene, no', /Falta su ICMS/.test(c['Están aquí, esperando'][0]) && !/ICMS/.test(c['Hoy se prueba'][0]));
-    let [fc] = await Promise.all([page.waitForEvent('filechooser'), page.tap('.dia-row .dia-link')]);
+    // [3.42.0] El enlace abre la foto; el Excel queda a un toque. Al terminar, la app da los números para el dinamómetro.
+    const excel = async sel => { await page.tap(sel); await paso(300); const [f] = await Promise.all([page.waitForEvent('filechooser'), page.tap('#icms-foto >> text=Tengo el Excel')]); return f; };
+    const listo = async () => { const t = await page.innerText('.homo-dyno'); await page.tap('#globalModal button:has-text("Listo")'); await paso(300); return t; };
+    let fc = await excel('.dia-row:has-text("432873") >> text=Falta su ICMS');
     await fc.setFiles(ICMS); await page.waitForTimeout(600); await paso(900);
+    chk('y da los números para el dinamómetro', /102\.5/.test(await listo()));
     let h = await page.evaluate(() => db.vehicles.find(v => /432873$/.test(v.vin)).homolog);
     chk('el Técnico lo carga y queda la ficha del archivo', h && h.source === 'icms' && h.f0 > 0 && /432873/.test(h.icmsFile), JSON.stringify(h));
     chk('y consta que el archivo era de ese VIN', h && h.vinCheck === 'coincide', h && h.vinCheck);
@@ -93,7 +97,7 @@ const SEED = () => {
     chk('y dice si hace falta', /le faltan? \d de \d|ya cumplió|queda cubierta/.test(hoja.txt));
     await page.tap('.dia-prop:has-text("5DR") .dia-l-pick'); await paso(300);
     const lista = await page.innerText('#dia-llegada');
-    chk('ya elegida: veredicto, propósito e ICMS opcional', /Sí te sirve/.test(lista) && /Cargar su ICMS ahora/.test(lista) && await page.inputValue('#dia-purpose') === 'COP-Emisiones', lista.slice(0, 300));
+    chk('ya elegida: veredicto, propósito e ICMS opcional', /Sí te sirve/.test(lista) && /Foto de su ICMS/.test(lista) && /o el Excel/.test(lista) && await page.inputValue('#dia-purpose') === 'COP-Emisiones', lista.slice(0, 300));
     await page.setInputFiles('.dia-l-icms input[type=file]', ICMS); await page.waitForTimeout(600); await paso(400);
     chk('el ICMS de otra unidad se rechaza', /es del VIN …432873, que no es éste/.test(await page.innerText('.dia-l-icms')));
     const antes = await page.evaluate(() => db.vehicles.length);
@@ -110,11 +114,11 @@ const SEED = () => {
     c = await card();
     chk('sin capturar nada más', (c['Mañana se prueba'] || []).length === 1 && /000222.*En reposo hasta hoy a las 9:45/.test(c['Mañana se prueba'][0]) && !/000222/.test(JSON.stringify(c['Están aquí, esperando'])), JSON.stringify(c));
 
-    [fc] = await Promise.all([page.waitForEvent('filechooser'), page.tap('.dia-row:has-text("000222") .dia-link')]);
+    fc = await excel('.dia-row:has-text("000222") >> text=Falta su ICMS');
     await fc.setFiles({ name: 'coeficientes.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(ICMS) }); await page.waitForTimeout(600); await paso(400);
     const sinVin = () => page.evaluate(() => db.vehicles.find(v => /000222$/.test(v.vin)).homolog);
     chk('un ICMS sin VIN en el nombre pregunta antes de escribir', /no trae VIN/.test(await page.innerText('#_cfm_msg')) && !(await sinVin()));
-    await page.tap('button:has-text("Sí, cargarlo")'); await paso(700);
+    await page.tap('button:has-text("Sí, cargarlo")'); await paso(700); await listo();
     h = await sinVin();
     chk('y al confirmarlo queda dicho que no se pudo comprobar', h && h.f0 > 0 && h.vinCheck === 'sin-dato', JSON.stringify(h));
 
