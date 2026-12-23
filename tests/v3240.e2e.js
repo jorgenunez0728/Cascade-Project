@@ -40,7 +40,8 @@ const SEED = () => {
         config: { 'Modelo': 'CL4', 'ENGINE CAPACITY': '1600CC GAMMA-II', 'TRANSMISSION': '7DCT', 'MODEL YEAR (VIN)': '26 MODEL', 'EMISSION REGULATION': 'PRE-EURO 7',
                   'ENVIRONMENT PACKAGE': '0', 'ENGINE PACKAGE': 'LOW POWER', 'BODY TYPE': 'WGN', 'REGION': 'EUROPE', 'DRIVE TYPE': 'LHD' },
         // Aprobada DOS días después de la prueba: la mesa del CoP debe decir el día de la PRUEBA.
-        testData: { testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2 + i / 100, THC: 0.03, NMHC: 0.02, NOx: 0.01 },
+        // [3.41.0] corrida con los datos de su ICMS: si no, no cuenta para CoP
+        homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 }, testData: { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2, testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2 + i / 100, THC: 0.03, NMHC: 0.02, NOx: 0.01 },
             capturedAt: day(4) + 'T18:00:00.000Z' } } } });
     // Martes y miércoles: 2 pruebas · jueves: 0 · viernes no laborable.
     localStorage.setItem('kia_db_v11', JSON.stringify({ lastId: 100, vehicles: [veh(1, day(1)), veh(2, day(1)), veh(3, day(2)), veh(4, day(2))] }));

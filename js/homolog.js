@@ -170,6 +170,88 @@ function homoWltpInertia(d) {
 }
 
 
+// ─── RESPALDO DEL COC ─────────────────────────────────────────────────────────
+// [3.41.0] UN R154 Apéndice 1 §1.1: cada vehículo de CoP se prueba con la inercia y la
+// resistencia al avance DE ESE vehículo, que son las de su COC (para el laboratorio, el ICMS de
+// su Work Order). Una prueba de Europa sin eso no se puede presentar como conformidad.
+//
+// Lo que se comprueba NO es "tiene ficha", sino que los coeficientes con los que CORRIÓ el
+// dinamómetro (los guarda cada prueba) son los del ICMS. Por eso sirve también para las pruebas
+// anteriores a la función del ICMS: cargar hoy el archivo de esa unidad y que coincidan sus
+// coeficientes es evidencia de con qué se probó. Si no coinciden, no hay archivo que lo arregle.
+
+/**
+ * Tolerancia: solo redondeo y conversión de unidades. La resistencia se compara como FUERZA a cada
+ * velocidad (F = f0 + f1·v + f2·v²) y no coeficiente por coeficiente: f1 vale décimas y un redondeo
+ * suyo mueve 2 % sin cambiar la fuerza. Inercia: R154 Anexo B4 §7.2.1 admite el ajuste siguiente
+ * del dinamómetro, hasta 10 kg arriba.
+ */
+var HOMO_COC_TOL = { forcePct: 0.5, inertiaPct: 0.5, inertiaPlusKg: 10, speeds: [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130] };
+
+var HOMO_COC_STATES = {
+    'comprobado':       { label: 'Comprobado',        tone: 'ok' },
+    'sin-icms':         { label: 'Falta el ICMS',     tone: 'warn' },
+    'incompleto':       { label: 'ICMS incompleto',   tone: 'warn' },
+    'sin-coeficientes': { label: 'Sin coeficientes',  tone: 'warn' },
+    'no-coincide':      { label: 'No coincide',       tone: 'bad' },
+    'na':               { label: 'No aplica',         tone: 'na' }
+};
+
+/** Con qué corrió el dinamómetro (SI): lo que reportó VETS (adjunta, o comparada y coincidente) o, sin VETS, lo de Operación. PURA. */
+function homoTestCoefs(v) {
+    var td = (v && v.testData) || {}, e = typeof vetsEvidence === 'function' ? vetsEvidence(v) : td.vets, d = e && e.dyno;
+    var full = function(o) { return o && [o.tA, o.tB, o.tC, o.etw].every(function(x) { return x !== null && !isNaN(x); }) ? o : null; };
+    var n = function(x) { return _homoNum(x); };
+    return full(d && { tA: n(d.tA), tB: n(d.tB), tC: n(d.tC), etw: n(d.etw), source: 'vets' }) ||
+           full({ tA: n(td.targetA), tB: n(td.targetB), tC: n(td.targetC), etw: n(td.etw), source: 'operacion' });
+}
+
+/**
+ * LA definición de "esta prueba se corrió con los datos del COC (ICMS) de su unidad". PURA.
+ * → {applies, ok, state, text, missing:[], used, ref, forcePct, inertiaKg, after}
+ * Solo aplica a Europa. `after` = el ICMS se cargó después de la prueba (se declara, no invalida).
+ */
+function homoCocCheck(v) {
+    var out = { applies: false, ok: true, state: 'na', text: '', missing: [], used: null, ref: null, forcePct: null, inertiaKg: null, after: false };
+    if (!v || !homoIsEurope(v.config && v.config['REGION'])) return out;
+    out.applies = true; out.ok = false;
+    var h = v.homolog || {}, n = function(k) { return _homoNum(h[k]); };
+    var ref = { f0: n('f0'), f1: n('f1'), f2: n('f2'), tm: n('tm'), mr: n('mr'), co2: n('co2Target') };
+    var names = { f0: 'f0', f1: 'f1', f2: 'f2', tm: 'TM', mr: 'MR', co2: 'CO₂ declarado' };
+    out.missing = Object.keys(names).filter(function(k) { return ref[k] === null; }).map(function(k) { return names[k]; });
+    out.used = homoTestCoefs(v);
+    if (out.missing.length === 6) { out.state = 'sin-icms'; out.text = 'no tiene cargado el ICMS (COC) de su unidad'; return out; }
+    if (out.missing.length) { out.state = 'incompleto'; out.text = 'a su ICMS le falta ' + out.missing.join(', '); return out; }
+    var inr = homoWltpInertia(ref);
+    out.ref = { f0: ref.f0, f1: ref.f1, f2: ref.f2, tm: ref.tm, mr: ref.mr, inertia: inr ? inr.inertia : null, co2: ref.co2 };
+    var u = out.used;
+    if (!u || !inr) { out.state = 'sin-coeficientes'; out.text = 'la prueba no guardó los coeficientes del dinamómetro: no se puede comprobar con cuáles corrió'; return out; }
+    var worst = 0, at = 0;
+    HOMO_COC_TOL.speeds.forEach(function(s) {
+        var a = u.tA + u.tB * s + u.tC * s * s, b = ref.f0 + ref.f1 * s + ref.f2 * s * s;
+        var p = b ? Math.abs(a - b) / Math.abs(b) * 100 : (a ? 100 : 0);
+        if (p > worst) { worst = p; at = s; }
+    });
+    out.forcePct = Math.round(worst * 100) / 100;
+    out.inertiaKg = Math.round((u.etw - inr.inertia) * 10) / 10;
+    var why = [], r = function(x, d) { return String(Math.round(x * Math.pow(10, d)) / Math.pow(10, d)); };
+    if (worst > HOMO_COC_TOL.forcePct) {
+        why.push('la resistencia al avance difiere ' + r(worst, 1) + ' % a ' + at + ' km/h (corrió con ' + r(u.tA, 2) + ' / ' + r(u.tB, 4) + ' / ' + r(u.tC, 5) +
+                 ' y el ICMS dice ' + r(ref.f0, 2) + ' / ' + r(ref.f1, 4) + ' / ' + r(ref.f2, 5) + ')');
+    }
+    var dk = u.etw - inr.inertia;
+    if (!(Math.abs(dk) <= inr.inertia * HOMO_COC_TOL.inertiaPct / 100 || (dk > 0 && dk <= HOMO_COC_TOL.inertiaPlusKg))) {
+        why.push(Math.abs(u.etw - ref.tm) <= 1
+            ? 'la inercia fue la TM sola (' + r(u.etw, 1) + ' kg): faltó sumar MR (' + r(ref.mr, 1) + ')'
+            : 'la inercia fue de ' + r(u.etw, 1) + ' kg y el ICMS da ' + r(inr.inertia, 1));
+    }
+    if (why.length) { out.state = 'no-coincide'; out.text = 'no corrió con los datos de su ICMS: ' + why.join('; '); return out; }
+    out.ok = true; out.state = 'comprobado';
+    var day = String((v.testData && v.testData.testDatetime) || '').slice(0, 10), loaded = String(h.at || '').slice(0, 10);
+    out.after = !!(day && loaded && loaded > day);
+    out.text = 'corrió con los coeficientes de su ICMS' + (out.after ? ' (el archivo se cargó después, el ' + loaded + ')' : '');
+    return out;
+}
 
 // ─── CO₂: VEREDICTO ───────────────────────────────────────────────────────────
 
@@ -245,9 +327,10 @@ function homoAutoMap(headers) {
 function _homoNum(v) {
     if (v == null || v === '') return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
-    // Quita separadores de miles y deja el punto decimal ("1,507" → 1507)
-    var s = String(v).trim().replace(/\s/g, '');
-    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    // Quita separadores de miles y deja el punto decimal ("1,507" → 1507; "0,147" → 0.147).
+    // [3.41.0] Había una segunda _homoNum más abajo en este archivo y ganaba ella: leía "1,507" como 1.507.
+    var s = String(v).trim().replace(/\s/g, '').replace(/^[^\d.,\-]+/, '').replace(/[^\d]+$/, '');
+    if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
     else s = s.replace(',', '.');
     var n = parseFloat(s);
     return isFinite(n) ? n : null;
@@ -372,12 +455,15 @@ function homoIcmsBatchPlan(items, vehicles) {
         if (!it.tail) { out.push(Object.assign(base, { action: 'sin-vin' })); return; }
         var cand = all.filter(function(v) { return homoVinMatchesTail(v.vin, it.tail) === true; });
         if (!cand.length) { out.push(Object.assign(base, { action: 'sin-vehiculo' })); return; }
-        if (cand.length > 1) {
-            out.push(Object.assign(base, { action: 'ambigua', vins: cand.map(function(v) { return v.vin; }) }));
+        // [3.41.0] Varias pruebas del MISMO VIN no son ambiguas: la Work Order es fija por VIN (3.7.0).
+        // Antes un re-test dejaba al archivo sin aplicar. Ambiguo = dos VINes con la misma terminación.
+        var vins = cand.map(function(v) { return String(v.vin).toUpperCase(); }).filter(function(x, k, l) { return l.indexOf(x) === k; });
+        if (vins.length > 1) {
+            out.push(Object.assign(base, { action: 'ambigua', vins: vins }));
             return;
         }
-        var v = cand[0];
-        var e = Object.assign(base, { vehicleId: v.id, vin: v.vin, status: v.status || '' });
+        cand.forEach(function(v) {
+        var e = Object.assign({}, base, { vehicleId: v.id, vin: v.vin, status: v.status || '', day: String((v.testData && v.testData.testDatetime) || '').slice(0, 10) });
         if (!homoIsEurope(v.config && v.config['REGION'])) { out.push(Object.assign(e, { action: 'no-europa' })); return; }
         var d = homoFichaDiff(v.homolog, ficha);
         var hasData = !!(v.homolog && HOMO_FICHA_FIELDS.some(function(f) {
@@ -386,11 +472,29 @@ function homoIcmsBatchPlan(items, vehicles) {
         e.diffs = d.diffs; e.blanks = d.blanks;
         if (!d.diffs.length && !d.blanks.length) e.action = 'igual';
         else if (!d.diffs.length) e.action = hasData ? 'completar' : 'llenar';
-        else if (HOMO_LOCKED_STATUS[v.status]) e.action = 'bloqueado';
+        else if (HOMO_LOCKED_STATUS[v.status]) {
+            // [3.41.0] La prueba no se reescribe; la FICHA sí, cuando la prueba corrió con los valores de
+            // este archivo: lo que estaba mal era lo tecleado, y sin esto no habría cómo corregirlo.
+            e.action = homoCocCheck(Object.assign({}, v, { homolog: Object.assign({}, v.homolog, ficha) })).ok ? 'corregir-ficha' : 'bloqueado';
+        }
         else e.action = 'corregir';
         out.push(e);
+        });
     });
     return out;
+}
+
+/**
+ * [3.41.0] Work Orders del catálogo cuyos valores son los que USÓ la prueba. PURA. Es una pista
+ * para las pruebas anteriores a la función del ICMS: que coincidan no dice de qué VIN es la WO, así
+ * que la confirma una persona.
+ */
+function homoCocSuggest(v, catalog) {
+    var st = homoCocCheck(v).state;
+    if (st !== 'sin-icms' && st !== 'incompleto') return [];
+    return (catalog || []).filter(function(r) {
+        return r && r.workOrder && homoCocCheck(Object.assign({}, v, { homolog: homoFichaFromIcms(r, {}) })).ok;
+    });
 }
 
 /** Une registros al catálogo por identidad (WO). Solo pisa lo que trae valor. */
@@ -789,12 +893,12 @@ function homoFichaFromPrevious(vin) {
     return prev ? Object.assign({}, prev.ficha, { source: 'retest', prevSource: prev.ficha.source || '', fromVehicleId: prev.vehicle.id, edited: [] }) : null;
 }
 
-/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ficha del ICMS? PURA. */
+/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ICMS? [3.41.0] Incompleto también: sin MR o sin CO₂ declarado la prueba no va a contar para CoP. PURA. */
 function homoNeedsIcms(v) {
     if (!v || !homoIsEurope(v.config && v.config['REGION']) || HOMO_LOCKED_STATUS[v.status]) return false;
     if (typeof isEmissionsPurpose === 'function' && !isEmissionsPurpose(v.purpose)) return false;
-    var h = v.homolog || {};
-    return !HOMO_FICHA_FIELDS.some(function(f) { return f[2] && h[f[0]] != null && h[f[0]] !== ''; });
+    var st = homoCocCheck(v).state;
+    return st === 'sin-icms' || st === 'incompleto';
 }
 
 /** [3.40.0] Lee un archivo del ICMS para UN vehículo. → Promise<{fileName, rows, row, tail, check}>. */
@@ -825,8 +929,15 @@ function homoIcmsAttach(vehicleId) {
             var usar = function(row) {
                 var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
                 if (!out) return;
-                if (out.error || !out.aplicados) { showToast(out.error || 'No se llenó nada: esta unidad ya tiene su ICMS.', out.error ? 'error' : 'info'); return; }
-                showToast('ICMS cargado: WO ' + (row.workOrder || '—'), 'success');
+                if (out.error || !out.aplicados) { showToast(out.error || (out.distinto ? 'No se llenó: esta unidad ya tiene otros valores. Se corrigen con «Cargar archivos del ICMS» en CoP → Europa.'
+                    : 'No se llenó nada: esta unidad ya tiene su ICMS.'), out.error || out.distinto ? 'warning' : 'info'); return; }
+                var c = homoCocCheck(v), probada = !!(v.testData && v.testData.testDatetime);
+                showToast('ICMS cargado: WO ' + (row.workOrder || '—') + (probada ? (c.ok ? '. La prueba corrió con esos coeficientes: ya tiene respaldo.' : '. Ojo: ' + c.text + '.') : ''), probada && !c.ok ? 'warning' : 'success');
+                if (typeof copEuRefresh === 'function') copEuRefresh();
+                if (typeof activeVehicleId !== 'undefined' && String(activeVehicleId) === String(v.id)) {
+                    if (typeof vetsRenderActionNote === 'function') vetsRenderActionNote(v);
+                    if (typeof vetsRenderApprovalNote === 'function') vetsRenderApprovalNote(v);
+                }
             };
             if (r.check === 'no-coincide') { showToast('Ese archivo es del VIN …' + r.tail + ' y esta unidad es …' + String(v.vin).slice(-6) + '. No se cargó.', 'error'); return; }
             // El nombre del archivo es lo único que lo liga a un VIN: sin él, lo confirma una persona.
@@ -1153,6 +1264,7 @@ var HOMO_BATCH_ACTIONS = {
     'igual':        { label: '✓ Ya está igual',       pick: false },
     'bloqueado':    { label: '🔒 No se cambia',        pick: false },
     'no-europa':    { label: 'No es de Europa',       pick: false },
+    'corregir-ficha': { label: 'La ficha estaba mal', pick: true, def: false },
     'ambigua':      { label: '⚠️ VIN ambiguo',         pick: false },
     'sin-vin':      { label: 'Solo al catálogo',      pick: false },
     'sin-vehiculo': { label: 'Solo al catálogo',      pick: false }
@@ -1178,16 +1290,17 @@ function homoIcmsBatchHTML(plan, errores) {
         (cnt.bloqueado ? ', ' + cnt.bloqueado + ' ya enviado(s) o liberado(s)' : '') + '.</p>';
     plan.forEach(function(e, i) {
         var a = HOMO_BATCH_ACTIONS[e.action] || { label: e.action };
-        var who = e.vin ? '<b>' + escapeHtml(e.vin) + '</b> · ' + _homoStatusWord(e.status)
+        var who = e.vin ? '<b>' + escapeHtml(e.vin) + '</b> · ' + _homoStatusWord(e.status) + (e.day ? ' · probado ' + escapeHtml(e.day) : '')
                 : e.tail ? 'VIN …' + escapeHtml(e.tail) : 'sin VIN en el nombre';
         var detail = '';
         if (e.action === 'completar' || e.action === 'llenar') {
             detail = 'Llena: ' + (e.blanks || []).map(_homoFieldLabel).join(', ');
-        } else if (e.action === 'corregir' || e.action === 'bloqueado') {
+        } else if (e.action === 'corregir' || e.action === 'bloqueado' || e.action === 'corregir-ficha') {
             detail = (e.diffs || []).map(function(d) {
                 return escapeHtml(d.label) + ' ' + escapeHtml(String(d.antes)) + ' → <b>' + escapeHtml(String(d.despues)) + '</b>';
             }).join(' · ');
             if (e.action === 'bloqueado') detail += '<br>La prueba ya se envió o se liberó con los valores de la ficha: el archivo no los reescribe.';
+            else if (e.action === 'corregir-ficha') detail += '<br>La prueba corrió con los valores de este archivo: lo que estaba mal era la ficha. Márcalo para corregirla (queda en su historial).';
             else detail += '<br>Márcalo solo si la ficha del vehículo está mal.';
         } else if (e.action === 'ambigua') {
             detail = 'Varios vehículos terminan en …' + escapeHtml(e.tail) + ': ' + escapeHtml((e.vins || []).join(', ')) + '.';
@@ -1247,7 +1360,7 @@ function homoIcmsBatchFiles(ev) {
                 { label: 'Cancelar' },
                 { label: 'Aplicar', cls: 'btn-primary', onclick: function() {
                     var picks = Array.prototype.slice.call(document.querySelectorAll('#globalModal [data-homo-batch]:checked'))
-                        .map(function(el) { var i = parseInt(el.getAttribute('data-homo-batch'), 10); return { i: i, action: plan[i].action }; });
+                        .map(function(el) { var i = parseInt(el.getAttribute('data-homo-batch'), 10); return { i: i, action: plan[i].action, vehicleId: plan[i].vehicleId }; });
                     var m = document.getElementById('globalModal'); if (m) m.style.display = 'none';
                     var out = homoIcmsBatchApply(items, picks);
                     if (!out) return;
@@ -1256,6 +1369,7 @@ function homoIcmsBatchFiles(ev) {
                         (out.saltados.length ? ', ' + out.saltados.length + ' sin aplicar (cambiaron mientras revisabas)' : '') +
                         ' · catálogo: ' + out.catalogo.nuevas + ' nuevas, ' + out.catalogo.actualizadas + ' actualizadas';
                     if (typeof pnRender === 'function') pnRender();
+                    if (typeof copEuRefresh === 'function' && copEuRefresh()) showToast(window._homoLastImport, 'success');
                 } }
             ]
         });
@@ -1280,10 +1394,10 @@ function homoIcmsBatchApply(items, picks, opts) {
     (picks || []).forEach(function(pk) {
         var i = typeof pk === 'number' ? pk : pk.i;
         var e = plan[i];
-        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && e.action === 'corregir')) { saltados.push(i); return; }
+        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && /^corregir/.test(e.action))) { saltados.push(i); return; }
         // Se aplica lo que la persona VIO: si el vehículo cambió mientras revisaba
         // (p. ej. llegó una ficha por sync y "llenar" pasó a "valores distintos"), se salta.
-        if (typeof pk === 'object' && pk.action && pk.action !== e.action) { saltados.push(i); return; }
+        if (typeof pk === 'object' && ((pk.action && pk.action !== e.action) || (pk.vehicleId != null && pk.vehicleId !== e.vehicleId))) { saltados.push(i); return; }
         var v = db.vehicles.filter(function(x) { return x.id === e.vehicleId; })[0];
         if (!v) { saltados.push(i); return; }
         var ficha = homoFichaFromIcms(e.row, { fileName: e.fileName, by: who, at: now });
@@ -1311,7 +1425,7 @@ function homoIcmsBatchApply(items, picks, opts) {
         v.timeline = v.timeline || [];
         v.timeline.push({
             timestamp: now, user: who,
-            action: (e.action === 'corregir' ? 'Ficha de homologación corregida' : 'Ficha de homologación cargada') +
+            action: (/^corregir/.test(e.action) ? 'Ficha de homologación corregida' : 'Ficha de homologación cargada') +
                     ' desde el ICMS (WO ' + (e.row.workOrder || '—') + ')',
             data: { modified: changes, source: 'icms', icmsFile: e.fileName }
         });
@@ -1337,7 +1451,7 @@ function homoIcmsBatchApply(items, picks, opts) {
     var cat = _homoCatalogUpsert(items.map(function(it) { return it.row; }), who, now);
     homoSave();
     if (typeof copInvalidateCache === 'function') copInvalidateCache();
-    return { aplicados: aplicados, saltados: saltados, catalogo: cat };
+    return { aplicados: aplicados, saltados: saltados, catalogo: cat, distinto: uno !== null && !!plan[0] && !!(plan[0].diffs || []).length };
 }
 
 function homoExportCSV() {
@@ -1401,12 +1515,6 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
 // concreto sería usar los del extremo de la familia en vez de los suyos.
 // NO agregar campos f0/f1/f2 a homoState.ipFamilies.
 // ═══════════════════════════════════════════════════════════════════════════════
-
-function _homoNum(v) {
-    if (v === null || v === undefined || v === '') return null;
-    var n = parseFloat(String(v).replace(/[^\d.,\-]/g, '').replace(',', '.'));
-    return isFinite(n) ? n : null;
-}
 
 /** Índice variante|versión → familia IP. Se reconstruye al guardar/sincronizar. */
 var _homoIpIndex = null;

@@ -302,15 +302,26 @@ console.log('\n== [3.12.0] Estatus CoP semanal ==');
     ok('sin destinatarios no toca', P.digestCopDue(vie7, {}, P.digestSettingsNormalize({})) === null);
     // El proceso de la nube calcula con el código REAL del CoP (mismos gases, límites y veredicto).
     const yk = P.copYearKeyOf('CL4|1000cc KAPPA PE|6MT|26 MODEL|PRE-EURO 7|||5DR', 2026);
-    const veh = (i, my, d, co) => ({ id: 'v' + i, vin: 'KNAX' + i, status: 'archived', purpose: 'COP-Emisiones',
+    // [3.41.0] Un ensayo de Europa cuenta si corrió con los datos de su ICMS.
+    const COC = { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129, workOrder: 'WO1' };
+    const RAN = { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2 };
+    const veh = (i, my, d, co) => ({ id: 'v' + i, homolog: Object.assign({}, COC), vin: 'KNAX' + i, status: 'archived', purpose: 'COP-Emisiones',
         config: { 'Modelo': 'CL4', 'ENGINE CAPACITY': '1000cc KAPPA PE', 'TRANSMISSION': '6MT', 'MODEL YEAR (VIN)': my, 'EMISSION REGULATION': 'PRE-EURO 7',
                   'ENVIRONMENT PACKAGE': '0', 'ENGINE PACKAGE': '0', 'BODY TYPE': '5DR', 'REGION': 'EUROPE' },
-        testData: { testDatetime: d, gasResults: { aprobador: { values: { CO: co, THC: 0.03, NMHC: 0.02, NOx: 0.01, PM: 0.0002, PN: 1e10 } } } } });
+        testData: { ...RAN, testDatetime: d, gasResults: { aprobador: { values: { CO: co, THC: 0.03, NMHC: 0.02, NOx: 0.01, PM: 0.0002, PN: 1e10, CO2: 128 + co } } } } });
     P.db.vehicles = [veh(1, '26 MODEL', '2026-08-01T10:00', 0.2), veh(2, '27 MODEL', '2026-10-01T10:00', 0.21), veh(3, '27 MODEL', '2026-10-21T10:00', 0.19), veh(4, '26 MODEL', '2025-11-01T10:00', 0.2)];
     P.__tpSet({ planData: [{ desc: 'x', mod: 'CL4', eng: '1000cc KAPPA PE', tx: '6MT', my: '26 MODEL', reg: 'PRE-EURO 7', ep: '0', engpkg: '0', body: '5DR', rgn: 'EUROPE', m: [800, 900] }],
                 months: ['Jun-26', 'Jul-26'], testedList: [], weeklyPlans: [] });
-    P.__copSet({});
+    P.__copSet({ families: {} });
     P.__setRegProfiles(null);
+    const st0 = P.copYearReportModel({ cutIso: '2026-10-23', force: true }).rows.find(x => x.key === yk);
+    ok('gases listos y sin FCF: el CO₂ sigue por decidir, no "Cumplido"', st0.verdict === 'CO2' && st0.status.id === 'co2', st0.verdict);
+    // El FCF que se capturó en la familia por año modelo sirve a la misma familia por año calendario.
+    P.__copSet({ families: { 'CL4|1000cc KAPPA PE|6MT|27 MODEL|PRE-EURO 7|||5DR': { co2Fcf: 1.0035, co2Evc: 0.995, updatedAt: 'x' } } });
+    const sin = P.db.vehicles[0].homolog; P.db.vehicles[0].homolog = null; P.copInvalidateCache();
+    const m0 = P.copYearReportModel({ cutIso: '2026-10-23', force: true }).rows.find(x => x.key === yk);
+    ok('el correo aplica la misma regla que la app: sin ICMS no cuenta', m0.done === 2, m0.done);
+    P.db.vehicles[0].homolog = sin; P.copInvalidateCache();
     const m = P.copYearReportModel({ cutIso: '2026-10-23', force: true });
     const r = m.rows.find(x => x.key === yk);
     ok('MY26 + MY27 juntos, solo ensayos de 2026: 3 hechas de 3', r && r.done === 3 && r.req === 3 && r.vol === 1700, r && JSON.stringify({ d: r.done, q: r.req, v: r.vol }));

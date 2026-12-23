@@ -329,12 +329,12 @@ function _opcStepHTML(s) {
 function _opcSoakState(v) {
     var req = (typeof cascadeSoakRequired === 'function' && cascadeSoakRequired(v)) || null;
     if (!req || typeof siteSoakStatus !== 'function') return { state: 'sin-regla' };
-    return Object.assign({ req: req }, siteSoakStatus({ preconditioning: { datetime: _opcVal('precond_datetime') } }, req.hours, Date.now()));
+    return Object.assign({ req: req }, siteSoakStatus({ preconditioning: { datetime: _opcVal('precond_datetime') } }, req.hours, Date.now(), req.max));
 }
 function _opcSoakNote(v) {
     var st = _opcSoakState(v), req = st.req, at = _opcVal('precond_datetime');
     if (!req) return '';
-    var pide = req.hours + ' h' + (req.label ? ' (' + req.label + ')' : '');
+    var pide = (req.max ? 'de ' + req.hours + ' a ' + req.max + ' h' : req.hours + ' h') + (req.label && req.label !== 'mínimo del laboratorio' ? ' (' + req.label + ')' : '');
     if (st.state === 'sin-precon') return '<p class="oc-note oc-note-warn">Falta guardar el preacondicionamiento: sin su hora no se puede contar el reposo.</p>';
     if (st.state === 'reposando') {
         var min = Math.max(1, Math.round(st.leftH * 60)), d = new Date(st.endsAt);
@@ -342,6 +342,9 @@ function _opcSoakNote(v) {
             escapeHtml(d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' }) + ' a las ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })) + '. Pide ' + escapeHtml(pide) + '.</p>';
     }
     var h = cascadeSoakHours(at, nowLocalDatetimeValue());
+    if (st.state === 'vencido') {
+        return '<p class="oc-note oc-note-bad" role="alert"><b>⚠️ El reposo se venció: lleva ' + h + ' h y el máximo son ' + req.max + ' h.</b> Hay que preacondicionar de nuevo la unidad y guardar la nueva fecha en el paso Preacondicionamiento.</p>';
+    }
     return '<p class="oc-note oc-note-ok">✓ Reposo cumplido' + (h !== null ? ': lleva ' + h + ' h' : '') + '. Pide ' + escapeHtml(pide) + '.</p>';
 }
 
@@ -435,8 +438,8 @@ function _opcFinal() {
     var v = _opcVehicle(), cur = _opcStatus(v), pend = r.pending.map(function(i) { return r.steps[i]; });
     var step = (typeof OP_NEXT_STEPS !== 'undefined') ? OP_NEXT_STEPS[cur] : null;
     var porProbar = r.unlocked < r.steps.length && cur !== 'ready-release';
-    var reposa = porProbar && _opcSoakState(v).state !== 'listo';
-    var h = '<div class="oc-final-title">' + (pend.length ? 'Te falta' + (pend.length === 1 ? ' 1 paso' : 'n ' + pend.length + ' pasos') : reposa ? 'Capturado. Falta el reposo' : porProbar ? '✓ Listo para probar' : '✓ Todo capturado') + '</div>';
+    var _sk = porProbar ? _opcSoakState(v).state : 'listo', reposa = _sk !== 'listo';
+    var h = '<div class="oc-final-title">' + (pend.length ? 'Te falta' + (pend.length === 1 ? ' 1 paso' : 'n ' + pend.length + ' pasos') : _sk === 'vencido' ? 'El reposo se venció' : reposa ? 'Capturado. Falta el reposo' : porProbar ? '✓ Listo para probar' : '✓ Todo capturado') + '</div>';
     if (pend.length) {
         h += '<button type="button" class="btn-primary oc-next" onclick="opCardsResume()">Seguir con lo que falta ▸</button><div class="oc-final-list">' + pend.map(function(s) {
             var que = s.missing.map(_opcLabel).concat(s.auto.filter(function(a) { return a.pending; }).map(function(a) { return OP_AUTO_LABELS[a.id] || a.id; }));

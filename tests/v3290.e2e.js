@@ -52,7 +52,8 @@ const SEED = () => {
                   'ENVIRONMENT PACKAGE': '0', 'ENGINE PACKAGE': 'LOW POWER', 'BODY TYPE': 'WGN', 'REGION': 'EUROPE', 'DRIVE TYPE': 'LHD' };
     const veh = (i, d, extra) => Object.assign({ id: 'e' + i, vin: 'KNAE2E0000000' + String(i).padStart(4, '0'), status: 'archived', purpose: 'COP-Emisiones',
         registeredAt: d + 'T08:00:00.000Z', configCode: desc, config: cfg,
-        testData: { testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2 + i / 1000, THC: 0.03, NMHC: 0.02, NOx: 0.01, PM: 0.0002, PN: 1e10 } } } } }, extra || {});
+        // [3.41.0] corrida con los datos de su ICMS: si no, no cuenta para CoP
+        homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 }, testData: { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2, testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2 + i / 1000, THC: 0.03, NMHC: 0.02, NOx: 0.01, PM: 0.0002, PN: 1e10 } } } } }, extra || {});
     localStorage.setItem('kia_db_v11', JSON.stringify({ lastId: 100, vehicles: [
         veh(1, daysAgo(7)), veh(2, daysAgo(14)), veh(3, daysAgo(21)),
         veh(4, daysAgo(0), { status: 'ready-release', testData: { testDatetime: daysAgo(0) + 'T10:00' } }),                     // en curso

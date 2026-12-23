@@ -24,7 +24,7 @@ no-login operator picker, synced change history).
 | **Plan** | **2.33.0**: abre en el **🗓️ Calendario** (vista de planeación); el ▸ de cada semana la abre en **📅 Mi semana** — el tablero por día Y el armador en la MISMA pantalla. Más **🚑 Recuperación** (pronóstico), familias, simulador, producción | `platform-testplan` |
 | **Pruebas** | COP15 (Alta, Operacion, Liberacion, Cola, Historial) + Consumibles (Inventory; **3.34.0**: 8 pestañas, las demás son secciones) | `platform-cop15`, `platform-inventory` |
 | **Datos** | Panel (dashboard, **📤 Reportes**, alerts, 🔍 Auditoría, system, **☁️ Archivos**, **🗂️ Proyectos**) | `platform-panel` |
-| **CoP** | **v19.0**: 4 vistas — **📊 Panorama** (todas las familias del alcance de un vistazo), 📋 Validador (+ barra Xtests contra las cotas de UN R154; **3.15.0** 📤 Excel HQ por juicio), **📈 Control SPC** (I-MR, Nelson, Cpk, alarmas), **🗂️ Expediente** (cronología + PDF de auditoría) | `platform-cop` |
+| **CoP** | **3.41.0**: 5 vistas — **📊 Panorama** (todas las familias del alcance de un vistazo), **🇪🇺 Europa** (qué ensayos tienen respaldo del COC y qué requisitos cumple cada familia), 📋 Validador (+ barra Xtests contra las cotas de UN R154; **3.15.0** 📤 Excel HQ por juicio), **📈 Control SPC** (I-MR, Nelson, Cpk, alarmas), **🗂️ Expediente** (cronología + PDF de auditoría) | `platform-cop` |
 
 Legacy platform names (`cop15`, `testplan`, `inventory`, `panel`) are aliased in
 `switchPlatform()`. Topbar (`index.html`) also has: **👤 operator picker** (`#op-picker`, no password),
@@ -69,6 +69,7 @@ js/
   cop_validator.js      ← CoP Type 1: Panorama, validador, Control SPC, expediente + PDF (~2,830 lines)
   copreport.js          ← CoP por año calendario: regla de lotes, estatus semanal gerencial, envío del viernes (~960 lines)
   cophq.js              ← Hoja de evaluación estadística de corporativo (HQ): gases + CO₂ en .xlsx, un clic por juicio (~400 lines)
+  copeu.js              ← CoP de Europa: respaldo del COC, requisitos por familia, OBFCM y sus dos Excel (~415 lines)
   homolog.js            ← Homologación EU: catálogo ICMS + f0/f1/f2/TM + CO₂ + familias IP del WVTA (~1,280 lines)
   review.js             ← Revisión dirigida: flujo por vehículo, cinco bloques, candado de aprobación (~450 lines)
   vets.js               ← Importar la prueba de STARS VETS: lector .xlsx propio, política de verificaciones, OBFCM (~1,220 lines)
@@ -107,6 +108,7 @@ CHANGELOG.md            ← Detailed changelog
 | CoP Validator | `js/cop_validator.js` | `cop` | `copState` (+ `copState.families`) | `kia_cop_v1` |
 | CoP año calendario | `js/copreport.js` | `copRep`, `copYear*` | `copState.yearProd/yearCuts/yearExclude` | — (dentro de `kia_cop_v1`) |
 | Hoja de HQ | `js/cophq.js` | `copHq` | — (lee `copState.saved`) | — |
+| CoP de Europa | `js/copeu.js` | `copEu`, `copObfcm`, `copCoc` | — (no guarda nada; se deriva) | — |
 | Proyectos | `js/projects.js` | `pnProject*` | `pnState.projects` (vive en panel) | — (dentro de `kia_panel_v1`) |
 | Auth / Operator | `js/auth.js` | `auth` | `authState` (lightweight) | `kia_current_operator` |
 | Signatures | `js/signatures.js` | `sig` | overlay-based | — (in `vehicle.testData.signatures`) |
@@ -202,7 +204,7 @@ en el cliente sumando metadatos antes de subir.
 ## Script Load Order (matters!)
 
 `app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
-`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`homolog.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
+`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
 justo después; panel.js llama de vuelta con guardas `typeof`. `initializeSystem()` in app.js runs on `DOMContentLoaded` and bootstraps everything.
@@ -4576,3 +4578,39 @@ lo demás: los campos NO se mueven de `#op-content`, deslizar solo navega, la pr
 - **La app no tiene un reposo MÁXIMO**: `soakedH` solo dice cuántas horas lleva una unidad que se quedó.
   Si el laboratorio confirma su máximo, va en una constante (regla de 3.21.0) y entra a `siteSoakStatus`,
   no a la tarjeta.
+
+## 3.41.0 — CoP de Europa con respaldo del COC (`js/copeu.js`, `js/homolog.js`, `js/cop_validator.js`)
+
+Reemplaza lo que 2.31.0 dice del ensayo de un VIN ("el más reciente"), lo que 2.5.0 dice de la fórmula del
+OBFCM (el denominador es el consumo WLTP: exactitud = (WLTP − OBFCM) / WLTP) y lo que 3.40.1 deja pendiente
+del reposo máximo. Textos verificados: Reg. (UE) 2017/1151 y 2025/1706 (Euro 7), Anexo I 4.1.2; los dos remiten
+a UN R154 §8 y sus Apéndices.
+
+- **`homoCocCheck(v)` es LA respuesta a "¿se usaron los datos del COC?"** (`na`, `comprobado`, `sin-icms`,
+  `incompleto`, `sin-coeficientes`, `no-coincide`). Compara la ficha con lo que corrió el dinamómetro
+  (`homoTestCoefs`: VETS, o lo capturado). **Tener la ficha cargada NO basta**: tiene que coincidir, dentro de
+  `HOMO_COC_TOL`. La resistencia se compara como FUERZA a cada velocidad, nunca coeficiente por coeficiente.
+- **`vetsEvidence(v)` es LA forma de leer lo que VETS dice de una prueba para CoP** (dinamómetro, PM/PN, OBFCM,
+  trazo): la adjunta (`testData.vets`) o, en una cerrada, la comparada que COINCIDIÓ en todos sus gases
+  (`testData.vetsValidation.data`). Nunca leer `testData.vets` directo en un cálculo de conformidad. `data` no se
+  guarda si algo no coincide, si el VIN no es el suyo o si esa prueba ya respalda a otro vehículo.
+- `copTestCounts` / `copTestWhyNot` la incluyen: todo cálculo de conformidad la sigue solo. No agregar otro
+  filtro en un consumidor. El SPC de familias no se filtra (es control de proceso).
+- **Nada se da por bueno por fecha.** Una prueba anterior al ICMS se respalda cargando su archivo
+  (`homoIcmsBatchPlan`), nunca con una excepción. Una Work Order sugerida (`homoCocSuggest`) la confirma una
+  persona: coincidir en coeficientes no prueba que sea la de esa unidad.
+- **Una prueba cerrada solo cambia su FICHA, y solo si el archivo coincide con lo que corrió**
+  (`corregir-ficha`). Lo que corrió el dinamómetro no se toca nunca.
+- **`copFamilyCriteria(key, vehs, reg)` es LA decisión de una familia** (UN R154 §8.2.3.2): una falla manda;
+  concordante solo con todos los gases y, en Europa, CO₂. PM/PN entran con 3 datos o más. El OBFCM va aparte
+  (`copObfcmCalc`): es otro requisito, no un gas. Sin FCF capturado el CO₂ queda abierto, no se supone 1.
+- El juicio guarda `decision` (familia), `gasDecision` y `co2Open`. La hoja de HQ de gases se compara contra
+  `gasDecision || decision`.
+- **`_copVinBestTest` toma la PRIMERA prueba que cuenta de un VIN** (no se repite hasta que salga). Un VIN
+  es un ensayo del año (`copRepYearTests`).
+- **`TP_SOAK_MIN_H` (12) y `TP_SOAK_MAX_H` (36) son lo que se JUZGA**; `TP_SOAK_DEFAULT_H` (24), con lo que se
+  planea. `cascadeSoakRequired` → `{hours, max}`. Pasar de 36 h se avisa y se muestra; no excluye el ensayo
+  del CoP (falta que el laboratorio lo decida).
+- Qué se compara contra la norma y qué no puede ver la app: `COP_EU_GROUPS` y `COP_EU_NOT_CHECKED`.
+- Una función global definida dos veces falla en CI: gana la última en cargar y la otra miente.
+- Orden de carga: `… cophq.js → copeu.js → homolog.js …`.

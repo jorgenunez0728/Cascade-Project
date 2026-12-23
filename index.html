@@ -647,10 +647,10 @@
       <div style="flex:1;min-width:120px;">
         <label style="font-size: var(--fs-xs);color:var(--muted);display:block;margin-bottom:4px;">Duracion (horas)</label>
         <select id="soak_timer_hours" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;">
-          <option value="12">12 h</option>
+          <option value="12" selected>12 h (mínimo)</option>
           <option value="16">16 h</option>
-          <option value="24" selected>24 h</option>
-          <option value="36">36 h</option>
+          <option value="24">24 h</option>
+          <option value="36">36 h (máximo)</option>
           <option value="0.1">6 min (test)</option>
         </select>
       </div>
@@ -2344,6 +2344,7 @@
 <script src="js/cop_validator.js"></script>
 <script src="js/copreport.js"></script>
 <script src="js/cophq.js"></script>
+<script src="js/copeu.js"></script>
 <script src="js/homolog.js"></script>
 <script src="js/vets.js"></script>
 <script src="js/historico.js"></script>

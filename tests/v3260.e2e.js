@@ -40,7 +40,8 @@ const SEED = () => {
         registeredAt: d + 'T08:00:00.000Z',
         config: { 'Modelo': 'CL4MH', 'ENGINE CAPACITY': '1600CC KAPPA PE', 'TRANSMISSION': '6DCT', 'MODEL YEAR (VIN)': '27 MODEL', 'EMISSION REGULATION': 'PRE-EURO 7',
                   'ENVIRONMENT PACKAGE': '0', 'ENGINE PACKAGE': '0', 'BODY TYPE': 'WGN', 'REGION': 'EUROPE', 'DRIVE TYPE': 'LHD' },
-        testData: { testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2, THC: 0.03, NMHC: 0.02, NOx: 0.01 } } } } }] }));
+        // [3.41.0] corrida con los datos de su ICMS: si no, no cuenta para CoP
+        homolog: { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129 }, testData: { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2, testDatetime: d + 'T10:00', gasResults: { aprobador: { values: { CO: 0.2, THC: 0.03, NMHC: 0.02, NOx: 0.01 } } } } }] }));
 };
 
 (async () => {

@@ -84,6 +84,9 @@ function _fichaVehiculo(id) {
     if (_cu && !_cu.usable) {
         m.badges.push({ text: 'No cuenta para CoP', tone: 'warn' });
         m.facts.push({ k: 'No cuenta para CoP', v: _cu.text });
+    } else if (_cu && typeof copNoCocText === 'function' && copNoCocText(v)) {
+        m.badges.push({ text: 'Sin respaldo del COC', tone: 'warn' });   // [3.41.0]
+        m.facts.push({ k: 'No cuenta para CoP', v: copNoCocText(v) });
     }
     m.facts.push({ k: 'Propósito', v: (typeof uiLabel === 'function' ? uiLabel('purpose', v.purpose) : v.purpose) || '—' });
     if (eta && !(st && st.done)) m.facts.push({ k: 'Liberación esperada', v: _fichaDate(eta.date) + (eta.source === 'manual' ? ' (fijada)' : ' (estimada)') });

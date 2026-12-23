@@ -89,9 +89,11 @@ function copCo2CalcStats(rows, fcf, evc) {
 /**
  * [2.31.0] Las dos pruebas sobre una lista de x normalizados (n ≥ 3). PURA. Es LA
  * fórmula: la usan copCo2CalcStats y copCo2Combinations, así una combinación y la
- * muestra completa no pueden calcular distinto.
+ * muestra completa no pueden calcular distinto. [3.41.0] `A` opcional: la verificación del
+ * OBFCM (copeu.js) usa la misma tabla con A = 1.0526.
  */
-function _copCo2Judge(xs) {
+function _copCo2Judge(xs, A) {
+    A = A || COP_CO2_A;
     var n = xs.length;
     var mean = xs.reduce(function(s, v) { return s + v; }, 0) / n;
     var vr = xs.reduce(function(acc, v) { return acc + Math.pow(v - mean, 2); }, 0) / (n - 1);
@@ -99,14 +101,14 @@ function _copCo2Judge(xs) {
     var nClamped = Math.max(3, Math.min(n, 16));
 
     // ── Segunda prueba: Apéndice I §4 (VAR directa, sin tabla) ──
-    var apPassBound = COP_CO2_A - vr;
-    var apFailBound = COP_CO2_A - ((nClamped - 3) / 13) * vr;
+    var apPassBound = A - vr;
+    var apFailBound = A - ((nClamped - 3) / 13) * vr;
     var apDecision = mean < apPassBound ? 'PASS' : mean > apFailBound ? 'FAIL' : 'CONTINUE';
 
     // ── Principal [3.15.0]: R154 §3.3.1 (tabla t, banda más estrecha) ──
     var t = COP_CO2_TABLE[nClamped];
-    var r154PassBound = COP_CO2_A - (t.tP1 + t.tP2) * s;
-    var r154FailBound = COP_CO2_A + (t.tF1 - t.tF2) * s;
+    var r154PassBound = A - (t.tP1 + t.tP2) * s;
+    var r154FailBound = A + (t.tF1 - t.tF2) * s;
     var r154Decision = mean <= r154PassBound ? 'PASS' : mean > r154FailBound ? 'FAIL' : 'CONTINUE';
     return { n: n, mean: mean, s: s, var: vr,
              appendixI: { decision: apDecision, passBound: apPassBound, failBound: apFailBound },
@@ -318,7 +320,9 @@ function copCo2CombosHTML(c, test) {
     var ok = function(x) { return test === 'both' ? (x.r154.decision === 'PASS' && x.appendixI.decision === 'PASS') : x[test].decision === 'PASS'; };
     var nombre = { r154: 'UN R154', appendixI: 'el Apéndice I', both: 'las dos pruebas' }[test];
     var cuenta = test === 'both' ? c.counts.both : c.counts[test];
-    var h = '<p class="cop-seq-lead">' + c.total + ' combinaciones de 3 a ' + c.n + ' vehículos. Concordantes: <b>' + c.counts.r154 + '</b> con UN R154, <b>' +
+    // [3.41.0] Escoger la combinación que pasa no es CoP: R154 §8.2.1 (al azar) y Ap. 2 (en el orden en que se ensayó).
+    var h = '<div class="cop-note cop-note--warn" data-cop-combo-caution="1"><b>Análisis interno, no evidencia.</b> La norma toma los vehículos al azar y los evalúa en el orden en que se probaron. Presentar solo los que pasan es escoger el resultado, y un auditor lo va a ver así. El veredicto de la familia es el de arriba, con todos.</div>' +
+            '<p class="cop-seq-lead">' + c.total + ' combinaciones de 3 a ' + c.n + ' vehículos. Concordantes: <b>' + c.counts.r154 + '</b> con UN R154, <b>' +
             c.counts.appendixI + '</b> con el Apéndice I, <b>' + c.counts.both + '</b> con las dos. Con todos los vehículos: UN R154 ' +
             _copSeqWord(c.full.r154.decision) + ', Apéndice I ' + _copSeqWord(c.full.appendixI.decision) + '.</p>';
     if (c.dropped.length) h += '<p class="u-muted-xs">Hay ' + (c.dropped.length + c.n) + ' vehículos: se combinan los ' + c.n + ' más recientes (' + c.dropped.length + ' más viejos no entran: ' + c.dropped.map(function(d) { return _copEsc(d.vin); }).join(', ') + ').</p>';
@@ -424,13 +428,28 @@ function _copJudgmentStaleNoteHTML(j, withButton) {
  * Los FCF/Evolution Factor de una familia. Sin `key`, la que está abierta.
  * Sin ajustar, 1 = sin corrección. Acepta `key` explícito para el PDF, que
  * puede exportar una familia distinta a la que está abierta en pantalla.
+ * [3.41.0] No crea la mesa de la familia (se pide para todas en cada render), y si la familia no los
+ * tiene los toma de la MISMA familia contada de otra forma (año calendario ↔ año modelo): `from` lo
+ * dice. `set: false` = nadie los capturó: el CO₂ no se puede dar por decidido (R154 Tabla A7/1,
+ * paso 5: la corrección ATCT es obligatoria en Europa).
  */
 function copCo2Factors(key) {
-    var fam = copFamilyState(key || copState.familyKey);
+    var k = key || copState.familyKey || '', fams = copState.families || {};
+    var has = function(f) { return !!(f && ((typeof f.co2Fcf === 'number' && f.co2Fcf > 0) || (typeof f.co2Evc === 'number' && f.co2Evc > 0))); };
+    var fam = k ? fams[k] : copState._noFamily, from = '';
+    if (k && !has(fam) && typeof copYearKeyOf === 'function') {
+        var base = copYearKeyOf(k, 1);
+        Object.keys(fams).forEach(function(x) {
+            if (x === k || !has(fams[x]) || !base || copYearKeyOf(x, 1) !== base) return;
+            if (!from || String(fams[x].updatedAt || '') > String(fams[from].updatedAt || '')) from = x;
+        });
+        if (from) fam = fams[from];
+    }
+    fam = fam || {};
     return {
         fcf: (typeof fam.co2Fcf === 'number' && fam.co2Fcf > 0) ? fam.co2Fcf : 1,
         evc: (typeof fam.co2Evc === 'number' && fam.co2Evc > 0) ? fam.co2Evc : 1,
-        set: !!(fam.co2Fcf || fam.co2Evc)
+        set: has(fam), from: from
     };
 }
 
@@ -984,7 +1003,7 @@ function copInitState() {
         copState.spc = { familyKey: '', gas: '', showZones: true, showLimit: true, pctMode: false, allScopes: false };
     }
     if (copState.spc.allScopes === undefined) copState.spc.allScopes = false;
-    if (['overview','validator','spc','dossier'].indexOf(copState.view) === -1) copState.view = 'overview';
+    if (!COP_VIEWS.some(function(t) { return t[0] === copState.view; })) copState.view = 'overview';
 
     // ── Migración a mesa de trabajo por familia (v19.0) ───────────────────────
     // IDEMPOTENTE a propósito: copSyncReload() la vuelve a ejecutar en cada pull
@@ -1398,6 +1417,7 @@ function copSyncVinsFromTests(key) {
     var nextId = rows.reduce(function(m, r) { return Math.max(m, r.id || 0); }, 0) + 1;
     var added = 0, stale = 0;
 
+    var visto = {};
     vehicles.forEach(function(v) {
         if (!v.vin || !copVehicleInFamily(v, key)) return;   // [3.12.0] también por año calendario
         // [2.30.0] Una prueba histórica de VETS entra solo ya confirmada por quien aprueba.
@@ -1407,6 +1427,13 @@ function copSyncVinsFromTests(key) {
         // [3.22.0] Ni una prueba que no se registró como conformidad de la producción.
         if (!copPurposeCounts(v.purpose)) return;
         var vk = String(v.vin).trim().toUpperCase();
+        // [3.41.0] Un VIN = una prueba: la misma para los gases y para el CO₂ (_copVinBestTest). Si
+        // ninguna cuenta, solo espera en la mesa la que todavía no se aprueba; las demás se declaran.
+        if (visto[vk]) return;
+        var best = _copVinBestTest(v.vin, key, vehicles, true);
+        if (best) v = best;
+        else if (copResultApproved(v)) return;
+        visto[vk] = true;
         var row = byVin[vk];
         if (!row) {
             var values = {};
@@ -1447,7 +1474,7 @@ function copSyncVinsFromTests(key) {
 
 /** ¿El ensayo de este vehículo sirve para CoP? → {usable, reasons, text}. */
 function copTestUsable(vehicle) {
-    var s = vehicle && vehicle.testData && vehicle.testData.vets;
+    var s = typeof vetsEvidence === 'function' ? vetsEvidence(vehicle) : (vehicle && vehicle.testData && vehicle.testData.vets);
     var reasons = (s && typeof vetsDriveTraceInvalid === 'function') ? vetsDriveTraceInvalid(s) : [];
     // [3.25.0] Una prueba que el aprobador declaró INVÁLIDA (falla con causa ajena al
     // vehículo) no cuenta. Una falla VÁLIDA sí: su valor entra al muestreo como cualquiera.
@@ -1474,9 +1501,24 @@ function copPurposeCounts(purpose) {
     return COP_PURPOSES.indexOf(String(purpose || '')) !== -1;
 }
 
-/** ¿Este ensayo cuenta para CoP? Propósito CoP, aprobado Y usable. */
+/**
+ * [3.41.0] ¿El ensayo se corrió con los datos del COC (ICMS) de su unidad? homoCocCheck
+ * (homolog.js) es LA definición. Solo aplica a Europa: UN R154 Apéndice 1 §1.1.
+ */
+function copCocCheck(v) {
+    return (typeof homoCocCheck === 'function') ? homoCocCheck(v) : { applies: false, ok: true, state: 'na', text: '' };
+}
+
+/** Por qué un ensayo CoP de Europa YA PROBADO no tiene respaldo de su COC. '' si lo tiene o no aplica. */
+function copNoCocText(v) {
+    if (!v || !copPurposeCounts(v.purpose) || !copInScope(v).ok || !(typeof vehicleTestDate === 'function' && vehicleTestDate(v))) return '';
+    var c = copCocCheck(v);
+    return c.ok ? '' : c.text;
+}
+
+/** ¿Este ensayo cuenta para CoP? Propósito CoP, aprobado, usable Y (Europa) con el respaldo de su COC. */
 function copTestCounts(v) {
-    return !!v && copPurposeCounts(v.purpose) && copResultApproved(v) && copTestUsable(v).usable && !!_copRawGasValues(v);
+    return !!v && copPurposeCounts(v.purpose) && copResultApproved(v) && copTestUsable(v).usable && !!_copRawGasValues(v) && copCocCheck(v).ok;
 }
 
 /** Por qué un ensayo del laboratorio no cuenta (o '' si cuenta). */
@@ -1489,7 +1531,15 @@ function copTestWhyNot(v) {
     if (!u.usable) return u.text;
     if (!copResultApproved(v)) return 'su prueba aún no está aprobada';
     if (!_copRawGasValues(v)) return 'sin resultados capturados';
-    return '';
+    var coc = copCocCheck(v);
+    return coc.ok ? '' : coc.text;
+}
+
+/** Orden de prueba; lo que no tiene fecha va al final. */
+function _copByTestDate(a, b) {
+    var da = _copSpcDate(a), dbb = _copSpcDate(b);
+    if (!da !== !dbb) return da ? -1 : 1;
+    return da < dbb ? -1 : da > dbb ? 1 : 0;
 }
 
 /** Ensayos del laboratorio de ese VIN en esa familia. */
@@ -1545,20 +1595,26 @@ function _copMesaExclusions(key) {
 }
 
 /**
- * El ensayo que representa a un VIN en la familia: el más reciente que cuenta (de la
- * familia primero). null si ninguno cuenta (o el VIN no es del laboratorio).
+ * El ensayo que representa a un VIN en la familia: el PRIMERO que cuenta, en orden de prueba (de
+ * la familia primero). null si ninguno cuenta (o el VIN no es del laboratorio).
+ * [3.41.0] Era el más reciente, y los gases de la mesa salían de otro (el primero de la lista):
+ * una familia podía juzgarse con los gases de una prueba y el CO₂ de la repetición. Además, con el
+ * más reciente bastaba repetir un vehículo hasta que saliera bien para borrar un mal resultado. La
+ * norma pide vehículos distintos (R154 §8.2.1): una prueba válida no se reemplaza; la inválida (sin
+ * COC, trazo fuera, invalidada al aprobar) nunca fue la primera que cuenta.
  */
-function _copVinBestTest(vin, key, vehicles) {
+function _copVinBestTest(vin, key, vehicles, familyOnly) {
     vehicles = vehicles || ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []);
     var buenas = _copVinTests(vin, key, vehicles).filter(copTestCounts);
+    if (familyOnly && !buenas.length) return null;
     // Una mesa con clave anterior a v20.8, o un VIN que alguien agregó a mano de otra
     // familia: se toma la prueba que cuenta de ese VIN, sea de la familia que sea.
     if (!buenas.length) {
         var vk = _copVinKey(vin);
         buenas = vehicles.filter(function(v) { return v && v.vin && _copVinKey(v.vin) === vk && copTestCounts(v); });
     }
-    buenas.sort(function(a, b) { var da = _copSpcDate(a), dbb = _copSpcDate(b); return da < dbb ? -1 : da > dbb ? 1 : 0; });
-    return buenas.length ? buenas[buenas.length - 1] : null;
+    buenas.sort(_copByTestDate);
+    return buenas.length ? buenas[0] : null;
 }
 
 /**
@@ -1587,7 +1643,8 @@ function copCo2RowsFor(vins, key) {
  */
 function copVetsPmPn(vehicle, pollId) {
     if (!vehicle || !copResultApproved(vehicle)) return null;
-    var g = vehicle.testData && vehicle.testData.vets && vehicle.testData.vets.gases && vehicle.testData.vets.gases[pollId];
+    var ve = typeof vetsEvidence === 'function' ? vetsEvidence(vehicle) : (vehicle.testData && vehicle.testData.vets);
+    var g = ve && ve.gases && ve.gases[pollId];
     var v = g ? _copNum(g.v) : null;
     if (v === null) {
         // [3.16.0] Sin VETS: lo que se cargó del COP Master (testData.extResults, ya en g/km y #/km).
@@ -1608,8 +1665,10 @@ function copMesaRows() {
 }
 
 /**
- * Ensayos con gases finales que NO sirven para CoP, para declararlos.
- * opts: {familyKey, allScopes} → [{id, vin, familyKey, date, text}]
+ * Ensayos con gases finales que NO sirven para CoP, para declararlos. Con `spc`, solo los que
+ * tampoco entran a la carta de control (trazo de manejo, prueba invalidada); sin él, también los de
+ * CoP sin el respaldo de su COC [3.41.0].
+ * opts: {familyKey, allScopes, spc} → [{id, vin, familyKey, date, text, coc}]
  */
 function copExcludedTests(opts) {
     opts = opts || {};
@@ -1617,12 +1676,16 @@ function copExcludedTests(opts) {
     var out = [];
     vehicles.forEach(function(v) {
         if (!v || !_copFinalGasValues(v)) return;
-        var u = copTestUsable(v);
-        if (u.usable) return;
+        var u = copTestUsable(v), coc = null;
+        if (u.usable) {
+            if (opts.spc || !copPurposeCounts(v.purpose)) return;
+            coc = copCocCheck(v);
+            if (coc.ok) return;
+        }
         if (!opts.allScopes && !copInScope(v).ok) return;
         var k = copVehicleFamilyKey(v);
         if (opts.familyKey && !copVehicleInFamily(v, opts.familyKey)) return;
-        out.push({ id: v.id, vin: v.vin || '(sin VIN)', familyKey: k, date: _copSpcDate(v), text: u.text });
+        out.push({ id: v.id, vin: v.vin || '(sin VIN)', familyKey: k, date: _copSpcDate(v), text: coc ? coc.text : u.text, coc: coc ? coc.state : '' });
     });
     return out;
 }
@@ -1637,8 +1700,10 @@ function _copExcludedNoteHTML(list, where) {
         h += '<li><span style="font-family:monospace;">' + _copEsc(x.vin) + '</span>' +
              (x.date ? ' · ' + _copEsc(String(x.date).slice(0, 10)) : '') + ' — ' + _copEsc(x.text) + '</li>';
     });
+    var nCoc = list.filter(function(x) { return x.coc; }).length;
     h += '</ul><div class="u-muted-xs" style="margin-top: var(--space-xs);">Siguen en el historial y en su F05: la prueba se aceptó. ' +
-         'Lo que no hacen es entrar al veredicto, al SPC ni al REQ del plan.</div></div>';
+         'Lo que no hacen es entrar al veredicto de CoP ni al REQ' + (nCoc ? '' : ', ni a la carta SPC') + '.</div>' +
+         (nCoc && typeof copCocOpen === 'function' ? '<button type="button" class="btn btn-sm" style="margin-top: var(--space-sm);" onclick="copCocOpen()">📄 Revisar el respaldo del COC</button>' : '') + '</div>';
     return h;
 }
 // Compatibilidad: el nombre viejo sigue funcionando (ahora fusiona, no reemplaza).
@@ -1648,10 +1713,7 @@ function copAutoPopulateVins(key) { return copSyncVinsFromTests(key); }
 function copAcceptLabValues(rowId) {
     var row = (copState.vehicles || []).find(function(r) { return r.id === rowId; });
     if (!row || !row.vin) return;
-    var vk = String(row.vin).trim().toUpperCase();
-    var veh = ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []).find(function(v) {
-        return v.vin && String(v.vin).trim().toUpperCase() === vk;
-    });
+    var veh = _copVinBestTest(row.vin, copState.familyKey);   // [3.41.0] la que cuenta, no la primera con ese VIN
     if (!veh) return;
     var cambios = [];
     copGetActiveLimits().forEach(function(p) {
@@ -1805,7 +1867,7 @@ function copSaveJudgment() {
     if (typeof authRequire === 'function' && !authRequire('cop.judge', 'guardar el juicio CoP')) return;
     copInitState();
     var pollStats = copGetPollStats();
-    var decision = copGetOverallDecision(pollStats);
+    var mv = copMesaVerdict(pollStats), decision = mv.verdict;
     var lim = copLimitsForFamily(copState.familyLabel ? _copFamilyEmissionReg(copState.familyKey) : '');
 
     copState.saved.unshift({
@@ -1864,6 +1926,10 @@ function copSaveJudgment() {
         })(),
         co2Source: 'UN R154 §3.3.1 (Tabla A2/3) · segunda prueba Reg. (UE) 2017/1151 Anexo XXI Apéndice I §4',
         appVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '',
+        // [3.41.0] `decision` es el veredicto de la FAMILIA (gases y, en Europa, CO₂); la hoja de HQ
+        // de gases se compara con gasDecision.
+        gasDecision: mv.gasVerdict || 'INCOMPLETO',
+        co2Open: mv.co2 && !mv.co2.decision ? mv.co2.why : '',
         decision: decision || 'INCOMPLETO'
     });
     _copTrimSaved();
@@ -2008,11 +2074,26 @@ function copGetPollStats() {
 }
 
 function copGetOverallDecision(pollStats) {
-    var withStats = pollStats.filter(function(p) { return p.stats; });
-    if (withStats.length === 0) return null;
-    if (withStats.some(function(p) { return p.stats.decision === 'FAIL'; })) return 'FAIL';
-    if (withStats.every(function(p) { return p.stats.decision === 'PASS'; })) return 'PASS';
-    return 'CONTINUE';
+    // [3.41.0] Un gas activo sin 3 valores deja el muestreo abierto (antes se ignoraba).
+    return copCriteriaVerdict(pollStats.map(function(p) { return { id: p.id, decision: p.stats ? p.stats.decision : null }; }));
+}
+
+/** ¿La mesa abierta es de Europa? Por los vehículos de la familia; sin ellos, por la región elegida (al abrir
+ *  una familia desde el Panorama la región del selector queda vacía o en otra). */
+function _copMesaIsEurope() {
+    if (typeof homoIsEurope !== 'function') return false;
+    var vs = ((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) { return v && copState.familyKey && copVehicleInFamily(v, copState.familyKey); });
+    return vs.length ? copNeedsCo2(vs) : homoIsEurope(copState.region);
+}
+
+/** [3.41.0] El veredicto de la mesa abierta: gases activos y, en Europa, CO₂. {verdict, gasVerdict, co2} */
+function copMesaVerdict(pollStats) {
+    var gas = copGetOverallDecision(pollStats || copGetPollStats());
+    var eu = _copMesaIsEurope();
+    var vins = copMesaRows().map(function(v) { return v.vin; }).filter(Boolean);
+    if (!eu || !vins.length) return { verdict: gas, gasVerdict: gas, co2: null };
+    var c = copCo2Part(copCo2RowsFor(vins, copState.familyKey), copState.familyKey);
+    return { verdict: gas === null ? null : copCriteriaVerdict([{ decision: gas }, c]), gasVerdict: gas, co2: c };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -2044,6 +2125,83 @@ function copFamilyGases(fam) {
     });
 }
 
+/** Los ensayos que cuentan, uno por VIN (el primero), en orden de prueba. [3.41.0] */
+function copFirstPerVin(vehs) {
+    var seen = {};
+    return (vehs || []).filter(Boolean).slice().sort(_copByTestDate).filter(function(v) {
+        var k = _copVinKey(v.vin);
+        if (!k) return true;
+        if (seen[k]) return false;
+        return (seen[k] = true);
+    });
+}
+
+/** Los vehículos cuyos ensayos sostienen a una familia (año modelo o año calendario). */
+function copFamilyCounting(key, vehicles) {
+    vehicles = vehicles || ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []);
+    return copFirstPerVin(vehicles.filter(function(v) { return v && copVehicleInFamily(v, key) && copTestCounts(v); }));
+}
+
+/**
+ * [3.41.0] LA regla del veredicto de una familia (UN R154 §8.2.3.2). PURA.
+ * parts = [{id, label, decision:'PASS'|'FAIL'|'CONTINUE'|null}] — uno por criterio que se le pide.
+ * Falla uno → no concordante. Concordante SOLO si todos concordaron. Uno sin decidir (o sin datos
+ * suficientes) deja el muestreo abierto. null = no hay ninguno calculado.
+ */
+function copCriteriaVerdict(parts) {
+    var ds = (parts || []).map(function(x) { return x.decision || null; });
+    if (ds.indexOf('FAIL') >= 0) return 'FAIL';
+    if (!ds.some(Boolean)) return null;
+    return ds.every(function(d) { return d === 'PASS'; }) ? 'PASS' : 'CONTINUE';
+}
+
+/** ¿El CO₂ es criterio de esta familia? Solo Europa (R154); lo demás se juzga por gases. */
+function copNeedsCo2(vehs) {
+    return typeof homoIsEurope === 'function' && (vehs || []).some(function(v) { return v && homoIsEurope(v.config && v.config['REGION']); });
+}
+
+/**
+ * El CO₂ como criterio de la familia. Sin FCF capturado no se da por decidido: la corrección de
+ * temperatura (ATCT) es obligatoria en Europa y FCF = 1 haría ver el CO₂ mejor de lo que es.
+ */
+function copCo2Part(rows, key) {
+    var f = copCo2Factors(key), st = copCo2CalcStats(rows, f.fcf, f.evc);
+    var part = { id: 'CO2', label: 'CO₂', n: st.n || 0, decision: null, why: '', stats: st, factors: f };
+    if (st.decision === 'SIN DATOS') part.why = 'faltan ' + Math.max(1, 3 - part.n) + ' con CO₂ medido y declarado';
+    else if (!f.set) part.why = 'falta capturar el FCF de la familia';
+    else part.decision = st.decision;
+    return part;
+}
+
+/**
+ * Los criterios de una familia con ESTOS ensayos (vehículos que ya cuentan, uno por VIN):
+ * gases con límite, PM y PN cuando hay con qué, y CO₂ si es de Europa.
+ */
+function copFamilyCriteria(key, vehs, regName) {
+    vehs = vehs || [];
+    var fam = { tests: vehs.map(function(v) { return { vin: v.vin, date: _copSpcDate(v), values: _copFinalGasValues(v) || {} }; }), regName: regName || '' };
+    var parts = !vehs.length ? [] : copFamilyGases(fam).map(function(g) {
+        var vals = copSpcSeries(fam, g.field).map(function(x) { return x.v; });
+        var st = copCalcStats(vals, g.limit, copGasDf(g.field));
+        return { id: g.field, label: g.label || g.field, n: vals.length, limit: g.limit, unit: g.unit || '', decision: st ? st.decision : null, stats: st,
+                 why: st ? '' : 'faltan ' + (3 - vals.length) + ' ensayos' };
+    });
+    var pm = {};
+    if (copNeedsCo2(vehs)) {
+        COP_PI_LIMITS.forEach(function(p) {
+            if (p.id !== 'PM' && p.id !== 'PN') return;
+            var vals = vehs.map(function(v) { return copVetsPmPn(v, p.id); }).filter(function(x) { return x !== null; });
+            var st = copCalcStats(vals, p.limit, copGasDf(p.id));
+            pm[p.id] = { id: p.id, label: p.label, n: vals.length, limit: p.limit, unit: p.unit, isPn: !!p.isPn, decision: st ? st.decision : null, stats: st };
+            if (st) parts.push(pm[p.id]);      // sin 3 datos se declara (copeu.js), no se juzga
+        });
+        parts.push(copCo2Part(copCo2RowsFor(vehs.map(function(v) { return v.vin; }), key), key));
+    }
+    var gases = parts.filter(function(x) { return x.id !== 'CO2'; });
+    return { verdict: copCriteriaVerdict(parts), gasVerdict: copCriteriaVerdict(gases), parts: parts, particles: pm,
+             co2: parts.filter(function(x) { return x.id === 'CO2'; })[0] || null };
+}
+
 /**
  * LA definición del semáforo de riesgo. PURA: recibe la fila ya calculada, así que
  * se puede probar sin DOM ni globales.
@@ -2067,14 +2225,20 @@ function copFamilyRisk(row) {
             level: 'sin-datos',
             confidence: 'ninguna',
             reasons: [{ code: 'no_data', text: row && row.n
-                ? 'Solo ' + row.n + ' VIN(es) con resultados: faltan ' + (3 - row.n) + ' para que el muestreo pueda decidir.'
+                ? 'Solo ' + row.n + ' VIN(es) con ensayo que cuenta: faltan ' + (3 - row.n) + ' para que el muestreo pueda decidir.'
                 : 'Sin ensayos con resultados finales capturados.' }]
         };
     }
 
     if (row.verdict === 'FAIL') {
-        reasons.push({ code: 'verdict_fail', text: 'Veredicto NO CONCORDANTE' + (row.worstPoll ? ' en ' + row.worstPoll : '') + '.' });
+        var falla = (row.open || []).filter(function(x) { return x.decision === 'FAIL'; }).map(function(x) { return x.label; });
+        reasons.push({ code: 'verdict_fail', text: 'Veredicto NO CONCORDANTE' + (falla.length ? ' en ' + falla.join(' y ') : row.worstPoll ? ' en ' + row.worstPoll : '') + '.' });
         bump('riesgo');
+    }
+    // [3.41.0] Los gases ya concordaron y falta el CO₂: la familia no está cumplida todavía.
+    if (row.co2 && row.gasVerdict === 'PASS' && row.co2.decision !== 'PASS' && row.co2.decision !== 'FAIL') {
+        reasons.push({ code: 'co2_open', text: 'Los gases ya concuerdan; el CO₂ no está decidido' + (row.co2.why ? ': ' + row.co2.why : ': el muestreo pide otro vehículo') + '.' });
+        bump('atencion');
     }
     if (row.bandPos !== null && row.bandPos !== undefined && row.bandPos >= COP_RISK_THRESHOLDS.bandNearB && row.verdict !== 'FAIL') {
         reasons.push({ code: 'band_near_b', text: 'El promedio con DF de ' + (row.worstPoll || 'el peor gas') +
@@ -2242,12 +2406,16 @@ function copPortfolioRows(opts) {
         r.polls = [];
         var worst = null, nMax = 0, cpkMin = null, cpkMinGas = null, cpkReliable = false;
 
+        // [3.41.0] El veredicto sale SOLO de los ensayos que cuentan (propósito CoP, COC, uno por
+        // VIN); la carta de control (Cpk, alarmas) sigue con todos: es control de proceso.
+        var counting = copFamilyCounting(k), crit = copFamilyCriteria(k, counting, r.regName);
+        r.countingVins = counting.map(function(v) { return v.vin; });
         gases.forEach(function(g) {
-            var pts = copSpcSeries(fam, g.field);
-            var vals = pts.map(function(p) { return p.v; });
+            var pt = crit.parts.filter(function(x) { return x.id === g.field; })[0];
+            var vals = { length: pt ? pt.n : 0 };
             if (vals.length > nMax) nMax = vals.length;
-            var st = copCalcStats(vals, g.limit, copGasDf(g.field));
-            var sp = copSpcStats(vals, g.limit);
+            var st = pt ? pt.stats : null;
+            var sp = copSpcStats(copSpcSeries(fam, g.field).map(function(p) { return p.v; }), g.limit);
             // [3.15.0] El margen y la banda salen del juicio de HQ (con DF): mean = Xtests.
             var marginRatio = (st && g.limit) ? (st.mean / g.limit) : null;
             var bandPos = (st && st.decision === 'CONTINUE') ? st.pos : null;
@@ -2271,10 +2439,13 @@ function copPortfolioRows(opts) {
         var withStats = r.polls.filter(function(p) { return p.stats; });
         r.n = nMax;
         r.nWithStats = withStats.length;
-        r.verdict = withStats.length
-            ? (withStats.some(function(p) { return p.stats.decision === 'FAIL'; }) ? 'FAIL'
-              : withStats.every(function(p) { return p.stats.decision === 'PASS'; }) ? 'PASS' : 'CONTINUE')
-            : null;
+        r.verdict = crit.verdict;
+        r.gasVerdict = crit.gasVerdict;
+        // Lo que no es un gas con límite: CO₂, y PM/PN cuando hay con qué.
+        r.open = crit.parts.filter(function(x) { return x.decision !== 'PASS'; }).map(function(x) {
+            return { id: x.id, label: x.label, decision: x.decision, why: x.why || '' };
+        });
+        r.co2 = crit.co2 ? { decision: crit.co2.decision, why: crit.co2.why, n: crit.co2.n } : null;
         r.worstPoll   = worst ? worst.label : '';
         r.worstMean   = worst && worst.stats ? worst.stats.mean : null;
         r.band        = worst && worst.stats ? { pass: worst.stats.passBound, fail: worst.stats.failBound } : null;
@@ -2500,13 +2671,14 @@ function copRender() {
 // bajo demanda, no vive en el DOM inicial como las barras de pestañas.
 var COP_VIEWS = [
     ['overview',  '📊 Panorama'],
+    ['europe',    '🇪🇺 Europa'],          // [3.41.0] js/copeu.js
     ['validator', '📋 Validador'],
     ['spc',       '📈 Control SPC'],
     ['dossier',   '🗂️ Expediente']
 ];
 
 function copSetView(v) {
-    copState.view = ['overview', 'validator', 'spc', 'dossier'].indexOf(v) !== -1 ? v : 'overview';
+    copState.view = COP_VIEWS.some(function(t) { return t[0] === v; }) ? v : 'overview';
     copPersist();
     copRender();
 }
@@ -2567,7 +2739,7 @@ function _copGaugeRowHTML(p) {
 // ─── HTML: SECCIÓN DE ESTADÍSTICAS (se actualiza por separado en inputs) ─────
 function copBuildStatsHTML() {
     var pollStats = copGetPollStats();
-    var overallDecision = copGetOverallDecision(pollStats);
+    var mv = copMesaVerdict(pollStats), overallDecision = mv.verdict;
     var html = '';
 
     // ── Indicador: dónde cae Xtests respecto a las cotas de R154 §2.1.1 ───────
@@ -2653,9 +2825,12 @@ function copBuildStatsHTML() {
         var vCls = { PASS: 'pass', FAIL: 'fail', CONTINUE: 'cont' }[overallDecision] || 'none';
         var vWord = { PASS: '✓ CONCORDANTE', FAIL: '✗ NO CONCORDANTE', CONTINUE: '⧗ EN MUESTREO' }[overallDecision];
         var vSub = {
-            PASS:     'La familia cumple: la regla de UN R154 §2.1.1 decidió a favor en todos los contaminantes activos.',
-            FAIL:     'Algún contaminante superó la cota de falla (A·L − ((n−3)/13)·VAR/L). La familia no cumple.',
-            CONTINUE: 'Aún sin decidir: agrega otro VIN con resultados para que el muestreo concluya.'
+            PASS:     'La familia cumple: UN R154 §2.1.1 decidió a favor en todos los contaminantes activos' + (mv.co2 ? ' y §3.3.1 en CO₂.' : '.'),
+            FAIL:     mv.gasVerdict === 'FAIL' ? 'Algún contaminante superó la cota de falla (A·L − ((n−3)/13)·VAR/L). La familia no cumple.'
+                                               : 'El CO₂ superó la cota de falla de UN R154 §3.3.1. La familia no cumple aunque los gases concuerden.',
+            CONTINUE: mv.co2 && mv.gasVerdict === 'PASS'
+                ? 'Los gases ya concuerdan, pero la norma pide también el CO₂ y no está decidido: ' + (mv.co2.why || 'el muestreo pide otro vehículo') + '.'
+                : 'Aún sin decidir: agrega otro VIN con resultados para que el muestreo concluya.'
         }[overallDecision];
         // [2.31.0] Solo las filas que entran al cálculo y traen algún valor.
         var nVin = copMesaRows().filter(function(v) {
@@ -2725,6 +2900,7 @@ function copBuildOverviewHTML() {
     var html = '';
     // [3.12.0] El estatus del año calendario (lo que pide corporativo), con su botón.
     if (typeof copRepOverviewCardHTML === 'function') html += copRepOverviewCardHTML();
+    if (typeof copEuNoteHTML === 'function') html += copEuNoteHTML();   // [3.41.0] ensayos sin respaldo del COC
 
     // ── KPIs ──────────────────────────────────────────────────────────────────
     var kpis = [
@@ -2977,7 +3153,7 @@ function copBuildDossierHTML() {
     }
     html += '</div>';
     // [2.5.0] OBFCM de la familia, de las pruebas VETS adjuntas (vets.js)
-    if (typeof vetsObfcmCardHTML === 'function') html += vetsObfcmCardHTML(row.key);
+    if (typeof copObfcmCardHTML === 'function') html += copObfcmCardHTML(row.key);   // [3.41.0] con su evaluación
     return html;
 }
 
@@ -3172,7 +3348,7 @@ function copBuildHTML() {
     html += '<div class="cop-header-title">🔬 Conformidad de Producción — Tipo 1';
     if (copState.present) html += '<span class="cop-chip cop-chip--info">Modo presentación</span>';
     html += '</div>';
-    html += '<div class="cop-header-sub">Muestreo secuencial σ desconocida (R83 Rev.5 / R154 Ap.2) · Alcance: <b>' +
+    html += '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' +
             _copEsc(copScopeLabel()) + '</b></div>';
     html += '</div>';
 
@@ -3188,12 +3364,13 @@ function copBuildHTML() {
 
     // v16.0: el banner de ayuda de esta pestaña. HELP_TABS traía las entradas del CoP
     // desde v16.0 pero nadie llamaba helpBannerHTML() aquí, así que nunca se vieron.
-    var helpKey = { overview: 'cop-overview', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
+    var helpKey = { overview: 'cop-overview', europe: 'cop-europe', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
     if (helpKey && typeof helpBannerHTML === 'function') {
         try { html += helpBannerHTML(helpKey); } catch (e) { }
     }
 
     html += view === 'overview' ? copBuildOverviewHTML()
+          : view === 'europe'   ? copBuildEuropeHTML()
           : view === 'spc'      ? copBuildSpcHTML()
           : view === 'dossier'  ? copBuildDossierHTML()
           :                       copBuildValidatorHTML();
@@ -3375,6 +3552,11 @@ function copBuildValidatorHTML() {
         }
         // [3.24.0] Qué es cada color: qué sale solo y dónde se teclea.
         html += _copMesaLegendHTML();
+        var _ajenos = _copForeignVins();
+        if (_ajenos.length) {
+            html += '<div class="cop-note cop-note--warn" data-cop-foreign="' + _ajenos.length + '"><b>' + _ajenos.length + ' VIN(es) sin prueba en la plataforma:</b> ' + _copEsc(_ajenos.join(', ')) +
+                    '. Se tecleó el resultado a mano, así que no hay cómo comprobar que corrieron con los datos de su COC. Si son del laboratorio, impórtalos con su prueba de VETS.</div>';
+        }
         var _vehs = (typeof db !== 'undefined' && db.vehicles) ? db.vehicles : [];
         // Encabezado de límites por contaminante (columnas)
         html += '<div style="overflow-x:auto;">';
@@ -3617,7 +3799,7 @@ function copSpcFamilies(opts) {
                 tests: []
             };
         }
-        fams[key].tests.push({ vin: v.vin || '(sin VIN)', date: _copSpcDate(v), values: values });
+        fams[key].tests.push({ id: v.id, vin: v.vin || '(sin VIN)', date: _copSpcDate(v), values: values });
     });
     return Object.keys(fams).map(function(k) {
         var f = fams[k];
@@ -4035,7 +4217,7 @@ function copBuildSpcHTML() {
     html += '</div>';
 
     // [2.31.0] Ensayos de la familia fuera de la carta (aceptados, inválidos para CoP).
-    if (sel.fam && !sel.master) html += _copExcludedNoteHTML(copExcludedTests({ familyKey: sel.fam.key, allScopes: true }), 'la carta de control');
+    if (sel.fam && !sel.master) html += _copExcludedNoteHTML(copExcludedTests({ familyKey: sel.fam.key, allScopes: true, spc: true }), 'la carta de control');
 
     // Serie + estadística
     var pts = copSpcSeries(sel.fam, sel.gas ? sel.gas.field : '');
@@ -4272,7 +4454,7 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         'Gris nunca significa "bien": significa que con menos de 3 VINes el muestreo no puede decidir nada.',
         'La barra compara la media del peor gas contra su límite — es el número que se entiende sin ser del laboratorio.',
         'Toca una familia para abrirla en el Validador. 🖥️ Modo presentación agranda todo para la sala de juntas.',
-        'El CoP solo cubre EURO-5 / EURO-6E / PRE-EURO 7 en EUROPE y MIDDLE EAST; lo que queda fuera se declara al final de la pantalla.'
+        'Una familia es concordante solo si pasa en todos sus gases y, en Europa, también en CO₂. Lo que queda fuera del alcance se declara al final de la pantalla.'
     ]},
     'cop-dossier': { title: 'Expediente', text: 'La historia de una familia: los juicios emitidos, los ensayos liberados y las alarmas de control, en orden. De aquí sale el PDF que se entrega en auditoría.', tips: [
         'La franja de meses muestra qué veredicto estaba vigente en cada mes. Gris = ese mes no había juicio emitido.',
@@ -4385,8 +4567,10 @@ function _copBuildCo2HTML() {
     html += '<label>FCF (Family Correction Factor)<input type="number" id="cop-co2-fcf" inputmode="decimal" step="0.0001" min="0.0001" value="' + factors.fcf + '" oninput="copCo2StepsLive()"></label>';
     html += '<label>Evolution Factor<input type="number" id="cop-co2-evc" inputmode="decimal" step="0.0001" min="0.0001" value="' + factors.evc + '" oninput="copCo2StepsLive()"></label>';
     html += '<button class="tp-btn tp-btn-primary" onclick="copSetCo2Factors(document.getElementById(\'cop-co2-fcf\').value, document.getElementById(\'cop-co2-evc\').value)">Guardar</button>';
-    if (!factors.set) html += '<span class="cop-co2-settings-hint">sin ajustar = 1 (sin corrección)</span>';
     html += '</div>';
+    if (!factors.set) html += '<div class="cop-note cop-note--warn" data-cop-nofcf="1"><b>Falta el FCF de esta familia.</b> La corrección de temperatura (ATCT) es obligatoria en Europa: con 1 el CO₂ se ve mejor de lo que es, así que no se da por decidido. Está en el COP Master (se puede importar) o en el certificado de la familia. Si de verdad es 1, guárdalo.</div>';
+    else if (factors.from) html += '<p class="u-muted-xs">Tomados de la misma familia ' + (copYearOfKey(factors.from) !== null ? 'por año calendario' : 'por año modelo') + '. Guardar los fija también aquí.</p>';
+    html += _copEvcOdoHTML(rows, factors);
 
     if (stats.decision === 'SIN DATOS') {
         html += '<p style="font-size: var(--fs-sm);color:var(--muted);margin:10px 0;">' +
@@ -4453,6 +4637,32 @@ function _copBuildCo2HTML() {
         'Verificar contra el texto oficial (Reg. (UE) 2017/1151 Anexo XXI Apéndice I §4 y UN R154 §3.3.1) antes de uso en homologación real.</p>';
     html += '</div>';
     return html;
+}
+
+/** Kilometraje al empezar la prueba: VETS, o lo capturado en Operación. null si no hay. PURA. */
+function copTestOdoKm(v) {
+    var td = (v && v.testData) || {};
+    return [(typeof vetsEvidence === 'function' && vetsEvidence(v) || {}).startKm, td.preconditioning && td.preconditioning.odoPretestKm, td.odometer].map(_copNum).filter(function(x) { return x !== null; })[0] || null;
+}
+
+/** R154 §8.2.4.3: el factor de evolución ASIGNADO (0.98) solo vale con 80 km o menos al empezar. */
+var COP_EVC_ASSIGNED = { value: 0.98, maxKm: 80 };
+function _copEvcOdoHTML(rows, factors) {
+    if (Math.abs(factors.evc - COP_EVC_ASSIGNED.value) > 1e-9) return '';
+    var by = {};
+    ((typeof db !== 'undefined' && db.vehicles) || []).forEach(function(v) { if (v) by[String(v.id)] = v; });
+    var over = rows.map(function(r) { return { vin: r.vin, km: copTestOdoKm(by[String(r.vehicleId)]) }; }).filter(function(x) { return x.km > COP_EVC_ASSIGNED.maxKm; });
+    if (!over.length) return '';
+    return '<div class="cop-note cop-note--warn" data-cop-evc="' + over.length + '"><b>Revisa el factor de evolución.</b> 0.98 es el valor asignado por UN R154 §8.2.4.3 y solo vale con ' + COP_EVC_ASSIGNED.maxKm + ' km o menos al empezar la prueba. Lo rebasan: ' +
+        over.map(function(x) { return '…' + _copEsc(String(x.vin).slice(-6)) + ' (' + Math.round(x.km) + ' km)'; }).join(', ') + '. Si 0.98 viene del certificado de la familia, no hay problema.</div>';
+}
+
+/** [3.41.0] VINes tecleados a mano en la mesa de una familia de Europa que no tienen prueba en la plataforma. */
+function _copForeignVins() {
+    if (!_copMesaIsEurope()) return [];
+    return copMesaRows().filter(function(r) {
+        return r.vin && r.source === 'manual' && Object.keys(r.values || {}).some(function(k) { return _copNum(r.values[k]) !== null; }) && !_copVinTests(r.vin, copState.familyKey).length;
+    }).map(function(r) { return r.vin; });
 }
 
 /** [2.28.0] Los desgloses con el colapso que este equipo recuerda (uiPref('cards')). */

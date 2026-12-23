@@ -305,9 +305,11 @@ function _siteLocalMs(s) {
 /**
  * El reposo de una unidad, DERIVADO (no se guarda). PURA.
  * td = vehicle.testData; hours = tpSoakHoursFor(cfg).hours; nowMs = ahora.
- * Devuelve {state:'sin-precon'|'reposando'|'listo'|'probada', endsAt, leftH}.
+ * Devuelve {state:'sin-precon'|'reposando'|'listo'|'vencido'|'probada', endsAt, leftH, limitAt}.
+ * [3.41.0] 'vencido' = pasó del reposo máximo (maxH; sin él, TP_SOAK_MAX_H): hay que
+ * preacondicionar de nuevo. limitAt = hasta cuándo se puede probar.
  */
-function siteSoakStatus(td, hours, nowMs) {
+function siteSoakStatus(td, hours, nowMs, maxH) {
     td = td || {};
     if (td.testDatetime) return { state: 'probada', endsAt: null, leftH: null };
     var p = (td.preconditioning && td.preconditioning.datetime) || '';
@@ -317,7 +319,10 @@ function siteSoakStatus(td, hours, nowMs) {
     if (!isFinite(h) || h <= 0) h = 12;
     var end = start + h * 3600000;
     var left = (end - nowMs) / 3600000;
-    return left > 0 ? { state: 'reposando', endsAt: end, leftH: left } : { state: 'listo', endsAt: end, leftH: 0 };
+    var mx = parseFloat(maxH) || (typeof TP_SOAK_MAX_H !== 'undefined' ? TP_SOAK_MAX_H : 0);
+    var limit = mx > 0 ? start + Math.max(mx, h) * 3600000 : null;
+    if (left > 0) return { state: 'reposando', endsAt: end, leftH: left, limitAt: limit };
+    return { state: limit !== null && nowMs > limit ? 'vencido' : 'listo', endsAt: end, leftH: 0, limitAt: limit };
 }
 
 /**
@@ -1608,12 +1613,13 @@ function _siteLook(model, parking) {
         var v = e.vehicle;
         var st = typeof cascadeVehicleStage === 'function' ? cascadeVehicleStage(v) : null;
         var cfg = typeof _tpVehicleCfg === 'function' ? _tpVehicleCfg(v) : null;
-        var hours = typeof tpSoakHoursFor === 'function' ? tpSoakHoursFor(cfg).hours : 12;
-        var soak = siteSoakStatus(v.testData, hours, now);
+        var req = typeof cascadeSoakRequired === 'function' ? cascadeSoakRequired(v) : null;   // [3.41.0] el mismo mínimo y máximo que juzga Operación
+        var soak = siteSoakStatus(v.testData, req ? req.hours : 12, now, req ? req.max : null);
         var tone = v.status === 'archived' ? 'done' : v.status === 'pending-approval' ? 'wait' : soak.state === 'reposando' ? 'soak' : soak.state === 'listo' ? 'ready' : 'work';
         var sub = soak.state === 'reposando' ? 'reposo: faltan ' + (soak.leftH >= 1 ? Math.ceil(soak.leftH) + ' h' : Math.ceil(soak.leftH * 60) + ' min')
                 : v.status === 'archived' ? 'liberada' : st ? st.label : '';
         if (soak.state === 'listo' && e.spot !== 'dino' && _siteLive(v)) sub = 'lista para probar';
+        if (soak.state === 'vencido' && e.spot !== 'dino' && _siteLive(v)) sub = 'reposo vencido: preacondicionar de nuevo';
         look['veh:' + e.id] = { tone: tone, short: '…' + String(v.vin || '').slice(-6) + ' · ' + ((v.config && v.config.Modelo) || ''), sub: (master ? '★ Master · ' : '') + sub, soak: soak.state, leftH: soak.leftH,
                                 master: master ? master.id : '', body: siteBodyFromConfig(v.config) || (master && SITE_BODIES[master.body] ? master.body : 'sedan'),
                                 aria: (master ? 'Vehículo Master ' : 'Unidad ') + (v.vin || '') + ', ' + _siteSpotLabel(e.spot) + (sub ? ', ' + sub : '') };

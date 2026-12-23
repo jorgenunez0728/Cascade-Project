@@ -5959,6 +5959,7 @@ function histRowFacts(v) {
     }
     miss += clMiss; soft += clAuto;
     var cu = typeof copTestUsable === 'function' ? copTestUsable(v) : null;
+    var noCoc = typeof copNoCocText === 'function' && !vehicleIsLive(v) ? copNoCocText(v) : '';   // [3.41.0]
     var fail = typeof vehicleFailure === 'function' ? vehicleFailure(v) : null;   // [3.25.0]
 
     var famParts = [cfg['Modelo'], cfg['ENGINE CAPACITY'], cfg['ENGINE PACKAGE'], cfg['ENVIRONMENT PACKAGE'],
@@ -5982,7 +5983,7 @@ function histRowFacts(v) {
         ym: testDay ? testDay.slice(0, 7) : '',
         emis: emis, gasCount: gasCount,
         miss: miss, soft: soft,
-        copExcluded: !!(cu && !cu.usable), copWhy: cu && !cu.usable ? cu.text : '',
+        copExcluded: !!(cu && !cu.usable) || !!noCoc, copWhy: cu && !cu.usable ? cu.text : noCoc,
         failValid: !!(fail && fail.verdict === 'valida'), failText: fail ? vehicleFailureText(fail) : '',
         adhoc: !!v.adhoc, testRef: testRef
     };
@@ -9864,21 +9865,32 @@ function cascadeSoakHours(precondLocal, testLocal) {
     return Math.round(h * 10) / 10;
 }
 
-/** Reposo requerido para un vehículo, con su procedencia (regla del Plan → tpSoakHoursFor). */
+/**
+ * Reposo requerido para un vehículo: {hours: mínimo, max: máximo, label}. Lo definido para su
+ * familia o su norma (Plan → Reglas) sube el mínimo; sin eso, el del laboratorio.
+ * [3.41.0] Antes tomaba las horas con que se PLANEA (24) y no tenía máximo.
+ */
 function cascadeSoakRequired(vehicle) {
     if (!vehicle || typeof tpSoakCfg !== 'function') return null;
-    var cfg = vehicle.config || {};
-    var s = tpSoakCfg();
+    var cfg = vehicle.config || {}, s = tpSoakCfg(), r = null;
     var fk = typeof copVehicleFamilyKey === 'function' ? copVehicleFamilyKey(vehicle) : null;
     if (fk && s.byFamily && typeof s.byFamily[fk] === 'number' && s.byFamily[fk] > 0) {
-        return { hours: s.byFamily[fk], label: 'definido para esta familia' };
+        r = { hours: s.byFamily[fk], label: 'definido para esta familia' };
+    } else if (typeof tpSoakHoursFor === 'function') {
+        var p = tpSoakHoursFor({ reg: cfg['EMISSION REGULATION'] || '' });
+        if (p && p.source === 'regulacion') r = { hours: p.hours, label: p.label };
     }
-    return typeof tpSoakHoursFor === 'function' ? tpSoakHoursFor({ reg: cfg['EMISSION REGULATION'] || '' }) : null;
+    if (!r || r.hours < TP_SOAK_MIN_H) r = { hours: TP_SOAK_MIN_H, label: 'mínimo del laboratorio' };
+    return { hours: Math.min(r.hours, TP_SOAK_MAX_H), max: TP_SOAK_MAX_H, label: r.label };
 }
 
 /** Sugerencia de "Cumple preacondicionamiento": {value:'yes'|'no', text} o null. PURA. */
 function cascadePrecondVerdict(soakH, required) {
     if (soakH === null || soakH === undefined || !required || !(required.hours > 0)) return null;
+    // [3.41.0] También hay máximo: pasado, la unidad ya no está acondicionada.
+    if (required.max > 0 && soakH > required.max) {
+        return { value: 'no', text: 'Reposo ' + soakH + ' h > ' + required.max + ' h, el máximo: hay que preacondicionar de nuevo' };
+    }
     var ok = soakH >= required.hours;
     return { value: ok ? 'yes' : 'no',
              text: 'Reposo ' + soakH + ' h ' + (ok ? '≥' : '<') + ' ' + required.hours + ' h requeridas (' + required.label + ')' };
@@ -10042,7 +10054,7 @@ function soakTimerStart() {
         Notification.requestPermission();
     }
 
-    var hours = parseFloat(document.getElementById('soak_timer_hours').value) || 24;
+    var hours = parseFloat(document.getElementById('soak_timer_hours').value) || TP_SOAK_MIN_H;
     var now = Date.now();
 
     // If paused (endTime exists and is in the future), resume
@@ -10860,7 +10872,7 @@ var CASCADE_TOOLTIPS = {
     },
     soak_time: {
         title: 'Tiempo de Reposo (Soak)',
-        text: 'Tiempo que el veh\u00edculo permanece en reposo t\u00e9rmico en la c\u00e1mara climatizada antes de la prueba. M\u00ednimo 12 horas est\u00e1ndar.'
+        text: 'Tiempo que el veh\u00edculo permanece en reposo t\u00e9rmico en la c\u00e1mara climatizada antes de la prueba. De 12 a 36 horas: con menos no cumple, y con m\u00e1s hay que preacondicionar de nuevo.'
     },
     precond_ok: {
         title: 'Cumple Preacondicionamiento',
@@ -10948,7 +10960,7 @@ var CASCADE_TOOLTIPS = {
     },
     soak_timer_hours: {
         title: 'Duraci\u00f3n del Temporizador de Reposo',
-        text: 'Tiempo de reposo t\u00e9rmico (soak). 12h = est\u00e1ndar m\u00ednimo, 16h = recomendado para climas fr\u00edos, 24-36h = pruebas especiales o normativas estrictas.'
+        text: 'Tiempo de reposo t\u00e9rmico (soak). El laboratorio acepta de 12 a 36 h: con menos, el veh\u00edculo no est\u00e1 a temperatura; con m\u00e1s, hay que preacondicionarlo de nuevo.'
     },
 
     // \u2500\u2500 v16.0: huecos de ayuda cubiertos (Alta, Recepci\u00f3n, Preacondicionamiento,

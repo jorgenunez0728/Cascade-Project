@@ -4757,6 +4757,30 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
     background: var(--accent-cop); color: #fff; border-color: var(--accent-cop);
     font-weight: var(--weight-bold);
 }
+/* [3.41.0] Vista Europa (js/copeu.js) */
+.cop-eu > .card { margin-bottom: var(--space-lg); }
+.cop-eu-lead { font-size: var(--fs-sm); line-height: var(--lh-base); margin: 0 0 var(--space-md); max-width: 80ch; }
+.cop-eu-tools { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.cop-eu-tools > .btn, .cop-eu-row-act > .btn { width: auto; flex: 0 0 auto; }
+.cop-eu-file { cursor: pointer; background: var(--accent-cop); color: #fff; }
+.cop-eu-file:focus-within { outline: 2px solid var(--accent-cop); outline-offset: 2px; }
+.cop-eu-h { font-size: var(--fs-md); margin: var(--space-lg) 0 var(--space-2xs); }
+.cop-eu-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.cop-eu-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm); }
+.cop-eu-row-main { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.cop-eu-row-act { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.cop-eu-why { color: var(--danger-text); margin-top: var(--space-2xs); }
+.cop-eu-more > summary { cursor: pointer; padding: var(--space-md) 0; font-size: var(--fs-sm); font-weight: var(--weight-semibold); }
+.cop-eu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--dash-col-min)), 1fr)); gap: var(--space-md); }
+.cop-eu-fam { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-md); min-width: 0; }
+.cop-eu-fam > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); font-size: var(--fs-md); }
+.cop-eu-fam > dl { margin: var(--space-sm) 0; }
+.cop-eu-fam > dl > div { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-xs) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm); align-items: baseline; }
+.cop-eu-fam dt { color: var(--text-secondary, var(--muted)); }
+.cop-eu-fam dd { margin: 0; min-width: 0; }
+.cop-eu-fam > .btn { width: auto; }
+.cop-eu-limits > summary { cursor: pointer; font-size: var(--fs-md); }
+.cop-eu-limits li { margin: var(--space-sm) 0; font-size: var(--fs-sm); line-height: var(--lh-base); }
 .cop-toolbar {
     display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: flex-end;
     margin-bottom: var(--space-lg);
@@ -6374,6 +6398,8 @@ body.op-cards #op-emissions-block, body.op-cards #op-simple-block { max-width: 5
 .oc-note-ok { color: var(--ok-text); font-weight: 600; }
 .oc-note-warn { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); background: var(--warn-tint); color: var(--warn-text); }
 .oc-note-warn b { color: var(--warn-text); }
+.oc-note-bad { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); background: var(--danger-tint); color: var(--danger-text); }
+.oc-note-bad b { color: var(--danger-text); }
 .oc-allok { width: 100%; min-height: 56px; margin: 0 0 var(--space-md); font-size: var(--fs-md); }
 body.op-cards .oc-current { display: block; margin: 0 0 var(--space-lg) !important; padding: 0; }
 body.op-cards .oc-current label, body.op-cards .oc-current .dyno-label {
@@ -8767,10 +8793,10 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
       <div style="flex:1;min-width:120px;">
         <label style="font-size: var(--fs-xs);color:var(--muted);display:block;margin-bottom:4px;">Duracion (horas)</label>
         <select id="soak_timer_hours" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;">
-          <option value="12">12 h</option>
+          <option value="12" selected>12 h (mínimo)</option>
           <option value="16">16 h</option>
-          <option value="24" selected>24 h</option>
-          <option value="36">36 h</option>
+          <option value="24">24 h</option>
+          <option value="36">36 h (máximo)</option>
           <option value="0.1">6 min (test)</option>
         </select>
       </div>
@@ -10912,10 +10938,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612221338';
+var APP_BUILD = '202612232025';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = '0418203fada86c8627a6503ceccbc6686d183f1d';
+var APP_COMMIT = 'ea72b07cb0eecb20d8b15485feac8c26afafefd5';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -10923,7 +10949,7 @@ var APP_COMMIT = '0418203fada86c8627a6503ceccbc6686d183f1d';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.40.1';
+var APP_VERSION = '3.41.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -10931,6 +10957,14 @@ var APP_VERSION = '3.40.1';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.41.0', date: '23 dic 2026', title: 'CoP de Europa con respaldo del COC',
+      bullets: ['Un ensayo de Europa cuenta para CoP solo si se comprueba que corrió con los datos del ICMS (COC) de su unidad: la app compara esos datos con los que usó el dinamómetro.',
+                'CoP → 🇪🇺 Europa: qué ensayos no cuentan y por qué, y dónde cargar sus archivos del ICMS, muchos a la vez. También sirve para las pruebas de antes.',
+                'Una prueba ya cerrada se puede respaldar con su archivo de VETS (Comparar con VETS): si los gases coinciden, de ahí se toma con qué corrió el dinamómetro.',
+                'Por familia, lo que pide la norma: ensayos, COC, gases, PM, PN, CO₂, OBFCM, trazo de manejo y reposo.',
+                'La familia es concordante solo si pasa en gases y en CO₂. De un VIN con varias pruebas cuenta la primera válida.',
+                'Dos hojas de Excel con fórmulas: el respaldo del COC, ensayo por ensayo, y el cálculo del OBFCM.',
+                'Reposo de 12 a 36 horas. Pasadas las 36, la app pide preacondicionar de nuevo.'] },
     { version: '3.40.1', date: '22 dic 2026', title: 'Viernes y lunes en «Hoy y mañana»',
       bullets: ['El viernes y la víspera de un asueto ya no se ofrece preparar: dice qué día se prepara la siguiente.',
                 'El lunes dice que hoy se prepara y no se prueba, en vez de «ninguna unidad preparada».',
@@ -12139,8 +12173,11 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.14.0';
+var CASCADE_VERSION = '4.15.0';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.15.0', date: '23 dic 2026', app: '3.41.0', title: 'Reposo de 12 a 36 horas',
+      bullets: ['El reposo se da por bueno entre 12 y 36 horas. Si pasa de 36, hay que preacondicionar de nuevo.',
+                'Liberación y Aprobación avisan cuando una prueba de Europa no va a contar para CoP por no tener el respaldo de su ICMS. No detiene la prueba.'] },
     { version: '4.14.0', date: '22 dic 2026', app: '3.40.0', title: 'El alta empieza por el VIN',
       bullets: ['Con el VIN se propone la configuración; la persona la confirma con la llanta que trae la unidad. El Alta completa sigue igual.',
                 'La configuración tiene que quedar completa para registrar. Fuera del catálogo: Ingreso Manual.',
@@ -12276,14 +12313,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612221338' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612232025' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612221338' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612232025' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12299,7 +12336,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612221338' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612232025' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -20209,7 +20246,7 @@ function helpShowTab(tabId) {
 
 // ── Glosario del laboratorio (v16.0 · C5) ──
 var HELP_GLOSSARY = [
-    { term: 'Soak', def: 'Tiempo de reposo térmico del vehículo en la cámara climatizada antes de la prueba, para que el motor y los fluidos lleguen a una temperatura estable y controlada (mínimo 12h estándar).' },
+    { term: 'Soak', def: 'Tiempo de reposo térmico del vehículo en la cámara climatizada antes de la prueba, para que el motor y los fluidos lleguen a una temperatura estable y controlada.' },
     { term: 'Preacondicionamiento', def: 'Conjunto de pasos previos a la prueba (ciclo de manejo, verificación de combustible/llantas/DTCs) que aseguran que el vehículo llega en condiciones válidas para medir emisiones.' },
     { term: 'Doble ciego', def: 'El Liberador captura los resultados de gases y firma; después el Aprobador los vuelve a capturar SIN ver los del Liberador. Si coinciden, se libera; si no, se marca desacuerdo y se revisa.' },
     { term: 'CoP (Conformity of Production)', def: 'Conformidad de Producción: validación estadística de que los vehículos que salen de línea siguen cumpliendo los límites de emisión certificados, usando muestreo secuencial de varios VINes de la misma familia.' },
@@ -27445,6 +27482,7 @@ function histRowFacts(v) {
     }
     miss += clMiss; soft += clAuto;
     var cu = typeof copTestUsable === 'function' ? copTestUsable(v) : null;
+    var noCoc = typeof copNoCocText === 'function' && !vehicleIsLive(v) ? copNoCocText(v) : '';   // [3.41.0]
     var fail = typeof vehicleFailure === 'function' ? vehicleFailure(v) : null;   // [3.25.0]
 
     var famParts = [cfg['Modelo'], cfg['ENGINE CAPACITY'], cfg['ENGINE PACKAGE'], cfg['ENVIRONMENT PACKAGE'],
@@ -27468,7 +27506,7 @@ function histRowFacts(v) {
         ym: testDay ? testDay.slice(0, 7) : '',
         emis: emis, gasCount: gasCount,
         miss: miss, soft: soft,
-        copExcluded: !!(cu && !cu.usable), copWhy: cu && !cu.usable ? cu.text : '',
+        copExcluded: !!(cu && !cu.usable) || !!noCoc, copWhy: cu && !cu.usable ? cu.text : noCoc,
         failValid: !!(fail && fail.verdict === 'valida'), failText: fail ? vehicleFailureText(fail) : '',
         adhoc: !!v.adhoc, testRef: testRef
     };
@@ -31350,21 +31388,32 @@ function cascadeSoakHours(precondLocal, testLocal) {
     return Math.round(h * 10) / 10;
 }
 
-/** Reposo requerido para un vehículo, con su procedencia (regla del Plan → tpSoakHoursFor). */
+/**
+ * Reposo requerido para un vehículo: {hours: mínimo, max: máximo, label}. Lo definido para su
+ * familia o su norma (Plan → Reglas) sube el mínimo; sin eso, el del laboratorio.
+ * [3.41.0] Antes tomaba las horas con que se PLANEA (24) y no tenía máximo.
+ */
 function cascadeSoakRequired(vehicle) {
     if (!vehicle || typeof tpSoakCfg !== 'function') return null;
-    var cfg = vehicle.config || {};
-    var s = tpSoakCfg();
+    var cfg = vehicle.config || {}, s = tpSoakCfg(), r = null;
     var fk = typeof copVehicleFamilyKey === 'function' ? copVehicleFamilyKey(vehicle) : null;
     if (fk && s.byFamily && typeof s.byFamily[fk] === 'number' && s.byFamily[fk] > 0) {
-        return { hours: s.byFamily[fk], label: 'definido para esta familia' };
+        r = { hours: s.byFamily[fk], label: 'definido para esta familia' };
+    } else if (typeof tpSoakHoursFor === 'function') {
+        var p = tpSoakHoursFor({ reg: cfg['EMISSION REGULATION'] || '' });
+        if (p && p.source === 'regulacion') r = { hours: p.hours, label: p.label };
     }
-    return typeof tpSoakHoursFor === 'function' ? tpSoakHoursFor({ reg: cfg['EMISSION REGULATION'] || '' }) : null;
+    if (!r || r.hours < TP_SOAK_MIN_H) r = { hours: TP_SOAK_MIN_H, label: 'mínimo del laboratorio' };
+    return { hours: Math.min(r.hours, TP_SOAK_MAX_H), max: TP_SOAK_MAX_H, label: r.label };
 }
 
 /** Sugerencia de "Cumple preacondicionamiento": {value:'yes'|'no', text} o null. PURA. */
 function cascadePrecondVerdict(soakH, required) {
     if (soakH === null || soakH === undefined || !required || !(required.hours > 0)) return null;
+    // [3.41.0] También hay máximo: pasado, la unidad ya no está acondicionada.
+    if (required.max > 0 && soakH > required.max) {
+        return { value: 'no', text: 'Reposo ' + soakH + ' h > ' + required.max + ' h, el máximo: hay que preacondicionar de nuevo' };
+    }
     var ok = soakH >= required.hours;
     return { value: ok ? 'yes' : 'no',
              text: 'Reposo ' + soakH + ' h ' + (ok ? '≥' : '<') + ' ' + required.hours + ' h requeridas (' + required.label + ')' };
@@ -31528,7 +31577,7 @@ function soakTimerStart() {
         Notification.requestPermission();
     }
 
-    var hours = parseFloat(document.getElementById('soak_timer_hours').value) || 24;
+    var hours = parseFloat(document.getElementById('soak_timer_hours').value) || TP_SOAK_MIN_H;
     var now = Date.now();
 
     // If paused (endTime exists and is in the future), resume
@@ -32346,7 +32395,7 @@ var CASCADE_TOOLTIPS = {
     },
     soak_time: {
         title: 'Tiempo de Reposo (Soak)',
-        text: 'Tiempo que el veh\u00edculo permanece en reposo t\u00e9rmico en la c\u00e1mara climatizada antes de la prueba. M\u00ednimo 12 horas est\u00e1ndar.'
+        text: 'Tiempo que el veh\u00edculo permanece en reposo t\u00e9rmico en la c\u00e1mara climatizada antes de la prueba. De 12 a 36 horas: con menos no cumple, y con m\u00e1s hay que preacondicionar de nuevo.'
     },
     precond_ok: {
         title: 'Cumple Preacondicionamiento',
@@ -32434,7 +32483,7 @@ var CASCADE_TOOLTIPS = {
     },
     soak_timer_hours: {
         title: 'Duraci\u00f3n del Temporizador de Reposo',
-        text: 'Tiempo de reposo t\u00e9rmico (soak). 12h = est\u00e1ndar m\u00ednimo, 16h = recomendado para climas fr\u00edos, 24-36h = pruebas especiales o normativas estrictas.'
+        text: 'Tiempo de reposo t\u00e9rmico (soak). El laboratorio acepta de 12 a 36 h: con menos, el veh\u00edculo no est\u00e1 a temperatura; con m\u00e1s, hay que preacondicionarlo de nuevo.'
     },
 
     // \u2500\u2500 v16.0: huecos de ayuda cubiertos (Alta, Recepci\u00f3n, Preacondicionamiento,
@@ -43762,9 +43811,11 @@ function _siteLocalMs(s) {
 /**
  * El reposo de una unidad, DERIVADO (no se guarda). PURA.
  * td = vehicle.testData; hours = tpSoakHoursFor(cfg).hours; nowMs = ahora.
- * Devuelve {state:'sin-precon'|'reposando'|'listo'|'probada', endsAt, leftH}.
+ * Devuelve {state:'sin-precon'|'reposando'|'listo'|'vencido'|'probada', endsAt, leftH, limitAt}.
+ * [3.41.0] 'vencido' = pasó del reposo máximo (maxH; sin él, TP_SOAK_MAX_H): hay que
+ * preacondicionar de nuevo. limitAt = hasta cuándo se puede probar.
  */
-function siteSoakStatus(td, hours, nowMs) {
+function siteSoakStatus(td, hours, nowMs, maxH) {
     td = td || {};
     if (td.testDatetime) return { state: 'probada', endsAt: null, leftH: null };
     var p = (td.preconditioning && td.preconditioning.datetime) || '';
@@ -43774,7 +43825,10 @@ function siteSoakStatus(td, hours, nowMs) {
     if (!isFinite(h) || h <= 0) h = 12;
     var end = start + h * 3600000;
     var left = (end - nowMs) / 3600000;
-    return left > 0 ? { state: 'reposando', endsAt: end, leftH: left } : { state: 'listo', endsAt: end, leftH: 0 };
+    var mx = parseFloat(maxH) || (typeof TP_SOAK_MAX_H !== 'undefined' ? TP_SOAK_MAX_H : 0);
+    var limit = mx > 0 ? start + Math.max(mx, h) * 3600000 : null;
+    if (left > 0) return { state: 'reposando', endsAt: end, leftH: left, limitAt: limit };
+    return { state: limit !== null && nowMs > limit ? 'vencido' : 'listo', endsAt: end, leftH: 0, limitAt: limit };
 }
 
 /**
@@ -45065,12 +45119,13 @@ function _siteLook(model, parking) {
         var v = e.vehicle;
         var st = typeof cascadeVehicleStage === 'function' ? cascadeVehicleStage(v) : null;
         var cfg = typeof _tpVehicleCfg === 'function' ? _tpVehicleCfg(v) : null;
-        var hours = typeof tpSoakHoursFor === 'function' ? tpSoakHoursFor(cfg).hours : 12;
-        var soak = siteSoakStatus(v.testData, hours, now);
+        var req = typeof cascadeSoakRequired === 'function' ? cascadeSoakRequired(v) : null;   // [3.41.0] el mismo mínimo y máximo que juzga Operación
+        var soak = siteSoakStatus(v.testData, req ? req.hours : 12, now, req ? req.max : null);
         var tone = v.status === 'archived' ? 'done' : v.status === 'pending-approval' ? 'wait' : soak.state === 'reposando' ? 'soak' : soak.state === 'listo' ? 'ready' : 'work';
         var sub = soak.state === 'reposando' ? 'reposo: faltan ' + (soak.leftH >= 1 ? Math.ceil(soak.leftH) + ' h' : Math.ceil(soak.leftH * 60) + ' min')
                 : v.status === 'archived' ? 'liberada' : st ? st.label : '';
         if (soak.state === 'listo' && e.spot !== 'dino' && _siteLive(v)) sub = 'lista para probar';
+        if (soak.state === 'vencido' && e.spot !== 'dino' && _siteLive(v)) sub = 'reposo vencido: preacondicionar de nuevo';
         look['veh:' + e.id] = { tone: tone, short: '…' + String(v.vin || '').slice(-6) + ' · ' + ((v.config && v.config.Modelo) || ''), sub: (master ? '★ Master · ' : '') + sub, soak: soak.state, leftH: soak.leftH,
                                 master: master ? master.id : '', body: siteBodyFromConfig(v.config) || (master && SITE_BODIES[master.body] ? master.body : 'sedan'),
                                 aria: (master ? 'Vehículo Master ' : 'Unidad ') + (v.vin || '') + ', ' + _siteSpotLabel(e.spot) + (sub ? ', ' + sub : '') };
@@ -50483,6 +50538,11 @@ var TP_DAY_LABELS = {dom:'Domingo',lun:'Lunes',mar:'Martes',mie:'Miércoles',jue
 // Dos letras: 'M' sola no distingue martes de miércoles en la tira de la tarjeta.
 var TP_DAY_SHORT  = {dom:'Do',lun:'Lu',mar:'Ma',mie:'Mi',jue:'Ju',vie:'Vi',sab:'Sa'};
 var TP_SOAK_DEFAULT_H = 24;   // el mismo default que el <select> de soak de la app
+// [3.41.0] El reposo que ACEPTA el laboratorio (lo confirmó el 23-dic-2026). UN R154 Anexo B6
+// §2.7.2 pide de 6 a 36 h; el mínimo de 12 es del laboratorio. TP_SOAK_DEFAULT_H es otra cosa: con
+// cuántas horas se PLANEA (el hueco entre el día de preparar y el de probar). Juzgar una prueba con
+// 24 h marcaba "No cumple" a un reposo válido de 14 h, y sin máximo daba por bueno uno de 60 h.
+var TP_SOAK_MIN_H = 12, TP_SOAK_MAX_H = 36;
 
 /** Estado del soak. Se siembra en 24 h para TODO: no se inventan datos físicos del laboratorio. */
 function tpSoakCfg() {
@@ -74895,7 +74955,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612221338' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612232025' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -78827,9 +78887,11 @@ function copCo2CalcStats(rows, fcf, evc) {
 /**
  * [2.31.0] Las dos pruebas sobre una lista de x normalizados (n ≥ 3). PURA. Es LA
  * fórmula: la usan copCo2CalcStats y copCo2Combinations, así una combinación y la
- * muestra completa no pueden calcular distinto.
+ * muestra completa no pueden calcular distinto. [3.41.0] `A` opcional: la verificación del
+ * OBFCM (copeu.js) usa la misma tabla con A = 1.0526.
  */
-function _copCo2Judge(xs) {
+function _copCo2Judge(xs, A) {
+    A = A || COP_CO2_A;
     var n = xs.length;
     var mean = xs.reduce(function(s, v) { return s + v; }, 0) / n;
     var vr = xs.reduce(function(acc, v) { return acc + Math.pow(v - mean, 2); }, 0) / (n - 1);
@@ -78837,14 +78899,14 @@ function _copCo2Judge(xs) {
     var nClamped = Math.max(3, Math.min(n, 16));
 
     // ── Segunda prueba: Apéndice I §4 (VAR directa, sin tabla) ──
-    var apPassBound = COP_CO2_A - vr;
-    var apFailBound = COP_CO2_A - ((nClamped - 3) / 13) * vr;
+    var apPassBound = A - vr;
+    var apFailBound = A - ((nClamped - 3) / 13) * vr;
     var apDecision = mean < apPassBound ? 'PASS' : mean > apFailBound ? 'FAIL' : 'CONTINUE';
 
     // ── Principal [3.15.0]: R154 §3.3.1 (tabla t, banda más estrecha) ──
     var t = COP_CO2_TABLE[nClamped];
-    var r154PassBound = COP_CO2_A - (t.tP1 + t.tP2) * s;
-    var r154FailBound = COP_CO2_A + (t.tF1 - t.tF2) * s;
+    var r154PassBound = A - (t.tP1 + t.tP2) * s;
+    var r154FailBound = A + (t.tF1 - t.tF2) * s;
     var r154Decision = mean <= r154PassBound ? 'PASS' : mean > r154FailBound ? 'FAIL' : 'CONTINUE';
     return { n: n, mean: mean, s: s, var: vr,
              appendixI: { decision: apDecision, passBound: apPassBound, failBound: apFailBound },
@@ -79056,7 +79118,9 @@ function copCo2CombosHTML(c, test) {
     var ok = function(x) { return test === 'both' ? (x.r154.decision === 'PASS' && x.appendixI.decision === 'PASS') : x[test].decision === 'PASS'; };
     var nombre = { r154: 'UN R154', appendixI: 'el Apéndice I', both: 'las dos pruebas' }[test];
     var cuenta = test === 'both' ? c.counts.both : c.counts[test];
-    var h = '<p class="cop-seq-lead">' + c.total + ' combinaciones de 3 a ' + c.n + ' vehículos. Concordantes: <b>' + c.counts.r154 + '</b> con UN R154, <b>' +
+    // [3.41.0] Escoger la combinación que pasa no es CoP: R154 §8.2.1 (al azar) y Ap. 2 (en el orden en que se ensayó).
+    var h = '<div class="cop-note cop-note--warn" data-cop-combo-caution="1"><b>Análisis interno, no evidencia.</b> La norma toma los vehículos al azar y los evalúa en el orden en que se probaron. Presentar solo los que pasan es escoger el resultado, y un auditor lo va a ver así. El veredicto de la familia es el de arriba, con todos.</div>' +
+            '<p class="cop-seq-lead">' + c.total + ' combinaciones de 3 a ' + c.n + ' vehículos. Concordantes: <b>' + c.counts.r154 + '</b> con UN R154, <b>' +
             c.counts.appendixI + '</b> con el Apéndice I, <b>' + c.counts.both + '</b> con las dos. Con todos los vehículos: UN R154 ' +
             _copSeqWord(c.full.r154.decision) + ', Apéndice I ' + _copSeqWord(c.full.appendixI.decision) + '.</p>';
     if (c.dropped.length) h += '<p class="u-muted-xs">Hay ' + (c.dropped.length + c.n) + ' vehículos: se combinan los ' + c.n + ' más recientes (' + c.dropped.length + ' más viejos no entran: ' + c.dropped.map(function(d) { return _copEsc(d.vin); }).join(', ') + ').</p>';
@@ -79162,13 +79226,28 @@ function _copJudgmentStaleNoteHTML(j, withButton) {
  * Los FCF/Evolution Factor de una familia. Sin `key`, la que está abierta.
  * Sin ajustar, 1 = sin corrección. Acepta `key` explícito para el PDF, que
  * puede exportar una familia distinta a la que está abierta en pantalla.
+ * [3.41.0] No crea la mesa de la familia (se pide para todas en cada render), y si la familia no los
+ * tiene los toma de la MISMA familia contada de otra forma (año calendario ↔ año modelo): `from` lo
+ * dice. `set: false` = nadie los capturó: el CO₂ no se puede dar por decidido (R154 Tabla A7/1,
+ * paso 5: la corrección ATCT es obligatoria en Europa).
  */
 function copCo2Factors(key) {
-    var fam = copFamilyState(key || copState.familyKey);
+    var k = key || copState.familyKey || '', fams = copState.families || {};
+    var has = function(f) { return !!(f && ((typeof f.co2Fcf === 'number' && f.co2Fcf > 0) || (typeof f.co2Evc === 'number' && f.co2Evc > 0))); };
+    var fam = k ? fams[k] : copState._noFamily, from = '';
+    if (k && !has(fam) && typeof copYearKeyOf === 'function') {
+        var base = copYearKeyOf(k, 1);
+        Object.keys(fams).forEach(function(x) {
+            if (x === k || !has(fams[x]) || !base || copYearKeyOf(x, 1) !== base) return;
+            if (!from || String(fams[x].updatedAt || '') > String(fams[from].updatedAt || '')) from = x;
+        });
+        if (from) fam = fams[from];
+    }
+    fam = fam || {};
     return {
         fcf: (typeof fam.co2Fcf === 'number' && fam.co2Fcf > 0) ? fam.co2Fcf : 1,
         evc: (typeof fam.co2Evc === 'number' && fam.co2Evc > 0) ? fam.co2Evc : 1,
-        set: !!(fam.co2Fcf || fam.co2Evc)
+        set: has(fam), from: from
     };
 }
 
@@ -79722,7 +79801,7 @@ function copInitState() {
         copState.spc = { familyKey: '', gas: '', showZones: true, showLimit: true, pctMode: false, allScopes: false };
     }
     if (copState.spc.allScopes === undefined) copState.spc.allScopes = false;
-    if (['overview','validator','spc','dossier'].indexOf(copState.view) === -1) copState.view = 'overview';
+    if (!COP_VIEWS.some(function(t) { return t[0] === copState.view; })) copState.view = 'overview';
 
     // ── Migración a mesa de trabajo por familia (v19.0) ───────────────────────
     // IDEMPOTENTE a propósito: copSyncReload() la vuelve a ejecutar en cada pull
@@ -80136,6 +80215,7 @@ function copSyncVinsFromTests(key) {
     var nextId = rows.reduce(function(m, r) { return Math.max(m, r.id || 0); }, 0) + 1;
     var added = 0, stale = 0;
 
+    var visto = {};
     vehicles.forEach(function(v) {
         if (!v.vin || !copVehicleInFamily(v, key)) return;   // [3.12.0] también por año calendario
         // [2.30.0] Una prueba histórica de VETS entra solo ya confirmada por quien aprueba.
@@ -80145,6 +80225,13 @@ function copSyncVinsFromTests(key) {
         // [3.22.0] Ni una prueba que no se registró como conformidad de la producción.
         if (!copPurposeCounts(v.purpose)) return;
         var vk = String(v.vin).trim().toUpperCase();
+        // [3.41.0] Un VIN = una prueba: la misma para los gases y para el CO₂ (_copVinBestTest). Si
+        // ninguna cuenta, solo espera en la mesa la que todavía no se aprueba; las demás se declaran.
+        if (visto[vk]) return;
+        var best = _copVinBestTest(v.vin, key, vehicles, true);
+        if (best) v = best;
+        else if (copResultApproved(v)) return;
+        visto[vk] = true;
         var row = byVin[vk];
         if (!row) {
             var values = {};
@@ -80185,7 +80272,7 @@ function copSyncVinsFromTests(key) {
 
 /** ¿El ensayo de este vehículo sirve para CoP? → {usable, reasons, text}. */
 function copTestUsable(vehicle) {
-    var s = vehicle && vehicle.testData && vehicle.testData.vets;
+    var s = typeof vetsEvidence === 'function' ? vetsEvidence(vehicle) : (vehicle && vehicle.testData && vehicle.testData.vets);
     var reasons = (s && typeof vetsDriveTraceInvalid === 'function') ? vetsDriveTraceInvalid(s) : [];
     // [3.25.0] Una prueba que el aprobador declaró INVÁLIDA (falla con causa ajena al
     // vehículo) no cuenta. Una falla VÁLIDA sí: su valor entra al muestreo como cualquiera.
@@ -80212,9 +80299,24 @@ function copPurposeCounts(purpose) {
     return COP_PURPOSES.indexOf(String(purpose || '')) !== -1;
 }
 
-/** ¿Este ensayo cuenta para CoP? Propósito CoP, aprobado Y usable. */
+/**
+ * [3.41.0] ¿El ensayo se corrió con los datos del COC (ICMS) de su unidad? homoCocCheck
+ * (homolog.js) es LA definición. Solo aplica a Europa: UN R154 Apéndice 1 §1.1.
+ */
+function copCocCheck(v) {
+    return (typeof homoCocCheck === 'function') ? homoCocCheck(v) : { applies: false, ok: true, state: 'na', text: '' };
+}
+
+/** Por qué un ensayo CoP de Europa YA PROBADO no tiene respaldo de su COC. '' si lo tiene o no aplica. */
+function copNoCocText(v) {
+    if (!v || !copPurposeCounts(v.purpose) || !copInScope(v).ok || !(typeof vehicleTestDate === 'function' && vehicleTestDate(v))) return '';
+    var c = copCocCheck(v);
+    return c.ok ? '' : c.text;
+}
+
+/** ¿Este ensayo cuenta para CoP? Propósito CoP, aprobado, usable Y (Europa) con el respaldo de su COC. */
 function copTestCounts(v) {
-    return !!v && copPurposeCounts(v.purpose) && copResultApproved(v) && copTestUsable(v).usable && !!_copRawGasValues(v);
+    return !!v && copPurposeCounts(v.purpose) && copResultApproved(v) && copTestUsable(v).usable && !!_copRawGasValues(v) && copCocCheck(v).ok;
 }
 
 /** Por qué un ensayo del laboratorio no cuenta (o '' si cuenta). */
@@ -80227,7 +80329,15 @@ function copTestWhyNot(v) {
     if (!u.usable) return u.text;
     if (!copResultApproved(v)) return 'su prueba aún no está aprobada';
     if (!_copRawGasValues(v)) return 'sin resultados capturados';
-    return '';
+    var coc = copCocCheck(v);
+    return coc.ok ? '' : coc.text;
+}
+
+/** Orden de prueba; lo que no tiene fecha va al final. */
+function _copByTestDate(a, b) {
+    var da = _copSpcDate(a), dbb = _copSpcDate(b);
+    if (!da !== !dbb) return da ? -1 : 1;
+    return da < dbb ? -1 : da > dbb ? 1 : 0;
 }
 
 /** Ensayos del laboratorio de ese VIN en esa familia. */
@@ -80283,20 +80393,26 @@ function _copMesaExclusions(key) {
 }
 
 /**
- * El ensayo que representa a un VIN en la familia: el más reciente que cuenta (de la
- * familia primero). null si ninguno cuenta (o el VIN no es del laboratorio).
+ * El ensayo que representa a un VIN en la familia: el PRIMERO que cuenta, en orden de prueba (de
+ * la familia primero). null si ninguno cuenta (o el VIN no es del laboratorio).
+ * [3.41.0] Era el más reciente, y los gases de la mesa salían de otro (el primero de la lista):
+ * una familia podía juzgarse con los gases de una prueba y el CO₂ de la repetición. Además, con el
+ * más reciente bastaba repetir un vehículo hasta que saliera bien para borrar un mal resultado. La
+ * norma pide vehículos distintos (R154 §8.2.1): una prueba válida no se reemplaza; la inválida (sin
+ * COC, trazo fuera, invalidada al aprobar) nunca fue la primera que cuenta.
  */
-function _copVinBestTest(vin, key, vehicles) {
+function _copVinBestTest(vin, key, vehicles, familyOnly) {
     vehicles = vehicles || ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []);
     var buenas = _copVinTests(vin, key, vehicles).filter(copTestCounts);
+    if (familyOnly && !buenas.length) return null;
     // Una mesa con clave anterior a v20.8, o un VIN que alguien agregó a mano de otra
     // familia: se toma la prueba que cuenta de ese VIN, sea de la familia que sea.
     if (!buenas.length) {
         var vk = _copVinKey(vin);
         buenas = vehicles.filter(function(v) { return v && v.vin && _copVinKey(v.vin) === vk && copTestCounts(v); });
     }
-    buenas.sort(function(a, b) { var da = _copSpcDate(a), dbb = _copSpcDate(b); return da < dbb ? -1 : da > dbb ? 1 : 0; });
-    return buenas.length ? buenas[buenas.length - 1] : null;
+    buenas.sort(_copByTestDate);
+    return buenas.length ? buenas[0] : null;
 }
 
 /**
@@ -80325,7 +80441,8 @@ function copCo2RowsFor(vins, key) {
  */
 function copVetsPmPn(vehicle, pollId) {
     if (!vehicle || !copResultApproved(vehicle)) return null;
-    var g = vehicle.testData && vehicle.testData.vets && vehicle.testData.vets.gases && vehicle.testData.vets.gases[pollId];
+    var ve = typeof vetsEvidence === 'function' ? vetsEvidence(vehicle) : (vehicle.testData && vehicle.testData.vets);
+    var g = ve && ve.gases && ve.gases[pollId];
     var v = g ? _copNum(g.v) : null;
     if (v === null) {
         // [3.16.0] Sin VETS: lo que se cargó del COP Master (testData.extResults, ya en g/km y #/km).
@@ -80346,8 +80463,10 @@ function copMesaRows() {
 }
 
 /**
- * Ensayos con gases finales que NO sirven para CoP, para declararlos.
- * opts: {familyKey, allScopes} → [{id, vin, familyKey, date, text}]
+ * Ensayos con gases finales que NO sirven para CoP, para declararlos. Con `spc`, solo los que
+ * tampoco entran a la carta de control (trazo de manejo, prueba invalidada); sin él, también los de
+ * CoP sin el respaldo de su COC [3.41.0].
+ * opts: {familyKey, allScopes, spc} → [{id, vin, familyKey, date, text, coc}]
  */
 function copExcludedTests(opts) {
     opts = opts || {};
@@ -80355,12 +80474,16 @@ function copExcludedTests(opts) {
     var out = [];
     vehicles.forEach(function(v) {
         if (!v || !_copFinalGasValues(v)) return;
-        var u = copTestUsable(v);
-        if (u.usable) return;
+        var u = copTestUsable(v), coc = null;
+        if (u.usable) {
+            if (opts.spc || !copPurposeCounts(v.purpose)) return;
+            coc = copCocCheck(v);
+            if (coc.ok) return;
+        }
         if (!opts.allScopes && !copInScope(v).ok) return;
         var k = copVehicleFamilyKey(v);
         if (opts.familyKey && !copVehicleInFamily(v, opts.familyKey)) return;
-        out.push({ id: v.id, vin: v.vin || '(sin VIN)', familyKey: k, date: _copSpcDate(v), text: u.text });
+        out.push({ id: v.id, vin: v.vin || '(sin VIN)', familyKey: k, date: _copSpcDate(v), text: coc ? coc.text : u.text, coc: coc ? coc.state : '' });
     });
     return out;
 }
@@ -80375,8 +80498,10 @@ function _copExcludedNoteHTML(list, where) {
         h += '<li><span style="font-family:monospace;">' + _copEsc(x.vin) + '</span>' +
              (x.date ? ' · ' + _copEsc(String(x.date).slice(0, 10)) : '') + ' — ' + _copEsc(x.text) + '</li>';
     });
+    var nCoc = list.filter(function(x) { return x.coc; }).length;
     h += '</ul><div class="u-muted-xs" style="margin-top: var(--space-xs);">Siguen en el historial y en su F05: la prueba se aceptó. ' +
-         'Lo que no hacen es entrar al veredicto, al SPC ni al REQ del plan.</div></div>';
+         'Lo que no hacen es entrar al veredicto de CoP ni al REQ' + (nCoc ? '' : ', ni a la carta SPC') + '.</div>' +
+         (nCoc && typeof copCocOpen === 'function' ? '<button type="button" class="btn btn-sm" style="margin-top: var(--space-sm);" onclick="copCocOpen()">📄 Revisar el respaldo del COC</button>' : '') + '</div>';
     return h;
 }
 // Compatibilidad: el nombre viejo sigue funcionando (ahora fusiona, no reemplaza).
@@ -80386,10 +80511,7 @@ function copAutoPopulateVins(key) { return copSyncVinsFromTests(key); }
 function copAcceptLabValues(rowId) {
     var row = (copState.vehicles || []).find(function(r) { return r.id === rowId; });
     if (!row || !row.vin) return;
-    var vk = String(row.vin).trim().toUpperCase();
-    var veh = ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []).find(function(v) {
-        return v.vin && String(v.vin).trim().toUpperCase() === vk;
-    });
+    var veh = _copVinBestTest(row.vin, copState.familyKey);   // [3.41.0] la que cuenta, no la primera con ese VIN
     if (!veh) return;
     var cambios = [];
     copGetActiveLimits().forEach(function(p) {
@@ -80543,7 +80665,7 @@ function copSaveJudgment() {
     if (typeof authRequire === 'function' && !authRequire('cop.judge', 'guardar el juicio CoP')) return;
     copInitState();
     var pollStats = copGetPollStats();
-    var decision = copGetOverallDecision(pollStats);
+    var mv = copMesaVerdict(pollStats), decision = mv.verdict;
     var lim = copLimitsForFamily(copState.familyLabel ? _copFamilyEmissionReg(copState.familyKey) : '');
 
     copState.saved.unshift({
@@ -80602,6 +80724,10 @@ function copSaveJudgment() {
         })(),
         co2Source: 'UN R154 §3.3.1 (Tabla A2/3) · segunda prueba Reg. (UE) 2017/1151 Anexo XXI Apéndice I §4',
         appVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '',
+        // [3.41.0] `decision` es el veredicto de la FAMILIA (gases y, en Europa, CO₂); la hoja de HQ
+        // de gases se compara con gasDecision.
+        gasDecision: mv.gasVerdict || 'INCOMPLETO',
+        co2Open: mv.co2 && !mv.co2.decision ? mv.co2.why : '',
         decision: decision || 'INCOMPLETO'
     });
     _copTrimSaved();
@@ -80746,11 +80872,26 @@ function copGetPollStats() {
 }
 
 function copGetOverallDecision(pollStats) {
-    var withStats = pollStats.filter(function(p) { return p.stats; });
-    if (withStats.length === 0) return null;
-    if (withStats.some(function(p) { return p.stats.decision === 'FAIL'; })) return 'FAIL';
-    if (withStats.every(function(p) { return p.stats.decision === 'PASS'; })) return 'PASS';
-    return 'CONTINUE';
+    // [3.41.0] Un gas activo sin 3 valores deja el muestreo abierto (antes se ignoraba).
+    return copCriteriaVerdict(pollStats.map(function(p) { return { id: p.id, decision: p.stats ? p.stats.decision : null }; }));
+}
+
+/** ¿La mesa abierta es de Europa? Por los vehículos de la familia; sin ellos, por la región elegida (al abrir
+ *  una familia desde el Panorama la región del selector queda vacía o en otra). */
+function _copMesaIsEurope() {
+    if (typeof homoIsEurope !== 'function') return false;
+    var vs = ((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) { return v && copState.familyKey && copVehicleInFamily(v, copState.familyKey); });
+    return vs.length ? copNeedsCo2(vs) : homoIsEurope(copState.region);
+}
+
+/** [3.41.0] El veredicto de la mesa abierta: gases activos y, en Europa, CO₂. {verdict, gasVerdict, co2} */
+function copMesaVerdict(pollStats) {
+    var gas = copGetOverallDecision(pollStats || copGetPollStats());
+    var eu = _copMesaIsEurope();
+    var vins = copMesaRows().map(function(v) { return v.vin; }).filter(Boolean);
+    if (!eu || !vins.length) return { verdict: gas, gasVerdict: gas, co2: null };
+    var c = copCo2Part(copCo2RowsFor(vins, copState.familyKey), copState.familyKey);
+    return { verdict: gas === null ? null : copCriteriaVerdict([{ decision: gas }, c]), gasVerdict: gas, co2: c };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -80782,6 +80923,83 @@ function copFamilyGases(fam) {
     });
 }
 
+/** Los ensayos que cuentan, uno por VIN (el primero), en orden de prueba. [3.41.0] */
+function copFirstPerVin(vehs) {
+    var seen = {};
+    return (vehs || []).filter(Boolean).slice().sort(_copByTestDate).filter(function(v) {
+        var k = _copVinKey(v.vin);
+        if (!k) return true;
+        if (seen[k]) return false;
+        return (seen[k] = true);
+    });
+}
+
+/** Los vehículos cuyos ensayos sostienen a una familia (año modelo o año calendario). */
+function copFamilyCounting(key, vehicles) {
+    vehicles = vehicles || ((typeof db !== 'undefined' && db.vehicles) ? db.vehicles : []);
+    return copFirstPerVin(vehicles.filter(function(v) { return v && copVehicleInFamily(v, key) && copTestCounts(v); }));
+}
+
+/**
+ * [3.41.0] LA regla del veredicto de una familia (UN R154 §8.2.3.2). PURA.
+ * parts = [{id, label, decision:'PASS'|'FAIL'|'CONTINUE'|null}] — uno por criterio que se le pide.
+ * Falla uno → no concordante. Concordante SOLO si todos concordaron. Uno sin decidir (o sin datos
+ * suficientes) deja el muestreo abierto. null = no hay ninguno calculado.
+ */
+function copCriteriaVerdict(parts) {
+    var ds = (parts || []).map(function(x) { return x.decision || null; });
+    if (ds.indexOf('FAIL') >= 0) return 'FAIL';
+    if (!ds.some(Boolean)) return null;
+    return ds.every(function(d) { return d === 'PASS'; }) ? 'PASS' : 'CONTINUE';
+}
+
+/** ¿El CO₂ es criterio de esta familia? Solo Europa (R154); lo demás se juzga por gases. */
+function copNeedsCo2(vehs) {
+    return typeof homoIsEurope === 'function' && (vehs || []).some(function(v) { return v && homoIsEurope(v.config && v.config['REGION']); });
+}
+
+/**
+ * El CO₂ como criterio de la familia. Sin FCF capturado no se da por decidido: la corrección de
+ * temperatura (ATCT) es obligatoria en Europa y FCF = 1 haría ver el CO₂ mejor de lo que es.
+ */
+function copCo2Part(rows, key) {
+    var f = copCo2Factors(key), st = copCo2CalcStats(rows, f.fcf, f.evc);
+    var part = { id: 'CO2', label: 'CO₂', n: st.n || 0, decision: null, why: '', stats: st, factors: f };
+    if (st.decision === 'SIN DATOS') part.why = 'faltan ' + Math.max(1, 3 - part.n) + ' con CO₂ medido y declarado';
+    else if (!f.set) part.why = 'falta capturar el FCF de la familia';
+    else part.decision = st.decision;
+    return part;
+}
+
+/**
+ * Los criterios de una familia con ESTOS ensayos (vehículos que ya cuentan, uno por VIN):
+ * gases con límite, PM y PN cuando hay con qué, y CO₂ si es de Europa.
+ */
+function copFamilyCriteria(key, vehs, regName) {
+    vehs = vehs || [];
+    var fam = { tests: vehs.map(function(v) { return { vin: v.vin, date: _copSpcDate(v), values: _copFinalGasValues(v) || {} }; }), regName: regName || '' };
+    var parts = !vehs.length ? [] : copFamilyGases(fam).map(function(g) {
+        var vals = copSpcSeries(fam, g.field).map(function(x) { return x.v; });
+        var st = copCalcStats(vals, g.limit, copGasDf(g.field));
+        return { id: g.field, label: g.label || g.field, n: vals.length, limit: g.limit, unit: g.unit || '', decision: st ? st.decision : null, stats: st,
+                 why: st ? '' : 'faltan ' + (3 - vals.length) + ' ensayos' };
+    });
+    var pm = {};
+    if (copNeedsCo2(vehs)) {
+        COP_PI_LIMITS.forEach(function(p) {
+            if (p.id !== 'PM' && p.id !== 'PN') return;
+            var vals = vehs.map(function(v) { return copVetsPmPn(v, p.id); }).filter(function(x) { return x !== null; });
+            var st = copCalcStats(vals, p.limit, copGasDf(p.id));
+            pm[p.id] = { id: p.id, label: p.label, n: vals.length, limit: p.limit, unit: p.unit, isPn: !!p.isPn, decision: st ? st.decision : null, stats: st };
+            if (st) parts.push(pm[p.id]);      // sin 3 datos se declara (copeu.js), no se juzga
+        });
+        parts.push(copCo2Part(copCo2RowsFor(vehs.map(function(v) { return v.vin; }), key), key));
+    }
+    var gases = parts.filter(function(x) { return x.id !== 'CO2'; });
+    return { verdict: copCriteriaVerdict(parts), gasVerdict: copCriteriaVerdict(gases), parts: parts, particles: pm,
+             co2: parts.filter(function(x) { return x.id === 'CO2'; })[0] || null };
+}
+
 /**
  * LA definición del semáforo de riesgo. PURA: recibe la fila ya calculada, así que
  * se puede probar sin DOM ni globales.
@@ -80805,14 +81023,20 @@ function copFamilyRisk(row) {
             level: 'sin-datos',
             confidence: 'ninguna',
             reasons: [{ code: 'no_data', text: row && row.n
-                ? 'Solo ' + row.n + ' VIN(es) con resultados: faltan ' + (3 - row.n) + ' para que el muestreo pueda decidir.'
+                ? 'Solo ' + row.n + ' VIN(es) con ensayo que cuenta: faltan ' + (3 - row.n) + ' para que el muestreo pueda decidir.'
                 : 'Sin ensayos con resultados finales capturados.' }]
         };
     }
 
     if (row.verdict === 'FAIL') {
-        reasons.push({ code: 'verdict_fail', text: 'Veredicto NO CONCORDANTE' + (row.worstPoll ? ' en ' + row.worstPoll : '') + '.' });
+        var falla = (row.open || []).filter(function(x) { return x.decision === 'FAIL'; }).map(function(x) { return x.label; });
+        reasons.push({ code: 'verdict_fail', text: 'Veredicto NO CONCORDANTE' + (falla.length ? ' en ' + falla.join(' y ') : row.worstPoll ? ' en ' + row.worstPoll : '') + '.' });
         bump('riesgo');
+    }
+    // [3.41.0] Los gases ya concordaron y falta el CO₂: la familia no está cumplida todavía.
+    if (row.co2 && row.gasVerdict === 'PASS' && row.co2.decision !== 'PASS' && row.co2.decision !== 'FAIL') {
+        reasons.push({ code: 'co2_open', text: 'Los gases ya concuerdan; el CO₂ no está decidido' + (row.co2.why ? ': ' + row.co2.why : ': el muestreo pide otro vehículo') + '.' });
+        bump('atencion');
     }
     if (row.bandPos !== null && row.bandPos !== undefined && row.bandPos >= COP_RISK_THRESHOLDS.bandNearB && row.verdict !== 'FAIL') {
         reasons.push({ code: 'band_near_b', text: 'El promedio con DF de ' + (row.worstPoll || 'el peor gas') +
@@ -80980,12 +81204,16 @@ function copPortfolioRows(opts) {
         r.polls = [];
         var worst = null, nMax = 0, cpkMin = null, cpkMinGas = null, cpkReliable = false;
 
+        // [3.41.0] El veredicto sale SOLO de los ensayos que cuentan (propósito CoP, COC, uno por
+        // VIN); la carta de control (Cpk, alarmas) sigue con todos: es control de proceso.
+        var counting = copFamilyCounting(k), crit = copFamilyCriteria(k, counting, r.regName);
+        r.countingVins = counting.map(function(v) { return v.vin; });
         gases.forEach(function(g) {
-            var pts = copSpcSeries(fam, g.field);
-            var vals = pts.map(function(p) { return p.v; });
+            var pt = crit.parts.filter(function(x) { return x.id === g.field; })[0];
+            var vals = { length: pt ? pt.n : 0 };
             if (vals.length > nMax) nMax = vals.length;
-            var st = copCalcStats(vals, g.limit, copGasDf(g.field));
-            var sp = copSpcStats(vals, g.limit);
+            var st = pt ? pt.stats : null;
+            var sp = copSpcStats(copSpcSeries(fam, g.field).map(function(p) { return p.v; }), g.limit);
             // [3.15.0] El margen y la banda salen del juicio de HQ (con DF): mean = Xtests.
             var marginRatio = (st && g.limit) ? (st.mean / g.limit) : null;
             var bandPos = (st && st.decision === 'CONTINUE') ? st.pos : null;
@@ -81009,10 +81237,13 @@ function copPortfolioRows(opts) {
         var withStats = r.polls.filter(function(p) { return p.stats; });
         r.n = nMax;
         r.nWithStats = withStats.length;
-        r.verdict = withStats.length
-            ? (withStats.some(function(p) { return p.stats.decision === 'FAIL'; }) ? 'FAIL'
-              : withStats.every(function(p) { return p.stats.decision === 'PASS'; }) ? 'PASS' : 'CONTINUE')
-            : null;
+        r.verdict = crit.verdict;
+        r.gasVerdict = crit.gasVerdict;
+        // Lo que no es un gas con límite: CO₂, y PM/PN cuando hay con qué.
+        r.open = crit.parts.filter(function(x) { return x.decision !== 'PASS'; }).map(function(x) {
+            return { id: x.id, label: x.label, decision: x.decision, why: x.why || '' };
+        });
+        r.co2 = crit.co2 ? { decision: crit.co2.decision, why: crit.co2.why, n: crit.co2.n } : null;
         r.worstPoll   = worst ? worst.label : '';
         r.worstMean   = worst && worst.stats ? worst.stats.mean : null;
         r.band        = worst && worst.stats ? { pass: worst.stats.passBound, fail: worst.stats.failBound } : null;
@@ -81238,13 +81469,14 @@ function copRender() {
 // bajo demanda, no vive en el DOM inicial como las barras de pestañas.
 var COP_VIEWS = [
     ['overview',  '📊 Panorama'],
+    ['europe',    '🇪🇺 Europa'],          // [3.41.0] js/copeu.js
     ['validator', '📋 Validador'],
     ['spc',       '📈 Control SPC'],
     ['dossier',   '🗂️ Expediente']
 ];
 
 function copSetView(v) {
-    copState.view = ['overview', 'validator', 'spc', 'dossier'].indexOf(v) !== -1 ? v : 'overview';
+    copState.view = COP_VIEWS.some(function(t) { return t[0] === v; }) ? v : 'overview';
     copPersist();
     copRender();
 }
@@ -81305,7 +81537,7 @@ function _copGaugeRowHTML(p) {
 // ─── HTML: SECCIÓN DE ESTADÍSTICAS (se actualiza por separado en inputs) ─────
 function copBuildStatsHTML() {
     var pollStats = copGetPollStats();
-    var overallDecision = copGetOverallDecision(pollStats);
+    var mv = copMesaVerdict(pollStats), overallDecision = mv.verdict;
     var html = '';
 
     // ── Indicador: dónde cae Xtests respecto a las cotas de R154 §2.1.1 ───────
@@ -81391,9 +81623,12 @@ function copBuildStatsHTML() {
         var vCls = { PASS: 'pass', FAIL: 'fail', CONTINUE: 'cont' }[overallDecision] || 'none';
         var vWord = { PASS: '✓ CONCORDANTE', FAIL: '✗ NO CONCORDANTE', CONTINUE: '⧗ EN MUESTREO' }[overallDecision];
         var vSub = {
-            PASS:     'La familia cumple: la regla de UN R154 §2.1.1 decidió a favor en todos los contaminantes activos.',
-            FAIL:     'Algún contaminante superó la cota de falla (A·L − ((n−3)/13)·VAR/L). La familia no cumple.',
-            CONTINUE: 'Aún sin decidir: agrega otro VIN con resultados para que el muestreo concluya.'
+            PASS:     'La familia cumple: UN R154 §2.1.1 decidió a favor en todos los contaminantes activos' + (mv.co2 ? ' y §3.3.1 en CO₂.' : '.'),
+            FAIL:     mv.gasVerdict === 'FAIL' ? 'Algún contaminante superó la cota de falla (A·L − ((n−3)/13)·VAR/L). La familia no cumple.'
+                                               : 'El CO₂ superó la cota de falla de UN R154 §3.3.1. La familia no cumple aunque los gases concuerden.',
+            CONTINUE: mv.co2 && mv.gasVerdict === 'PASS'
+                ? 'Los gases ya concuerdan, pero la norma pide también el CO₂ y no está decidido: ' + (mv.co2.why || 'el muestreo pide otro vehículo') + '.'
+                : 'Aún sin decidir: agrega otro VIN con resultados para que el muestreo concluya.'
         }[overallDecision];
         // [2.31.0] Solo las filas que entran al cálculo y traen algún valor.
         var nVin = copMesaRows().filter(function(v) {
@@ -81463,6 +81698,7 @@ function copBuildOverviewHTML() {
     var html = '';
     // [3.12.0] El estatus del año calendario (lo que pide corporativo), con su botón.
     if (typeof copRepOverviewCardHTML === 'function') html += copRepOverviewCardHTML();
+    if (typeof copEuNoteHTML === 'function') html += copEuNoteHTML();   // [3.41.0] ensayos sin respaldo del COC
 
     // ── KPIs ──────────────────────────────────────────────────────────────────
     var kpis = [
@@ -81715,7 +81951,7 @@ function copBuildDossierHTML() {
     }
     html += '</div>';
     // [2.5.0] OBFCM de la familia, de las pruebas VETS adjuntas (vets.js)
-    if (typeof vetsObfcmCardHTML === 'function') html += vetsObfcmCardHTML(row.key);
+    if (typeof copObfcmCardHTML === 'function') html += copObfcmCardHTML(row.key);   // [3.41.0] con su evaluación
     return html;
 }
 
@@ -81910,7 +82146,7 @@ function copBuildHTML() {
     html += '<div class="cop-header-title">🔬 Conformidad de Producción — Tipo 1';
     if (copState.present) html += '<span class="cop-chip cop-chip--info">Modo presentación</span>';
     html += '</div>';
-    html += '<div class="cop-header-sub">Muestreo secuencial σ desconocida (R83 Rev.5 / R154 Ap.2) · Alcance: <b>' +
+    html += '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' +
             _copEsc(copScopeLabel()) + '</b></div>';
     html += '</div>';
 
@@ -81926,12 +82162,13 @@ function copBuildHTML() {
 
     // v16.0: el banner de ayuda de esta pestaña. HELP_TABS traía las entradas del CoP
     // desde v16.0 pero nadie llamaba helpBannerHTML() aquí, así que nunca se vieron.
-    var helpKey = { overview: 'cop-overview', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
+    var helpKey = { overview: 'cop-overview', europe: 'cop-europe', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
     if (helpKey && typeof helpBannerHTML === 'function') {
         try { html += helpBannerHTML(helpKey); } catch (e) { }
     }
 
     html += view === 'overview' ? copBuildOverviewHTML()
+          : view === 'europe'   ? copBuildEuropeHTML()
           : view === 'spc'      ? copBuildSpcHTML()
           : view === 'dossier'  ? copBuildDossierHTML()
           :                       copBuildValidatorHTML();
@@ -82113,6 +82350,11 @@ function copBuildValidatorHTML() {
         }
         // [3.24.0] Qué es cada color: qué sale solo y dónde se teclea.
         html += _copMesaLegendHTML();
+        var _ajenos = _copForeignVins();
+        if (_ajenos.length) {
+            html += '<div class="cop-note cop-note--warn" data-cop-foreign="' + _ajenos.length + '"><b>' + _ajenos.length + ' VIN(es) sin prueba en la plataforma:</b> ' + _copEsc(_ajenos.join(', ')) +
+                    '. Se tecleó el resultado a mano, así que no hay cómo comprobar que corrieron con los datos de su COC. Si son del laboratorio, impórtalos con su prueba de VETS.</div>';
+        }
         var _vehs = (typeof db !== 'undefined' && db.vehicles) ? db.vehicles : [];
         // Encabezado de límites por contaminante (columnas)
         html += '<div style="overflow-x:auto;">';
@@ -82355,7 +82597,7 @@ function copSpcFamilies(opts) {
                 tests: []
             };
         }
-        fams[key].tests.push({ vin: v.vin || '(sin VIN)', date: _copSpcDate(v), values: values });
+        fams[key].tests.push({ id: v.id, vin: v.vin || '(sin VIN)', date: _copSpcDate(v), values: values });
     });
     return Object.keys(fams).map(function(k) {
         var f = fams[k];
@@ -82773,7 +83015,7 @@ function copBuildSpcHTML() {
     html += '</div>';
 
     // [2.31.0] Ensayos de la familia fuera de la carta (aceptados, inválidos para CoP).
-    if (sel.fam && !sel.master) html += _copExcludedNoteHTML(copExcludedTests({ familyKey: sel.fam.key, allScopes: true }), 'la carta de control');
+    if (sel.fam && !sel.master) html += _copExcludedNoteHTML(copExcludedTests({ familyKey: sel.fam.key, allScopes: true, spc: true }), 'la carta de control');
 
     // Serie + estadística
     var pts = copSpcSeries(sel.fam, sel.gas ? sel.gas.field : '');
@@ -83010,7 +83252,7 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         'Gris nunca significa "bien": significa que con menos de 3 VINes el muestreo no puede decidir nada.',
         'La barra compara la media del peor gas contra su límite — es el número que se entiende sin ser del laboratorio.',
         'Toca una familia para abrirla en el Validador. 🖥️ Modo presentación agranda todo para la sala de juntas.',
-        'El CoP solo cubre EURO-5 / EURO-6E / PRE-EURO 7 en EUROPE y MIDDLE EAST; lo que queda fuera se declara al final de la pantalla.'
+        'Una familia es concordante solo si pasa en todos sus gases y, en Europa, también en CO₂. Lo que queda fuera del alcance se declara al final de la pantalla.'
     ]},
     'cop-dossier': { title: 'Expediente', text: 'La historia de una familia: los juicios emitidos, los ensayos liberados y las alarmas de control, en orden. De aquí sale el PDF que se entrega en auditoría.', tips: [
         'La franja de meses muestra qué veredicto estaba vigente en cada mes. Gris = ese mes no había juicio emitido.',
@@ -83123,8 +83365,10 @@ function _copBuildCo2HTML() {
     html += '<label>FCF (Family Correction Factor)<input type="number" id="cop-co2-fcf" inputmode="decimal" step="0.0001" min="0.0001" value="' + factors.fcf + '" oninput="copCo2StepsLive()"></label>';
     html += '<label>Evolution Factor<input type="number" id="cop-co2-evc" inputmode="decimal" step="0.0001" min="0.0001" value="' + factors.evc + '" oninput="copCo2StepsLive()"></label>';
     html += '<button class="tp-btn tp-btn-primary" onclick="copSetCo2Factors(document.getElementById(\'cop-co2-fcf\').value, document.getElementById(\'cop-co2-evc\').value)">Guardar</button>';
-    if (!factors.set) html += '<span class="cop-co2-settings-hint">sin ajustar = 1 (sin corrección)</span>';
     html += '</div>';
+    if (!factors.set) html += '<div class="cop-note cop-note--warn" data-cop-nofcf="1"><b>Falta el FCF de esta familia.</b> La corrección de temperatura (ATCT) es obligatoria en Europa: con 1 el CO₂ se ve mejor de lo que es, así que no se da por decidido. Está en el COP Master (se puede importar) o en el certificado de la familia. Si de verdad es 1, guárdalo.</div>';
+    else if (factors.from) html += '<p class="u-muted-xs">Tomados de la misma familia ' + (copYearOfKey(factors.from) !== null ? 'por año calendario' : 'por año modelo') + '. Guardar los fija también aquí.</p>';
+    html += _copEvcOdoHTML(rows, factors);
 
     if (stats.decision === 'SIN DATOS') {
         html += '<p style="font-size: var(--fs-sm);color:var(--muted);margin:10px 0;">' +
@@ -83191,6 +83435,32 @@ function _copBuildCo2HTML() {
         'Verificar contra el texto oficial (Reg. (UE) 2017/1151 Anexo XXI Apéndice I §4 y UN R154 §3.3.1) antes de uso en homologación real.</p>';
     html += '</div>';
     return html;
+}
+
+/** Kilometraje al empezar la prueba: VETS, o lo capturado en Operación. null si no hay. PURA. */
+function copTestOdoKm(v) {
+    var td = (v && v.testData) || {};
+    return [(typeof vetsEvidence === 'function' && vetsEvidence(v) || {}).startKm, td.preconditioning && td.preconditioning.odoPretestKm, td.odometer].map(_copNum).filter(function(x) { return x !== null; })[0] || null;
+}
+
+/** R154 §8.2.4.3: el factor de evolución ASIGNADO (0.98) solo vale con 80 km o menos al empezar. */
+var COP_EVC_ASSIGNED = { value: 0.98, maxKm: 80 };
+function _copEvcOdoHTML(rows, factors) {
+    if (Math.abs(factors.evc - COP_EVC_ASSIGNED.value) > 1e-9) return '';
+    var by = {};
+    ((typeof db !== 'undefined' && db.vehicles) || []).forEach(function(v) { if (v) by[String(v.id)] = v; });
+    var over = rows.map(function(r) { return { vin: r.vin, km: copTestOdoKm(by[String(r.vehicleId)]) }; }).filter(function(x) { return x.km > COP_EVC_ASSIGNED.maxKm; });
+    if (!over.length) return '';
+    return '<div class="cop-note cop-note--warn" data-cop-evc="' + over.length + '"><b>Revisa el factor de evolución.</b> 0.98 es el valor asignado por UN R154 §8.2.4.3 y solo vale con ' + COP_EVC_ASSIGNED.maxKm + ' km o menos al empezar la prueba. Lo rebasan: ' +
+        over.map(function(x) { return '…' + _copEsc(String(x.vin).slice(-6)) + ' (' + Math.round(x.km) + ' km)'; }).join(', ') + '. Si 0.98 viene del certificado de la familia, no hay problema.</div>';
+}
+
+/** [3.41.0] VINes tecleados a mano en la mesa de una familia de Europa que no tienen prueba en la plataforma. */
+function _copForeignVins() {
+    if (!_copMesaIsEurope()) return [];
+    return copMesaRows().filter(function(r) {
+        return r.vin && r.source === 'manual' && Object.keys(r.values || {}).some(function(k) { return _copNum(r.values[k]) !== null; }) && !_copVinTests(r.vin, copState.familyKey).length;
+    }).map(function(r) { return r.vin; });
 }
 
 /** [2.28.0] Los desgloses con el colapso que este equipo recuerda (uiPref('cards')). */
@@ -83985,6 +84255,7 @@ function copRepStatus(req, done, verdict) {
     if (!done) return { id: 'todo', label: 'Sin iniciar' };
     if (done < req) return { id: 'run', label: 'En progreso' };
     if (verdict === 'PASS') return { id: 'ok', label: 'Cumplido' };
+    if (verdict === 'CO2') return { id: 'co2', label: 'CO₂ por decidir' };   // [3.41.0] gases listos, CO₂ no
     return { id: 'open', label: 'Muestreo abierto' };
 }
 
@@ -84287,7 +84558,7 @@ function copRepCritical(m) {
     (m.rows || []).forEach(function(r) {
         var reasons = [], score = 0;
         if (r.status.id === 'fail') { reasons.push({ k: 'fail' }); score += 1000; }
-        if (r.status.id === 'open') { reasons.push({ k: 'open' }); score += 80; }
+        if (r.status.id === 'open' || r.status.id === 'co2') { reasons.push({ k: r.status.id }); score += 80; }
         if (r.pending > 0) {
             reasons.push({ k: r.done ? 'pending' : 'todo', p: r.pending, req: r.req }); score += 20 * r.pending + (r.done ? 0 : 10);
         }
@@ -84303,7 +84574,7 @@ function copRepCritical(m) {
 
 /**
  * Puntos clave de la semana, como datos (el texto lo pone el idioma). PURA.
- * [{k:'added', n, names[]}, {k:'none'}, {k:'complete', name, done, req},
+ * [{k:'added', n, names[]}, {k:'none'}, {k:'removed', n}, {k:'complete', name, done, req},
  *  {k:'req', name, from, to, vol}, {k:'fail', name}, {k:'off', monday, note}]
  */
 function copRepHighlights(m) {
@@ -84311,6 +84582,9 @@ function copRepHighlights(m) {
     var added = rows.filter(function(r) { return r.added > 0; });
     var n = added.reduce(function(s, r) { return s + r.added; }, 0);
     H.push(n ? { k: 'added', n: n, names: added.map(function(r) { return r.name; }), groups: added.map(function(r) { return r.group.id; }) } : { k: 'none' });
+    // [3.41.0] Se reportaron y ya no cuentan: se dice, o la baja se lee como un error del reporte.
+    var gone = rows.reduce(function(s, r) { return s + Math.max(0, -r.added); }, 0);
+    if (gone) H.push({ k: 'removed', n: gone });
     rows.forEach(function(r) {
         var g = r.group.id;
         if (r.status.id === 'fail' && r.prevVerdict !== 'FAIL') H.push({ k: 'fail', name: r.name, group: g });
@@ -84443,7 +84717,7 @@ var COP_REP_TXT = {
         },
         kProgress: 'Avance', kTests: 'Ensayos', kPace: 'Ritmo', kFam: 'Familias cumplidas',
         vsLast: function(d) { return d + ' vs. semana anterior'; },
-        thisWeek: function(n) { return n ? '<b style="color:#047857;">+' + n + '</b> esta semana' : 'ninguno esta semana'; },
+        thisWeek: function(n) { return n ? '<b style="color:' + (n > 0 ? '#047857' : '#b91c1c') + ';">' + _crSigned(n) + '</b> esta semana' : 'ninguno esta semana'; },
         extra: function(n) { return ' · ' + n + ' de más'; },
         perWeek: '/sem.',
         need: function(n, ok) { return '<span style="color:' + (ok ? '#047857' : '#b91c1c') + ';font-weight:700;">hacen falta ' + n + '/sem.</span> para el 31 dic'; },
@@ -84455,6 +84729,7 @@ var COP_REP_TXT = {
         nothingCritical: 'Ninguna familia tiene ensayos pendientes ni riesgo de cambiar de REQ.',
         rFail: 'Resultado NO CONCORDANTE: revisar antes de seguir ensayando.',
         rOpen: 'REQ cubierto, pero el muestreo sigue abierto: hace falta otro ensayo.',
+        rCo2: 'REQ cubierto y gases concordantes, pero el CO₂ sigue sin decidirse.',
         rPending: function(r) { return (r.p === 1 ? 'Falta ' : 'Faltan ') + r.p + ' de ' + r.req + ' ' + _crPlural(r.req, 'ensayo', 'ensayos') + '.'; },
         rTodo: function(r) { return 'Sin iniciar: ' + r.p + ' de ' + r.req + ' ' + _crPlural(r.req, 'ensayo', 'ensayos') + ' por hacer.'; },
         rNearLot: function(r) { return 'A ' + _crNum(r.n) + ' unidades del siguiente lote (+' + r.t + ' ensayos).'; },
@@ -84519,6 +84794,7 @@ var COP_REP_TXT = {
         secKey: 'Puntos clave', secNote: 'Nota del laboratorio',
         hAdded: function(h) { return '<b>+' + h.n + ' ' + _crPlural(h.n, 'ensayo', 'ensayos') + '</b> esta semana: ' + h.names.map(_crEsc).join(', ') + '.'; },
         hNone: 'Sin ensayos nuevos esta semana.',
+        hRemoved: function(h) { return h.n === 1 ? '1 ensayo reportado antes ya no cuenta, tras revisar su expediente.' : h.n + ' ensayos reportados antes ya no cuentan, tras revisar sus expedientes.'; },
         hComplete: function(h) { return '<b>' + _crEsc(h.name) + '</b> queda cumplida (' + h.done + '/' + h.req + ').'; },
         hReq: function(h) { return '<b>' + _crEsc(h.name) + '</b>: el REQ pasa de ' + h.from + ' a <b>' + h.to + '</b> (' + _crNum(h.vol) + ' unidades en el año).'; },
         hFail: function(h) { return '<b style="color:#b91c1c;">' + _crEsc(h.name) + ': resultado no concordante.</b>'; },
@@ -84529,9 +84805,9 @@ var COP_REP_TXT = {
         thFamily: 'Familia', thProdShort: 'Producción', thProd: function(y) { return 'Producción ' + y; }, thReq: 'REQ', thDone: 'Hechas', thProgress: 'Avance', thStatus: 'Estatus',
         toDate: 'a la fecha', yearTotal: function(n) { return 'año: ' + _crNum(n); },
         lastTest: function(d) { return 'último ensayo ' + d; },
-        verdict: function(v) { return 'veredicto: ' + (v === 'PASS' ? 'concordante' : v === 'FAIL' ? 'no concordante' : v === 'CONTINUE' ? 'sin decidir' : 'n &lt; 3'); },
+        verdict: function(v) { return 'veredicto: ' + (v === 'PASS' ? 'concordante' : v === 'FAIL' ? 'no concordante' : v === 'CO2' ? 'gases concordantes, CO₂ sin decidir' : v === 'CONTINUE' ? 'sin decidir' : 'n &lt; 3'); },
         noPlan: 'sin producción en el plan', noModel: '(sin modelo)',
-        status: { ok: 'Cumplido', run: 'En progreso', open: 'Muestreo abierto', todo: 'Sin iniciar', fail: 'No concordante', none: 'Sin producción', extra: 'Sin producción' },
+        status: { ok: 'Cumplido', run: 'En progreso', open: 'Muestreo abierto', co2: 'CO₂ por decidir', todo: 'Sin iniciar', fail: 'No concordante', none: 'Sin producción', extra: 'Sin producción' },
         groups: { hev: 'Híbrido', '5dr': '5 puertas', wgn: 'Wagon', '4dr': '4 puertas', otra: 'Otras' },
         regions: { 'EUROPE': 'Europa', 'GENERAL': 'General · EURO-6C', 'MIDDLE EAST': 'Medio Oriente' },
         missing: function(list, real, y) {
@@ -84540,7 +84816,7 @@ var COP_REP_TXT = {
         },
         noPrev: 'Sin corte guardado de la semana anterior: los ensayos de la semana pasada salen por su fecha de prueba y la producción se compara contra la de hoy.',
         footRule: function(lines) { return '<b>Regla de muestreo</b> (año calendario). ' + lines + ' Los ensayos deben resultar concordantes (UN R154).'; },
-        footCounts: function(y) { return '<b>Cuentan</b> los ensayos registrados como conformidad de la producción, aprobados y válidos para CoP, con fecha de prueba en ' + y + ' hasta el corte. El avance suma lo cubierto de cada familia hasta su REQ: los ensayos de más en una familia no cubren a otra.'; },
+        footCounts: function(y) { return '<b>Cuentan</b> los ensayos registrados como conformidad de la producción, aprobados y válidos para CoP, con fecha de prueba en ' + y + ' hasta el corte. En Europa, solo los corridos con los datos del certificado (COC) de su vehículo. El avance suma lo cubierto de cada familia hasta su REQ: los ensayos de más en una familia no cubren a otra.'; },
         footReq: 'El REQ sale de la producción esperada del año completo (lo producido + lo planeado).',
         footCompare: function(d, saved) { return 'Comparación contra el corte del ' + d + (saved ? ' (corte guardado)' : '') + '.'; },
         footGen: function(at, by) { return ' Generado ' + at + (by ? ' por ' + by : '') + '.'; },
@@ -84559,7 +84835,7 @@ var COP_REP_TXT = {
         },
         kProgress: 'Progress', kTests: 'Tests', kPace: 'Pace', kFam: 'Families complete',
         vsLast: function(d) { return d + ' vs. last week'; },
-        thisWeek: function(n) { return n ? '<b style="color:#047857;">+' + n + '</b> this week' : 'none this week'; },
+        thisWeek: function(n) { return n ? '<b style="color:' + (n > 0 ? '#047857' : '#b91c1c') + ';">' + _crSigned(n) + '</b> this week' : 'none this week'; },
         extra: function(n) { return ' · ' + n + ' extra'; },
         perWeek: '/wk',
         need: function(n, ok) { return '<span style="color:' + (ok ? '#047857' : '#b91c1c') + ';font-weight:700;">' + n + '/wk needed</span> to close by Dec 31'; },
@@ -84571,6 +84847,7 @@ var COP_REP_TXT = {
         nothingCritical: 'No family has pending tests or is close to a higher requirement.',
         rFail: 'NON-CONFORMING result: review before testing further.',
         rOpen: 'Requirement met, but sampling is still open: one more test needed.',
+        rCo2: 'Requirement met and gases conforming, but CO₂ is still undecided.',
         rPending: function(r) { return r.p + ' of ' + r.req + ' ' + _crPlural(r.req, 'test', 'tests') + ' to go.'; },
         rTodo: function(r) { return 'Not started: ' + r.p + ' of ' + r.req + ' ' + _crPlural(r.req, 'test', 'tests') + ' to go.'; },
         rNearLot: function(r) { return _crNum(r.n) + ' units from the next lot (+' + r.t + ' tests).'; },
@@ -84634,6 +84911,7 @@ var COP_REP_TXT = {
         secKey: 'Key points', secNote: 'Note from the lab',
         hAdded: function(h) { return '<b>+' + h.n + ' ' + _crPlural(h.n, 'test', 'tests') + '</b> this week: ' + h.names.map(_crEsc).join(', ') + '.'; },
         hNone: 'No new tests this week.',
+        hRemoved: function(h) { return h.n === 1 ? '1 previously reported test no longer counts, after a records review.' : h.n + ' previously reported tests no longer count, after a records review.'; },
         hComplete: function(h) { return '<b>' + _crEsc(h.name) + '</b> is now complete (' + h.done + '/' + h.req + ').'; },
         hReq: function(h) { return '<b>' + _crEsc(h.name) + '</b> now needs <b>' + h.to + '</b> tests (was ' + h.from + '): ' + _crNum(h.vol) + ' units expected this year.'; },
         hFail: function(h) { return '<b style="color:#b91c1c;">' + _crEsc(h.name) + ': non-conforming result.</b>'; },
@@ -84644,9 +84922,9 @@ var COP_REP_TXT = {
         thFamily: 'Family', thProdShort: 'Production', thProd: function(y) { return 'Production ' + y; }, thReq: 'Required', thDone: 'Done', thProgress: 'Progress', thStatus: 'Status',
         toDate: 'to date', yearTotal: function(n) { return 'year: ' + _crNum(n); },
         lastTest: function(d) { return 'last test ' + d; },
-        verdict: function(v) { return 'verdict: ' + (v === 'PASS' ? 'conforming' : v === 'FAIL' ? 'non-conforming' : v === 'CONTINUE' ? 'not decided yet' : 'n &lt; 3'); },
+        verdict: function(v) { return 'verdict: ' + (v === 'PASS' ? 'conforming' : v === 'FAIL' ? 'non-conforming' : v === 'CO2' ? 'gases conforming, CO₂ not decided' : v === 'CONTINUE' ? 'not decided yet' : 'n &lt; 3'); },
         noPlan: 'no production in the plan', noModel: '(no model)',
-        status: { ok: 'Complete', run: 'In progress', open: 'Sampling open', todo: 'Not started', fail: 'Non-conforming', none: 'No production', extra: 'No production' },
+        status: { ok: 'Complete', run: 'In progress', open: 'Sampling open', co2: 'CO₂ pending', todo: 'Not started', fail: 'Non-conforming', none: 'No production', extra: 'No production' },
         groups: { hev: 'Hybrid', '5dr': '5-door', wgn: 'Wagon', '4dr': '4-door', otra: 'Other' },
         regions: { 'EUROPE': 'Europe', 'GENERAL': 'General · EURO-6C', 'MIDDLE EAST': 'Middle East' },
         missing: function(list, real, y) {
@@ -84655,7 +84933,7 @@ var COP_REP_TXT = {
         },
         noPrev: 'No saved cut from last week: last week’s tests are taken by test date and production is compared against today’s.',
         footRule: function(lines) { return '<b>Sampling rule</b> (calendar year). ' + lines + ' Tests must be conforming (UN R154).'; },
-        footCounts: function(y) { return '<b>Counted:</b> tests registered as conformity of production, approved and valid for CoP, with a test date in ' + y + ' up to the cut. Progress adds each family up to its requirement: extra tests in one family do not cover another.'; },
+        footCounts: function(y) { return '<b>Counted:</b> tests registered as conformity of production, approved and valid for CoP, with a test date in ' + y + ' up to the cut. In Europe, only tests run with the data of the vehicle\'s certificate (COC). Progress adds each family up to its requirement: extra tests in one family do not cover another.'; },
         footReq: 'Required tests come from the expected production for the full year (built + planned).',
         footCompare: function(d, saved) { return 'Compared against the cut of ' + d + (saved ? ' (saved cut)' : '') + '.'; },
         footGen: function(at, by) { return ' Generated ' + at + (by ? ' by ' + by : '') + '.'; },
@@ -84678,6 +84956,7 @@ var COP_REP_TONE = {
     ok:    { fg: '#065f46', bg: '#d1fae5', bar: '#059669' },
     run:   { fg: '#1e3a8a', bg: '#dbeafe', bar: '#2563eb' },
     open:  { fg: '#92400e', bg: '#fef3c7', bar: '#d97706' },
+    co2:   { fg: '#92400e', bg: '#fef3c7', bar: '#d97706' },
     todo:  { fg: '#9f1239', bg: '#ffe4e6', bar: '#e11d48' },
     fail:  { fg: '#991b1b', bg: '#fee2e2', bar: '#dc2626' },
     none:  { fg: '#475569', bg: '#e2e8f0', bar: '#94a3b8' },
@@ -84685,6 +84964,9 @@ var COP_REP_TONE = {
 };
 var _CR_NAVY = '#05141f', _CR_RED = '#bb162b', _CR_INK = '#0f172a', _CR_MUTED = '#64748b', _CR_LINE = '#e2e8f0', _CR_SOFT = '#f8fafc';
 var _CR_FONT = "font-family:'Segoe UI',Helvetica,Arial,sans-serif;";
+
+/** Un cambio con su signo: "+3" o "−2" (3.41.0: salía "+-2" cuando un ensayo dejaba de contar). PURA. */
+function _crSigned(n) { return (n < 0 ? '−' : '+') + Math.abs(n); }
 
 /** Delta con signo y color (n en las unidades que se pasen). PURA. */
 function _crDelta(n, unit) {
@@ -84721,6 +85003,7 @@ function _crFamName(r, X) { return _crEsc(r.name || '') || X.noModel; }
 function _crReasonText(rs, X) {
     if (rs.k === 'fail') return X.rFail;
     if (rs.k === 'open') return X.rOpen;
+    if (rs.k === 'co2') return X.rCo2;
     if (rs.k === 'pending') return X.rPending(rs);
     if (rs.k === 'todo') return X.rTodo(rs);
     if (rs.k === 'nearLot') return X.rNearLot(rs);
@@ -84733,6 +85016,7 @@ function _crHighlightText(hl, X, lang) {
     else if (hl.name !== undefined) hl = Object.assign({}, hl, { name: withG(hl.name, hl.group) });
     if (hl.k === 'added') return X.hAdded(hl);
     if (hl.k === 'none') return X.hNone;
+    if (hl.k === 'removed') return X.hRemoved(hl);
     if (hl.k === 'complete') return X.hComplete(hl);
     if (hl.k === 'req') return X.hReq(hl);
     if (hl.k === 'fail') return X.hFail(hl);
@@ -85154,31 +85438,32 @@ function copYearReportDocument(m, opts) {
 /** El año del reporte: el del día de hoy. */
 function copRepYear() { return Number(String(localToday()).slice(0, 4)); }
 
-/** Veredicto del muestreo secuencial con estos ensayos (mismos gases y límites que el Panorama). */
-function _copRepVerdict(tests) {
-    if (!tests || !tests.length || typeof copFamilyGases !== 'function') return null;
-    var fam = { tests: tests.map(function(t) { return { vin: t.vin, date: t.date, values: t.values || {} }; }), regName: tests[0].regName };
-    var decisions = [];
-    copFamilyGases(fam).forEach(function(g) {
-        var vals = copSpcSeries(fam, g.field).map(function(p) { return p.v; });
-        var st = copCalcStats(vals, g.limit, typeof copGasDf === 'function' ? copGasDf(g.field) : null);
-        if (st) decisions.push(st.decision);
-    });
-    if (!decisions.length) return null;
-    if (decisions.indexOf('FAIL') >= 0) return 'FAIL';
-    return decisions.every(function(d) { return d === 'PASS'; }) ? 'PASS' : 'CONTINUE';
+/**
+ * Veredicto de una familia del año con estos ensayos: copFamilyCriteria, el mismo del Panorama y del
+ * Validador. [3.41.0] 'CO2' = los gases ya concuerdan y el CO₂ sigue sin decidir (Europa).
+ */
+function _copRepVerdict(key, tests) {
+    if (!tests || !tests.length || typeof copFamilyCriteria !== 'function') return null;
+    var by = {};
+    db.vehicles.forEach(function(v) { if (v) by[String(v.id)] = v; });
+    var c = copFamilyCriteria(key, tests.map(function(t) { return by[String(t.id)]; }).filter(Boolean), tests[0].regName);
+    return c.verdict === 'CONTINUE' && c.gasVerdict === 'PASS' && c.co2 && !c.parts.some(function(x) { return x.id !== 'CO2' && x.decision !== 'PASS'; }) ? 'CO2' : c.verdict;
 }
 
-/** Ensayos del año que cuentan para CoP, con su familia de año calendario. */
+/**
+ * Ensayos del año que cuentan para CoP, con su familia de año calendario. [3.41.0] Uno por VIN (el
+ * primero): la norma cuenta vehículos, y repetir la misma unidad no avanza la familia.
+ */
 function copRepYearTests(year) {
     var out = [];
-    ((typeof db !== 'undefined' && db.vehicles) || []).forEach(function(v) {
-        if (!v || !copInScope(v).ok || !copTestCounts(v)) return;
+    copFirstPerVin(((typeof db !== 'undefined' && db.vehicles) || []).filter(function(v) {
+        if (!v || !copInScope(v).ok || !copTestCounts(v)) return false;
         var d = vehicleTestDate(v);
-        if (!d || Number(d.slice(0, 4)) !== year) return;
-        var c = v.config || {};
+        return !!d && Number(d.slice(0, 4)) === year;
+    })).forEach(function(v) {
+        var d = vehicleTestDate(v), c = v.config || {};
         out.push({
-            yk: copYearKeyOf(copVehicleFamilyKey(v), year), date: d, vin: v.vin || '', purpose: v.purpose || '',
+            id: v.id, yk: copYearKeyOf(copVehicleFamilyKey(v), year), date: d, vin: v.vin || '', purpose: v.purpose || '',
             region: c['REGION'] || '', values: _copFinalGasValues(v),
             regName: (typeof _libGetVehicleRegulation === 'function') ? _libGetVehicleRegulation(v) : c['EMISSION REGULATION'],
             fam: { mod: c['Modelo'] || '', eng: c['ENGINE CAPACITY'] || '', tx: c['TRANSMISSION'] || '', reg: c['EMISSION REGULATION'] || '',
@@ -85307,6 +85592,7 @@ function copRepYearAudit(year, model) {
         out.push({ id: v.id, vin: v.vin || '', date: d, purpose: v.purpose || '', status: v.status || '',
                    yk: yk, family: rows[yk] ? rows[yk].label : (excl[yk] ? excl[yk].label : yk),
                    my: (v.config && v.config['MODEL YEAR (VIN)']) || '', counts: counts && !excl[yk], why: why,
+                   coc: !counts && copPurposeCounts(v.purpose) && copTestUsable(v).usable && copResultApproved(v) && !copCocCheck(v).ok,
                    inReport: !!rows[yk] });
     });
     out.sort(function(a, b) { return (a.family < b.family ? -1 : a.family > b.family ? 1 : 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
@@ -85341,7 +85627,7 @@ function copYearReportModel(opts) {
         otherPurpose: _copRepOtherPurpose(year, cut),
         weekOff: _copRepWeekOff(year),
         note: (copState.yearNotes && copState.yearNotes[copRepMonday(cut)]) || null,
-        verdictOf: function(k, tests) { return _copRepVerdict(tests); },
+        verdictOf: _copRepVerdict,
         prevSaved: cuts[_copRepAddDays(copRepMonday(cut), -7)] || null,
         exclude: copState.yearExclude || {},
         outOfScope: outOfScope
@@ -85542,8 +85828,9 @@ function copRepAuditOpen() {
     var list = copRepYearAudit(m.year, m);
     var nOk = list.filter(function(x) { return x.counts; }).length;
     var body = '<p style="font-size: var(--fs-sm);margin:0 0 var(--space-sm);">Ensayos con fecha en ' + m.year + ' de familias del alcance CoP. ' +
-               'Cuentan <b>' + nOk + '</b> de ' + list.length + ': solo los registrados como conformidad de la producción, aprobados y válidos. ' +
-               'Si uno se registró con el propósito equivocado, corrígelo con ✏️ (queda en su historial).</p>';
+               'Cuentan <b>' + nOk + '</b> de ' + list.length + ': solo los registrados como conformidad de la producción, aprobados, válidos y (en Europa) corridos con los datos de su COC. Un vehículo cuenta una vez. ' +
+               'Si uno se registró con el propósito equivocado, corrígelo con ✏️ (queda en su historial).</p>' +
+               (list.some(function(x) { return x.coc; }) && typeof copCocOpen === 'function' ? '<p class="cop-note cop-note--warn">A ' + list.filter(function(x) { return x.coc; }).length + ' les falta el respaldo de su COC (ICMS). <button type="button" class="btn btn-sm" onclick="copCocOpen()">Revisar el respaldo</button></p>' : '');
     if (!list.length) body += '<p class="u-muted">No hay ensayos del alcance en ' + m.year + '.</p>';
     else {
         body += '<div class="cop-rep-prod-wrap"><table class="u-cards cop-rep-audit"><thead><tr><th>Familia</th><th>VIN</th><th>Fecha</th><th>Propósito</th><th>¿Cuenta?</th><th></th></tr></thead><tbody>';
@@ -85623,7 +85910,7 @@ function copRepPlainText(m, lang) {
     var L = [en ? 'CoP ' + m.year + ' — status as of ' + _crDayL(m.cut, lang) + ' (week ' + m.week + ')'
                 : 'CoP ' + m.year + ' — estatus al corte ' + _crDay(m.cut) + ' (semana ' + m.week + ')',
              (en ? 'Overall progress ' : 'Avance global ') + _crPct(T.progress) + ' · ' + T.covered + '/' + T.req + (en ? ' tests · ' : ' ensayos · ') +
-             (T.added >= 0 ? '+' : '') + T.added + (en ? ' this week · ' + T.pending + ' to go' : ' esta semana · faltan ' + T.pending)];
+             _crSigned(T.added) + (en ? ' this week · ' + T.pending + ' to go' : ' esta semana · faltan ' + T.pending)];
     if (P.pending) L.push((en ? 'Pace: ' : 'Ritmo: ') + _crDec(P.recent) + X.perWeek + (en ? ' (last 4 weeks) · needed ' : ' (últimas 4 semanas) · hacen falta ') +
                           (P.needed === null ? '—' : _crDec(P.needed) + X.perWeek));
     var C = (m.critical || []).slice(0, 5);
@@ -85637,7 +85924,7 @@ function copRepPlainText(m, lang) {
         L.push('', (X.regions[rg.id] || rg.label) + ': ' + _crPct(rg.total.progress) + ' (' + rg.total.covered + '/' + rg.total.req + ')');
         rg.rows.forEach(function(r) {
             L.push('  · ' + (r.name || X.noModel) + ' ' + (X.groups[r.group.id] || '') + ' — ' + _crNum(r.volToDate) + ' u · ' + r.done + '/' + r.req +
-                   (r.added ? ' (+' + r.added + ')' : '') + ' · ' + ((X.status[r.status.id]) || r.status.label));
+                   (r.added ? ' (' + _crSigned(r.added) + ')' : '') + ' · ' + ((X.status[r.status.id]) || r.status.label));
         });
     });
     if (m.cell && m.cell.now && m.cell.now.total.blocks) {
@@ -85741,7 +86028,7 @@ function copRepOverviewCardHTML() {
     var h = '<div class="cop-rep-card">' +
         '<div class="cop-rep-card-main"><div class="cop-rep-card-k">🏁 CoP ' + m.year + ' · año calendario</div>' +
         '<div class="cop-rep-card-v"><b>' + _crPct(T.progress) + '</b> de avance · ' + T.done + ' de ' + T.req + ' ensayos · ' +
-        (T.added ? '<b>+' + T.added + '</b> esta semana · ' : '') + T.pending + ' por hacer</div>' +
+        (T.added ? '<b>' + _crSigned(T.added) + '</b> esta semana · ' : '') + T.pending + ' por hacer</div>' +
         '<div class="cop-rep-card-bar"><span style="width:' + Math.round(T.progress * 100) + '%"></span></div>' +
         (m.pace && m.pace.pending ? '<div class="cop-rep-card-pace">Ritmo: <b>' + _crDec(m.pace.recent) + '/sem.</b> (últimas 4) · ' +
             (m.pace.needed === null ? 'ya no quedan semanas con celda' : 'hacen falta <b>' + _crDec(m.pace.needed) + '/sem.</b> para el 31 dic') +
@@ -85836,10 +86123,10 @@ function copRepSubject(m, lang) {
     var T = m.total;
     if (copRepLang(lang) === 'en') {
         return 'CoP ' + m.year + ' status · week ' + m.week + ' — ' + _crPct(T.progress) + ' complete (' + T.covered + '/' + T.req + ' tests' +
-               (T.added ? ', +' + T.added + ' this week' : '') + ')';
+               (T.added ? ', ' + _crSigned(T.added) + ' this week' : '') + ')';
     }
     return 'CoP ' + m.year + ' · semana ' + m.week + ' — ' + _crPct(T.progress) + ' de avance (' +
-           T.covered + '/' + T.req + ' ensayos' + (T.added ? ', +' + T.added + ' esta semana' : '') + ')';
+           T.covered + '/' + T.req + ' ensayos' + (T.added ? ', ' + _crSigned(T.added) + ' esta semana' : '') + ')';
 }
 
 
@@ -86219,8 +86506,9 @@ function copHqModelFor(j) {
         if (g.rule === 'CONTINUE') warnings.push(g.name + ': la norma pide otra medición, pero la hoja de HQ escribe "Fail" (no tiene ese caso).');
     });
     var sheetGas = chk.gases.length ? (chk.gases.every(function(g) { return g.sheet === 'Pass'; }) ? 'PASS' : 'FAIL') : null;
-    if (sheetGas && j.decision && j.decision !== sheetGas && j.decision !== 'CONTINUE') {
-        warnings.push('Gases: la hoja da ' + sheetGas + ' y el juicio guardado dice ' + j.decision + '.');
+    var jGas = j.gasDecision || j.decision;   // [3.41.0] desde entonces `decision` incluye el CO₂
+    if (sheetGas && jGas && jGas !== sheetGas && jGas !== 'CONTINUE') {
+        warnings.push('Gases: la hoja da ' + sheetGas + ' y el juicio guardado dice ' + jGas + '.');
     }
     if (chk.co2 && j.co2 && j.co2.decision) {
         var want = { PASS: 'PASS', FAIL: 'FAIL', CONTINUE: 'ADD' }[j.co2.decision];
@@ -86381,7 +86669,7 @@ function copMasterSameValue(stored, master) {
 
 function _cmExt(v) { return (v && v.testData && v.testData.extResults && v.testData.extResults.values) || {}; }
 function _cmVets(v, k) {
-    var g = v && v.testData && v.testData.vets && v.testData.vets.gases && v.testData.vets.gases[k];
+    var e = typeof vetsEvidence === 'function' ? vetsEvidence(v) : (v && v.testData && v.testData.vets), g = e && e.gases && e.gases[k];
     return g ? g : null;
 }
 
@@ -86657,6 +86945,426 @@ function copMasterConfirm() {
 }
 
 
+// @@module js/copeu.js
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  copeu.js — CoP de Europa: lo que pide UN R154, familia por familia    ║
+// ║  (3.41.0)                                                              ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+// El Reg. (UE) 2017/1151 (Anexo I, 4.1.2) y el de Euro 7 (Reg. (UE) 2025/1706, Anexo I, 4.1.2)
+// mandan el CoP al MISMO sitio: UN R154, párrafos 8 y 9 y sus Apéndices 1 a 5. Esta vista junta lo
+// que ese texto pide y dice, por familia, qué está y qué falta:
+//   · ensayos del año y con qué coeficientes se corrieron (Ap. 1 §1.1: los de CADA unidad);
+//   · gases, partículas y CO₂ (§8.2.3.2: conforme solo si pasan TODOS);
+//   · exactitud del OBFCM (Ap. 2 §3.4), que es otra verificación, con su propia decisión;
+//   · evidencia del ensayo: trazo de manejo y reposo.
+// No recalcula nada que ya tenga definición: homoCocCheck, copFamilyCounting, copFamilyCriteria y
+// copYearReportModel mandan. Lo único nuevo es el OBFCM, con la misma tabla del CO₂.
+
+// ── OBFCM ─────────────────────────────────────────────────────────────────
+
+/** R154 Ap. 2 §3.4: la prueba de §3.3.1 con A = 1.0526. Ap. 5 §4.2.1: cada exactitud, ±5 %. */
+var COP_OBFCM = { A: 1.0526, maxPct: 5, cite: 'UN R154 Ap. 2 §3.4 y Ap. 5 §4.2' };
+
+/**
+ * Las lecturas del OBFCM de estos ensayos. PURA. Exactitud = (WLTP − OBFCM) / WLTP, en %.
+ * Se recalcula de los litros si están los dos; si no, la que trae VETS.
+ */
+function copObfcmRows(vehs) {
+    var out = [];
+    (vehs || []).forEach(function(v) {
+        var s = vetsEvidence(v), o = s && s.obfcm;
+        if (!o) return;
+        var w = _copNum(o.testFuelL), f = _copNum(o.fuelL);
+        var acc = w > 0 && f !== null ? (w - f) / w * 100 : _copNum(o.accuracyPct);
+        if (acc === null) return;
+        out.push({ vin: v.vin || '', date: (typeof vehicleTestDate === 'function' && vehicleTestDate(v)) || String(s.testStart || '').slice(0, 10),
+                   testNumber: s.testNumber || '', wltpL: w > 0 ? w : null, obfcmL: f, accPct: acc, distKm: _copNum(o.distKm) });
+    });
+    return out;
+}
+
+/** LA evaluación del OBFCM de una familia. PURA. {n, x[], decision, mean, s, passBound, failBound, table, out[], firstN} */
+function copObfcmCalc(rows) {
+    var ok = (rows || []).filter(function(r) { return r && isFinite(r.accPct) && r.accPct < 100; });
+    var x = ok.map(function(r) { return 1 / (1 - r.accPct / 100); });
+    var res = { n: x.length, x: x, decision: null, out: ok.filter(function(r) { return Math.abs(r.accPct) > COP_OBFCM.maxPct; }), firstN: null };
+    if (x.length < 3) return res;
+    for (var k = 3; k <= x.length && !res.firstN; k++) if (_copCo2Judge(x.slice(0, k), COP_OBFCM.A).r154.decision !== 'CONTINUE') res.firstN = k;
+    var j = _copCo2Judge(x, COP_OBFCM.A);
+    return Object.assign(res, { decision: j.r154.decision, mean: j.mean, s: j.s, passBound: j.r154.passBound, failBound: j.r154.failBound, table: j.r154.table, tableN: j.r154.tableN });
+}
+
+/** Tarjeta de la familia en CoP → Expediente. '' si ninguna prueba trae OBFCM. */
+function copObfcmCardHTML(key) {
+    var rows = copObfcmRows(copFamilyCounting(key));
+    if (!rows.length) return '';
+    var c = copObfcmCalc(rows), f = function(x, d) { return x === null || x === undefined || !isFinite(x) ? '—' : Number(x).toFixed(d); };
+    var pct = function(x) { return (x > 0 ? '+' : '') + f(x, 3) + ' %'; };
+    var h = '<div class="card" style="margin-bottom: var(--space-lg);" data-cop-obfcm="' + (c.decision || 'sin-datos') + '"><div class="card-title" data-help="cop-obfcm-help">⛽ OBFCM — consumo que mide el vehículo contra el del laboratorio</div>' +
+        '<p class="cop-eu-lead">' + _copEuChip(c.decision === 'PASS' ? 'ok' : c.decision === 'FAIL' ? 'bad' : 'warn', c.decision ? _copDecisionWord(c.decision) : 'Sin decidir') + ' ' +
+        (c.decision ? 'Promedio de x = <b>' + f(c.mean, 5) + '</b> con n = ' + c.n + '. Pasa si ≤ ' + f(c.passBound, 5) + '; falla si > ' + f(c.failBound, 5) + '.'
+                    : 'Hay ' + c.n + ' prueba(s) con lectura: hacen falta 3.') +
+        (c.out.length ? ' <b>' + c.out.length + ' fuera de ±' + COP_OBFCM.maxPct + ' %.</b>' : '') + '</p>' +
+        '<table class="u-cards" style="width:100%;font-size:var(--fs-xs);border-collapse:collapse;"><thead><tr>' +
+        ['VIN', 'Fecha de prueba', 'Consumo WLTP (L)', 'Consumo OBFCM (L)', 'Exactitud', 'x = 1/(1 − exactitud)'].map(function(t) { return '<th style="text-align:left;padding:var(--space-2xs) var(--space-sm);">' + t + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function(r) {
+        var td = function(t, b) { return '<td style="padding:var(--space-2xs) var(--space-sm);' + (b ? 'font-weight:700;' : '') + '">' + t + '</td>'; };
+        h += '<tr>' + td(_copEsc(r.vin), 1) + td(_copEsc(r.date || '—')) + td(f(r.wltpL, 4)) + td(f(r.obfcmL, 3)) + td(pct(r.accPct), 1) + td(f(1 / (1 - r.accPct / 100), 5)) + '</tr>';
+    });
+    return h + '</tbody></table><p class="u-muted-xs" style="margin-top: var(--space-sm);">' + COP_OBFCM.cite + ', A = ' + COP_OBFCM.A + ' y la misma tabla del CO₂. Es una verificación aparte: no cambia el veredicto de emisiones.</p>' +
+        '<button type="button" class="btn btn-sm" onclick="copObfcmXlsx(\'' + _copEuArg(key) + '\')">📥 Hoja de cálculo OBFCM</button></div>';
+}
+
+// ── Modelo de la vista ────────────────────────────────────────────────────
+
+function _copEuArg(s) { return _copEsc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
+function _copEuChip(tone, text) { return '<span class="cop-chip cop-chip--' + tone + '">' + _copEsc(text) + '</span>'; }
+
+/** Todos los ensayos CoP de Europa del año (en curso incluidos), con el estado de su COC. */
+function copCocRows(vehicles, year) {
+    var out = [];
+    (vehicles || []).forEach(function(v) {
+        if (!v || !homoIsEurope(v.config && v.config['REGION']) || !copInScope(v).ok || !copPurposeCounts(v.purpose)) return;
+        var live = vehicleIsLive(v), d = vehicleTestDate(v) || (live ? String(v.registeredAt || '').slice(0, 10) : '');
+        if (!d || Number(d.slice(0, 4)) !== year) return;
+        if (v.historic && v.historic.state === 'rechazado') return;
+        var approved = copResultApproved(v), c = homoCocCheck(v);
+        // Sin prueba todavía no hay coeficientes que comparar: lo que falta es el ICMS, o nada.
+        if (!vehicleTestDate(v) && c.state === 'sin-coeficientes') return;
+        out.push({ v: v, id: v.id, vin: v.vin || '', date: d, live: live, approved: approved, coc: c, failed: !!(v.testData && v.testData.failure && v.testData.failure.verdict === 'valida'), other: approved && c.ok ? copTestWhyNot(v) : '', key: copYearKeyOf(copVehicleFamilyKey(v), year) });
+    });
+    return out.sort(function(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.vin).localeCompare(b.vin); });
+}
+
+/** Horas de reposo de un ensayo y si están entre el mínimo y el máximo: {h, ok} o null sin fechas. */
+function copSoakCheck(v) {
+    var td = (v && v.testData) || {}, req = cascadeSoakRequired(v);
+    var h = cascadeSoakHours(td.preconditioning && td.preconditioning.datetime, td.testDatetime);
+    if (h === null) h = _copNum(td.preconditioning && td.preconditioning.soakTimeH);
+    return h === null || !req ? null : { h: h, ok: h >= req.hours && h <= req.max };
+}
+
+/**
+ * Los requisitos de una familia, cada uno {id, label, tone:'ok'|'warn'|'bad'|'none', state, note}.
+ * PURA respecto al estado: f = {req, done, coc:{ok, bad}, crit, obfcm, trace:{ok, unknown}, soak:{ok, out, unknown}}.
+ */
+function copEuChecks(f) {
+    var L = [], dec = { PASS: ['ok', 'Concordante'], FAIL: ['bad', 'No concordante'], CONTINUE: ['warn', 'Otro ensayo'] };
+    var add = function(id, label, tone, state, note) { L.push({ id: id, label: label, tone: tone, state: state, note: note || '' }); };
+    var n = f.done, crit = f.crit || { parts: [], particles: {} };
+    add('ensayos', 'Ensayos del año', !f.req ? 'none' : n >= f.req ? 'ok' : n ? 'warn' : 'none', n + ' de ' + f.req, n < f.req ? 'faltan ' + (f.req - n) : '');
+    add('coc', 'Datos del COC (ICMS)', f.coc.bad ? (f.req && n >= f.req ? 'warn' : 'bad') : f.coc.ok ? 'ok' : 'none', f.coc.ok + f.coc.bad ? f.coc.ok + ' de ' + (f.coc.ok + f.coc.bad) : 'Sin ensayos',
+        f.coc.bad ? f.coc.bad + (f.coc.bad === 1 ? ' no cuenta' : ' no cuentan') : '');
+    var gas = crit.parts.filter(function(p) { return ['CO2', 'PM', 'PN'].indexOf(p.id) < 0; });
+    var gv = copCriteriaVerdict(gas), g = dec[gv] || ['none', 'Sin decidir'];
+    add('gases', 'Gases', g[0], g[1], gv === null ? (n < 3 ? 'hacen falta 3 ensayos' : '') :
+        gas.filter(function(p) { return p.decision !== 'PASS'; }).map(function(p) { return p.label; }).join(', '));
+    ['PM', 'PN'].forEach(function(id) {
+        var p = (crit.particles || {})[id] || { n: 0, decision: null }, d = dec[p.decision];
+        add(id, id, d ? d[0] : n ? 'warn' : 'none', d ? d[1] : p.n ? p.n + ' con dato' : 'Sin dato', d && p.n < n ? p.n + ' de ' + n + ' con dato' : !d && n ? (p.n === n ? 'hacen falta 3' : 'viene en VETS o en el COP Master') : '');
+    });
+    var c = crit.co2, cd = c && dec[c.decision];
+    add('CO2', 'CO₂', cd ? cd[0] : n ? 'warn' : 'none', cd ? cd[1] : 'Sin decidir', cd || !n ? '' : (c && c.why) || '');
+    var o = f.obfcm || { n: 0 }, od = dec[o.decision];
+    add('obfcm', 'OBFCM', o.out && o.out.length && od && od[0] === 'ok' ? 'warn' : od ? od[0] : n ? 'warn' : 'none', od ? od[1] : o.n ? o.n + ' con lectura' : 'Sin lectura',
+        o.out && o.out.length ? o.out.length + ' fuera de ±' + COP_OBFCM.maxPct + ' %' : !od && n ? (o.n ? 'hacen falta 3' : 'viene en la prueba de VETS') : '');
+    add('trazo', 'Trazo de manejo', !n ? 'none' : f.trace.unknown ? 'warn' : 'ok', !n ? '—' : f.trace.ok + ' de ' + n + ' en rango', f.trace.unknown ? f.trace.unknown + ' sin IWR/RMSSE (falta su VETS)' : '');
+    add('reposo', 'Reposo ' + TP_SOAK_MIN_H + ' a ' + TP_SOAK_MAX_H + ' h', !n ? 'none' : f.soak.out ? 'bad' : f.soak.unknown ? 'warn' : 'ok', !n ? '—' : f.soak.ok + ' de ' + n + ' en rango',
+        [f.soak.out ? f.soak.out + ' fuera de rango' : '', f.soak.unknown ? f.soak.unknown + ' sin fecha para calcularlo' : ''].filter(Boolean).join(', '));
+    return L;
+}
+
+/** El modelo de la vista: {year, rows (COC), pend[], ok[], live[], fams:[{key, name, status, checks}]}. */
+function copEuModel(year) {
+    var vehicles = (typeof db !== 'undefined' && db.vehicles) || [], rows = copCocRows(vehicles, year);
+    var m = { year: year, rows: rows, pend: [], ok: [], live: [], fams: [] };
+    rows.forEach(function(r) {
+        if (r.approved) (r.coc.ok ? m.ok : m.pend).push(r);
+        else if (!r.coc.ok) m.live.push(r);
+    });
+    var rep = copYearReportModel({ cutIso: localToday() });
+    if (!rep || rep.year !== year) return m;
+    rep.rows.forEach(function(f) {
+        if (f.region !== 'EUROPE') return;
+        var vehs = copFamilyCounting(f.key, vehicles), mine = rows.filter(function(r) { return r.approved && r.key === f.key; });
+        var soak = { ok: 0, out: 0, unknown: 0 }, trace = { ok: 0, unknown: 0 };
+        vehs.forEach(function(v) {
+            var s = copSoakCheck(v), dr = (vetsEvidence(v) || {}).drive;
+            soak[!s ? 'unknown' : s.ok ? 'ok' : 'out']++;
+            trace[dr && (dr.iwr != null || dr.rmsse != null) ? 'ok' : 'unknown']++;      // fuera de rango ya no cuenta (copTestUsable)
+        });
+        var crit = copFamilyCriteria(f.key, vehs, vehs[0] ? _libGetVehicleRegulation(vehs[0]) : '');
+        var obs = copObfcmRows(vehs);
+        m.fams.push({ key: f.key, obfcm: obs.length, name: (f.name || f.label) + (f.group && f.group.label ? ' · ' + f.group.label : ''), status: f.status, checks: copEuChecks({
+            req: f.req, done: vehs.length, crit: crit, obfcm: copObfcmCalc(obs), trace: trace, soak: soak,
+            coc: { ok: mine.filter(function(r) { return r.coc.ok; }).length, bad: mine.filter(function(r) { return !r.coc.ok; }).length } }) });
+    });
+    return m;
+}
+
+// ── Pantalla ──────────────────────────────────────────────────────────────
+
+/** Aviso en el Panorama: ensayos de Europa sin respaldo. '' si no hay. */
+function copEuNoteHTML() {
+    var y = copRepYear(), n = copCocRows((typeof db !== 'undefined' && db.vehicles) || [], y).filter(function(r) { return r.approved && !r.coc.ok; }).length;
+    if (!n) return '';
+    return '<div class="cop-note cop-note--bad" data-cop-coc="' + n + '"><div class="cop-note-title">📄 ' + n + (n === 1 ? ' ensayo de Europa no cuenta' : ' ensayos de Europa no cuentan') + ': no se puede comprobar que corrió con los datos de su COC</div>' +
+        'Casi siempre falta cargar el archivo del ICMS de esa unidad. <button type="button" class="btn btn-sm" style="margin-left: var(--space-xs);" onclick="copCocOpen()">Revisar</button></div>';
+}
+
+/** Renglón en Liberación y Aprobación: la prueba sigue su camino, pero así no contará para CoP. '' si no aplica. */
+function copCocActionHTML(v) {
+    var t = copNoCocText(v);
+    if (!t) return '';
+    var st = homoCocCheck(v).state;
+    return '<div class="lib-action-row" data-coc-note="' + st + '">⊘ Puede seguir, pero <b>no contará para CoP</b>: ' + _copEsc(t) + '.</div>' +
+        (st === 'sin-icms' || st === 'incompleto' ? '<button type="button" class="btn btn-sm" onclick="homoIcmsAttach(\'' + _copEuArg(v.id) + '\')">📥 Cargar su ICMS</button>' : '');
+}
+
+/** Abre la vista Europa en el respaldo del COC. */
+function copCocOpen() {
+    var g = document.getElementById('globalModal'); if (g) g.remove();
+    if (typeof copRepClose === 'function') copRepClose();
+    if (typeof switchPlatform === 'function' && !document.querySelector('#platform-cop.active')) switchPlatform('cop');
+    copSetView('europe');
+    var el = document.getElementById('cop-eu-coc'); if (el) el.scrollIntoView({ block: 'start' });
+}
+
+/** Repinta la vista si está abierta. Devuelve si lo estaba. */
+function copEuRefresh() {
+    if (copState.view !== 'europe' || !document.getElementById('cop-eu')) return false;
+    copRender();
+    return true;
+}
+
+var COP_EU_GROUPS = [
+    ['sin-icms', 'Falta cargar su ICMS', 'Carga el archivo de cada unidad. Si la prueba corrió con esos coeficientes, empieza a contar en ese momento.'],
+    ['incompleto', 'Su ICMS está incompleto', 'Vuelve a cargar el archivo: solo se llena lo que falta.'],
+    ['sin-coeficientes', 'No se guardó con qué coeficientes corrió', 'Compárala con su archivo de VETS: si los gases coinciden, de ahí se toma con qué corrió el dinamómetro. Sin VETS, se completan con el reporte del dinamómetro.'],
+    ['no-coincide', 'Corrió con otros datos', 'Si la ficha se tecleó mal, el archivo del ICMS la corrige. Si lo mal tecleado fue el dinamómetro, el archivo de VETS lo demuestra. Si de verdad corrió con otros coeficientes, nada lo arregla: ese vehículo no sirve para CoP y hay que ensayar otro.']
+];
+
+function _copEuCocRowHTML(r) {
+    var v = r.v, id = _copEuArg(v.id), st = r.coc.state, sug = homoCocSuggest(v, (typeof homoState !== 'undefined' && homoState.catalog) || []);
+    var btn = '';
+    if (st === 'sin-icms' || st === 'incompleto') {
+        btn = '<button type="button" class="btn btn-sm" onclick="homoIcmsAttach(\'' + id + '\')">📥 Cargar su ICMS</button>' +
+            sug.slice(0, 3).map(function(s) { return '<button type="button" class="btn btn-sm btn-ghost" onclick="copCocLink(\'' + id + '\',\'' + _copEuArg(s.workOrder) + '\')">¿Es la WO ' + _copEsc(s.workOrder) + '?</button>'; }).join('');
+    } else if (r.approved && !(r.coc.used && r.coc.used.source === 'vets')) {
+        btn = '<button type="button" class="btn btn-sm" onclick="vetsAttachStart(\'comparar\',\'' + id + '\')">🔎 Comparar con VETS</button>' +
+            (st === 'sin-coeficientes' ? '<button type="button" class="btn btn-sm btn-ghost" onclick="histOpenCompleteModal(\'' + id + '\')">📝 Completar</button>' : '');
+    }
+    return '<li class="cop-eu-row" data-cop-coc-row="' + _copEsc(st) + '"><div class="cop-eu-row-main"><div>' + (typeof fichaLinkHTML === 'function' ? fichaLinkHTML('vehiculo', v.id, _copEsc(r.vin)) : _copEsc(r.vin)) +
+        ' <span class="u-muted">· ' + _copEsc(_crDay(r.date)) + ' · ' + _copEsc(diaName(_tpVehicleCfg(v))) + '</span></div>' +
+        (st === 'sin-icms' ? '' : '<div class="cop-eu-why">' + _copEsc(r.coc.text.charAt(0).toUpperCase() + r.coc.text.slice(1)) + '.</div>') +
+        (r.failed ? '<div class="cop-eu-why"><b>Esta prueba falló en gases (falla válida).</b> Resuelve su respaldo: no puede quedar fuera del CoP solo porque falta un archivo.</div>' : '') + '</div>' + (btn ? '<div class="cop-eu-row-act">' + btn + '</div>' : '') + '</li>';
+}
+
+function _copEuCocHTML(m) {
+    var h = '<section class="card" id="cop-eu-coc"><div class="card-title" data-help="cop-coc-help">📄 Respaldo del COC</div>' +
+        '<p class="cop-eu-lead">La norma pide probar cada unidad con la resistencia y la inercia de SU certificado (UN R154, Ap. 1 §1.1). La app compara lo que usó el dinamómetro contra el ICMS: solo cuenta lo que coincide.</p>';
+    var after = m.ok.filter(function(r) { return r.coc.after; }).length;
+    h += '<p class="cop-eu-lead">' + _copEuChip('ok', m.ok.length + (m.ok.length === 1 ? ' comprobado' : ' comprobados')) + ' ' + (m.pend.length ? _copEuChip('bad', m.pend.length + ' sin respaldo') : '') +
+        (after ? ' <span class="u-muted">En ' + after + ' el ICMS se cargó después de la prueba; queda dicho en su registro.</span>' : '') + '</p>';
+    if (!m.pend.length && !m.live.length) return h + '<p class="u-muted">' + (m.ok.length ? 'Todos los ensayos de Europa de ' + m.year + ' tienen su respaldo.' : 'Todavía no hay ensayos CoP de Europa en ' + m.year + '.') + '</p>' + _copEuTools(m) + '</section>';
+    h += _copEuTools(m);
+    COP_EU_GROUPS.forEach(function(g) {
+        var L = m.pend.filter(function(r) { return r.coc.state === g[0]; });
+        if (!L.length) return;
+        h += '<h4 class="cop-eu-h">' + g[1] + ' (' + L.length + ')</h4><p class="cop-guide">' + g[2] + '</p><ul class="cop-eu-list">' + L.slice(0, 5).map(_copEuCocRowHTML).join('') + '</ul>' +
+            (L.length > 5 ? '<details class="cop-eu-more"><summary>Ver ' + (L.length - 5) + ' más</summary><ul class="cop-eu-list">' + L.slice(5).map(_copEuCocRowHTML).join('') + '</ul></details>' : '');
+    });
+    if (m.live.length) h += '<details class="cop-eu-more"' + (m.pend.length ? '' : ' open') + '><summary>En curso, todavía sin respaldo (' + m.live.length + ')</summary><ul class="cop-eu-list">' + m.live.map(_copEuCocRowHTML).join('') + '</ul></details>';
+    return h + '</section>';
+}
+
+function _copEuTools(m) {
+    var falta = m.pend.concat(m.live).some(function(r) { return r.coc.state !== 'sin-coeficientes'; });
+    return '<div class="cop-eu-tools">' + (falta ? '<label class="btn btn-sm cop-eu-file">📥 Cargar archivos del ICMS<input type="file" class="sr-only" multiple accept=".xlsx,.xls,.csv" onchange="homoIcmsBatchFiles(event)"></label>' +
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="copMasterImportOpen()">📥 COP Master</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="copCocCopyVins()">📋 Copiar los VINes que faltan</button>' : '') +
+        (m.rows.length ? '<button type="button" class="btn btn-sm btn-ghost" onclick="copCocXlsx()">📊 Excel del respaldo</button>' : '') +
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="copRepAuditOpen()">🔎 Todos los ensayos del año</button></div>' +
+        (falta ? '<p class="cop-guide">Puedes elegir muchos archivos a la vez: cada uno se liga por el VIN que trae en el nombre. El COP Master trae los de todas las pruebas en un solo archivo.</p>' : '');
+}
+
+/** La vista completa. */
+function copBuildEuropeHTML() {
+    if (typeof homoInit === 'function') homoInit();
+    var m = copEuModel(copRepYear());
+    var h = '<div id="cop-eu" class="cop-eu"><p class="cop-eu-lead">Lo que pide la norma para la conformidad de la producción en Europa, y cómo va cada familia en ' + m.year + '. PRE-EURO 7 y EURO 7 se juzgan igual: las dos remiten a UN R154, párrafo 8.</p>' + _copEuCocHTML(m);
+    h += '<section class="card"><div class="card-title" data-help="cop-eu-help">🇪🇺 Requisitos por familia</div>';
+    if (!m.fams.length) h += '<p class="u-muted">Ninguna familia de Europa tiene producción en ' + m.year + ' en el plan importado.</p>';
+    else h += '<div class="cop-eu-grid">' + m.fams.map(function(f) {
+        return '<article class="cop-eu-fam"><header><b>' + _copEsc(f.name) + '</b>' + _copEuChip({ ok: 'ok', fail: 'bad', open: 'warn', co2: 'warn', run: 'info' }[f.status.id] || 'none', f.status.label) + '</header><dl>' +
+            f.checks.map(function(c) { return '<div data-eu="' + c.id + '"><dt>' + c.label + '</dt><dd>' + _copEuChip(c.tone, c.state) + (c.note ? ' <span class="u-muted">' + _copEsc(c.note) + '</span>' : '') + '</dd></div>'; }).join('') +
+            '</dl><button type="button" class="btn btn-sm btn-ghost" onclick="copEuOpenFamily(\'' + _copEuArg(f.key) + '\')">Abrir en el Validador</button>' +
+            (f.obfcm >= 3 ? ' <button type="button" class="btn btn-sm btn-ghost" onclick="copObfcmXlsx(\'' + _copEuArg(f.key) + '\')">📥 Hoja OBFCM</button>' : '') + '</article>';
+    }).join('') + '</div>';
+    h += '</section><details class="card cop-eu-limits"><summary><b>Lo que la app no puede comprobar</b></summary><ul>' + COP_EU_NOT_CHECKED.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details></div>';
+    return h;
+}
+
+/** Requisitos de la norma que no salen de los datos de la plataforma: se dicen, no se dan por hechos. */
+var COP_EU_NOT_CHECKED = [
+    '<b>Que las unidades se tomaron al azar</b> de la producción de la familia (R154 §8.2.1).',
+    '<b>Cada bloque de 5,000 unidades por separado</b> (§8.1.4 y §8.2.3). La norma pide repetir la verificación y repartirla en el año; la app cuenta los ensayos del año y da un solo veredicto por familia.',
+    '<b>Que la familia de CoP sea la familia de interpolación del certificado</b> (§8.1.3.1). La app agrupa por modelo, motor, transmisión, paquete y carrocería.',
+    '<b>De dónde salen el FCF y el factor de evolución</b>: se usan los que se capturan; deben ser los del certificado.',
+    '<b>El combustible de cada ensayo</b> (§8.2.5) y el pesado de los filtros de partículas.'
+];
+
+function copEuOpenFamily(key) {
+    if (typeof uiPref === 'function') uiPref('copGroupBy', 'cal');
+    copOpenFamily(key);
+}
+
+/** Liga a un ensayo la Work Order del catálogo que tiene sus mismos coeficientes. La confirma una persona. */
+function copCocLink(vehicleId, wo) {
+    var v = (db.vehicles || []).filter(function(x) { return String(x.id) === String(vehicleId); })[0];
+    var row = homoCocSuggest(v, homoState.catalog || []).filter(function(r) { return String(r.workOrder) === String(wo); })[0];
+    if (!v || !row) { showToast('Esa Work Order ya no coincide con la prueba.', 'warning'); return; }
+    showConfirmDialog({ title: '¿La Work Order de …' + String(v.vin).slice(-6) + ' es ' + wo + '?', type: 'warning', confirmText: 'Sí, es la suya',
+        message: 'La prueba corrió con los mismos coeficientes que esa WO del catálogo. Eso no dice de qué VIN es: confírmalo en el ICMS o en la hoja de la unidad antes de aceptar.',
+        onConfirm: function() {
+            var out = homoIcmsBatchApply([{ fileName: 'Catálogo del ICMS', tail: v.vin, row: row }], [0], { vehicleId: v.id });
+            if (!out) return;
+            if (out.error || !out.aplicados) { showToast(out.error || 'No se llenó nada: la unidad cambió mientras tanto.', 'error'); return; }
+            showToast('Ligada a la WO ' + wo + '. La prueba ya tiene respaldo.', 'success');
+            copEuRefresh();
+        } });
+}
+
+function copCocCopyVins() {
+    var m = copEuModel(copRepYear());
+    var L = m.pend.concat(m.live).filter(function(r) { return r.coc.state === 'sin-icms' || r.coc.state === 'incompleto'; }).map(function(r) { return r.vin; });
+    var txt = L.filter(function(x, i) { return x && L.indexOf(x) === i; }).join('\n');
+    var fail = function() { showModal({ title: 'VINes sin ICMS', body: '<textarea readonly rows="10" style="width:100%;">' + _copEsc(txt) + '</textarea>', buttons: [{ label: 'Cerrar' }] }); };
+    if (!txt) { showToast('Todos tienen su ICMS cargado.', 'info'); return; }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return fail();
+    navigator.clipboard.writeText(txt).then(function() { showToast(txt.split('\n').length + ' VIN(es) copiados.', 'success'); }, fail);
+}
+
+// ── Formatos en Excel ─────────────────────────────────────────────────────
+
+function _copEuXlsxStyles() {
+    var st = function(o) { return Object.assign({ font: { sz: 10, name: 'Arial', b: !!o.b, color: o.color || '000000' }, border: o.nb ? undefined : 'thin', align: { h: o.h || 'center', v: 'center', wrap: !!o.wrap } }, o.fill ? { fill: o.fill } : {}, o.fmt ? { numFmt: o.fmt } : {}); };
+    return { st: st, head: st({ b: 1, fill: 'DDEBF7', wrap: 1 }), title: st({ b: 1, nb: 1, h: 'left' }), note: st({ nb: 1, h: 'left', color: '595959' }) };
+}
+
+function _copEuDownload(spec, name, what, after) {
+    return xwBuildCompressed(spec).then(function(bytes) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function() { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+        if (typeof auditLog === 'function') auditLog('cop', what, { type: 'cop', label: name }, 'Descargado: ' + name, { after: after });
+        showToast('Descargado: ' + name, 'success');
+        return true;
+    }).catch(function(e) { showToast('No se pudo armar el Excel: ' + (e && e.message ? e.message : e) + '. Usa 🐞 para reportarlo.', 'error'); return false; });
+}
+
+/** Hoja OBFCM de una familia: cada paso con su fórmula y la tabla A2/3 completa. PURA. o = {family, year, rows, by, date, appVersion} */
+function copObfcmXlsxSpec(o) {
+    var S = _copEuXlsxStyles(), st = S.st, cells = [], rows = o.rows, n = rows.length, c = copObfcmCalc(rows), R0 = 6, R1 = R0 + n - 1;
+    var put = function(r, col, v, s, f) { var x = { r: r, c: col, v: v, s: s }; if (f) x.f = f; cells.push(x); };
+    put(1, 1, 'Verificación de la exactitud del OBFCM en CoP — ' + o.family, S.title);
+    put(2, 1, 'UN R154, Apéndice 2 §3.4 (A = ' + COP_OBFCM.A + ', Tabla A2/3) y Apéndice 5 §4.2 (exactitud entre −5 % y +5 %).', S.note);
+    put(3, 1, 'Elaborado el ' + (o.date || '') + (o.by ? ' por ' + o.by : '') + ' · KIA EmLab ' + (o.appVersion || ''), S.note);
+    ['No.', 'VIN', 'Fecha de prueba', 'Consumo WLTP (L)', 'Consumo OBFCM (L)', 'Exactitud', 'x = 1/(1 − exactitud)', '¿Dentro de ±5 %?'].forEach(function(t, i) { put(R0 - 1, i + 1, t, S.head); });
+    rows.forEach(function(r, i) {
+        var q = R0 + i, acc = r.accPct / 100, full = r.wltpL !== null && r.obfcmL !== null, D = st({ fmt: '0.0000', fill: 'FFFFCC' });
+        put(q, 1, i + 1, st({})); put(q, 2, r.vin, st({})); put(q, 3, r.date || '', st({}));
+        put(q, 4, r.wltpL === null ? '' : r.wltpL, D); put(q, 5, r.obfcmL === null ? '' : r.obfcmL, D);
+        put(q, 6, acc, st({ fmt: '0.0000%' }), full ? '(D' + q + '-E' + q + ')/D' + q : null);
+        put(q, 7, 1 / (1 - acc), st({ fmt: '0.000000' }), '1/(1-F' + q + ')');
+        put(q, 8, Math.abs(acc) <= COP_OBFCM.maxPct / 100 ? 'Sí' : 'No', st({}), 'IF(ABS(F' + q + ')<=' + COP_OBFCM.maxPct / 100 + ',"Sí","No")');
+    });
+    var T0 = 7, tc = 11, last = T0 + 13, tbl = '$K$' + T0 + ':$O$' + last;   // Tabla A2/3 a la derecha
+    put(5, tc, 'Tabla A2/3', S.head); [1, 2, 3, 4].forEach(function(k) { put(5, tc + k, '', S.head); });
+    ['n', 'tP1', 'tP2', 'tF1', 'tF2'].forEach(function(t, k) { put(6, tc + k, t, S.head); });
+    for (var k = 3; k <= 16; k++) { var t = COP_CO2_TABLE[k]; [k, t.tP1, t.tP2, t.tF1, t.tF2].forEach(function(v, j) { put(T0 + k - 3, tc + j, v, st({})); }); }
+    var x = 'G' + R0 + ':G' + R1, b = R1 + 2, F = st({ fmt: '0.000000' });
+    var line = function(i, label, v, f, s) { put(b + i, 6, label, S.head); put(b + i, 7, v, s || F, f); };
+    line(0, 'n', n, 'COUNT(' + x + ')', st({}));
+    line(1, 'Promedio', c.mean, 'AVERAGE(' + x + ')');
+    line(2, 'Desviación s', c.s, 'STDEV(' + x + ')');
+    line(3, 'A', COP_OBFCM.A, null, st({ fmt: '0.0000' }));
+    var N = 'MIN(G' + b + ',16)', lk = function(j) { return 'VLOOKUP(' + N + ',' + tbl + ',' + j + ',FALSE)'; };
+    line(4, 'Pasa si ≤', c.passBound, 'G' + (b + 3) + '-(' + lk(2) + '+' + lk(3) + ')*G' + (b + 2));
+    line(5, 'Falla si >', c.failBound, 'G' + (b + 3) + '+(' + lk(4) + '-' + lk(5) + ')*G' + (b + 2));
+    var w = { PASS: 'CONCORDANTE', FAIL: 'NO CONCORDANTE', CONTINUE: 'OTRO ENSAYO' };
+    line(6, 'Decisión', w[c.decision], 'IF(G' + (b + 1) + '<=G' + (b + 4) + ',"CONCORDANTE",IF(G' + (b + 1) + '>G' + (b + 5) + ',"NO CONCORDANTE","OTRO ENSAYO"))', st({ b: 1, fill: { PASS: 'C6EFCE', FAIL: 'FFC7CE' }[c.decision] || 'FFEB9C' }));
+    return { title: 'OBFCM CoP', creator: 'KIA EmLab', appVersion: o.appVersion, sheets: [{ name: 'OBFCM', cells: cells, showGrid: false, print: { landscape: true, fitWidth: 1 },
+        merges: [xwRange(5, tc, 5, tc + 4)], rows: { 5: { height: 30 } },
+        cols: [{ min: 1, width: 6 }, { min: 2, width: 22 }, { min: 3, width: 14 }, { min: 4, max: 5, width: 14 }, { min: 6, width: 16 }, { min: 7, width: 18 }, { min: 8, width: 14 }, { min: 9, max: 10, width: 3 }, { min: 11, max: 15, width: 9 }] }] };
+}
+
+function copObfcmXlsx(key) {
+    var rows = copObfcmRows(copFamilyCounting(key)), fam = String(key).split('|').filter(function(x) { return x && x !== '0'; }).join(' ');
+    if (rows.length < 3) { showToast('Hacen falta 3 ensayos con lectura de OBFCM; hay ' + rows.length + '.', 'warning'); return Promise.resolve(false); }
+    return _copEuDownload(copObfcmXlsxSpec({ family: fam, rows: rows, by: _copWho(), date: localToday(), appVersion: APP_VERSION }), 'OBFCM CoP ' + fam.replace(/[^\w.-]+/g, '-') + '.xlsx', 'cop_obfcm_xlsx', { family: key, tests: rows.length });
+}
+
+/**
+ * Excel del respaldo: un renglón por ensayo, lo del ICMS contra lo que corrió, con sus fórmulas.
+ * PURA. o = {year, rows (copCocRows), nameOf(v), by, date, appVersion}
+ */
+function copCocXlsxSpec(o) {
+    var S = _copEuXlsxStyles(), st = S.st, cells = [], H = 6, R0 = 7, V = [20, 80, 130];
+    var put = function(r, c, v, s, f) { var x = { r: r, c: c, v: v === null || v === undefined ? '' : v, s: s }; if (f) x.f = f; cells.push(x); };
+    put(1, 1, 'Respaldo del COC (ICMS) de los ensayos CoP de Europa — ' + o.year, S.title);
+    put(2, 1, 'UN R154, Apéndice 1 §1.1: cada vehículo se prueba con la inercia y la resistencia al avance de ese vehículo. La resistencia se compara como fuerza F = f0 + f1·v + f2·v².', S.note);
+    put(3, 1, 'Coincide: fuerza dentro de ' + HOMO_COC_TOL.forcePct + ' % entre 20 y 130 km/h, e inercia dentro de ' + HOMO_COC_TOL.inertiaPct + ' % o hasta ' + HOMO_COC_TOL.inertiaPlusKg + ' kg arriba (Anexo B4 §7.2.1).', S.note);
+    put(4, 1, 'Elaborado el ' + (o.date || '') + (o.by ? ' por ' + o.by : '') + ' · KIA EmLab ' + (o.appVersion || ''), S.note);
+    var cols = [['No.', 6], ['VIN', 21], ['Fecha de prueba', 12], ['Familia', 34], ['Work Order', 18], ['WVTA', 26], ['f0', 9], ['f1', 9], ['f2', 10], ['TM', 9], ['MR', 8], ['Inercia TM + MR', 11], ['CO₂ declarado', 11],
+                ['A', 9], ['B', 9], ['C', 10], ['Inercia (ETW)', 11], ['De dónde sale', 12]].concat(V.map(function(v) { return ['Dif. a ' + v + ' km/h', 10]; }), [['Dif. máxima', 10], ['Dif. inercia (kg)', 10], ['Respaldo', 18], ['Detalle', 60], ['ICMS cargado', 13]]);
+    [[1, 6, 'Ensayo'], [7, 13, 'Datos del ICMS (COC)'], [14, 18, 'Con lo que corrió el dinamómetro'], [19, 23, 'Comparación'], [24, 26, 'Resultado']].forEach(function(g) { for (var c = g[0]; c <= g[1]; c++) put(H - 1, c, c === g[0] ? g[2] : '', S.head); });
+    cols.forEach(function(c, i) { put(H, i + 1, c[0], S.head); });
+    o.rows.forEach(function(r, i) {
+        var q = R0 + i, h = r.v.homolog || {}, u = r.coc.used, n = function(k) { return _homoNum(h[k]); }, N = function(f, fill) { return st({ fmt: f, fill: fill }); };
+        var ic = [n('f0'), n('f1'), n('f2'), n('tm'), n('mr')], full = ic.every(function(x) { return x !== null; }), T = st({}), Y = 'FFFFCC';
+        put(q, 1, i + 1, T); put(q, 2, r.vin, T); put(q, 3, r.date, T); put(q, 4, o.nameOf ? o.nameOf(r.v) : '', st({ h: 'left' })); put(q, 5, h.workOrder || '', T); put(q, 6, h.wvta || '', T);
+        ['0.0##', '0.000##', '0.00000', '0.0', '0.0'].forEach(function(f, k) { put(q, 7 + k, ic[k], N(f, Y)); });
+        put(q, 12, full ? ic[3] + ic[4] : null, N('0.0'), full ? 'J' + q + '+K' + q : null);
+        put(q, 13, n('co2Target'), N('0.0', Y));
+        put(q, 14, u && u.tA, N('0.0##', Y)); put(q, 15, u && u.tB, N('0.000##', Y)); put(q, 16, u && u.tC, N('0.00000', Y)); put(q, 17, u && u.etw, N('0.0', Y)); put(q, 18, u ? (u.source === 'vets' ? 'VETS' : 'Operación') : '', T);
+        var both = full && !!u;
+        V.forEach(function(v, k) {
+            var F = both ? ic[0] + ic[1] * v + ic[2] * v * v : null, U = both ? u.tA + u.tB * v + u.tC * v * v : null;
+            var fi = '(G' + q + '+H' + q + '*' + v + '+I' + q + '*' + v * v + ')', fu = '(N' + q + '+O' + q + '*' + v + '+P' + q + '*' + v * v + ')';
+            put(q, 19 + k, both ? U / F - 1 : null, N('0.00%'), both ? fu + '/' + fi + '-1' : null);
+        });
+        put(q, 22, r.coc.forcePct === null ? null : r.coc.forcePct / 100, N('0.00%'));
+        put(q, 23, both ? u.etw - ic[3] - ic[4] : null, N('0.0'), both ? 'Q' + q + '-L' + q : null);
+        put(q, 24, HOMO_COC_STATES[r.coc.state].label, st({ b: 1, fill: r.coc.ok ? 'C6EFCE' : r.coc.state === 'no-coincide' ? 'FFC7CE' : 'FFEB9C' }));
+        put(q, 25, (r.failed ? 'Falla válida en gases. ' : '') + r.coc.text, st({ h: 'left', wrap: 1 })); put(q, 26, String(h.at || '').slice(0, 10), T);
+    });
+    return { title: 'Respaldo COC', creator: 'KIA EmLab', appVersion: o.appVersion, sheets: [{ name: 'Respaldo COC ' + o.year, cells: cells, showGrid: false, freeze: { row: R0, col: 3 }, print: { landscape: true, fitWidth: 1 },
+        autoFilter: xwRange(H, 1, Math.max(H, R0 + o.rows.length - 1), cols.length), rows: o.rows.reduce(function(a, r, i) { if (r.coc.text.length > 55) a[R0 + i] = { height: 15 * Math.ceil(r.coc.text.length / 55) }; return a; }, { 5: { height: 18 }, 6: { height: 32 } }),
+        merges: [[1, 6], [7, 13], [14, 18], [19, 23], [24, 26]].map(function(g) { return xwRange(H - 1, g[0], H - 1, g[1]); }),
+        cols: cols.map(function(c, i) { return { min: i + 1, width: c[1] }; }) }] };
+}
+
+function copCocXlsx() {
+    var m = copEuModel(copRepYear());
+    return _copEuDownload(copCocXlsxSpec({ year: m.year, rows: m.rows, nameOf: function(v) { return copRepShortName(_tpVehicleCfg(v)); }, by: _copWho(), date: localToday(), appVersion: APP_VERSION }),
+        'Respaldo COC Europa ' + m.year + '.xlsx', 'cop_coc_xlsx', { tests: m.rows.length, sinRespaldo: m.pend.length });
+}
+
+// ── Ayuda ─────────────────────────────────────────────────────────────────
+Object.assign(CASCADE_TOOLTIPS, {
+    'cop-coc-help': { title: 'Respaldo del COC', text: 'Cada prueba guarda con qué coeficientes corrió el dinamómetro. La app los compara con los del ICMS de esa unidad: la resistencia como fuerza a cada velocidad, y la inercia contra TM + MR. Si coinciden, la prueba tiene respaldo aunque el ICMS se haya cargado después. Si no, no cuenta para CoP; sigue en el historial y en su F05.' },
+    'cop-eu-help': { title: 'Requisitos por familia', text: 'Una familia es concordante solo si pasa en TODOS los gases y en CO₂ (UN R154 §8.2.3.2). PM y PN se juzgan cuando hay 3 ensayos con dato. El OBFCM es otra verificación, con su propia decisión. El trazo y el reposo son evidencia de cada ensayo.' },
+    'cop-obfcm-help': { title: 'OBFCM', text: 'El vehículo mide su propio consumo. En cada prueba se compara con el del laboratorio: exactitud = (WLTP − OBFCM) / WLTP, y debe quedar entre −5 % y +5 %. Para la familia se usa x = 1/(1 − exactitud) con la misma prueba estadística del CO₂ y A = 1.0526.' }
+});
+if (typeof HELP_TABS !== 'undefined') HELP_TABS['cop-europe'] = { title: 'CoP de Europa', text: 'Qué pide UN R154 y cómo va cada familia: ensayos, datos del COC, gases, partículas, CO₂, OBFCM, trazo y reposo.', tips: [
+    'Un ensayo de Europa cuenta solo si se comprueba que corrió con los datos del ICMS de su unidad.',
+    'Para las pruebas anteriores, carga aquí sus archivos del ICMS (muchos a la vez) o el COP Master.',
+    'El Excel del respaldo trae, ensayo por ensayo, lo del ICMS contra lo que corrió, con sus fórmulas.'] };
+
+
 // @@module js/homolog.js
 // ╔══════════════════════════════════════════════════════════════════════╗
 // ║  KIA EmLab — Homologación Europa (v17.14)                            ║
@@ -86830,6 +87538,88 @@ function homoWltpInertia(d) {
 }
 
 
+// ─── RESPALDO DEL COC ─────────────────────────────────────────────────────────
+// [3.41.0] UN R154 Apéndice 1 §1.1: cada vehículo de CoP se prueba con la inercia y la
+// resistencia al avance DE ESE vehículo, que son las de su COC (para el laboratorio, el ICMS de
+// su Work Order). Una prueba de Europa sin eso no se puede presentar como conformidad.
+//
+// Lo que se comprueba NO es "tiene ficha", sino que los coeficientes con los que CORRIÓ el
+// dinamómetro (los guarda cada prueba) son los del ICMS. Por eso sirve también para las pruebas
+// anteriores a la función del ICMS: cargar hoy el archivo de esa unidad y que coincidan sus
+// coeficientes es evidencia de con qué se probó. Si no coinciden, no hay archivo que lo arregle.
+
+/**
+ * Tolerancia: solo redondeo y conversión de unidades. La resistencia se compara como FUERZA a cada
+ * velocidad (F = f0 + f1·v + f2·v²) y no coeficiente por coeficiente: f1 vale décimas y un redondeo
+ * suyo mueve 2 % sin cambiar la fuerza. Inercia: R154 Anexo B4 §7.2.1 admite el ajuste siguiente
+ * del dinamómetro, hasta 10 kg arriba.
+ */
+var HOMO_COC_TOL = { forcePct: 0.5, inertiaPct: 0.5, inertiaPlusKg: 10, speeds: [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130] };
+
+var HOMO_COC_STATES = {
+    'comprobado':       { label: 'Comprobado',        tone: 'ok' },
+    'sin-icms':         { label: 'Falta el ICMS',     tone: 'warn' },
+    'incompleto':       { label: 'ICMS incompleto',   tone: 'warn' },
+    'sin-coeficientes': { label: 'Sin coeficientes',  tone: 'warn' },
+    'no-coincide':      { label: 'No coincide',       tone: 'bad' },
+    'na':               { label: 'No aplica',         tone: 'na' }
+};
+
+/** Con qué corrió el dinamómetro (SI): lo que reportó VETS (adjunta, o comparada y coincidente) o, sin VETS, lo de Operación. PURA. */
+function homoTestCoefs(v) {
+    var td = (v && v.testData) || {}, e = typeof vetsEvidence === 'function' ? vetsEvidence(v) : td.vets, d = e && e.dyno;
+    var full = function(o) { return o && [o.tA, o.tB, o.tC, o.etw].every(function(x) { return x !== null && !isNaN(x); }) ? o : null; };
+    var n = function(x) { return _homoNum(x); };
+    return full(d && { tA: n(d.tA), tB: n(d.tB), tC: n(d.tC), etw: n(d.etw), source: 'vets' }) ||
+           full({ tA: n(td.targetA), tB: n(td.targetB), tC: n(td.targetC), etw: n(td.etw), source: 'operacion' });
+}
+
+/**
+ * LA definición de "esta prueba se corrió con los datos del COC (ICMS) de su unidad". PURA.
+ * → {applies, ok, state, text, missing:[], used, ref, forcePct, inertiaKg, after}
+ * Solo aplica a Europa. `after` = el ICMS se cargó después de la prueba (se declara, no invalida).
+ */
+function homoCocCheck(v) {
+    var out = { applies: false, ok: true, state: 'na', text: '', missing: [], used: null, ref: null, forcePct: null, inertiaKg: null, after: false };
+    if (!v || !homoIsEurope(v.config && v.config['REGION'])) return out;
+    out.applies = true; out.ok = false;
+    var h = v.homolog || {}, n = function(k) { return _homoNum(h[k]); };
+    var ref = { f0: n('f0'), f1: n('f1'), f2: n('f2'), tm: n('tm'), mr: n('mr'), co2: n('co2Target') };
+    var names = { f0: 'f0', f1: 'f1', f2: 'f2', tm: 'TM', mr: 'MR', co2: 'CO₂ declarado' };
+    out.missing = Object.keys(names).filter(function(k) { return ref[k] === null; }).map(function(k) { return names[k]; });
+    out.used = homoTestCoefs(v);
+    if (out.missing.length === 6) { out.state = 'sin-icms'; out.text = 'no tiene cargado el ICMS (COC) de su unidad'; return out; }
+    if (out.missing.length) { out.state = 'incompleto'; out.text = 'a su ICMS le falta ' + out.missing.join(', '); return out; }
+    var inr = homoWltpInertia(ref);
+    out.ref = { f0: ref.f0, f1: ref.f1, f2: ref.f2, tm: ref.tm, mr: ref.mr, inertia: inr ? inr.inertia : null, co2: ref.co2 };
+    var u = out.used;
+    if (!u || !inr) { out.state = 'sin-coeficientes'; out.text = 'la prueba no guardó los coeficientes del dinamómetro: no se puede comprobar con cuáles corrió'; return out; }
+    var worst = 0, at = 0;
+    HOMO_COC_TOL.speeds.forEach(function(s) {
+        var a = u.tA + u.tB * s + u.tC * s * s, b = ref.f0 + ref.f1 * s + ref.f2 * s * s;
+        var p = b ? Math.abs(a - b) / Math.abs(b) * 100 : (a ? 100 : 0);
+        if (p > worst) { worst = p; at = s; }
+    });
+    out.forcePct = Math.round(worst * 100) / 100;
+    out.inertiaKg = Math.round((u.etw - inr.inertia) * 10) / 10;
+    var why = [], r = function(x, d) { return String(Math.round(x * Math.pow(10, d)) / Math.pow(10, d)); };
+    if (worst > HOMO_COC_TOL.forcePct) {
+        why.push('la resistencia al avance difiere ' + r(worst, 1) + ' % a ' + at + ' km/h (corrió con ' + r(u.tA, 2) + ' / ' + r(u.tB, 4) + ' / ' + r(u.tC, 5) +
+                 ' y el ICMS dice ' + r(ref.f0, 2) + ' / ' + r(ref.f1, 4) + ' / ' + r(ref.f2, 5) + ')');
+    }
+    var dk = u.etw - inr.inertia;
+    if (!(Math.abs(dk) <= inr.inertia * HOMO_COC_TOL.inertiaPct / 100 || (dk > 0 && dk <= HOMO_COC_TOL.inertiaPlusKg))) {
+        why.push(Math.abs(u.etw - ref.tm) <= 1
+            ? 'la inercia fue la TM sola (' + r(u.etw, 1) + ' kg): faltó sumar MR (' + r(ref.mr, 1) + ')'
+            : 'la inercia fue de ' + r(u.etw, 1) + ' kg y el ICMS da ' + r(inr.inertia, 1));
+    }
+    if (why.length) { out.state = 'no-coincide'; out.text = 'no corrió con los datos de su ICMS: ' + why.join('; '); return out; }
+    out.ok = true; out.state = 'comprobado';
+    var day = String((v.testData && v.testData.testDatetime) || '').slice(0, 10), loaded = String(h.at || '').slice(0, 10);
+    out.after = !!(day && loaded && loaded > day);
+    out.text = 'corrió con los coeficientes de su ICMS' + (out.after ? ' (el archivo se cargó después, el ' + loaded + ')' : '');
+    return out;
+}
 
 // ─── CO₂: VEREDICTO ───────────────────────────────────────────────────────────
 
@@ -86905,9 +87695,10 @@ function homoAutoMap(headers) {
 function _homoNum(v) {
     if (v == null || v === '') return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
-    // Quita separadores de miles y deja el punto decimal ("1,507" → 1507)
-    var s = String(v).trim().replace(/\s/g, '');
-    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    // Quita separadores de miles y deja el punto decimal ("1,507" → 1507; "0,147" → 0.147).
+    // [3.41.0] Había una segunda _homoNum más abajo en este archivo y ganaba ella: leía "1,507" como 1.507.
+    var s = String(v).trim().replace(/\s/g, '').replace(/^[^\d.,\-]+/, '').replace(/[^\d]+$/, '');
+    if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
     else s = s.replace(',', '.');
     var n = parseFloat(s);
     return isFinite(n) ? n : null;
@@ -87032,12 +87823,15 @@ function homoIcmsBatchPlan(items, vehicles) {
         if (!it.tail) { out.push(Object.assign(base, { action: 'sin-vin' })); return; }
         var cand = all.filter(function(v) { return homoVinMatchesTail(v.vin, it.tail) === true; });
         if (!cand.length) { out.push(Object.assign(base, { action: 'sin-vehiculo' })); return; }
-        if (cand.length > 1) {
-            out.push(Object.assign(base, { action: 'ambigua', vins: cand.map(function(v) { return v.vin; }) }));
+        // [3.41.0] Varias pruebas del MISMO VIN no son ambiguas: la Work Order es fija por VIN (3.7.0).
+        // Antes un re-test dejaba al archivo sin aplicar. Ambiguo = dos VINes con la misma terminación.
+        var vins = cand.map(function(v) { return String(v.vin).toUpperCase(); }).filter(function(x, k, l) { return l.indexOf(x) === k; });
+        if (vins.length > 1) {
+            out.push(Object.assign(base, { action: 'ambigua', vins: vins }));
             return;
         }
-        var v = cand[0];
-        var e = Object.assign(base, { vehicleId: v.id, vin: v.vin, status: v.status || '' });
+        cand.forEach(function(v) {
+        var e = Object.assign({}, base, { vehicleId: v.id, vin: v.vin, status: v.status || '', day: String((v.testData && v.testData.testDatetime) || '').slice(0, 10) });
         if (!homoIsEurope(v.config && v.config['REGION'])) { out.push(Object.assign(e, { action: 'no-europa' })); return; }
         var d = homoFichaDiff(v.homolog, ficha);
         var hasData = !!(v.homolog && HOMO_FICHA_FIELDS.some(function(f) {
@@ -87046,11 +87840,29 @@ function homoIcmsBatchPlan(items, vehicles) {
         e.diffs = d.diffs; e.blanks = d.blanks;
         if (!d.diffs.length && !d.blanks.length) e.action = 'igual';
         else if (!d.diffs.length) e.action = hasData ? 'completar' : 'llenar';
-        else if (HOMO_LOCKED_STATUS[v.status]) e.action = 'bloqueado';
+        else if (HOMO_LOCKED_STATUS[v.status]) {
+            // [3.41.0] La prueba no se reescribe; la FICHA sí, cuando la prueba corrió con los valores de
+            // este archivo: lo que estaba mal era lo tecleado, y sin esto no habría cómo corregirlo.
+            e.action = homoCocCheck(Object.assign({}, v, { homolog: Object.assign({}, v.homolog, ficha) })).ok ? 'corregir-ficha' : 'bloqueado';
+        }
         else e.action = 'corregir';
         out.push(e);
+        });
     });
     return out;
+}
+
+/**
+ * [3.41.0] Work Orders del catálogo cuyos valores son los que USÓ la prueba. PURA. Es una pista
+ * para las pruebas anteriores a la función del ICMS: que coincidan no dice de qué VIN es la WO, así
+ * que la confirma una persona.
+ */
+function homoCocSuggest(v, catalog) {
+    var st = homoCocCheck(v).state;
+    if (st !== 'sin-icms' && st !== 'incompleto') return [];
+    return (catalog || []).filter(function(r) {
+        return r && r.workOrder && homoCocCheck(Object.assign({}, v, { homolog: homoFichaFromIcms(r, {}) })).ok;
+    });
 }
 
 /** Une registros al catálogo por identidad (WO). Solo pisa lo que trae valor. */
@@ -87449,12 +88261,12 @@ function homoFichaFromPrevious(vin) {
     return prev ? Object.assign({}, prev.ficha, { source: 'retest', prevSource: prev.ficha.source || '', fromVehicleId: prev.vehicle.id, edited: [] }) : null;
 }
 
-/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ficha del ICMS? PURA. */
+/** [3.40.0] ¿A este vehículo (de Europa, en curso) le falta su ICMS? [3.41.0] Incompleto también: sin MR o sin CO₂ declarado la prueba no va a contar para CoP. PURA. */
 function homoNeedsIcms(v) {
     if (!v || !homoIsEurope(v.config && v.config['REGION']) || HOMO_LOCKED_STATUS[v.status]) return false;
     if (typeof isEmissionsPurpose === 'function' && !isEmissionsPurpose(v.purpose)) return false;
-    var h = v.homolog || {};
-    return !HOMO_FICHA_FIELDS.some(function(f) { return f[2] && h[f[0]] != null && h[f[0]] !== ''; });
+    var st = homoCocCheck(v).state;
+    return st === 'sin-icms' || st === 'incompleto';
 }
 
 /** [3.40.0] Lee un archivo del ICMS para UN vehículo. → Promise<{fileName, rows, row, tail, check}>. */
@@ -87485,8 +88297,15 @@ function homoIcmsAttach(vehicleId) {
             var usar = function(row) {
                 var out = homoIcmsBatchApply([{ fileName: r.fileName, tail: v.vin, row: row }], [0], { vehicleId: v.id, vinCheck: r.check });
                 if (!out) return;
-                if (out.error || !out.aplicados) { showToast(out.error || 'No se llenó nada: esta unidad ya tiene su ICMS.', out.error ? 'error' : 'info'); return; }
-                showToast('ICMS cargado: WO ' + (row.workOrder || '—'), 'success');
+                if (out.error || !out.aplicados) { showToast(out.error || (out.distinto ? 'No se llenó: esta unidad ya tiene otros valores. Se corrigen con «Cargar archivos del ICMS» en CoP → Europa.'
+                    : 'No se llenó nada: esta unidad ya tiene su ICMS.'), out.error || out.distinto ? 'warning' : 'info'); return; }
+                var c = homoCocCheck(v), probada = !!(v.testData && v.testData.testDatetime);
+                showToast('ICMS cargado: WO ' + (row.workOrder || '—') + (probada ? (c.ok ? '. La prueba corrió con esos coeficientes: ya tiene respaldo.' : '. Ojo: ' + c.text + '.') : ''), probada && !c.ok ? 'warning' : 'success');
+                if (typeof copEuRefresh === 'function') copEuRefresh();
+                if (typeof activeVehicleId !== 'undefined' && String(activeVehicleId) === String(v.id)) {
+                    if (typeof vetsRenderActionNote === 'function') vetsRenderActionNote(v);
+                    if (typeof vetsRenderApprovalNote === 'function') vetsRenderApprovalNote(v);
+                }
             };
             if (r.check === 'no-coincide') { showToast('Ese archivo es del VIN …' + r.tail + ' y esta unidad es …' + String(v.vin).slice(-6) + '. No se cargó.', 'error'); return; }
             // El nombre del archivo es lo único que lo liga a un VIN: sin él, lo confirma una persona.
@@ -87813,6 +88632,7 @@ var HOMO_BATCH_ACTIONS = {
     'igual':        { label: '✓ Ya está igual',       pick: false },
     'bloqueado':    { label: '🔒 No se cambia',        pick: false },
     'no-europa':    { label: 'No es de Europa',       pick: false },
+    'corregir-ficha': { label: 'La ficha estaba mal', pick: true, def: false },
     'ambigua':      { label: '⚠️ VIN ambiguo',         pick: false },
     'sin-vin':      { label: 'Solo al catálogo',      pick: false },
     'sin-vehiculo': { label: 'Solo al catálogo',      pick: false }
@@ -87838,16 +88658,17 @@ function homoIcmsBatchHTML(plan, errores) {
         (cnt.bloqueado ? ', ' + cnt.bloqueado + ' ya enviado(s) o liberado(s)' : '') + '.</p>';
     plan.forEach(function(e, i) {
         var a = HOMO_BATCH_ACTIONS[e.action] || { label: e.action };
-        var who = e.vin ? '<b>' + escapeHtml(e.vin) + '</b> · ' + _homoStatusWord(e.status)
+        var who = e.vin ? '<b>' + escapeHtml(e.vin) + '</b> · ' + _homoStatusWord(e.status) + (e.day ? ' · probado ' + escapeHtml(e.day) : '')
                 : e.tail ? 'VIN …' + escapeHtml(e.tail) : 'sin VIN en el nombre';
         var detail = '';
         if (e.action === 'completar' || e.action === 'llenar') {
             detail = 'Llena: ' + (e.blanks || []).map(_homoFieldLabel).join(', ');
-        } else if (e.action === 'corregir' || e.action === 'bloqueado') {
+        } else if (e.action === 'corregir' || e.action === 'bloqueado' || e.action === 'corregir-ficha') {
             detail = (e.diffs || []).map(function(d) {
                 return escapeHtml(d.label) + ' ' + escapeHtml(String(d.antes)) + ' → <b>' + escapeHtml(String(d.despues)) + '</b>';
             }).join(' · ');
             if (e.action === 'bloqueado') detail += '<br>La prueba ya se envió o se liberó con los valores de la ficha: el archivo no los reescribe.';
+            else if (e.action === 'corregir-ficha') detail += '<br>La prueba corrió con los valores de este archivo: lo que estaba mal era la ficha. Márcalo para corregirla (queda en su historial).';
             else detail += '<br>Márcalo solo si la ficha del vehículo está mal.';
         } else if (e.action === 'ambigua') {
             detail = 'Varios vehículos terminan en …' + escapeHtml(e.tail) + ': ' + escapeHtml((e.vins || []).join(', ')) + '.';
@@ -87907,7 +88728,7 @@ function homoIcmsBatchFiles(ev) {
                 { label: 'Cancelar' },
                 { label: 'Aplicar', cls: 'btn-primary', onclick: function() {
                     var picks = Array.prototype.slice.call(document.querySelectorAll('#globalModal [data-homo-batch]:checked'))
-                        .map(function(el) { var i = parseInt(el.getAttribute('data-homo-batch'), 10); return { i: i, action: plan[i].action }; });
+                        .map(function(el) { var i = parseInt(el.getAttribute('data-homo-batch'), 10); return { i: i, action: plan[i].action, vehicleId: plan[i].vehicleId }; });
                     var m = document.getElementById('globalModal'); if (m) m.style.display = 'none';
                     var out = homoIcmsBatchApply(items, picks);
                     if (!out) return;
@@ -87916,6 +88737,7 @@ function homoIcmsBatchFiles(ev) {
                         (out.saltados.length ? ', ' + out.saltados.length + ' sin aplicar (cambiaron mientras revisabas)' : '') +
                         ' · catálogo: ' + out.catalogo.nuevas + ' nuevas, ' + out.catalogo.actualizadas + ' actualizadas';
                     if (typeof pnRender === 'function') pnRender();
+                    if (typeof copEuRefresh === 'function' && copEuRefresh()) showToast(window._homoLastImport, 'success');
                 } }
             ]
         });
@@ -87940,10 +88762,10 @@ function homoIcmsBatchApply(items, picks, opts) {
     (picks || []).forEach(function(pk) {
         var i = typeof pk === 'number' ? pk : pk.i;
         var e = plan[i];
-        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && e.action === 'corregir')) { saltados.push(i); return; }
+        if (!e || !HOMO_BATCH_ACTIONS[e.action] || !HOMO_BATCH_ACTIONS[e.action].pick || (uno !== null && /^corregir/.test(e.action))) { saltados.push(i); return; }
         // Se aplica lo que la persona VIO: si el vehículo cambió mientras revisaba
         // (p. ej. llegó una ficha por sync y "llenar" pasó a "valores distintos"), se salta.
-        if (typeof pk === 'object' && pk.action && pk.action !== e.action) { saltados.push(i); return; }
+        if (typeof pk === 'object' && ((pk.action && pk.action !== e.action) || (pk.vehicleId != null && pk.vehicleId !== e.vehicleId))) { saltados.push(i); return; }
         var v = db.vehicles.filter(function(x) { return x.id === e.vehicleId; })[0];
         if (!v) { saltados.push(i); return; }
         var ficha = homoFichaFromIcms(e.row, { fileName: e.fileName, by: who, at: now });
@@ -87971,7 +88793,7 @@ function homoIcmsBatchApply(items, picks, opts) {
         v.timeline = v.timeline || [];
         v.timeline.push({
             timestamp: now, user: who,
-            action: (e.action === 'corregir' ? 'Ficha de homologación corregida' : 'Ficha de homologación cargada') +
+            action: (/^corregir/.test(e.action) ? 'Ficha de homologación corregida' : 'Ficha de homologación cargada') +
                     ' desde el ICMS (WO ' + (e.row.workOrder || '—') + ')',
             data: { modified: changes, source: 'icms', icmsFile: e.fileName }
         });
@@ -87997,7 +88819,7 @@ function homoIcmsBatchApply(items, picks, opts) {
     var cat = _homoCatalogUpsert(items.map(function(it) { return it.row; }), who, now);
     homoSave();
     if (typeof copInvalidateCache === 'function') copInvalidateCache();
-    return { aplicados: aplicados, saltados: saltados, catalogo: cat };
+    return { aplicados: aplicados, saltados: saltados, catalogo: cat, distinto: uno !== null && !!plan[0] && !!(plan[0].diffs || []).length };
 }
 
 function homoExportCSV() {
@@ -88061,12 +88883,6 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
 // concreto sería usar los del extremo de la familia en vez de los suyos.
 // NO agregar campos f0/f1/f2 a homoState.ipFamilies.
 // ═══════════════════════════════════════════════════════════════════════════════
-
-function _homoNum(v) {
-    if (v === null || v === undefined || v === '') return null;
-    var n = parseFloat(String(v).replace(/[^\d.,\-]/g, '').replace(',', '.'));
-    return isFinite(n) ? n : null;
-}
 
 /** Índice variante|versión → familia IP. Se reconstruye al guardar/sincronizar. */
 var _homoIpIndex = null;
@@ -89753,6 +90569,28 @@ function vetsSummary(rec, meta, classified, decisions) {
     };
 }
 
+/**
+ * [3.41.0] LA forma de leer lo que STARS VETS dice de una prueba para CoP: la prueba adjunta o, en una
+ * ya cerrada, la que se comparó y COINCIDIÓ en todos sus gases (es la misma prueba). Una comparación
+ * con diferencias no prueba nada: null. PURA.
+ */
+function vetsEvidence(v) {
+    var td = (v && v.testData) || {};
+    if (td.vets) return td.vets;
+    var x = td.vetsValidation;
+    return x && x.allOk && x.rows && x.rows.length && x.data ? x.data : null;
+}
+
+/** Lo que se conserva de una comparación que coincidió: con qué corrió y lo que VETS midió además de los gases tecleados. */
+function _vetsEvidenceData(rec, meta) {
+    var s = vetsSummary(rec, meta, [], {}), o = {};
+    ['testRef', 'testNumber', 'testName', 'regulationSpec', 'testStart', 'startKm', 'endKm', 'gases', 'drive', 'obfcm', 'dyno', 'procedure'].forEach(function(k) { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
+    // Del resto de las verificaciones de VETS, solo las del trazo: son las que deciden si cuenta para CoP.
+    o.checksFail = vetsClassifyChecks(rec.checks, []).filter(function(x) { return _vetsIsIwrCheck(x.check.name) || _vetsIsRmsseCheck(x.check.name); })
+        .map(function(x) { return { name: x.check.name, level: null, detail: vetsCheckDetail(x.check) }; });
+    return o;
+}
+
 /** Valores de gases de VETS en la unidad del perfil, para precargar la captura. */
 function vetsGasValuesFor(vehicle, profile) {
     var s = vehicle && vehicle.testData && vehicle.testData.vets;
@@ -89765,54 +90603,6 @@ function vetsGasValuesFor(vehicle, profile) {
         if (v !== null) { out[g.field] = v; n++; }
     });
     return n ? out : null;
-}
-
-/**
- * OBFCM de los vehículos de una familia (Anexo XXII: la autoridad lleva el registro por
- * familia). PURA: recibe los vehículos y la función de clave de familia.
- * Devuelve {rows:[{vin, testNumber, at, fuelL, accuracyPct, distKm}], n, mean, min, max}.
- */
-function vetsObfcmForFamily(vehicles, familyKeyFn, key) {
-    var rows = [];
-    (vehicles || []).forEach(function(v) {
-        var s = v && v.testData && v.testData.vets;
-        if (!s || !s.obfcm || s.obfcm.accuracyPct == null) return;
-        if (familyKeyFn(v) !== key) return;
-        rows.push({ vin: v.vin || '', testNumber: s.testNumber, at: s.testStart || '', fuelL: s.obfcm.fuelL,
-                    accuracyPct: s.obfcm.accuracyPct, distKm: s.obfcm.distKm });
-    });
-    rows.sort(function(a, b) { return String(b.at).localeCompare(String(a.at)); });
-    var acc = rows.map(function(r) { return r.accuracyPct; });
-    return {
-        rows: rows, n: rows.length,
-        mean: acc.length ? acc.reduce(function(a, b) { return a + b; }, 0) / acc.length : null,
-        min: acc.length ? Math.min.apply(null, acc) : null,
-        max: acc.length ? Math.max.apply(null, acc) : null
-    };
-}
-
-/** Tarjeta de CoP → Expediente. */
-function vetsObfcmCardHTML(key) {
-    if (typeof db === 'undefined' || typeof copVehicleFamilyKey !== 'function') return '';
-    var o = vetsObfcmForFamily(db.vehicles, copVehicleFamilyKey, key);
-    if (!o.n) return '';
-    var pct = function(x) { return x == null ? '—' : (x > 0 ? '+' : '') + _vetsFmt(x, 3) + ' %'; };
-    var h = '<div class="card" style="margin-bottom: var(--space-lg);">' +
-        '<div class="card-title" data-help="vets_obfcm">⛽ OBFCM — exactitud por vehículo (Anexo XXII)</div>' +
-        '<p class="label-title" style="font-size:var(--fs-sm);">' + o.n + ' prueba(s) con OBFCM · promedio <b>' + pct(o.mean) + '</b> · rango ' + pct(o.min) + ' a ' + pct(o.max) +
-        '. La exactitud la calcula VETS; aquí se junta por familia.</p>' +
-        '<table class="u-cards" style="width:100%;font-size:var(--fs-xs);border-collapse:collapse;"><thead><tr>' +
-        ['VIN', 'Prueba VETS', 'Fecha', 'Combustible OBFCM (L)', 'Distancia (km)', 'Exactitud'].map(function(t) { return '<th style="text-align:left;padding:var(--space-2xs) var(--space-sm);">' + t + '</th>'; }).join('') +
-        '</tr></thead><tbody>';
-    o.rows.forEach(function(r) {
-        h += '<tr><td style="padding:var(--space-2xs) var(--space-sm);font-weight:600;">' + escapeHtml(r.vin) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">#' + escapeHtml(String(r.testNumber || '—')) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + escapeHtml(String(r.at).slice(0, 10) || '—') + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + _vetsFmt(r.fuelL) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + _vetsFmt(r.distKm) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);font-weight:700;">' + pct(r.accuracyPct) + '</td></tr>';
-    });
-    return h + '</tbody></table></div>';
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -89884,7 +90674,7 @@ function _vetsProfile(v) {
 function _vetsDuplicate(testRef, vehicleId) {
     if (!testRef) return null;
     return (db.vehicles || []).find(function(x) {
-        return x && x.id != vehicleId && x.testData && x.testData.vets && x.testData.vets.testRef === testRef;
+        return x && x.id != vehicleId && (vetsEvidence(x) || {}).testRef === testRef;
     }) || null;
 }
 
@@ -90276,6 +91066,7 @@ function vetsRenderActionNote(v) {
         var quien = (typeof authRolesWith === 'function') ? authRolesWith('test.release').join(', ') : 'el liberador';
         h = '<div class="lib-action-row">ℹ️ Enviar a aprobación lo hace <b>' + escapeHtml(quien) + '</b>. Lo que capturaste queda guardado.</div>';
     }
+    if (typeof copCocActionHTML === 'function') h += copCocActionHTML(v);   // [3.41.0] se avisa a tiempo, no cuando ya se contó
     el.innerHTML = h;
     el.style.display = h ? '' : 'none';
 }
@@ -90301,6 +91092,7 @@ function vetsRenderApprovalNote(v) {
         h += '<div class="lib-action-row" data-vets-cop-excluded="1">⊘ Esta prueba se puede aprobar, pero <b>no contará para CoP</b> ' +
             '(validador, SPC ni REQ del plan): ' + inv.map(function(r) { return escapeHtml(r.text); }).join(' · ') + '.</div>';
     }
+    if (typeof copCocActionHTML === 'function') h += copCocActionHTML(v);   // [3.41.0]
     el.innerHTML = h;
     el.style.display = h ? '' : 'none';
 }
@@ -90360,6 +91152,16 @@ function vetsCompareOpen() {
         h += malos ? _vetsBox('danger', '✗ ' + malos + ' valor(es) no coinciden con VETS. Es un hallazgo de calidad: decide con tu responsable qué hacer con este vehículo.')
                    : _vetsBox('ok', '✓ Todo lo tecleado coincide con VETS.');
     }
+    var fut = _vetsCompareRecord(v, rec, meta, vin, rows), dy = rec.dyno;
+    if (dy && dy.etw != null) h += '<p style="font-size:var(--fs-sm);">Dinamómetro en VETS: <b>' + [_vetsFmt(dy.tA, 4), _vetsFmt(dy.tB, 5), _vetsFmt(dy.tC, 5)].map(escapeHtml).join(' / ') + '</b> · inercia <b>' + escapeHtml(_vetsFmt(dy.etw, 5)) + ' kg</b>.</p>';
+    var dup = _vetsDuplicate(rec.testRef, v.id);
+    if (fut.allOk && rows.length && !fut.data) h += _vetsBox('warn', '⚠️ No sirve de respaldo para CoP: ' + (dup ? 'esa prueba de VETS ya es de ' + escapeHtml(dup.vin || 'otro vehículo') + '.' : 'el VIN del archivo no es el de esta unidad. Corrígelo antes con ✏️ Corregir alta.'));
+    if (fut.data && typeof homoCocCheck === 'function') {
+        var coc = homoCocCheck(Object.assign({}, v, { testData: Object.assign({}, v.testData, { vetsValidation: fut }) }));
+        if (coc.applies) h += _vetsBox(coc.ok ? 'ok' : 'warn', coc.ok ? '✓ Al guardar queda comprobado: ' + escapeHtml(coc.text) + '.' : '⚠️ Para CoP todavía no cuenta: ' + escapeHtml(coc.text) + '.');
+        var tr = vetsDriveTraceInvalid(fut.data);
+        if (tr.length) h += _vetsBox('danger', '✗ El trazo de manejo está fuera de rango: al guardar, este ensayo deja de contar para CoP. ' + tr.map(function(x) { return escapeHtml(x.text); }).join(' · '));
+    }
     _vetsModal('🔎 Comparar con VETS — ' + escapeHtml(v.vin || ''), h, [
         { label: 'Cerrar', onclick: function() { _vetsClose(); } },
         { label: 'Guardar comparación', cls: 'btn-primary', onclick: function() { vetsCompareSave(); } }
@@ -90368,17 +91170,24 @@ function vetsCompareOpen() {
     uiExplainDisabled(btn, vin.block ? (vin.message || 'El VIN del archivo no es el de este vehículo.') : !rows.length ? 'No hay resultados que comparar.' : '');
 }
 
+/** El registro de la comparación. `data` solo si TODO coincide, el VIN es el suyo y esa prueba no es de otro vehículo. */
+function _vetsCompareRecord(v, rec, meta, vin, rows) {
+    var allOk = rows.every(function(r) { return r.ok; });
+    var out = { testRef: rec.testRef, testNumber: rec.testNumber, fileName: meta.fileName, sha256: meta.sha256, at: meta.at, vinStatus: vin.status, allOk: allOk,
+        rows: rows.map(function(r) { return { field: r.field, unit: r.unit, cascade: r.cascade, vets: r.vets, ok: r.ok, diffPct: r.diffPct }; }) };
+    if (allOk && rows.length && vin.ok && !_vetsDuplicate(rec.testRef, v.id)) out.data = _vetsEvidenceData(rec, meta);
+    return out;
+}
+
 function vetsCompareSave() {
     var v = _vetsVehicle(), rec = _vetsCtx && _vetsCtx.rec, meta = _vetsCtx && _vetsCtx.meta, view = _vetsCtx && _vetsCtx.view;
     if (!v || !rec || !view) return;
     if (typeof _cascadeGate === 'function' && !_cascadeGate('test.retro_edit', 'comparar contra VETS')) return;
     if (view.vin.block) { showToast('Ningún VIN coincide: ese archivo no es de este vehículo.', 'error'); return; }
     var who = (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '';
-    var allOk = view.rows.every(function(r) { return r.ok; });
     var td = v.testData = v.testData || {};
-    td.vetsValidation = { testRef: rec.testRef, testNumber: rec.testNumber, fileName: meta.fileName, sha256: meta.sha256,
-        at: meta.at, by: who, vinStatus: view.vin.status, allOk: allOk,
-        rows: view.rows.map(function(r) { return { field: r.field, unit: r.unit, cascade: r.cascade, vets: r.vets, ok: r.ok, diffPct: r.diffPct }; }) };
+    td.vetsValidation = Object.assign(_vetsCompareRecord(v, rec, meta, view.vin, view.rows), { by: who });
+    var allOk = td.vetsValidation.allOk;
     (v.timeline = v.timeline || []).push({ timestamp: meta.at, user: who || 'Sistema', action: 'Comparado contra VETS',
         data: { vets: { testRef: rec.testRef, allOk: allOk } } });
     if (saveDB() === false) { showToast('No se pudo guardar la comparación.', 'error'); return; }
@@ -90388,6 +91197,7 @@ function vetsCompareSave() {
             view.rows.map(function(r) { return r.field + (r.ok ? ' ✓' : ' ✗ ' + _vetsFmt(r.diffPct, 3) + '%'); }).join(', '));
     }
     _vetsClose();
+    if (typeof copEuRefresh === 'function') copEuRefresh();
     showToast(allOk ? 'Comparación guardada: todo coincide con VETS.' : 'Comparación guardada: hay valores que NO coinciden.', allOk ? 'success' : 'warning', 7000);
 }
 
@@ -91512,7 +92322,8 @@ function reviewBlocks(vehicle, ctx) {
         var h = (new Date(when).getTime() - new Date(pre).getTime()) / 3600000;
         if (!(h > 0)) add('identidad', 'warn', 'La prueba (' + when.replace('T', ' ') + ') no es posterior al preacondicionamiento (' + String(pre).replace('T', ' ') + ').');
         else if (ctx.soakRequired && ctx.soakRequired.hours && h < ctx.soakRequired.hours) add('identidad', 'warn', 'Reposo de ' + _reviewFmt(h, 3) + ' h; se requieren ' + ctx.soakRequired.hours + ' h.');
-        else add('identidad', 'ok', 'Reposo de ' + _reviewFmt(h, 3) + ' h' + (ctx.soakRequired && ctx.soakRequired.hours ? ' (requerido ' + ctx.soakRequired.hours + ' h)' : '') + '.');
+        else if (ctx.soakRequired && ctx.soakRequired.max && h > ctx.soakRequired.max) add('identidad', 'warn', 'Reposo de ' + _reviewFmt(h, 3) + ' h; el máximo son ' + ctx.soakRequired.max + ' h.');   // [3.41.0]
+        else add('identidad', 'ok', 'Reposo de ' + _reviewFmt(h, 3) + ' h' + (ctx.soakRequired && ctx.soakRequired.hours ? ' (requerido ' + ctx.soakRequired.hours + (ctx.soakRequired.max ? ' a ' + ctx.soakRequired.max : '') + ' h)' : '') + '.');
     }
     var proc = String(s.procedure || s.testName || '');
     if (proc) {
@@ -91558,6 +92369,7 @@ function reviewBlocks(vehicle, ctx) {
     if (typeof vetsDriveTraceInvalid === 'function') vetsDriveTraceInvalid(s).forEach(function(r) {
         add('validez', 'ok', '⊘ No contará para CoP (validador, SPC ni REQ del plan): ' + r.text + '.');
     });
+    if (ctx.noCoc) add('validez', 'ok', '⊘ No contará para CoP: ' + ctx.noCoc + '.');
     var dr = s.drive || {};
     if ((dr.driverErrors || 0) > 0 || (dr.violations || 0) > 0) add('validez', 'warn', 'Errores de manejo: ' + (dr.driverErrors || 0) + ' · violaciones: ' + (dr.violations || 0) + '.');
 
@@ -91651,7 +92463,8 @@ function reviewContextFor(vehicle) {
             Object.keys(summary.gases).forEach(function(k) { rec.gases[k] = { value: summary.gases[k].v, unit: summary.gases[k].u }; });
             return vetsGasValue(rec, field, unit);
         },
-        implausible: (typeof _libValueImplausible === 'function') ? _libValueImplausible : null
+        implausible: (typeof _libValueImplausible === 'function') ? _libValueImplausible : null,
+        noCoc: (typeof copNoCocText === 'function') ? copNoCocText(vehicle) : ''   // [3.41.0]
     };
 }
 
@@ -92163,12 +92976,12 @@ function _opcStepHTML(s) {
 function _opcSoakState(v) {
     var req = (typeof cascadeSoakRequired === 'function' && cascadeSoakRequired(v)) || null;
     if (!req || typeof siteSoakStatus !== 'function') return { state: 'sin-regla' };
-    return Object.assign({ req: req }, siteSoakStatus({ preconditioning: { datetime: _opcVal('precond_datetime') } }, req.hours, Date.now()));
+    return Object.assign({ req: req }, siteSoakStatus({ preconditioning: { datetime: _opcVal('precond_datetime') } }, req.hours, Date.now(), req.max));
 }
 function _opcSoakNote(v) {
     var st = _opcSoakState(v), req = st.req, at = _opcVal('precond_datetime');
     if (!req) return '';
-    var pide = req.hours + ' h' + (req.label ? ' (' + req.label + ')' : '');
+    var pide = (req.max ? 'de ' + req.hours + ' a ' + req.max + ' h' : req.hours + ' h') + (req.label && req.label !== 'mínimo del laboratorio' ? ' (' + req.label + ')' : '');
     if (st.state === 'sin-precon') return '<p class="oc-note oc-note-warn">Falta guardar el preacondicionamiento: sin su hora no se puede contar el reposo.</p>';
     if (st.state === 'reposando') {
         var min = Math.max(1, Math.round(st.leftH * 60)), d = new Date(st.endsAt);
@@ -92176,6 +92989,9 @@ function _opcSoakNote(v) {
             escapeHtml(d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' }) + ' a las ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })) + '. Pide ' + escapeHtml(pide) + '.</p>';
     }
     var h = cascadeSoakHours(at, nowLocalDatetimeValue());
+    if (st.state === 'vencido') {
+        return '<p class="oc-note oc-note-bad" role="alert"><b>⚠️ El reposo se venció: lleva ' + h + ' h y el máximo son ' + req.max + ' h.</b> Hay que preacondicionar de nuevo la unidad y guardar la nueva fecha en el paso Preacondicionamiento.</p>';
+    }
     return '<p class="oc-note oc-note-ok">✓ Reposo cumplido' + (h !== null ? ': lleva ' + h + ' h' : '') + '. Pide ' + escapeHtml(pide) + '.</p>';
 }
 
@@ -92269,8 +93085,8 @@ function _opcFinal() {
     var v = _opcVehicle(), cur = _opcStatus(v), pend = r.pending.map(function(i) { return r.steps[i]; });
     var step = (typeof OP_NEXT_STEPS !== 'undefined') ? OP_NEXT_STEPS[cur] : null;
     var porProbar = r.unlocked < r.steps.length && cur !== 'ready-release';
-    var reposa = porProbar && _opcSoakState(v).state !== 'listo';
-    var h = '<div class="oc-final-title">' + (pend.length ? 'Te falta' + (pend.length === 1 ? ' 1 paso' : 'n ' + pend.length + ' pasos') : reposa ? 'Capturado. Falta el reposo' : porProbar ? '✓ Listo para probar' : '✓ Todo capturado') + '</div>';
+    var _sk = porProbar ? _opcSoakState(v).state : 'listo', reposa = _sk !== 'listo';
+    var h = '<div class="oc-final-title">' + (pend.length ? 'Te falta' + (pend.length === 1 ? ' 1 paso' : 'n ' + pend.length + ' pasos') : _sk === 'vencido' ? 'El reposo se venció' : reposa ? 'Capturado. Falta el reposo' : porProbar ? '✓ Listo para probar' : '✓ Todo capturado') + '</div>';
     if (pend.length) {
         h += '<button type="button" class="btn-primary oc-next" onclick="opCardsResume()">Seguir con lo que falta ▸</button><div class="oc-final-list">' + pend.map(function(s) {
             var que = s.missing.map(_opcLabel).concat(s.auto.filter(function(a) { return a.pending; }).map(function(a) { return OP_AUTO_LABELS[a.id] || a.id; }));
@@ -93270,6 +94086,9 @@ function _fichaVehiculo(id) {
     if (_cu && !_cu.usable) {
         m.badges.push({ text: 'No cuenta para CoP', tone: 'warn' });
         m.facts.push({ k: 'No cuenta para CoP', v: _cu.text });
+    } else if (_cu && typeof copNoCocText === 'function' && copNoCocText(v)) {
+        m.badges.push({ text: 'Sin respaldo del COC', tone: 'warn' });   // [3.41.0]
+        m.facts.push({ k: 'No cuenta para CoP', v: copNoCocText(v) });
     }
     m.facts.push({ k: 'Propósito', v: (typeof uiLabel === 'function' ? uiLabel('purpose', v.purpose) : v.purpose) || '—' });
     if (eta && !(st && st.done)) m.facts.push({ k: 'Liberación esperada', v: _fichaDate(eta.date) + (eta.source === 'manual' ? ' (fijada)' : ' (estimada)') });
@@ -94256,7 +95075,9 @@ function _diaWorkday(iso, isWork) {
 /**
  * LA definición de qué va hoy, qué va después y qué está esperando. PURA.
  * src = {vehicles, today:'AAAA-MM-DD', nowMs, soakFor(v)→horas, needFor(v)→necesidad,
- *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v)}
+ *        isWork(iso)→bool, isLive(v), isEmissions(propósito), testDate(v), maxH: reposo máximo}
+ * [3.41.0] Una unidad que pasó del reposo máximo ya no se prueba: regresa a "esperando"
+ * (expired) porque lo que sigue es preacondicionarla de nuevo.
  * El día en que se prueba = día del preacondicionamiento + los días que pide el reposo
  * (tpSoakGapDays, mínimo uno), recorrido al siguiente día que se trabaja.
  * → {today:[fila], next:[fila], nextDay, nextIsTomorrow, canPrep, startDay, isWork, waiting:[fila], other:[fila], done:[vehículo]}
@@ -94282,21 +95103,27 @@ function diaModel(src) {
         var row = { v: v, state: testing ? 'probando' : '' };
         if (!isEm(v.purpose)) { out.other.push(row); return; }
         var hours = src.soakFor ? src.soakFor(v) : 24;
-        var pre = td.preconditioning || {}, st = siteSoakStatus({ preconditioning: pre }, hours, src.nowMs);
+        var pre = td.preconditioning || {}, st = siteSoakStatus({ preconditioning: pre }, hours, src.nowMs, src.maxH);
         if (testing) { out.today.push(row); return; }
         if (td.testDatetime) return;              // ya se probó otro día: lo que sigue es liberarla
-        if (st.state === 'sin-precon') {
+        if (st.state === 'sin-precon' || st.state === 'vencido') {
             row.state = 'esperando';
+            if (st.state === 'vencido') {
+                row.expired = true;
+                row.soakedH = Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000);
+            }
             row.need = src.needFor ? src.needFor(v) : null;
             out.waiting.push(row);
             return;
         }
-        row.state = st.state; row.endsAt = st.endsAt; row.prepDay = String(pre.datetime).slice(0, 10);
+        row.state = st.state; row.endsAt = st.endsAt; row.limitAt = st.limitAt || null; row.limitLeftH = st.limitAt ? (st.limitAt - src.nowMs) / 3600000 : null; row.prepDay = String(pre.datetime).slice(0, 10);
         var due = tpIsoAddDays(row.prepDay, tpSoakGapDays(hours));
         row.testDay = _diaWorkday(due, isWork);
         row.stretched = row.testDay !== due;      // un día sin trabajo le alargó el reposo
         row.soakedH = Math.max(0, Math.floor((src.nowMs - (st.endsAt - hours * 3600000)) / 3600000));
         row.late = row.testDay < today;
+        // ¿El máximo se cumple antes de que se vuelva a trabajar?
+        row.willExpire = !!row.limitAt && row.testDay > today && _diaIso(row.limitAt) < row.testDay;
         (row.testDay <= today ? out.today : out.next).push(row);
     });
     var ord = { probando: 0, listo: 1, reposando: 2 };
@@ -94415,7 +95242,7 @@ function diaPrepToday() { var w = _diaIsWork(), t = localToday(); return w(t) &&
 /** El modelo de ahora mismo. */
 function diaModelNow() {
     return diaModel({
-        vehicles: (typeof db !== 'undefined' && db && db.vehicles) || [], today: localToday(), nowMs: Date.now(),
+        vehicles: (typeof db !== 'undefined' && db && db.vehicles) || [], today: localToday(), nowMs: Date.now(), maxH: TP_SOAK_MAX_H,
         soakFor: _diaSoakHours, isWork: _diaIsWork(),
         needFor: function(v) { return diaNeed(_tpVehicleCfg(v), v.purpose, v.id); }
     });
@@ -94472,8 +95299,8 @@ function diaCardHTML(m, o) {
         if (r.state === 'probando') { o2.go = 'Seguir'; o2.why = '▶ En prueba'; o2.tone = 'info'; }
         else if (r.state === 'reposando') { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⏳ En reposo. Queda lista a las ' + _diaHour(r.endsAt); }
         // Se quedó de otro día: no se felicita. Se dice cuánto lleva y lo decide una persona.
-        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo'; }
-        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '');
+        else if (r.late || r.stretched) { o2.main = false; o2.tone = 'warn'; o2.go = 'Abrir'; o2.why = '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ': lleva ' + r.soakedH + ' h en reposo' + _diaLimitTxt(r); }
+        else o2.why = '✓ Reposo cumplido' + (_diaIso(r.endsAt) === m.day ? ' a las ' + _diaHour(r.endsAt) : '') + _diaLimitTxt(r);
         h += _diaRowHTML(r, o2);
     });
     if (!m.today.length) h += '<p class="dia-none">' + (m.done.length ? 'Nada pendiente.' : m.startDay ? 'Ayer no se trabajó: hoy se prepara, no se prueba.' : !m.isWork ? 'Hoy no se trabaja.' : 'Ninguna unidad preparada para hoy.') + '</p>';
@@ -94483,7 +95310,9 @@ function diaCardHTML(m, o) {
     h += '</div><div class="dia-col"><h3 class="dia-sec">' + (!m.canPrep && !m.next.length ? 'El ' + _diaDayName(m.nextDay) + ' se prepara' : m.nextIsTomorrow ? 'Mañana se prueba' : 'El ' + _diaDayName(m.nextDay) + ' se prueba') + '</h3>';
     m.next.forEach(function(r) {
         h += _diaRowHTML(r, r.stretched ? { go: 'Abrir', icms: icms(r.v), tone: 'warn',
-            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha' } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
+            why: '⚠️ Preparada el ' + _diaDayName(r.prepDay) + ', antes de un día sin trabajo: ' + (r.willExpire
+                ? 'el reposo máximo se cumple el ' + _diaDayName(_diaIso(r.limitAt)) + ' y habrá que prepararla de nuevo'
+                : 'no se probaría hasta el ' + _diaDayName(r.testDay) + '. Revisa la fecha') } : { go: 'Abrir', icms: icms(r.v), tone: 'muted',
             why: (r.state === 'listo' ? '✓ Reposo cumplido' : '⏳ En reposo hasta ' + (_diaIso(r.endsAt) === m.day ? 'hoy' : _diaIso(r.endsAt) === tpIsoAddDays(m.day, 1) ? 'mañana' : 'el ' + _diaDayName(_diaIso(r.endsAt))) + ' a las ' + _diaHour(r.endsAt)) +
                  (r.testDay !== m.nextDay ? '. Se prueba el ' + _diaDayName(r.testDay) : '') });
     });
@@ -94500,6 +95329,9 @@ function diaCardHTML(m, o) {
     if (m.waiting.length) {
         h += '<h3 class="dia-sec">Están aquí, esperando</h3>' + _diaMore(m.waiting.map(function(r) {
             var n = r.need || {};
+            // [3.41.0] Pasó del reposo máximo: ya no se puede probar así.
+            if (r.expired) return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', icms: icms(r.v), tone: 'warn',
+                why: '⚠️ El reposo se venció: lleva ' + r.soakedH + ' h. Hay que prepararla de nuevo.' });
             return _diaRowHTML(r, { go: m.canPrep ? 'Preparar' : 'Abrir', main: m.canPrep && !m.next.length && (r.best || m.waiting.length === 1), icms: icms(r.v),
                 tone: n.level === 'falta' ? 'ok' : 'muted', why: escapeHtml(n.text || '') + (n.level === 'cumplida' ? ' No urge.' : '') });
         }), 3, 'waiting');
@@ -94520,6 +95352,8 @@ function diaNeedsHTML(needs) {
 }
 
 /** Día local de un instante. PURA. */
+/** Hasta qué hora se puede probar, cuando faltan pocas horas para el reposo máximo. */
+function _diaLimitTxt(r) { return r.limitLeftH !== null && r.limitLeftH < 6 ? '. Se puede probar hasta las ' + _diaHour(r.limitAt) : ''; }
 function _diaIso(ms) {
     var d = new Date(ms);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -94928,7 +95762,7 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
 // REGLAS:
 //  - NADA se escribe a mano aquí. Cada número sale de la constante o función que la app
 //    usa para juzgar (perfiles de regulación, LAB_REGION_CAPTURE, COP_HQ_RULES, COP_GAS_A,
-//    COP_ASSIGNED_DF, COP_CO2_TABLE, tpSoakHoursFor, VETS_IWR_WLTP, PDF_REQUIRED_FIELDS,
+//    COP_ASSIGNED_DF, COP_CO2_TABLE, TP_SOAK_MIN_H / TP_SOAK_MAX_H, VETS_IWR_WLTP, PDF_REQUIRED_FIELDS,
 //    RELEASE_CHECKLIST…). Así el mapa no puede contradecir a la app: si cambia la regla,
 //    cambia el mapa. tests/normas.node.js lo vigila.
 //  - normaFacts(name, src) es PURA: `src` trae todo lo que lee (normaSource() lo arma).
@@ -94941,6 +95775,8 @@ var NORMAS_CITAS = {
     gas: 'UN R154 §2.1.1 (= Reg. (UE) 2017/1151)',
     co2: 'UN R154 §3.3.1, Tabla A2/3 · Reg. (UE) 2017/1151, Anexo XXI Ap. I §4',
     traza: 'UN R154, Anexo B6 §2.6.8.3',
+    coc: 'UN R154, Apéndice 1 §1.1 y Anexo B4 §7.2.1',
+    familia: 'UN R154 §8.2.3.2',
     lotes: 'Regla de corporativo (HQ) para el año calendario',
     sulev: 'LEV III / Tier 3'
 };
@@ -94961,10 +95797,13 @@ function normaSource() {
         lot: { tests: (typeof COP_LOT_TESTS !== 'undefined') ? COP_LOT_TESTS : null,
                first: (typeof COP_LOT_FIRST !== 'undefined') ? COP_LOT_FIRST : null,
                next: (typeof COP_LOT_NEXT !== 'undefined') ? COP_LOT_NEXT : null },
-        soakDefault: (typeof TP_SOAK_DEFAULT_H !== 'undefined') ? TP_SOAK_DEFAULT_H : null,
-        soakFor: (typeof tpSoakHoursFor === 'function') ? function(reg) { return tpSoakHoursFor({ reg: reg }); } : null,
+        // [3.41.0] Lo que se JUZGA (mínimo y máximo), no las horas con que se planea.
+        soakMin: (typeof TP_SOAK_MIN_H !== 'undefined') ? TP_SOAK_MIN_H : null,
+        soakMax: (typeof TP_SOAK_MAX_H !== 'undefined') ? TP_SOAK_MAX_H : null,
         iwr: (typeof VETS_IWR_WLTP !== 'undefined') ? VETS_IWR_WLTP : null,
         rmsse: (typeof VETS_RMSSE_WLTP_KMH !== 'undefined') ? VETS_RMSSE_WLTP_KMH : null,
+        coc: (typeof HOMO_COC_TOL !== 'undefined') ? HOMO_COC_TOL : null,
+        obfcm: (typeof COP_OBFCM !== 'undefined') ? COP_OBFCM : null,
         f05: ((typeof PDF_REQUIRED_FIELDS !== 'undefined') ? PDF_REQUIRED_FIELDS : []).map(function(f) { return { label: f.label, section: f.section }; }),
         checklist: (typeof RELEASE_CHECKLIST !== 'undefined') ? RELEASE_CHECKLIST : { objects: [], docs: [] },
         stages: (typeof CASCADE_STAGES !== 'undefined') ? CASCADE_STAGES : [],
@@ -95060,7 +95899,16 @@ function normaFacts(name, src) {
         A: src.co2A, nMin: src.co2Ns[0], nMax: src.co2Ns[src.co2Ns.length - 1], cite: NORMAS_CITAS.co2
     } : null;
 
-    var soak = src.soakFor ? src.soakFor(prof.name) : { hours: src.soakDefault, label: 'regla general del laboratorio' };
+    // [3.41.0] Lo que además pide Europa: datos del COC, gases Y CO₂, OBFCM.
+    var eu = cop.some(function(c) { return typeof homoIsEurope === 'function' ? homoIsEurope(c.region) : c.region === 'EUROPE'; }) && src.coc ? {
+        items: [
+            { text: 'Un ensayo cuenta solo si corrió con los datos del ICMS (COC) de su unidad: la resistencia al avance dentro de ' + _nmNum(src.coc.forcePct) + ' % entre ' + src.coc.speeds[0] + ' y ' + src.coc.speeds[src.coc.speeds.length - 1] +
+                    ' km/h, y la inercia TM + MR dentro de ' + _nmNum(src.coc.inertiaPct) + ' % o hasta ' + _nmNum(src.coc.inertiaPlusKg) + ' kg arriba', cite: NORMAS_CITAS.coc },
+            { text: 'La familia es concordante solo si pasa en todos los gases y en CO₂', cite: NORMAS_CITAS.familia }
+        ].concat(src.obfcm ? [{ text: 'OBFCM: exactitud entre −' + _nmNum(src.obfcm.maxPct) + ' y +' + _nmNum(src.obfcm.maxPct) + ' %, juzgada con A = ' + _nmNum(src.obfcm.A) + '. Va aparte del veredicto de emisiones', cite: src.obfcm.cite }] : [])
+    } : null;
+
+    var soak = { hours: src.soakMin, max: src.soakMax, label: 'mínimo y máximo del laboratorio' };
     var configs = (src.configs || []).filter(function(c) { return _nmKey(c.judged) === key; });
     var redirected = (src.configs || []).filter(function(c) { return _nmKey(c.reg) === key && _nmKey(c.judged) !== key; });
     var famKeys = Object.keys((src.families || {})[prof.name] || {});
@@ -95071,8 +95919,8 @@ function normaFacts(name, src) {
           where: 'Pruebas → Alta (cascada de configuración)' },
         { id: 'precond', icon: '🧰', title: 'Preacondicionamiento', req: 'Ciclo de preacondicionamiento, combustible, llantas y DTC antes de reposar.',
           where: 'Pruebas → Operación' },
-        { id: 'soak', icon: '⏱', title: 'Reposo', req: _nmNum(soak.hours) + ' h (' + soak.label + ').',
-          where: 'Pruebas → Operación (temporizador) · se cambia en Plan → Reglas' },
+        { id: 'soak', icon: '⏱', title: 'Reposo', req: _nmNum(soak.hours) + ' a ' + _nmNum(soak.max) + ' h (' + soak.label + '). Pasado el máximo hay que preacondicionar de nuevo.',
+          where: 'Pruebas → Operación (lo calcula la app de las dos fechas)' },
         { id: 'prueba', icon: '🚗', title: 'Prueba', req: 'Coeficientes Target y Dyno (A, B, C) y ETW capturados. Si la prueba es WLTP, el trazo de manejo debe cumplir IWR ' +
               (src.iwr ? (src.iwr.lo + ' a +' + src.iwr.hi + ' %') : '') + ' y RMSSE ≤ ' + _nmNum(src.rmsse) + ' km/h para que cuente en el CoP.',
           where: 'Pruebas → Operación · VETS adjunto', cite: NORMAS_CITAS.traza },
@@ -95094,7 +95942,7 @@ function normaFacts(name, src) {
 
     return {
         name: prof.name, shortName: prof.shortName || prof.name, gases: gases, regions: regions,
-        cop: cop, gasMethod: gasMethod, co2Method: co2Method, soak: soak, steps: steps, docs: docs,
+        cop: cop, gasMethod: gasMethod, co2Method: co2Method, eu: eu, soak: soak, steps: steps, docs: docs,
         objects: ((src.checklist || {}).objects || []).map(function(o) { return o.label; }),
         live: { configs: configs.length, redirected: redirected.length, families: famKeys.length, familyKeys: famKeys, tests: (src.tests || {})[prof.name] || 0, year: src.year },
         cite: _nmKey(prof.name) === 'SULEV 30' ? NORMAS_CITAS.sulev : ''
@@ -95143,6 +95991,7 @@ function normasMarkdown(facts, meta) {
             L.push('- Gases (' + f.gasMethod.cite + '): EM = medido × DF + KI; pasa si ' + f.gasMethod.pass + '; falla si ' + f.gasMethod.fail + '; en medio, otra medición. A = ' + _nmNum(f.gasMethod.A) + ', n hasta ' + f.gasMethod.nmax + '.');
             L.push('- DF asignados: ' + f.gasMethod.df.map(function(d) { return d.field + ' ' + _nmNum(d.df); }).join(', ') + '.');
             if (f.co2Method) L.push('- CO₂ (' + f.co2Method.cite + '): A = ' + _nmNum(f.co2Method.A) + ', tabla para n = ' + f.co2Method.nMin + '…' + f.co2Method.nMax + '.');
+            (f.eu ? f.eu.items : []).forEach(function(i) { L.push('- ' + i.text + ' (' + i.cite + ').'); });
         }
     });
     L.push('');
@@ -95266,6 +96115,7 @@ function pnRenderNormas(el) {
             '<p class="nm-formula">EM = medido × DF + KI<br>Pasa: ' + esc(f.gasMethod.pass) + '<br>Falla: ' + esc(f.gasMethod.fail) + '<br>En medio: otra medición · A = ' + esc(_nmNum(f.gasMethod.A)) + ' · n hasta ' + f.gasMethod.nmax + '</p>' +
             '<p class="nm-foot">DF asignados: ' + f.gasMethod.df.map(function(d) { return esc(d.field) + ' ' + esc(_nmNum(d.df)); }).join(' · ') + '<br>' + esc(f.gasMethod.cite) + '</p>' +
             (f.co2Method ? '<p class="nm-foot">CO₂: A = ' + esc(_nmNum(f.co2Method.A)) + ', tabla para n = ' + f.co2Method.nMin + '…' + f.co2Method.nMax + ' · ' + esc(f.co2Method.cite) + '</p>' : '') +
+            (f.eu ? '<ul class="nm-list">' + f.eu.items.map(function(i) { return '<li>' + esc(i.text) + '. <span class="u-muted-xs">' + esc(i.cite) + '</span></li>'; }).join('') + '</ul>' : '') +
             '</section>';
     }
 
@@ -95291,15 +96141,15 @@ function pnRenderNormas(el) {
 }
 
 // ── Ayuda que repite reglas: se genera de las mismas constantes ──────────
-// El glosario decía "mínimo 12 h" (la app usa 24 h) y el tour del CoP describía el alcance
+// El glosario y Operación no decían las mismas horas de reposo, y el tour del CoP describía el alcance
 // anterior a 3.13.0. Se reescriben aquí, al parsear, desde las constantes vigentes.
 (function normasFixHelp() {
     try {
         if (typeof HELP_GLOSSARY !== 'undefined' && Array.isArray(HELP_GLOSSARY)) {
             HELP_GLOSSARY.forEach(function(e) {
-                if (e.term === 'Soak' && typeof TP_SOAK_DEFAULT_H !== 'undefined') {
+                if (e.term === 'Soak' && typeof TP_SOAK_MIN_H !== 'undefined') {
                     e.def = 'Tiempo de reposo térmico del vehículo antes de la prueba, para que motor y fluidos lleguen a una temperatura estable. ' +
-                        'En este laboratorio son ' + TP_SOAK_DEFAULT_H + ' h por defecto; se puede definir por norma o por familia en Plan → Reglas.';
+                        'En este laboratorio va de ' + TP_SOAK_MIN_H + ' a ' + TP_SOAK_MAX_H + ' h: con menos no cumple, y pasado el máximo hay que preacondicionar de nuevo.';
                 }
                 if (/^CoP\b/.test(e.term) && typeof COP_GAS_A !== 'undefined') {
                     e.def = 'Conformidad de Producción: prueba estadística de que los vehículos de línea siguen cumpliendo los límites. ' +
@@ -96687,7 +97537,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10446,"mods":[[10449,"js/app.js",21144],[21148,"js/uiflow.js",21483],[21487,"js/cop15.js",33312],[33316,"js/inventory.js",41320],[41324,"js/cuarto.js",43454],[43458,"js/sitio.js",45642],[45646,"js/conslist.js",46254],[46258,"js/testplan.js",59871],[59875,"js/bloques.js",60503],[60507,"js/resumen.js",60916],[60920,"js/panel.js",66290],[66294,"js/projects.js",68583],[68587,"js/auth.js",69660],[69664,"js/signatures.js",70026],[70030,"js/firebase-sync.js",78735],[78739,"js/cop_validator.js",83689],[83693,"js/copreport.js",85843],[85847,"js/cophq.js",86657],[86661,"js/homolog.js",88619],[88623,"js/vets.js",90440],[90444,"js/historico.js",91358],[91362,"js/review.js",91831],[91835,"js/opcards.js",92545],[92549,"js/pasos.js",92900],[92904,"js/handoff.js",93183],[93187,"js/ficha.js",93693],[93697,"js/relevo.js",94077],[94081,"js/momentos.js",94218],[94222,"js/diaria.js",94915],[94919,"js/normas.js",95327],[95331,"js/digest.js",96259],[96263,"js/xlsxw.js",96643],[96647,"js/bugreport.js",97850]]};
+var BUG_LINE_MAP = {"tag":10472,"mods":[[10475,"js/app.js",21181],[21185,"js/uiflow.js",21520],[21524,"js/cop15.js",33361],[33365,"js/inventory.js",41369],[41373,"js/cuarto.js",43503],[43507,"js/sitio.js",45697],[45701,"js/conslist.js",46309],[46313,"js/testplan.js",59931],[59935,"js/bloques.js",60563],[60567,"js/resumen.js",60976],[60980,"js/panel.js",66350],[66354,"js/projects.js",68643],[68647,"js/auth.js",69720],[69724,"js/signatures.js",70086],[70090,"js/firebase-sync.js",78795],[78799,"js/cop_validator.js",83959],[83963,"js/copreport.js",86130],[86134,"js/cophq.js",86945],[86949,"js/copeu.js",87365],[87369,"js/homolog.js",89435],[89439,"js/vets.js",91250],[91254,"js/historico.js",92168],[92172,"js/review.js",92644],[92648,"js/opcards.js",93361],[93365,"js/pasos.js",93716],[93720,"js/handoff.js",93999],[94003,"js/ficha.js",94512],[94516,"js/relevo.js",94896],[94900,"js/momentos.js",95037],[95041,"js/diaria.js",95749],[95753,"js/normas.js",96177],[96181,"js/digest.js",97109],[97113,"js/xlsxw.js",97493],[97497,"js/bugreport.js",98700]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

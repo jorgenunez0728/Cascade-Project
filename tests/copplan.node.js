@@ -19,11 +19,15 @@ const planData = () => [
     cfg('ME26', '26 MODEL', 'MIDDLE EAST', 'EURO-5', [0, 50, 0], { mod: 'BL7m' }),
     cfg('EU5', '26 MODEL', 'EUROPE', 'EURO-5', [0, 2000, 0], { mod: 'K3' })
 ];
+// [3.41.0] Un ensayo de Europa cuenta si corrió con los datos de su ICMS.
+const COC = { f0: 102.5, f1: 0.147, f2: 0.03331, tm: 1506, mr: 43.2, co2Target: 129, workOrder: 'WO1' };
+const RAN = { targetA: 102.5, targetB: 0.147, targetC: 0.03331, etw: 1549.2 };
 const veh = (i, my, d, status, extra) => Object.assign({ id: 'v' + i, vin: 'KNAX' + i, status: status || 'archived', purpose: 'COP-Emisiones',
     registeredAt: (d || '2026-10-18') + 'T08:00:00Z',
     config: { 'Modelo': 'CL4', 'ENGINE CAPACITY': '1000cc KAPPA PE', 'TRANSMISSION': '6MT', 'MODEL YEAR (VIN)': my, 'EMISSION REGULATION': 'PRE-EURO 7',
               'ENVIRONMENT PACKAGE': '0', 'ENGINE PACKAGE': '0', 'BODY TYPE': '5DR', 'REGION': 'EUROPE' },
-    testData: { testDatetime: d ? d + 'T10:00' : '', gasResults: status && status !== 'archived' ? {} :
+    homolog: Object.assign({}, COC),
+    testData: { ...RAN, testDatetime: d ? d + 'T10:00' : '', gasResults: status && status !== 'archived' ? {} :
         { aprobador: { values: { CO: 0.2, THC: 0.03, NMHC: 0.02, NOx: 0.01, PM: 0.0002, PN: 1e10 } } } } }, extra || {});
 function setup(vehicles, tested, extra) {
     P.db.vehicles = vehicles;

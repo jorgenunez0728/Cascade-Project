@@ -10,7 +10,7 @@
 // REGLAS:
 //  - NADA se escribe a mano aquí. Cada número sale de la constante o función que la app
 //    usa para juzgar (perfiles de regulación, LAB_REGION_CAPTURE, COP_HQ_RULES, COP_GAS_A,
-//    COP_ASSIGNED_DF, COP_CO2_TABLE, tpSoakHoursFor, VETS_IWR_WLTP, PDF_REQUIRED_FIELDS,
+//    COP_ASSIGNED_DF, COP_CO2_TABLE, TP_SOAK_MIN_H / TP_SOAK_MAX_H, VETS_IWR_WLTP, PDF_REQUIRED_FIELDS,
 //    RELEASE_CHECKLIST…). Así el mapa no puede contradecir a la app: si cambia la regla,
 //    cambia el mapa. tests/normas.node.js lo vigila.
 //  - normaFacts(name, src) es PURA: `src` trae todo lo que lee (normaSource() lo arma).
@@ -23,6 +23,8 @@ var NORMAS_CITAS = {
     gas: 'UN R154 §2.1.1 (= Reg. (UE) 2017/1151)',
     co2: 'UN R154 §3.3.1, Tabla A2/3 · Reg. (UE) 2017/1151, Anexo XXI Ap. I §4',
     traza: 'UN R154, Anexo B6 §2.6.8.3',
+    coc: 'UN R154, Apéndice 1 §1.1 y Anexo B4 §7.2.1',
+    familia: 'UN R154 §8.2.3.2',
     lotes: 'Regla de corporativo (HQ) para el año calendario',
     sulev: 'LEV III / Tier 3'
 };
@@ -43,10 +45,13 @@ function normaSource() {
         lot: { tests: (typeof COP_LOT_TESTS !== 'undefined') ? COP_LOT_TESTS : null,
                first: (typeof COP_LOT_FIRST !== 'undefined') ? COP_LOT_FIRST : null,
                next: (typeof COP_LOT_NEXT !== 'undefined') ? COP_LOT_NEXT : null },
-        soakDefault: (typeof TP_SOAK_DEFAULT_H !== 'undefined') ? TP_SOAK_DEFAULT_H : null,
-        soakFor: (typeof tpSoakHoursFor === 'function') ? function(reg) { return tpSoakHoursFor({ reg: reg }); } : null,
+        // [3.41.0] Lo que se JUZGA (mínimo y máximo), no las horas con que se planea.
+        soakMin: (typeof TP_SOAK_MIN_H !== 'undefined') ? TP_SOAK_MIN_H : null,
+        soakMax: (typeof TP_SOAK_MAX_H !== 'undefined') ? TP_SOAK_MAX_H : null,
         iwr: (typeof VETS_IWR_WLTP !== 'undefined') ? VETS_IWR_WLTP : null,
         rmsse: (typeof VETS_RMSSE_WLTP_KMH !== 'undefined') ? VETS_RMSSE_WLTP_KMH : null,
+        coc: (typeof HOMO_COC_TOL !== 'undefined') ? HOMO_COC_TOL : null,
+        obfcm: (typeof COP_OBFCM !== 'undefined') ? COP_OBFCM : null,
         f05: ((typeof PDF_REQUIRED_FIELDS !== 'undefined') ? PDF_REQUIRED_FIELDS : []).map(function(f) { return { label: f.label, section: f.section }; }),
         checklist: (typeof RELEASE_CHECKLIST !== 'undefined') ? RELEASE_CHECKLIST : { objects: [], docs: [] },
         stages: (typeof CASCADE_STAGES !== 'undefined') ? CASCADE_STAGES : [],
@@ -142,7 +147,16 @@ function normaFacts(name, src) {
         A: src.co2A, nMin: src.co2Ns[0], nMax: src.co2Ns[src.co2Ns.length - 1], cite: NORMAS_CITAS.co2
     } : null;
 
-    var soak = src.soakFor ? src.soakFor(prof.name) : { hours: src.soakDefault, label: 'regla general del laboratorio' };
+    // [3.41.0] Lo que además pide Europa: datos del COC, gases Y CO₂, OBFCM.
+    var eu = cop.some(function(c) { return typeof homoIsEurope === 'function' ? homoIsEurope(c.region) : c.region === 'EUROPE'; }) && src.coc ? {
+        items: [
+            { text: 'Un ensayo cuenta solo si corrió con los datos del ICMS (COC) de su unidad: la resistencia al avance dentro de ' + _nmNum(src.coc.forcePct) + ' % entre ' + src.coc.speeds[0] + ' y ' + src.coc.speeds[src.coc.speeds.length - 1] +
+                    ' km/h, y la inercia TM + MR dentro de ' + _nmNum(src.coc.inertiaPct) + ' % o hasta ' + _nmNum(src.coc.inertiaPlusKg) + ' kg arriba', cite: NORMAS_CITAS.coc },
+            { text: 'La familia es concordante solo si pasa en todos los gases y en CO₂', cite: NORMAS_CITAS.familia }
+        ].concat(src.obfcm ? [{ text: 'OBFCM: exactitud entre −' + _nmNum(src.obfcm.maxPct) + ' y +' + _nmNum(src.obfcm.maxPct) + ' %, juzgada con A = ' + _nmNum(src.obfcm.A) + '. Va aparte del veredicto de emisiones', cite: src.obfcm.cite }] : [])
+    } : null;
+
+    var soak = { hours: src.soakMin, max: src.soakMax, label: 'mínimo y máximo del laboratorio' };
     var configs = (src.configs || []).filter(function(c) { return _nmKey(c.judged) === key; });
     var redirected = (src.configs || []).filter(function(c) { return _nmKey(c.reg) === key && _nmKey(c.judged) !== key; });
     var famKeys = Object.keys((src.families || {})[prof.name] || {});
@@ -153,8 +167,8 @@ function normaFacts(name, src) {
           where: 'Pruebas → Alta (cascada de configuración)' },
         { id: 'precond', icon: '🧰', title: 'Preacondicionamiento', req: 'Ciclo de preacondicionamiento, combustible, llantas y DTC antes de reposar.',
           where: 'Pruebas → Operación' },
-        { id: 'soak', icon: '⏱', title: 'Reposo', req: _nmNum(soak.hours) + ' h (' + soak.label + ').',
-          where: 'Pruebas → Operación (temporizador) · se cambia en Plan → Reglas' },
+        { id: 'soak', icon: '⏱', title: 'Reposo', req: _nmNum(soak.hours) + ' a ' + _nmNum(soak.max) + ' h (' + soak.label + '). Pasado el máximo hay que preacondicionar de nuevo.',
+          where: 'Pruebas → Operación (lo calcula la app de las dos fechas)' },
         { id: 'prueba', icon: '🚗', title: 'Prueba', req: 'Coeficientes Target y Dyno (A, B, C) y ETW capturados. Si la prueba es WLTP, el trazo de manejo debe cumplir IWR ' +
               (src.iwr ? (src.iwr.lo + ' a +' + src.iwr.hi + ' %') : '') + ' y RMSSE ≤ ' + _nmNum(src.rmsse) + ' km/h para que cuente en el CoP.',
           where: 'Pruebas → Operación · VETS adjunto', cite: NORMAS_CITAS.traza },
@@ -176,7 +190,7 @@ function normaFacts(name, src) {
 
     return {
         name: prof.name, shortName: prof.shortName || prof.name, gases: gases, regions: regions,
-        cop: cop, gasMethod: gasMethod, co2Method: co2Method, soak: soak, steps: steps, docs: docs,
+        cop: cop, gasMethod: gasMethod, co2Method: co2Method, eu: eu, soak: soak, steps: steps, docs: docs,
         objects: ((src.checklist || {}).objects || []).map(function(o) { return o.label; }),
         live: { configs: configs.length, redirected: redirected.length, families: famKeys.length, familyKeys: famKeys, tests: (src.tests || {})[prof.name] || 0, year: src.year },
         cite: _nmKey(prof.name) === 'SULEV 30' ? NORMAS_CITAS.sulev : ''
@@ -225,6 +239,7 @@ function normasMarkdown(facts, meta) {
             L.push('- Gases (' + f.gasMethod.cite + '): EM = medido × DF + KI; pasa si ' + f.gasMethod.pass + '; falla si ' + f.gasMethod.fail + '; en medio, otra medición. A = ' + _nmNum(f.gasMethod.A) + ', n hasta ' + f.gasMethod.nmax + '.');
             L.push('- DF asignados: ' + f.gasMethod.df.map(function(d) { return d.field + ' ' + _nmNum(d.df); }).join(', ') + '.');
             if (f.co2Method) L.push('- CO₂ (' + f.co2Method.cite + '): A = ' + _nmNum(f.co2Method.A) + ', tabla para n = ' + f.co2Method.nMin + '…' + f.co2Method.nMax + '.');
+            (f.eu ? f.eu.items : []).forEach(function(i) { L.push('- ' + i.text + ' (' + i.cite + ').'); });
         }
     });
     L.push('');
@@ -348,6 +363,7 @@ function pnRenderNormas(el) {
             '<p class="nm-formula">EM = medido × DF + KI<br>Pasa: ' + esc(f.gasMethod.pass) + '<br>Falla: ' + esc(f.gasMethod.fail) + '<br>En medio: otra medición · A = ' + esc(_nmNum(f.gasMethod.A)) + ' · n hasta ' + f.gasMethod.nmax + '</p>' +
             '<p class="nm-foot">DF asignados: ' + f.gasMethod.df.map(function(d) { return esc(d.field) + ' ' + esc(_nmNum(d.df)); }).join(' · ') + '<br>' + esc(f.gasMethod.cite) + '</p>' +
             (f.co2Method ? '<p class="nm-foot">CO₂: A = ' + esc(_nmNum(f.co2Method.A)) + ', tabla para n = ' + f.co2Method.nMin + '…' + f.co2Method.nMax + ' · ' + esc(f.co2Method.cite) + '</p>' : '') +
+            (f.eu ? '<ul class="nm-list">' + f.eu.items.map(function(i) { return '<li>' + esc(i.text) + '. <span class="u-muted-xs">' + esc(i.cite) + '</span></li>'; }).join('') + '</ul>' : '') +
             '</section>';
     }
 
@@ -373,15 +389,15 @@ function pnRenderNormas(el) {
 }
 
 // ── Ayuda que repite reglas: se genera de las mismas constantes ──────────
-// El glosario decía "mínimo 12 h" (la app usa 24 h) y el tour del CoP describía el alcance
+// El glosario y Operación no decían las mismas horas de reposo, y el tour del CoP describía el alcance
 // anterior a 3.13.0. Se reescriben aquí, al parsear, desde las constantes vigentes.
 (function normasFixHelp() {
     try {
         if (typeof HELP_GLOSSARY !== 'undefined' && Array.isArray(HELP_GLOSSARY)) {
             HELP_GLOSSARY.forEach(function(e) {
-                if (e.term === 'Soak' && typeof TP_SOAK_DEFAULT_H !== 'undefined') {
+                if (e.term === 'Soak' && typeof TP_SOAK_MIN_H !== 'undefined') {
                     e.def = 'Tiempo de reposo térmico del vehículo antes de la prueba, para que motor y fluidos lleguen a una temperatura estable. ' +
-                        'En este laboratorio son ' + TP_SOAK_DEFAULT_H + ' h por defecto; se puede definir por norma o por familia en Plan → Reglas.';
+                        'En este laboratorio va de ' + TP_SOAK_MIN_H + ' a ' + TP_SOAK_MAX_H + ' h: con menos no cumple, y pasado el máximo hay que preacondicionar de nuevo.';
                 }
                 if (/^CoP\b/.test(e.term) && typeof COP_GAS_A !== 'undefined') {
                     e.def = 'Conformidad de Producción: prueba estadística de que los vehículos de línea siguen cumpliendo los límites. ' +

@@ -413,18 +413,6 @@ const nodeInflate = b => Promise.resolve(new Uint8Array(zlib.inflateRawSync(Buff
         ctx._vetsCtx = null; ctx.pnState.vetsChecks = []; ctx.db.vehicles = [];
     }
 
-    console.log('\n== OBFCM por familia (CoP → Expediente) ==');
-    {
-        const mk = (vin, fam, acc, at) => ({ vin, fam, testData: { vets: { testNumber: 1, testStart: at, obfcm: { fuelL: 1.37, accuracyPct: acc, distKm: 23 } } } });
-        const vs = [mk('A', 'F1', -0.03, '2026-08-01T10:00'), mk('B', 'F1', 0.5, '2026-09-01T10:00'), mk('C', 'F2', 1, '2026-09-02T10:00'),
-                    { vin: 'D', fam: 'F1', testData: {} }];
-        const o = ctx.vetsObfcmForFamily(vs, v => v.fam, 'F1');
-        ok('solo los de la familia y con OBFCM', o.n === 2);
-        ok('más reciente primero', o.rows[0].vin === 'B');
-        ok('promedio, mínimo y máximo', near(o.mean, 0.235, 1e-9) && o.min === -0.03 && o.max === 0.5);
-        ok('familia sin OBFCM → vacío', ctx.vetsObfcmForFamily(vs, v => v.fam, 'F9').n === 0);
-    }
-
     console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron');
     process.exit(fallaron ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1131,6 +1131,28 @@ function vetsSummary(rec, meta, classified, decisions) {
     };
 }
 
+/**
+ * [3.41.0] LA forma de leer lo que STARS VETS dice de una prueba para CoP: la prueba adjunta o, en una
+ * ya cerrada, la que se comparó y COINCIDIÓ en todos sus gases (es la misma prueba). Una comparación
+ * con diferencias no prueba nada: null. PURA.
+ */
+function vetsEvidence(v) {
+    var td = (v && v.testData) || {};
+    if (td.vets) return td.vets;
+    var x = td.vetsValidation;
+    return x && x.allOk && x.rows && x.rows.length && x.data ? x.data : null;
+}
+
+/** Lo que se conserva de una comparación que coincidió: con qué corrió y lo que VETS midió además de los gases tecleados. */
+function _vetsEvidenceData(rec, meta) {
+    var s = vetsSummary(rec, meta, [], {}), o = {};
+    ['testRef', 'testNumber', 'testName', 'regulationSpec', 'testStart', 'startKm', 'endKm', 'gases', 'drive', 'obfcm', 'dyno', 'procedure'].forEach(function(k) { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
+    // Del resto de las verificaciones de VETS, solo las del trazo: son las que deciden si cuenta para CoP.
+    o.checksFail = vetsClassifyChecks(rec.checks, []).filter(function(x) { return _vetsIsIwrCheck(x.check.name) || _vetsIsRmsseCheck(x.check.name); })
+        .map(function(x) { return { name: x.check.name, level: null, detail: vetsCheckDetail(x.check) }; });
+    return o;
+}
+
 /** Valores de gases de VETS en la unidad del perfil, para precargar la captura. */
 function vetsGasValuesFor(vehicle, profile) {
     var s = vehicle && vehicle.testData && vehicle.testData.vets;
@@ -1143,54 +1165,6 @@ function vetsGasValuesFor(vehicle, profile) {
         if (v !== null) { out[g.field] = v; n++; }
     });
     return n ? out : null;
-}
-
-/**
- * OBFCM de los vehículos de una familia (Anexo XXII: la autoridad lleva el registro por
- * familia). PURA: recibe los vehículos y la función de clave de familia.
- * Devuelve {rows:[{vin, testNumber, at, fuelL, accuracyPct, distKm}], n, mean, min, max}.
- */
-function vetsObfcmForFamily(vehicles, familyKeyFn, key) {
-    var rows = [];
-    (vehicles || []).forEach(function(v) {
-        var s = v && v.testData && v.testData.vets;
-        if (!s || !s.obfcm || s.obfcm.accuracyPct == null) return;
-        if (familyKeyFn(v) !== key) return;
-        rows.push({ vin: v.vin || '', testNumber: s.testNumber, at: s.testStart || '', fuelL: s.obfcm.fuelL,
-                    accuracyPct: s.obfcm.accuracyPct, distKm: s.obfcm.distKm });
-    });
-    rows.sort(function(a, b) { return String(b.at).localeCompare(String(a.at)); });
-    var acc = rows.map(function(r) { return r.accuracyPct; });
-    return {
-        rows: rows, n: rows.length,
-        mean: acc.length ? acc.reduce(function(a, b) { return a + b; }, 0) / acc.length : null,
-        min: acc.length ? Math.min.apply(null, acc) : null,
-        max: acc.length ? Math.max.apply(null, acc) : null
-    };
-}
-
-/** Tarjeta de CoP → Expediente. */
-function vetsObfcmCardHTML(key) {
-    if (typeof db === 'undefined' || typeof copVehicleFamilyKey !== 'function') return '';
-    var o = vetsObfcmForFamily(db.vehicles, copVehicleFamilyKey, key);
-    if (!o.n) return '';
-    var pct = function(x) { return x == null ? '—' : (x > 0 ? '+' : '') + _vetsFmt(x, 3) + ' %'; };
-    var h = '<div class="card" style="margin-bottom: var(--space-lg);">' +
-        '<div class="card-title" data-help="vets_obfcm">⛽ OBFCM — exactitud por vehículo (Anexo XXII)</div>' +
-        '<p class="label-title" style="font-size:var(--fs-sm);">' + o.n + ' prueba(s) con OBFCM · promedio <b>' + pct(o.mean) + '</b> · rango ' + pct(o.min) + ' a ' + pct(o.max) +
-        '. La exactitud la calcula VETS; aquí se junta por familia.</p>' +
-        '<table class="u-cards" style="width:100%;font-size:var(--fs-xs);border-collapse:collapse;"><thead><tr>' +
-        ['VIN', 'Prueba VETS', 'Fecha', 'Combustible OBFCM (L)', 'Distancia (km)', 'Exactitud'].map(function(t) { return '<th style="text-align:left;padding:var(--space-2xs) var(--space-sm);">' + t + '</th>'; }).join('') +
-        '</tr></thead><tbody>';
-    o.rows.forEach(function(r) {
-        h += '<tr><td style="padding:var(--space-2xs) var(--space-sm);font-weight:600;">' + escapeHtml(r.vin) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">#' + escapeHtml(String(r.testNumber || '—')) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + escapeHtml(String(r.at).slice(0, 10) || '—') + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + _vetsFmt(r.fuelL) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);">' + _vetsFmt(r.distKm) + '</td>' +
-            '<td style="padding:var(--space-2xs) var(--space-sm);font-weight:700;">' + pct(r.accuracyPct) + '</td></tr>';
-    });
-    return h + '</tbody></table></div>';
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -1262,7 +1236,7 @@ function _vetsProfile(v) {
 function _vetsDuplicate(testRef, vehicleId) {
     if (!testRef) return null;
     return (db.vehicles || []).find(function(x) {
-        return x && x.id != vehicleId && x.testData && x.testData.vets && x.testData.vets.testRef === testRef;
+        return x && x.id != vehicleId && (vetsEvidence(x) || {}).testRef === testRef;
     }) || null;
 }
 
@@ -1654,6 +1628,7 @@ function vetsRenderActionNote(v) {
         var quien = (typeof authRolesWith === 'function') ? authRolesWith('test.release').join(', ') : 'el liberador';
         h = '<div class="lib-action-row">ℹ️ Enviar a aprobación lo hace <b>' + escapeHtml(quien) + '</b>. Lo que capturaste queda guardado.</div>';
     }
+    if (typeof copCocActionHTML === 'function') h += copCocActionHTML(v);   // [3.41.0] se avisa a tiempo, no cuando ya se contó
     el.innerHTML = h;
     el.style.display = h ? '' : 'none';
 }
@@ -1679,6 +1654,7 @@ function vetsRenderApprovalNote(v) {
         h += '<div class="lib-action-row" data-vets-cop-excluded="1">⊘ Esta prueba se puede aprobar, pero <b>no contará para CoP</b> ' +
             '(validador, SPC ni REQ del plan): ' + inv.map(function(r) { return escapeHtml(r.text); }).join(' · ') + '.</div>';
     }
+    if (typeof copCocActionHTML === 'function') h += copCocActionHTML(v);   // [3.41.0]
     el.innerHTML = h;
     el.style.display = h ? '' : 'none';
 }
@@ -1738,6 +1714,16 @@ function vetsCompareOpen() {
         h += malos ? _vetsBox('danger', '✗ ' + malos + ' valor(es) no coinciden con VETS. Es un hallazgo de calidad: decide con tu responsable qué hacer con este vehículo.')
                    : _vetsBox('ok', '✓ Todo lo tecleado coincide con VETS.');
     }
+    var fut = _vetsCompareRecord(v, rec, meta, vin, rows), dy = rec.dyno;
+    if (dy && dy.etw != null) h += '<p style="font-size:var(--fs-sm);">Dinamómetro en VETS: <b>' + [_vetsFmt(dy.tA, 4), _vetsFmt(dy.tB, 5), _vetsFmt(dy.tC, 5)].map(escapeHtml).join(' / ') + '</b> · inercia <b>' + escapeHtml(_vetsFmt(dy.etw, 5)) + ' kg</b>.</p>';
+    var dup = _vetsDuplicate(rec.testRef, v.id);
+    if (fut.allOk && rows.length && !fut.data) h += _vetsBox('warn', '⚠️ No sirve de respaldo para CoP: ' + (dup ? 'esa prueba de VETS ya es de ' + escapeHtml(dup.vin || 'otro vehículo') + '.' : 'el VIN del archivo no es el de esta unidad. Corrígelo antes con ✏️ Corregir alta.'));
+    if (fut.data && typeof homoCocCheck === 'function') {
+        var coc = homoCocCheck(Object.assign({}, v, { testData: Object.assign({}, v.testData, { vetsValidation: fut }) }));
+        if (coc.applies) h += _vetsBox(coc.ok ? 'ok' : 'warn', coc.ok ? '✓ Al guardar queda comprobado: ' + escapeHtml(coc.text) + '.' : '⚠️ Para CoP todavía no cuenta: ' + escapeHtml(coc.text) + '.');
+        var tr = vetsDriveTraceInvalid(fut.data);
+        if (tr.length) h += _vetsBox('danger', '✗ El trazo de manejo está fuera de rango: al guardar, este ensayo deja de contar para CoP. ' + tr.map(function(x) { return escapeHtml(x.text); }).join(' · '));
+    }
     _vetsModal('🔎 Comparar con VETS — ' + escapeHtml(v.vin || ''), h, [
         { label: 'Cerrar', onclick: function() { _vetsClose(); } },
         { label: 'Guardar comparación', cls: 'btn-primary', onclick: function() { vetsCompareSave(); } }
@@ -1746,17 +1732,24 @@ function vetsCompareOpen() {
     uiExplainDisabled(btn, vin.block ? (vin.message || 'El VIN del archivo no es el de este vehículo.') : !rows.length ? 'No hay resultados que comparar.' : '');
 }
 
+/** El registro de la comparación. `data` solo si TODO coincide, el VIN es el suyo y esa prueba no es de otro vehículo. */
+function _vetsCompareRecord(v, rec, meta, vin, rows) {
+    var allOk = rows.every(function(r) { return r.ok; });
+    var out = { testRef: rec.testRef, testNumber: rec.testNumber, fileName: meta.fileName, sha256: meta.sha256, at: meta.at, vinStatus: vin.status, allOk: allOk,
+        rows: rows.map(function(r) { return { field: r.field, unit: r.unit, cascade: r.cascade, vets: r.vets, ok: r.ok, diffPct: r.diffPct }; }) };
+    if (allOk && rows.length && vin.ok && !_vetsDuplicate(rec.testRef, v.id)) out.data = _vetsEvidenceData(rec, meta);
+    return out;
+}
+
 function vetsCompareSave() {
     var v = _vetsVehicle(), rec = _vetsCtx && _vetsCtx.rec, meta = _vetsCtx && _vetsCtx.meta, view = _vetsCtx && _vetsCtx.view;
     if (!v || !rec || !view) return;
     if (typeof _cascadeGate === 'function' && !_cascadeGate('test.retro_edit', 'comparar contra VETS')) return;
     if (view.vin.block) { showToast('Ningún VIN coincide: ese archivo no es de este vehículo.', 'error'); return; }
     var who = (typeof authGetCurrentUserName === 'function') ? authGetCurrentUserName('') : '';
-    var allOk = view.rows.every(function(r) { return r.ok; });
     var td = v.testData = v.testData || {};
-    td.vetsValidation = { testRef: rec.testRef, testNumber: rec.testNumber, fileName: meta.fileName, sha256: meta.sha256,
-        at: meta.at, by: who, vinStatus: view.vin.status, allOk: allOk,
-        rows: view.rows.map(function(r) { return { field: r.field, unit: r.unit, cascade: r.cascade, vets: r.vets, ok: r.ok, diffPct: r.diffPct }; }) };
+    td.vetsValidation = Object.assign(_vetsCompareRecord(v, rec, meta, view.vin, view.rows), { by: who });
+    var allOk = td.vetsValidation.allOk;
     (v.timeline = v.timeline || []).push({ timestamp: meta.at, user: who || 'Sistema', action: 'Comparado contra VETS',
         data: { vets: { testRef: rec.testRef, allOk: allOk } } });
     if (saveDB() === false) { showToast('No se pudo guardar la comparación.', 'error'); return; }
@@ -1766,6 +1759,7 @@ function vetsCompareSave() {
             view.rows.map(function(r) { return r.field + (r.ok ? ' ✓' : ' ✗ ' + _vetsFmt(r.diffPct, 3) + '%'); }).join(', '));
     }
     _vetsClose();
+    if (typeof copEuRefresh === 'function') copEuRefresh();
     showToast(allOk ? 'Comparación guardada: todo coincide con VETS.' : 'Comparación guardada: hay valores que NO coinciden.', allOk ? 'success' : 'warning', 7000);
 }
 

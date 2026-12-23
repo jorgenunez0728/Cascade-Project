@@ -53,7 +53,7 @@ const run = s => vm.runInContext(s, ctx);
 ['COP_HQ_RULES', 'COP_GAS_A', 'COP_GAS_NMAX', 'COP_ASSIGNED_DF', 'COP_CO2_A', 'COP_CO2_TABLE', 'COP_SCOPE_DEFAULT'].forEach(n => run(varSrc(COP, n)));
 ['_copCustomScope', 'copScope', 'copScopeLabel', 'copVehicleFamilyKey'].forEach(n => run(fnSrc(COP, n)));
 ['COP_LOT_TESTS', 'COP_LOT_FIRST', 'COP_LOT_NEXT'].forEach(n => run(varSrc(REP, n)));
-run(varSrc(TP, 'TP_SOAK_DEFAULT_H'));
+run(varSrc(TP, 'TP_SOAK_MIN_H'));
 ['VETS_IWR_WLTP', 'VETS_RMSSE_WLTP_KMH'].forEach(n => run(varSrc(VETS, n)));
 ['RELEASE_CHECKLIST', 'PDF_REQUIRED_FIELDS', 'CASCADE_STAGES'].forEach(n => run(varSrc(C15, n)));
 run(`var copState = {};
@@ -111,7 +111,7 @@ console.log('\n== Cada número sale de su constante ==');
 {
     const f = ctx.normaFacts('EURO-5', src);
     const soak = f.steps.find(s => s.id === 'soak').req, prueba = f.steps.find(s => s.id === 'prueba').req;
-    ok('reposo = TP_SOAK_DEFAULT_H sin tabla de soak', soak.indexOf(ctx.TP_SOAK_DEFAULT_H + ' h') === 0, soak);
+    ok('reposo = TP_SOAK_MIN_H a TP_SOAK_MAX_H (12 a 36 h)', soak.indexOf(ctx.TP_SOAK_MIN_H + ' a ' + ctx.TP_SOAK_MAX_H + ' h') === 0 && ctx.TP_SOAK_MIN_H === 12 && ctx.TP_SOAK_MAX_H === 36, soak);
     ok('traza WLTP con VETS_IWR_WLTP y VETS_RMSSE_WLTP_KMH', prueba.indexOf(ctx.VETS_IWR_WLTP.lo + ' a +' + ctx.VETS_IWR_WLTP.hi + ' %') > 0 && prueba.indexOf('≤ ' + ctx.VETS_RMSSE_WLTP_KMH) > 0, prueba);
     ok('aprobación cuenta los datos del F05', f.steps.find(s => s.id === 'aprobacion').req.indexOf('(' + ctx.PDF_REQUIRED_FIELDS.length + ' datos)') > 0);
     ok('checklist de RELEASE_CHECKLIST', f.docs.length === ctx.RELEASE_CHECKLIST.docs.length && f.objects.length === ctx.RELEASE_CHECKLIST.objects.length);
@@ -131,7 +131,7 @@ console.log('\n== Exportar para un asistente ==');
 console.log('\n== La ayuda ya no contradice a la app ==');
 {
     const soak = ctx.HELP_GLOSSARY.find(e => e.term === 'Soak').def;
-    ok('glosario: el reposo es TP_SOAK_DEFAULT_H, no "12h"', soak.indexOf(ctx.TP_SOAK_DEFAULT_H + ' h') > 0 && !/12\s*h/.test(soak), soak);
+    ok('glosario: el reposo sale de las constantes', soak.indexOf('de ' + ctx.TP_SOAK_MIN_H + ' a ' + ctx.TP_SOAK_MAX_H + ' h') > 0, soak);
     const cop = ctx.HELP_GLOSSARY.find(e => /^CoP\b/.test(e.term)).def;
     ok('glosario: CoP con el método de R154 §2.1.1 y el alcance de COP_HQ_RULES', /R154 §2\.1\.1/.test(cop) && cop.indexOf(ctx.copScopeLabel()) > 0, cop);
     const st = ctx.TOURS.cop.find(s => s.title === 'Qué NO cubre');
