@@ -43,6 +43,9 @@ mkdir -p "$DIST/vendor"
 cp "$DIR/vendor/chart.umd.min.js" "$DIST/vendor/"
 # [3.42.0] El lector de la foto del ICMS: se baja solo cuando alguien lo usa.
 cp -r "$DIR/vendor/tess" "$DIST/vendor/"
+# [3.43.0] El lector de códigos QR, y la página que se baja para la PC de VETS.
+cp -r "$DIR/vendor/zxing" "$DIST/vendor/"
+cp "$DIR/vets-qr.html" "$DIST/"
 
 echo "   dist/ contents:"
 ls -1 "$DIST"

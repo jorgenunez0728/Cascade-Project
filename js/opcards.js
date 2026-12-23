@@ -320,7 +320,7 @@ function _opcStepHTML(s) {
     if (s.key === 'dyno') {
         var vt = v && v.testData && v.testData.vets;
         h += vt ? '<p class="oc-note oc-note-ok">✓ Prueba VETS #' + escapeHtml(String(vt.testNumber || '')) + ' adjunta: estos valores salen de ahí.</p>'
-                : '<button type="button" class="btn-primary oc-allok" onclick="opCardsAttachVets()">📎 Adjuntar prueba VETS</button>' +
+                : '<button type="button" class="btn-primary oc-allok" onclick="opCardsAttachVets()">' + (vqTouch() ? '📷 Leer el reporte de VETS' : '📎 Adjuntar prueba VETS') + '</button>' +
                   '<p class="oc-note">Llena esta pantalla, la fecha de la prueba y los gases de Liberación. Si no la tienes, escribe los valores:</p>';
     }
     return h;

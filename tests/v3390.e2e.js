@@ -207,7 +207,10 @@ const guardar = async (page) => { await page.click('#oc-foot .oc-save'); await p
         T('liberacion'); const s = document.getElementById('releaseVehSelect'); s.value = 'otro'; loadRelease(); const g = document.querySelector('#lib-gas-entry-content .lib-gas-input'); g.value = '0.0777';
         await w(200); T('seguimiento'); opCardsEnter(); opCardsGoToKey('dyno'); await w(300); });
     chk('al volver a Operación el activo es el que se ve', await page.evaluate(() => activeVehicleId) === 'n1');
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('.oc-allok')]);
+    // [3.43.0] En un equipo que se toca, primero la cámara; el Excel sigue ahí.
+    await page.click('.oc-allok');
+    await page.waitForSelector('#vets-qr'); await page.waitForTimeout(400);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#vq-foot >> text=Tengo el Excel')]);
     await fc.setFiles({ name: 'WLTC 48V.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: xlsxFrom('vets-eu-reporte-48v.json') });
     await page.waitForFunction(() => window._vetsCtx && window._vetsCtx.view, null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(250);

@@ -74,6 +74,7 @@ js/
   review.js             ← Revisión dirigida: flujo por vehículo, cinco bloques, candado de aprobación (~450 lines)
   icmsfoto.js           ← ICMS por foto o tecleado: lector local + comprobación por la energía del ciclo WLTC (~825 líneas)
   vets.js               ← Importar la prueba de STARS VETS: lector .xlsx propio, política de verificaciones, OBFCM (~1,220 lines)
+  vetsqr.js             ← El reporte de VETS por códigos QR: formato compartido con la página de la PC de VETS, cámara y a qué unidad le toca (~400 líneas)
   historico.js          ← Pruebas anteriores a la plataforma: importar VETS por lote + confirmación del aprobador (~620 lines)
   opcards.js            ← Operación en seis pasos (teléfono y tableta): lo que la app sabe no se pregunta (~690 lines)
   pasos.js              ← Liberación y Aprobación por pasos (teléfono): las tarjetas de siempre, una a la vez (~300 lines)
@@ -87,7 +88,8 @@ js/
   xlsxw.js              ← Escritor de .xlsx propio (sin CDN): estilos, fórmulas, listas, colores (~380 lines)
   bugreport.js          ← Botón 🐞 flotante: captura → comentario → GitHub Issue + bandeja (~600 lines)
   signatures.js         ← Digital signature capture (SignaturePad overlay) (~100 lines)
-build.sh                ← Generates kia-emlab-unified.html (single-file for production)
+build.sh                ← Generates kia-emlab-unified.html (single-file for production) y vets-qr.html
+tools/vets-qr/          ← Plantilla y armado de vets-qr.html, la página de la PC de VETS (GENERADA: no editarla)
 kia-emlab-unified.html  ← GENERATED FILE — do not edit directly
 manifest.json           ← PWA manifest
 sw.js                   ← Service worker for PWA
@@ -117,6 +119,7 @@ CHANGELOG.md            ← Detailed changelog
 | Homologación EU | `js/homolog.js` | `homo` | `homoState` (+ `homoState.ipFamilies`) | `kia_homolog_v1` |
 | Revisión dirigida | `js/review.js` | `review` | `_reviewMarks` (en memoria) | — (`pnState.reviewFlow`, `vehicle.reviewFlow`, `testData.review`) |
 | Importar VETS | `js/vets.js` | `vets` | `_vetsCtx` (solo la pantalla abierta) | — (`pnState.vetsChecks` + `vehicle.testData.vets`) |
+| VETS por QR | `js/vetsqr.js` | `vq` | `_vq` (la hoja abierta) | — (no guarda nada; entra por `vetsOnRecord`) |
 | Pruebas históricas | `js/historico.js` | `historico` | `_historicoImport` / `_historicoReview` (en memoria) | — (`vehicle.historic`, status `historico`) |
 | Avisos de relevo | `js/handoff.js` | `handoff` | `_handoffBase` (foto en memoria) | `kia_handoff_log` |
 | Ficha universal | `js/ficha.js` | `ficha` | `_ficha` (pila de fichas abiertas) | — |
@@ -205,7 +208,7 @@ en el cliente sumando metadatos antes de subir.
 ## Script Load Order (matters!)
 
 `app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
-`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
+`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
 justo después; panel.js llama de vuelta con guardas `typeof`. `initializeSystem()` in app.js runs on `DOMContentLoaded` and bootstraps everything.
@@ -3019,7 +3022,7 @@ abría, y Vincular escondía vehículos).
   dispositivo con contraseña de laboratorio (Firebase Email/Password) — juntos, no solo cosméticos.
   Las **Security Rules** (`firestore.rules`) son la protección real de los datos; el PIN es atribución
   fuerte. Ver README → "Seguridad — setup una sola vez". WebAuthn queda como acceso rápido opcional.
-- **CDN deps**: JsBarcode, html5-qrcode, Firebase SDK (la firma es propia desde 3.24.1). **Excel**: se escribe con `js/xlsxw.js` (propio, 2.32.0). **Vendorizados** (`vendor/`): jsPDF, Alpine, Chart.js 4.4.7 (2.28.1), Tesseract.js 5.1.1 (`vendor/tess/`, diferido, 3.42.0).
+- **CDN deps**: JsBarcode, html5-qrcode, Firebase SDK (la firma es propia desde 3.24.1). **Excel**: se escribe con `js/xlsxw.js` (propio, 2.32.0). **Vendorizados** (`vendor/`): jsPDF, Alpine, Chart.js 4.4.7 (2.28.1), Tesseract.js 5.1.1 (`vendor/tess/`, diferido, 3.42.0), ZXing 2.2.4 (`vendor/zxing/`, diferido, 3.43.0).
 - `CSV_CONFIGURATIONS` in `app.js` holds the embedded vehicle configuration catalog. Las
   configuraciones dadas de alta a mano (`kia_manual_configs`, Gestor de Configuraciones) se
   fusionan al final de **`parseCSV()`** vía `_mergeManualConfigsIntoAll()` — **v17.9**: antes solo
@@ -4645,3 +4648,25 @@ a UN R154 §8 y sus Apéndices.
   inercia = TM + MR, los cuatro o ninguno. El *Dyno set* no sale de aquí: es el resultado del dinamómetro y lo trae VETS.
 - El lector (`vendor/tess/`, ~7 MB) se pide al usarse; `sw.js` lo guarda en su propia caché (`TESS_CACHE`), que no se borra
   con cada versión. Cambiar de versión del lector = cambiar ese nombre.
+
+## 3.43.0 — El reporte de VETS por códigos QR (`js/vetsqr.js`, `tools/vets-qr/`)
+
+La PC de VETS no se conecta a nada y a la tableta no le entra una USB: la pantalla y la cámara son el único puente.
+
+- **`vetsBegin(mode, id)` + `vetsOnRecord(rec, meta)` son LA entrada de una prueba de VETS**, venga del Excel o del QR. Un
+  camino nuevo (otra forma de traer el reporte) termina ahí; nunca toca `_vetsCtx` ni `vetsPreviewOpen` por su cuenta.
+- **`vqMatch(rec, vehicles, preferId)` (PURA) es LA respuesta a "¿de qué unidad es este reporte?"**. Lo que no es claro se
+  pregunta (`vqRoute`); nunca se elige la primera que empata. Una enviada a aprobación no se compara: sigue el doble ciego.
+- **`vets-qr.html` es GENERADA** con el código real: `js/vets.js` hasta `@@vets-lector-fin` y `js/vetsqr.js` hasta
+  `@@vetsqr-formato-fin`. Lo que quede arriba de esas marcas corre en la PC de VETS: sin DOM, sin globales de la app y sin
+  flechas, `let` ni plantillas (puede ser un navegador viejo). La página lleva una CSP que le prohíbe conectarse: no aflojarla.
+- **La página vive copiada en una computadora que no se actualiza sola.** Por eso:
+  - cambiar lo que se LEE de un reporte sube **`VETS_EXTRACT_VERSION`** (la prueba lo exige) y la tableta avisa si la página
+    es anterior;
+  - **`VQ_DICTS` no se edita**: un texto distinto deja ilegible lo que emite la página ya copiada. Mejorarlo = una entrada
+    nueva y `VQ_FORMAT`; las anteriores se quedan.
+- El reporte va completo y sin redondear: lo leído es idéntico a `vetsExtract` del Excel, y `sha256` es la del Excel.
+  `testData.vets.via` = `qr` | `excel`.
+- **El lector es ZXing, no jsQR** (medido con una cámara simulada: 40 de 48 cuadros contra 1 de 48). Se precarga en su propia
+  caché (`ZXING_CACHE`): junto al dinamómetro puede no haber red. Cambiar de versión = cambiar ese nombre.
+- Lo que llega tarde de la cámara o del lector se descarta con `run`/`live()`: cambiar de etapa siempre pasa por `_vqStop()`.
