@@ -55,6 +55,7 @@ js/
   app.js                ← Config, utils, chart engine, undo, notes, PDF, audit, gridDragInit, bootstrap (~5,660 lines)
   uiflow.js             ← Una cosa a la vez: primitiva de tarjetas para toda la plataforma fuera de Operación (~300 lines)
   cop15.js              ← COP15 Cascade module + Soak Timer + Field Tooltips (~6,290 lines)
+  arbol.js              ← 🌳 El árbol de configuraciones del Alta: una decisión a la vez, un punto por configuración (~530 lines)
   testplan.js           ← Mi semana + Armar semana + Recuperación + meses dinámicos (~6,900 lines)
   bloques.js            ← Bloques de la celda: cada lugar de prueba con su prueba o su motivo + Excel de la semana (~600 lines)
   reglas.js             ← Plan → Reglas: lo que falta decidir, cada regla como frase, ajustes y plantillas (~440 lines)
@@ -214,7 +215,7 @@ en el cliente sumando metadatos antes de subir.
 
 ## Script Load Order (matters!)
 
-`app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → **`reglas.js`** → `panel.js` → **`projects.js`** → `auth.js` →
+`app.js` → **`uiflow.js`** → `cop15.js` → **`arbol.js`** → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → **`reglas.js`** → `panel.js` → **`projects.js`** → `auth.js` →
 `signatures.js` → `firebase-sync.js` → **`envivo.js`** → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
@@ -4803,3 +4804,19 @@ Reemplaza lo que v23.1/v24 dicen de Reglas como tarjetas plegables. La tabla de 
 - `tpDefaultRules()` es la única lista de fábrica, y no trae comodín.
 - **Con la tabla cerrada se ve el orden VIGENTE**, aunque haya un borrador; un borrador sin guardar se avisa.
 - `gridDragInit({dropOnItem: true})`: una ficha vale por la celda que la contiene. Úsalo en todo tablero donde la celda pueda llenarse.
+
+## 3.50.0 — El árbol de configuraciones (`js/arbol.js`)
+
+- **`arbol.js` solo DIBUJA.** Lo elegido vive en `cascadeSelections`/`currentFilters` (cop15.js) y se cambia con `selectCascadeChip`,
+  `deselectCascadeLevel`, `cascadePickConfig` y `resetCascadeTree`. `renderCascadeTree()` sigue siendo la entrada: todo código que cambie la
+  selección la llama.
+- **`arbolModel(configs, sel, fields)` (PURA) es LA definición de qué se pregunta**: una decisión es un campo con dos opciones o más en lo que
+  queda. Un campo con una sola opción es `auto` y no es un paso. `arbolNext` es lo que abriría una opción.
+- **Todo el movimiento sale de UNA cámara** (`_ar.cam.x`, en decisiones) con un resorte: posición, giro, opacidad y lo que se abre o se
+  cierra son función de la distancia a la cámara (`arbolPlace`). Elegir, regresar o arrastrar solo cambian su destino, así que se puede
+  interrumpir. No agregar transiciones CSS de `transform` ahí: pelean con la cámara (y con movimiento reducido van tarde).
+- Los puntos van en un `<canvas>` encima; `arbolProject` repite la perspectiva del CSS (`AR_PERSP` = `perspective` de `.ar-world`: cambian juntas).
+- **En reposo no pinta** (`_ar.raf === 0`) y con la pestaña oculta tampoco: un `ResizeObserver` lo despierta. Presupuesto medido con CPU ×4:
+  60 cuadros/s, ~2 ms de JS por cuadro.
+- `ARBOL_FIELDS` (nombre y pregunta) y `arbolValue` (cómo se lee) son LA forma de nombrar un campo del catálogo en el Alta.
+- `[data-config-code]` en `#cfg_result` es de donde el Plan lee la configuración elegida.

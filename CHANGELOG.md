@@ -20,6 +20,25 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.50.0 — La configuración se arma como un árbol (2026-12-26)
+
+**Nuevo**
+- En Pruebas → Alta, la configuración se contesta **una pregunta a la vez**. Al elegir, lo elegido se va a la izquierda y la siguiente decisión llega al frente.
+- **Cada punto es una configuración** del catálogo. Las que no aplican caen; las demás pasan a la siguiente pregunta.
+- El número de las que quedan está siempre arriba, en grande, con el camino recorrido: 248 → 145 → 85 → 30. Tocar un paso del camino regresa a él.
+- En computadora se asoma lo que sigue: al pasar por una opción se ve qué pregunta abre.
+- También se puede regresar deslizando a la derecha, y elegir con las flechas y Enter.
+
+**Cambió**
+- Lo que solo tiene una opción no se pregunta: son entre 1 y 8 toques en vez de 11 pasos. Queda anotado en el camino.
+- Los valores se leen sin clave: MY27, "Ninguno" en vez de 0, el lado del volante.
+- En computadora el propósito va en una fila, y el VIN y el operador van lado a lado.
+
+**Arreglado**
+- El buscador enseñaba con el mismo texto configuraciones distintas. Ahora dice región, llanta y carrocería, y entiende "europa wgn 27".
+
+**Para desarrollo**: `js/arbol.js`; `arbolModel`, `arbolNext`, `arbolMaxOptions`, `arbolSpring`, `arbolPlace`, `arbolProject` (PURAS). Pruebas `tests/arbol.node.js` y `tests/v3500.e2e.js`.
+
 ## 3.49.0 — Reglas del plan: de 17 pantallas a 2 (2026-12-26)
 
 **Nuevo**

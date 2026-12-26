@@ -564,9 +564,6 @@ setAltaDatetimeIfEmpty(true);
         // Actualizar todos los selectores con opciones disponibles
         updateSelectOptions(filtered);
         
-        // Actualizar contador
-        document.getElementById('configCount').textContent = filtered.length;
-        
         // Mostrar resultado
         displayConfigResult(filtered);
     }
@@ -608,12 +605,13 @@ setAltaDatetimeIfEmpty(true);
     function displayConfigResult(filtered) {
         const resultDiv = document.getElementById('cfg_result');
         
-        if(Object.keys(currentFilters).length === 0) {
-            resultDiv.className = 'config-result empty';
-            resultDiv.innerHTML = '<strong>Código de Configuración:</strong> Seleccione al menos el MODELO';
+        // [3.50.0] Mientras falte decidir, quien habla es el árbol: aquí solo va el resultado.
+        if(Object.keys(currentFilters).length === 0 || filtered.length > 1) {
+            resultDiv.className = 'config-result'; resultDiv.innerHTML = ''; resultDiv.style.display = 'none';
             return;
         }
-        
+        resultDiv.style.display = '';
+
         if(filtered.length === 0) {
             // [v17.9] Antes esto era un callejón sin salida: el operador veía "no hay
             // configuraciones" sin saber que el catálogo se puede ampliar. La salida
@@ -644,30 +642,9 @@ setAltaDatetimeIfEmpty(true);
                     ⚠️ La regulación <strong>${escapeHtml(_regName)}</strong> no tiene perfil de límites configurado. Será necesario para liberar emisiones.
                     <button onclick="switchPlatform('panel');setTimeout(function(){if(typeof pnSwitchTab==='function')pnSwitchTab('pn-regulations');},150);" style="margin-left: var(--space-sm);background:#b45309;color:#fff;border:none;padding: var(--space-xs) var(--space-md);border-radius: var(--radius-lg);font-size: var(--fs-sm);font-weight:700;cursor:pointer;">⚗️ Configurar</button>
                 </div>` : '';
-            resultDiv.innerHTML = `
-                <strong>✅ CONFIGURACIÓN ÚNICA ENCONTRADA:</strong><br>
-                <div style="display:flex;align-items:center;gap: var(--space-sm);margin-top: var(--space-md);">
-                    <div style="font-family: monospace; color: var(--text); font-weight: bold;flex:1;">
-                        ${config.codigo_config_text}
-                    </div>
-                    <button onclick="copyToClipboard('${config.codigo_config_text.replace(/'/g,"\\'")}', this)" style="background:var(--kia-dark);color:#fff;border:none;padding: var(--space-sm) var(--space-md);border-radius: var(--radius-lg);font-size: var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copiar</button>
-                </div>
-                <div style="margin-top: var(--space-md); font-size: 0.9rem; color:var(--muted);">
-                    <strong>Modelo:</strong> ${config.Modelo} |
-                    <strong>Año:</strong> ${config['MODEL YEAR (VIN)']} |
-                    <strong>Motor:</strong> ${config['ENGINE CAPACITY']}<br>
-                    <strong>Transmisión:</strong> ${config.TRANSMISSION} |
- 			<strong>Env:</strong> ${config['ENVIRONMENT PACKAGE']} |
-                    <strong>Regulación:</strong> ${config['EMISSION REGULATION']}
-                </div>${_regHint}
-            `;
-        } else {
-            resultDiv.innerHTML = `
-                <strong>📋 ${filtered.length} CONFIGURACIONES POSIBLES</strong><br>
-                <div style="margin-top: var(--space-md); font-size: 0.85rem;">
-                    Continúe filtrando para reducir las opciones...
-                </div>
-            `;
+            const code = config.codigo_config_text;
+            resultDiv.innerHTML = '<div class="ar-code"><code data-config-code>' + escapeHtml(code) + '</code>' +
+                '<button type="button" class="tp-btn tp-btn-ghost" onclick="copyToClipboard(this.previousElementSibling.textContent, this)">📋 Copiar</button></div>' + _regHint;
         }
     }
 
@@ -686,11 +663,6 @@ setAltaDatetimeIfEmpty(true);
         
         // Reiniciar con todas las configuraciones
         updateSelectOptions(allConfigurations);
-        document.getElementById('configCount').textContent = allConfigurations.length;
-        
-        const resultDiv = document.getElementById('cfg_result');
-        resultDiv.className = 'config-result empty';
-        resultDiv.innerHTML = '<strong>Código de Configuración:</strong> Seleccione al menos el MODELO';
     }
 
 
@@ -700,20 +672,6 @@ setAltaDatetimeIfEmpty(true);
 
 var cascadeSelections = {};
 var cascadeAutoSelected = {};
-
-var cascadeFieldLabels = {
-    'Modelo': 'MODELO',
-    'MODEL YEAR (VIN)': 'AÑO',
-    'ENGINE CAPACITY': 'MOTOR',
-    'TRANSMISSION': 'TRANSMISIÓN',
-    'ENVIRONMENT PACKAGE': 'ENV PKG',
-    'EMISSION REGULATION': 'REGULACIÓN',
-    'REGION': 'REGIÓN',
-    'TIRE ASSY': 'LLANTAS',
-    'BODY TYPE': 'CARROCERÍA',
-    'DRIVE TYPE': 'DRIVE',
-    'ENGINE PACKAGE': 'ENG PKG'
-};
 
 function getCascadeOptionsForLevel(fieldName) {
     var filtered = allConfigurations.filter(function(config) {
@@ -737,29 +695,24 @@ function getCascadeOptionsForLevel(fieldName) {
 function cascadeSearch(q) {
     var box = document.getElementById('cascade-search-results');
     if (!box) return;
-    q = (q || '').trim().toLowerCase();
+    q = (q || '').trim();
     if (q.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
-    var terms = q.split(/\s+/);
+    var fields = Object.keys(fieldMapping);
+    var leer = function(f, c) { return typeof arbolValue === 'function' ? arbolValue(f, c[f]) : c[f]; };
+    // [3.50.0] Se busca como está escrito y como se lee ("Europa", "MY27"), en cualquier orden.
     var matches = (allConfigurations || []).filter(function(c) {
-        var hay = ((c.Modelo||'') + ' ' + (c['MODEL YEAR (VIN)']||'') + ' ' + (c['ENGINE CAPACITY']||'') + ' ' +
-            (c.TRANSMISSION||'') + ' ' + (c['EMISSION REGULATION']||'') + ' ' + (c['DRIVE TYPE']||'') + ' ' +
-            (c['BODY TYPE']||'') + ' ' + (c.REGION||'') + ' ' + (c.codigo_config_text||'')).toLowerCase();
-        return terms.every(function(t) { return hay.indexOf(t) !== -1; });
-    }).slice(0, 12);
-    if (matches.length === 0) {
-        box.style.display = 'block';
-        box.innerHTML = '<div style="padding: var(--space-sm) var(--space-md);color:var(--muted);font-size:12px;">Sin coincidencias</div>';
-        return;
-    }
-    var html = '';
-    matches.forEach(function(c) {
-        var i = allConfigurations.indexOf(c);
-        var label = (c.Modelo||'') + ' ' + (c['MODEL YEAR (VIN)']||'') + ' · ' + (c['ENGINE CAPACITY']||'') + ' ' +
-            (c.TRANSMISSION||'') + ' · ' + (c['EMISSION REGULATION']||'');
-        html += '<button type="button" onclick="cascadePickConfig(allConfigurations[' + i + '])" style="display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);background:#fff;padding: var(--space-sm) var(--space-md);font-size:12px;cursor:pointer;">' + escapeHtml(label) + '</button>';
+        return tpSearchMatch(fields.map(function(f) { return (c[f] || '') + ' ' + leer(f, c); }).join(' ') + ' ' + (c.codigo_config_text || ''), q);
     });
+    var html = matches.slice(0, 30).map(function(c) {
+        // Todo lo que las distingue: antes dos configuraciones con otra llanta u otra región se veían iguales.
+        var t = function(l) { return l.map(function(f) { return c[f] && c[f] !== '0' ? leer(f, c) : ''; }).filter(Boolean).join(' · '); };
+        return '<button type="button" class="alta-hit" onclick="cascadePickConfig(allConfigurations[' + allConfigurations.indexOf(c) + '])"><b>' +
+            escapeHtml(t(['Modelo', 'MODEL YEAR (VIN)', 'ENGINE CAPACITY', 'TRANSMISSION', 'EMISSION REGULATION'])) + '</b><small>' +
+            escapeHtml(t(['REGION', 'TIRE ASSY', 'BODY TYPE', 'DRIVE TYPE', 'ENVIRONMENT PACKAGE', 'ENGINE PACKAGE'])) + '</small></button>';
+    }).join('');
     box.style.display = 'block';
-    box.innerHTML = html;
+    box.innerHTML = html ? html + (matches.length > 30 ? '<p>Se ven 30 de ' + matches.length + '. Agrega otra palabra.</p>' : '')
+        : '<p>Ninguna. Prueba con modelo, motor, región o llanta.</p>';
 }
 
 // Apply a full config selection from the type-ahead picker (reuses cascade state).
@@ -787,144 +740,18 @@ function cascadePickConfig(cfg) {
         return true;
     });
     updateSelectOptions(filtered);
-    var cntEl = document.getElementById('configCount'); if (cntEl) cntEl.textContent = filtered.length;
     renderCascadeTree();
-    displayConfigResult(filtered);
     var box = document.getElementById('cascade-search-results'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
     var inp = document.getElementById('cascade-search-input'); if (inp) inp.value = '';
 }
 
+/** Pone al día la pantalla con lo elegido. El dibujo es de arbol.js. */
 function renderCascadeTree() {
-    var fields = Object.keys(fieldMapping);
-    var levelsEl = document.getElementById('cascade-levels');
-    var breadcrumbEl = document.getElementById('cascade-breadcrumb');
-    if (!levelsEl || !breadcrumbEl) return;
-
-    // Determine which levels are completed/active/pending
-    var firstUnselected = -1;
-    for (var i = 0; i < fields.length; i++) {
-        if (!cascadeSelections[fields[i]]) {
-            firstUnselected = i;
-            break;
-        }
-    }
-    if (firstUnselected === -1) firstUnselected = fields.length;
-
-    // Render breadcrumb
-    var crumbHtml = '';
-    if (firstUnselected === 0) {
-        crumbHtml = '<span class="cascade-breadcrumb-placeholder">Seleccione un modelo para comenzar</span>';
-    } else {
-        for (var b = 0; b < firstUnselected; b++) {
-            if (b > 0) crumbHtml += '<span class="cascade-breadcrumb-sep">›</span>';
-            var autoTag = cascadeAutoSelected[fields[b]] ? ' <span style="font-size:0.6rem;opacity:0.6;">auto</span>' : '';
-            crumbHtml += '<span class="cascade-breadcrumb-item" onclick="deselectCascadeLevel(\'' + fields[b] + '\')">' +
-                '<span class="crumb-label">' + cascadeFieldLabels[fields[b]] + ':</span> ' +
-                cascadeSelections[fields[b]] + autoTag + '</span>';
-        }
-    }
-    breadcrumbEl.innerHTML = crumbHtml;
-
-    // Render levels
-    var html = '';
-    for (var lvl = 0; lvl < fields.length; lvl++) {
-        var field = fields[lvl];
-        var label = cascadeFieldLabels[field];
-        var state = 'pending';
-        if (cascadeSelections[field]) {
-            state = 'completed';
-        } else if (lvl === firstUnselected) {
-            state = 'active';
-        }
-
-        html += '<div class="cascade-level ' + state + '">';
-        html += '<div class="cascade-level-header">';
-        html += '<span><span class="level-step">' + (lvl + 1) + '</span>' + label + '</span>';
-        if (state === 'completed') {
-            html += '<span class="level-change" onclick="deselectCascadeLevel(\'' + field + '\')">cambiar</span>';
-        }
-        html += '</div>';
-
-        if (state === 'active') {
-            var data = getCascadeOptionsForLevel(field);
-            html += '<div class="cascade-chips">';
-            if (field === 'EMISSION REGULATION') {
-                var profiles = typeof getAllRegulationProfiles === 'function' ? getAllRegulationProfiles() : [];
-                var profileNames = profiles.map(function(p){ return p.name; });
-                var withProfile = data.options.filter(function(o){ return profileNames.indexOf(o.value) !== -1; });
-                var withoutProfile = data.options.filter(function(o){ return profileNames.indexOf(o.value) === -1; });
-                if (profiles.length === 0) {
-                    html += '<div style="background:#fef3c7;border:1px solid #fde68a;border-radius: var(--radius-lg);padding: var(--space-sm) var(--space-md);font-size:12px;margin-bottom: var(--space-sm);">⚠️ No hay perfiles de regulación configurados. ' +
-                        '<button onclick="switchPlatform(\'panel\');setTimeout(function(){pnSwitchTab(\'pn-regulations\');},200);" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;font-size:12px;padding:0;">Configurar regulaciones →</button></div>';
-                    data.options.forEach(function(opt) {
-                        var escaped = opt.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;');
-                        var escapedAttr = opt.value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-                        html += '<button class="cascade-chip" style="opacity:0.5;" onclick="selectCascadeChip(\'' + field + '\',\'' + escapedAttr + '\')" title="Sin perfil de regulación configurado">' +
-                            escaped + ' <span class="chip-count">(' + opt.count + ')</span></button>';
-                    });
-                } else {
-                    // [v16.1] Los sin-perfil ya NO se ocultan: se separan en EVs (⚡, sin tono
-                    // de advertencia — un eléctrico no requiere perfil de límites) y resto
-                    // (⚠, seleccionable pero avisando que falta perfil para liberar emisiones).
-                    var evOpts = withoutProfile.filter(function(o){ return _isEVRegulation(o.value); });
-                    var noProfileOpts = withoutProfile.filter(function(o){ return !_isEVRegulation(o.value); });
-                    if (withProfile.length === 0 && evOpts.length === 0 && noProfileOpts.length > 0) {
-                        html += '<div style="background:#fef3c7;border:1px solid #fde68a;border-radius: var(--radius-lg);padding: var(--space-sm) var(--space-md);font-size:12px;margin-bottom: var(--space-sm);">⚠️ Ninguna regulación disponible tiene perfil configurado — puedes seleccionarla igual, pero configúralo antes de liberar emisiones. ' +
-                            '<button onclick="switchPlatform(\'panel\');setTimeout(function(){pnSwitchTab(\'pn-regulations\');},200);" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;font-size:12px;padding:0;">Configurar →</button></div>';
-                    }
-                    withProfile.forEach(function(opt) {
-                        var escaped = opt.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;');
-                        var escapedAttr = opt.value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-                        html += '<button class="cascade-chip" onclick="selectCascadeChip(\'' + field + '\',\'' + escapedAttr + '\')">' +
-                            escaped + ' <span class="chip-count">(' + opt.count + ')</span></button>';
-                    });
-                    evOpts.forEach(function(opt) {
-                        var escaped = opt.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;');
-                        var escapedAttr = opt.value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-                        html += '<button class="cascade-chip" onclick="selectCascadeChip(\'' + field + '\',\'' + escapedAttr + '\')" title="Vehículo eléctrico — sin emisiones de escape (no requiere perfil de límites)">⚡ ' +
-                            escaped + ' <span class="chip-count">(' + opt.count + ')</span></button>';
-                    });
-                    noProfileOpts.forEach(function(opt) {
-                        var escaped = opt.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;');
-                        var escapedAttr = opt.value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-                        html += '<button class="cascade-chip" style="opacity:0.6;border-style:dashed;" onclick="selectCascadeChip(\'' + field + '\',\'' + escapedAttr + '\')" title="Sin perfil de límites — configúralo en Datos → Regulaciones antes de liberar emisiones">⚠ ' +
-                            escaped + ' <span class="chip-count">(' + opt.count + ')</span></button>';
-                    });
-                    if (noProfileOpts.length > 0) {
-                        html += '<div style="font-size: var(--fs-sm);color:var(--muted);margin-top: var(--space-sm);">Las regulaciones con ⚠ no tienen perfil de límites (necesario para liberar emisiones). ' +
-                            '<button onclick="switchPlatform(\'panel\');setTimeout(function(){pnSwitchTab(\'pn-regulations\');},200);" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;font-size: var(--fs-sm);padding:0;">Configurar →</button></div>';
-                    }
-                }
-            } else if (data.options.length === 0) {
-                html += '<span style="color:var(--muted);font-size:0.85rem;">Sin opciones disponibles</span>';
-            } else {
-                data.options.forEach(function(opt) {
-                    var escaped = opt.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;');
-                    var escapedAttr = opt.value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-                    html += '<button class="cascade-chip" onclick="selectCascadeChip(\'' + field + '\',\'' + escapedAttr + '\')">' +
-                        escaped + ' <span class="chip-count">(' + opt.count + ')</span></button>';
-                });
-            }
-            html += '</div>';
-        } else if (state === 'completed') {
-            // Show selected value inline in header (already via breadcrumb)
-        } else {
-            // Pending — just the collapsed header
-        }
-
-        html += '</div>';
-    }
-    levelsEl.innerHTML = html;
-
-    // Update counter
-    var totalFiltered = allConfigurations.filter(function(config) {
-        for (var f in cascadeSelections) {
-            if (config[f] !== cascadeSelections[f]) return false;
-        }
+    if (typeof arbolRender === 'function') arbolRender();
+    displayConfigResult(allConfigurations.filter(function(config) {
+        for (var f in cascadeSelections) { if (config[f] !== cascadeSelections[f]) return false; }
         return true;
-    });
-    document.getElementById('configCount').textContent = totalFiltered.length;
-    displayConfigResult(totalFiltered);
+    }));
 
     // v17.14: el bloque de homologación aparece/desaparece según la región elegida
     // (y se autollena si esa config ya se ligó antes a un MC code del ICMS).
@@ -973,8 +800,7 @@ function selectCascadeChip(fieldName, value) {
     });
     updateSelectOptions(filtered);
 
-    // Auto-advance: if next level has only 1 option, auto-select it
-    renderCascadeTree();
+    // Lo que solo tiene una opción se contesta solo; al final se pinta una vez.
     autoAdvanceCascade();
 }
 
@@ -1100,9 +926,6 @@ function cop15PreloadFromPlan(preload) {
             return true;
         });
         updateSelectOptions(filtered);
-        var countEl = document.getElementById('configCount');
-        if (countEl) countEl.textContent = filtered.length;
-        displayConfigResult(filtered);
         renderCascadeTree();
     } else {
         // No exact match — fall back to manual mode and leave fields
@@ -1575,10 +1398,10 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
             // sin regla de reposo propia y sin poder acreditar su fila del plan.
             const falta = altaConfigMissing(allConfigurations, currentFilters, Object.keys(fieldMapping));
             if (falta.n !== 1) {
-                const tree = $('cascade-levels') || $('cfg_model');
+                const tree = $('cascade-tree-container');
                 if (tree && tree.scrollIntoView) tree.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 showToast(falta.n === 0 ? 'Esa combinación no existe en el catálogo. Vuelve a elegir, o usa "Ingreso Manual".'
-                    : 'Falta elegir: ' + falta.fields.map(f => String(cascadeFieldLabels[f] || f).toLowerCase()).join(', ') + '. Quedan ' + falta.n + ' configuraciones posibles.', 'warning', 6000);
+                    : 'Falta elegir: ' + falta.fields.map(f => ((typeof ARBOL_FIELDS !== 'undefined' && ARBOL_FIELDS[f] || {}).n || f).toLowerCase()).join(', ') + '. Quedan ' + falta.n + ' configuraciones posibles.', 'warning', 6000);
                 return false;
             }
         } else {
@@ -9230,7 +9053,6 @@ const preDT = pre.datetime ? new Date(pre.datetime).toLocaleString('es-MX',{date
 
 function openConfigPanel() {
     document.getElementById('configModal').style.display = 'block';
-    document.getElementById('configCount').textContent = allConfigurations.length;
     var modalCount = document.getElementById('configCountModal'); if (modalCount) modalCount.textContent = allConfigurations.length;
     const isCustom = !!localStorage.getItem('kia_config_csv_raw');
     const srcEl = document.getElementById('configSource');
@@ -9259,7 +9081,6 @@ function handleConfigCSVImport(event) {
                 modelSelect.innerHTML = '<option value="">Seleccionar…</option>';
                 uniqueModels.forEach(m => { modelSelect.innerHTML += '<option value="'+m+'">'+m+'</option>'; });
             }
-            document.getElementById('configCount').textContent = allConfigurations.length;
             var mc = document.getElementById('configCountModal'); if (mc) mc.textContent = allConfigurations.length;
             const srcEl = document.getElementById('configSource');
             if (srcEl) srcEl.innerHTML = '<span style="color:var(--warn-text);">CSV importado</span>';
@@ -10958,7 +10779,7 @@ var CASCADE_TOOLTIPS = {
     // Verificaci\u00f3n, Simple, selects de veh\u00edculo, estado, historial, gases) \u2500\u2500
     'cascade-tree-help': {
         title: 'Configuraci\u00f3n del veh\u00edculo',
-        text: 'Arma la configuraci\u00f3n completando cada nivel EN ORDEN (empieza por el Modelo). Cada opci\u00f3n que eliges filtra las siguientes \u2014 as\u00ed nunca puedes armar una combinaci\u00f3n que no exista en el cat\u00e1logo. Toca "cambiar" en un nivel ya completado para regresar a \u00e9l. Tambi\u00e9n puedes usar el buscador de arriba si ya sabes qu\u00e9 configuraci\u00f3n necesitas.'
+        text: 'Arma la configuraci\u00f3n completando cada nivel EN ORDEN (empieza por el Modelo). Cada opci\u00f3n que eliges filtra las siguientes \u2014 as\u00ed nunca puedes armar una combinaci\u00f3n que no exista en el cat\u00e1logo. Cada punto es una configuraci\u00f3n: el n\u00famero de arriba dice cu\u00e1ntas quedan. Lo que solo tiene una opci\u00f3n se contesta solo. Para cambiar algo, toca su paso arriba, usa \u2039 Atr\u00e1s o desliza a la derecha. Si ya sabes cu\u00e1l es, usa el buscador.'
     },
     cfg_model: { title: 'Modelo', text: 'Primer nivel de la configuraci\u00f3n del veh\u00edculo. Elegir el modelo filtra las opciones de a\u00f1o, motor, transmisi\u00f3n, etc. que aparecen despu\u00e9s.' },
     cfg_year: { title: 'A\u00f1o modelo', text: 'A\u00f1o modelo del veh\u00edculo (tal como aparece en el VIN), filtrado seg\u00fan el modelo ya elegido.' },

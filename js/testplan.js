@@ -12741,7 +12741,7 @@ function tpHookCascadeResult() {
         const resultEl = document.getElementById('cfg_result');
         if (!resultEl) return;
         // Look for the monospace config text that appears when a unique config is found
-        const monoDiv = resultEl.querySelector('div[style*="monospace"]');
+        const monoDiv = resultEl.querySelector('[data-config-code]');
         if (monoDiv && monoDiv.textContent.trim()) {
             tpRenderAltaSuggestionPanel(monoDiv.textContent.trim());
         } else {
