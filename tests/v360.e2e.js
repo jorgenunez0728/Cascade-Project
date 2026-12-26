@@ -37,15 +37,19 @@ const SEED = () => {
         invState.equipment.push({ id: 'e2e-cal', name: 'Sensor E2E', magnitude: 'Humedad E2E', requiresCal: 'Si', calFreq: 'Anual',
                                   lastCalDate: '2025-01-10', nextCalDate: '2026-01-10' });
         invSave();
-        window._invEqFilter = 'all';
+        window._invEqFilter = 'vencido';
         dashGo('inventory', 'inv-equipment');
     });
     await page.waitForTimeout(700);
     const venc = () => page.evaluate(() => pnGetActiveAlerts().filter(a => /Sensor E2E/.test(a.message || a.msg || JSON.stringify(a))).map(a => a.kind));
     ok('antes: alerta de calibración vencida', (await venc()).some(k => /cal-vencida/.test(k)), JSON.stringify(await venc()));
 
-    const fila = page.locator('div', { hasText: 'Humedad E2E' }).filter({ has: page.locator('button', { hasText: 'En calibración' }) }).last();
-    await fila.locator('button', { hasText: 'En calibración' }).click();
+    // [3.48.0] Un renglón por equipo; "Se fue a calibrar" vive en el ⋯ del instrumento.
+    const abrir = () => page.evaluate(() => document.querySelectorAll('.eq-group').forEach(d => { if (/Humedad E2E/.test(d.textContent)) d.open = true; }));
+    await abrir();
+    const fila = page.locator('.eq-item', { hasText: 'Humedad E2E' });
+    await fila.locator('.eq-i-more').click();
+    await fila.locator('button', { hasText: 'Se fue a calibrar' }).click();
     await page.waitForTimeout(300);
     await page.fill('#inv-calout-back', '2099-12-31');
     await page.fill('#inv-calout-prov', 'METROLAB');
@@ -56,13 +60,15 @@ const SEED = () => {
     const st = await page.evaluate(() => invCalStatus(invState.equipment.find(e => e.id === 'e2e-cal')));
     ok('queda "En calibración" con su regreso', st.code === 'encalibracion' && /regresa 31\/12/.test(st.label), JSON.stringify(st));
     ok('ya no alerta como vencido', (await venc()).length === 0, JSON.stringify(await venc()));
-    const txt = await page.locator('#inv-content, body').first().textContent();
+    ok('sale de la lista de vencidos', await page.locator('.eq-item', { hasText: 'Humedad E2E' }).count() === 0);
+    await page.evaluate(() => invEqSetFilter('encalibracion'));
+    const txt = await page.locator('#inv-eq-body').textContent();
     ok('la lista lo muestra y ofrece "↩ Regresó"', /En calibración · regresa 31\/12/.test(txt) && /Regresó/.test(txt));
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'v360-lista.png') });
 
-    // Sin nada vencido, el grupo queda plegado (como cualquier grupo al día): se abre.
-    await page.evaluate(() => document.querySelectorAll('details').forEach(d => { if (/Humedad E2E/.test(d.textContent)) d.open = true; }));
-    const fila2 = page.locator('div', { hasText: 'Humedad E2E' }).filter({ has: page.locator('button', { hasText: 'Regresó' }) }).last();
+    await abrir();
+    const fila2 = page.locator('.eq-item', { hasText: 'Humedad E2E' });
+    await fila2.locator('.eq-i-more').click();
     await fila2.locator('button', { hasText: 'Regresó' }).click();
     await page.waitForTimeout(300);
     await page.locator('button', { hasText: 'Sí, regresó' }).click();

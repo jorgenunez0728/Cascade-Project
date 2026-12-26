@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.47.0';
+var APP_VERSION = '3.48.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,13 @@ var APP_VERSION = '3.47.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.48.0', date: '26 dic 2026', title: 'Equipos: primero lo que necesita atención',
+      bullets: ['Consumibles → Equipos abre en lo pendiente: primero lo que detiene pruebas, luego lo que hay que atender y al final lo que vence en 60 días. Lo que está al día queda a un toque.',
+                'Un renglón por equipo; tócalo y salen sus instrumentos. Con los 49 instrumentos vencidos la pantalla pasó de 14 pantallas de teléfono a menos de 3.',
+                'Las fichas de arriba dicen cuántos hay de cada estado y filtran al tocarlas.',
+                'El buscador busca siempre en todos los instrumentos, también por serie y por equipo, sin importar los acentos.',
+                'Cada instrumento sale con su nombre ("Dyno Mass 3"); antes varios decían lo mismo ("Mass").',
+                '"Calibrar" desde HOY abre el registro de la calibración; antes abría el formulario de editar.'] },
     { version: '3.47.0', date: '26 dic 2026', title: 'Más contenido y menos marco',
       bullets: ['En el teléfono el contenido empieza arriba: los encabezados pasaron de ocupar entre 42 y 57 % de la pantalla a entre 14 y 23 %.',
                 'El recuadro azul de ayuda ya no sale en cada pestaña. Ahora hay un botón "?" siempre en el mismo lugar que explica la pantalla abierta; lleva un punto amarillo si todavía no la lees.',
@@ -1260,14 +1267,14 @@ var APP_VERSION_HISTORY = [
       ] },
     { version: '24.4', legacy: true, date: '24 sep 2026', title: 'El importador de calibraciones lee el Plan Anual del laboratorio',
       bullets: [
-          '"📥 Actualizar desde Excel" ahora reconoce el Plan Anual de Calibración tal como lo usa el laboratorio (encabezados en inglés, sin columna "No.", frecuencia en Internal/External).',
+          '"📥 Subir Excel" ahora reconoce el Plan Anual de Calibración tal como lo usa el laboratorio (encabezados en inglés, sin columna "No.", frecuencia en Internal/External).',
           'Cada fila se identifica aunque dos instrumentos compartan KMM o serie (p. ej. temperatura y humedad del mismo termohigrómetro).',
           'Fechas dudosas ya no se aplican a ciegas: "08/11/26" se resuelve con la fecha de vencimiento y una calibración futura se rechaza.',
           'Si la fecha de la app venía de la semilla original, el Excel la corrige; una calibración registrada en la app nunca se retrocede.'
       ] },
     { version: '24.3', legacy: true, date: '24 sep 2026', title: 'Calibraciones desde Excel, reporte de consumibles y HOY sin tarjetas encimadas',
       bullets: [
-          'Equipos → "📥 Actualizar desde Excel": sube el COP15-F11 actualizado y la app encuentra sola la hoja, empata cada instrumento por su No. del F11 y te muestra fecha, certificado y próxima calibración antes de guardar.',
+          'Equipos → "📥 Subir Excel": sube el COP15-F11 actualizado y la app encuentra sola la hoja, empata cada instrumento por su No. del F11 y te muestra fecha, certificado y próxima calibración antes de guardar.',
           'Consumibles → Reporte: ahora calcula el "Comprar" igual que el correo (consumo por día hábil × días de reposición × 1.3) y "📋 Copiar para correo" pega las tablas en Outlook.',
           '"📥 Importar reporte": carga el Excel, la tabla copiada del correo o una captura de pantalla (OCR, menos exacto). Solo guarda el inventario y los días de reposición.',
           'HOY: las tarjetas de vehículos y del plan ya no se enciman en pantallas anchas; los botones bajan debajo del título cuando no caben.',
@@ -5919,13 +5926,13 @@ function dashCollectActivities() {
                 if (st.code === 'vencido') acts.push({ id: 'act-cal-' + e.id, cat: 'inventario', icon: '🔧',
                     debt: _blk[e.assetId] ? '' : 'cal', inboxGrouped: !!(_juntar && _blk[e.assetId]),
                     title: e.name + ': calibración VENCIDA', meta: 'hace ' + Math.abs(st.days) + ' días', status: 'atrasado', urgency: 3, ficha: { kind: 'instrumento', ref: e.id },
-                    action: { label: 'Calibrar', js: "dashGo('inventory','inv-equipment','invEditEquipment','" + e.id + "')" } });
+                    action: { label: 'Calibrar', js: "dashGo('inventory','inv-equipment','invShowCalRegisterModal','" + e.id + "')" } });
                 else if (st.code === 'encalibracion' && st.late > 0) acts.push({ id: 'act-cal-' + e.id, cat: 'inventario', icon: '🚚', debt: 'cal',
                     title: e.name + ': no ha regresado de calibración', meta: st.late + ' días después del regreso esperado', status: 'atrasado', urgency: 2, ficha: { kind: 'instrumento', ref: e.id },
-                    action: { label: 'Ver', js: "dashGo('inventory','inv-equipment')" } });
+                    action: { label: 'Ver', js: "invEquipOpen('encalibracion')" } });
                 else if (st.code === 'porvencer') acts.push({ id: 'act-cal-' + e.id, cat: 'inventario', icon: '🔧',
                     title: e.name + ': calibrar en ' + st.days + ' días', meta: e.nextCalDate, status: 'pendiente', urgency: st.days <= 7 ? 2 : 1, ficha: { kind: 'instrumento', ref: e.id },
-                    action: { label: 'Calibrar', js: "dashGo('inventory','inv-equipment','invEditEquipment','" + e.id + "')" } });
+                    action: { label: 'Calibrar', js: "dashGo('inventory','inv-equipment','invShowCalRegisterModal','" + e.id + "')" } });
             });
         }
         // v16.4: mantenimiento preventivo (COP15-F11) — vencidos y programados para esta semana
@@ -8271,10 +8278,10 @@ function _uiTabMergedSync(mod, tab) {
         var on = cur === set;
         hostBtn.classList.toggle('active', on);
         hostBtn.setAttribute('aria-selected', on ? 'true' : 'false');
-        if (on) _uiNavActiveInView(bar);   // en teléfono la barra se desplaza: que quede a la vista
         // La anfitriona se ve si este rol ve ALGUNA de sus secciones.
         hostBtn.classList.toggle('ui-role-hidden', !set.tabs.some(function(t) { return uiTabVisible(t.id); }));
     });
+    _uiNavActiveInView(bar);   // en teléfono la barra se desplaza: que la abierta quede a la vista [3.48.0] fusionada o no
     var row = document.getElementById('ui-subtabs-' + mod);
     if (!row) return;
     if (!cur) { row.hidden = true; row.innerHTML = ''; row._sig = ''; row._pill = null; return; }
@@ -8674,7 +8681,7 @@ function uiScrollHints(root) {
  * desvanece (antes la última salía cortada a la mitad y no se sabía que había otras), y la
  * pestaña abierta queda a la vista.
  */
-var UI_NAV_BARS = '.tp-tabs, .tabs, .cop-nav, .ui-subtabs, .ui-tabgroups';
+var UI_NAV_BARS = '.eq-filters, .tp-tabs, .tabs, .cop-nav, .ui-subtabs, .ui-tabgroups';
 function uiNavHints(root) {
     if (!root || !root.querySelectorAll) return;
     [].forEach.call(root.querySelectorAll(UI_NAV_BARS), function(el) {
@@ -9633,7 +9640,7 @@ var TOURS = {
         { target: '#inv-tabs-bar', title: 'Pestañas de Inventario', text: 'Resumen, cuarto, captura diaria, existencias (gases y combustible), equipos, mantenimiento y reporte. Resumen y Existencias traen sus secciones en la fila de abajo.', position: 'bottom' },
         { target: '[data-help="inv-readings-help"]', title: 'Captura diaria', text: 'Captura el PSI de cada cilindro en uso — de estas lecturas la plataforma APRENDE el consumo.', position: 'bottom', tab: 'inv-readings' },
         { target: '[onclick="invShowAddGas()"]', title: 'Alta de cilindro', text: 'Registra un cilindro nuevo con su fórmula, concentración, zona y vigencia.', position: 'bottom', tab: 'inv-gases' },
-        { target: '[data-help="inv-equipment-help"]', title: 'Equipos y Calibración', text: 'Semáforo de calibración por instrumento. El botón "✅ Calibrado" registra la calibración en dos toques — fecha y certificado — y calcula sola la próxima fecha. "📥 Actualizar desde Excel" carga el COP15-F11 completo.', position: 'bottom', tab: 'inv-equipment' },
+        { target: '[data-help="inv-equipment-help"]', title: 'Equipos y Calibración', text: 'Abre en lo pendiente, un renglón por equipo; tócalo para ver sus instrumentos. El botón "✅ Calibrado" registra la calibración en dos toques — fecha y certificado — y calcula sola la próxima fecha. "📥 Subir Excel" carga el COP15-F11 completo.', position: 'bottom', tab: 'inv-equipment' },
         { target: '[data-help="inv-maint-help"]', title: 'Mantenimiento', text: 'Vencidos y de esta semana arriba, con "✔ Hecho" de un toque. El Plan Maestro de 52 semanas queda plegado abajo para consulta.', position: 'bottom', tab: 'inv-maint' },
         { target: '[data-help="inv-predict-model"]', title: 'Predicción', text: 'Consumo aprendido y proyección: ¿alcanza el gas/combustible para el plan?', position: 'top', tab: 'inv-predict' }
     ],

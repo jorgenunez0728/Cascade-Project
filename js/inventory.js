@@ -2706,102 +2706,207 @@ function invQuickReadSave(gasId) {
 // ══════════════════════════════════════════════════
 // EQUIPMENT — Equipos y Calibración (COP15-F11, v16.4)
 // ══════════════════════════════════════════════════
-function invRenderEquipment(el) {
-    var equip = invState.equipment;
-    var assets = invState.assets || [];
-    var summary = invCalSummary();
-    var filter = window._invEqFilter || 'all';
-    var search = (window._invEqSearch || '').toLowerCase();
+// ══════════════════════════════════════════════════════════════════════
+// [3.48.0] EQUIPOS: primero lo que necesita atención
+// La pantalla abría con los 49 instrumentos desplegados (14 pantallas de teléfono) y los
+// críticos vencidos dos veces. Ahora abre en "Pendientes", en tres bloques —lo que detiene
+// pruebas, lo que hay que atender y lo que vence pronto—, un renglón por equipo.
+// ══════════════════════════════════════════════════════════════════════
+var INV_EQ_OPEN_MAX = 6;   // hasta aquí se ven los instrumentos de una vez; con más, un renglón por equipo
 
-    var html = '<div class="tp-card"><div class="tp-card-title" data-help="inv-equipment-help"><span>🔧 Equipos y Calibración (' + equip.length + ')</span>';
-    html += '<span style="display:flex;flex-wrap:wrap;gap: var(--space-xs);margin-left:auto;">'
-          + _invEqRoundButtonHTML()
-          + '<button class="tp-btn tp-btn-ghost" onclick="invCalImportOpen()" style="font-size: var(--fs-sm);" title="Subir el COP15-F11 actualizado (.xlsx o .csv): fechas, certificados y próxima calibración">📥 Actualizar desde Excel</button>'
-          + '<button class="tp-btn tp-btn-primary" onclick="invAddEquipment()" style="font-size: var(--fs-sm);">+ Instrumento</button></span></div>';
+/** Cuántos días, como se dicen: '99 días', '8 meses', '8 años'. PURA. */
+function invDaysText(n) {
+    n = Math.abs(Math.round(n || 0));
+    if (n < 60) return n + (n === 1 ? ' día' : ' días');
+    if (n < 730) return Math.round(n / 30.4) + ' meses';
+    return Math.floor(n / 365) + ' años';
+}
+/** El estado de un instrumento en una frase. Sale de invCalStatus. PURA. */
+function invCalText(st) {
+    if (!st) return '';
+    if (st.code === 'vencido') return 'Venció hace ' + invDaysText(st.days);
+    if (st.code === 'porvencer') return st.days === 0 ? 'Vence hoy' : 'Vence en ' + invDaysText(st.days);
+    if (st.code === 'vigente') return 'Vigente ' + invDaysText(st.days) + ' más';
+    if (st.code === 'sinregistro') return 'Sin fecha de calibración';
+    return st.label || '';
+}
+/** Qué atención pide: 'detiene' | 'atender' | 'pronto' | ''. Mismo criterio que Datos → Alertas. PURA. */
+function invEquipAttention(st, blocks) {
+    if (!st) return '';
+    if (st.code === 'vencido') return blocks ? 'detiene' : 'atender';
+    if (st.code === 'sinregistro' || (st.code === 'encalibracion' && st.late > 0)) return 'atender';
+    return st.code === 'porvencer' ? 'pronto' : '';
+}
 
-    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap: var(--space-sm);margin-bottom: var(--space-md);">';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--ok-text)">' + summary.vigentes + '</div><div class="tp-metric-label">Vigentes</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--warn-text)">' + summary.porVencer + '</div><div class="tp-metric-label">Por vencer ≤60d</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--danger-text)">' + summary.vencidos + '</div><div class="tp-metric-label">VENCIDOS</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--muted)">' + summary.sinRegistro + '</div><div class="tp-metric-label">Sin registro</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:' + (summary.pct >= 80 ? '#10b981' : summary.pct >= 50 ? '#f59e0b' : '#ef4444') + '">' + summary.pct + '%</div><div class="tp-metric-label">% Vigencia</div></div>';
-    html += '</div>';
+var INV_EQ_FILTERS = [
+    ['pendientes', 'Pendientes'], ['vencido', 'Vencidos'], ['porvencer', 'Por vencer'], ['sinregistro', 'Sin fecha'],
+    ['encalibracion', 'En calibración'], ['vigente', 'Vigentes'], ['noaplica', 'No aplica'], ['all', 'Todos']
+];
+var INV_EQ_SECTIONS = [
+    ['detiene', 'Detienen pruebas', 'bad'], ['atender', 'Por atender', 'warn'], ['pronto', 'Vencen en los próximos 60 días', 'soon']
+];
 
-    var criticalOverdue = equip.filter(function(e) { return e.critical === 'Si' && invCalStatus(e).code === 'vencido'; });
-    if (criticalOverdue.length > 0) {
-        html += '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius: var(--radius-xl);padding: var(--space-md);margin-bottom: var(--space-md);">';
-        html += '<div style="font-weight:800;color:#b91c1c;font-size: var(--fs-sm);margin-bottom: var(--space-xs);">⚠️ ' + criticalOverdue.length + ' instrumento(s) CRÍTICO(S) con calibración vencida — identificar como NO OPERABLE</div>';
-        criticalOverdue.forEach(function(e) {
-            html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size: var(--fs-xs);color:#7f1d1d;">' +
-                '<span>' + escapeHtml(e.name) + '</span>' +
-                '<button class="tp-btn tp-btn-danger" onclick="invShowCalRegisterModal(\'' + e.id + '\')" style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);">Calibrar</button></div>';
+/**
+ * LA definición de lo que muestra Equipos. PURA.
+ * src: {equipment, assets, statusOf(eq), filter, q, match(texto, búsqueda)}
+ * Al buscar se busca en TODOS: con el filtro puesto, un instrumento vigente "no existiría".
+ */
+function invEquipModel(src) {
+    var assets = {}, order = {};
+    (src.assets || []).forEach(function(a, i) { assets[a.id] = a; order[a.id] = i; });
+    var q = String(src.q || '').trim(), filter = q ? 'all' : (src.filter || 'pendientes');
+    var counts = { all: 0, pendientes: 0 };
+    INV_EQ_FILTERS.forEach(function(f) { counts[f[0]] = counts[f[0]] || 0; });
+    var rows = [], next = null;
+    (src.equipment || []).forEach(function(e) {
+        var st = src.statusOf(e), a = assets[e.assetId] || null, att = invEquipAttention(st, !!(a && a.blocksTesting));
+        counts.all++; counts[st.code]++; if (att) counts.pendientes++;
+        if (st.code === 'vigente' && (!next || st.days < next.st.days)) next = { eq: e, st: st };
+        if (q ? !src.match([e.name, e.magnitude, e.type, e.kmmId, e.serialNo, e.brand, e.model, a && a.name].join(' '), q)
+              : (filter === 'pendientes' ? !att : (filter !== 'all' && st.code !== filter))) return;
+        rows.push({ eq: e, st: st, asset: a, att: att });
+    });
+    // Lo más vencido arriba; lo que no tiene fecha, al final de lo suyo.
+    var peso = function(r) { return typeof r.st.days === 'number' ? r.st.days : (r.att ? 0.5 : 1e6); };
+    var group = function(list, sec) {
+        var by = {}, out = [];
+        list.forEach(function(r) {
+            var k = r.asset ? r.asset.id : '-';
+            if (!by[k]) { by[k] = { key: sec + ':' + k, asset: r.asset, name: r.asset ? r.asset.name : 'Sin equipo padre', items: [] }; out.push(by[k]); }
+            by[k].items.push(r);
         });
-        html += '</div>';
-    }
-
-    html += '<div style="margin-bottom: var(--space-sm);"><input type="text" aria-label="Buscar instrumento, KMM o equipo" placeholder="Buscar instrumento, KMM, equipo..." value="' + escapeHtml(window._invEqSearch || '') + '" oninput="window._invEqSearch=this.value;_invDebouncedRender();" style="width:100%;padding: var(--space-sm) var(--space-sm);border:1px solid var(--tp-border);border-radius: var(--radius-lg);font-size: var(--fs-sm);"></div>';
-
-    var chips = [['all', 'Todos'], ['vencido', '🔴 Vencidos'], ['porvencer', '🟠 Por vencer'], ['encalibracion', '🔵 En calibración'], ['vigente', '🟢 Vigentes'], ['noaplica', '⚪ No aplica']];
-    html += '<div style="display:flex;gap: var(--space-xs);margin-bottom: var(--space-md);flex-wrap:wrap;">';
-    chips.forEach(function(c) {
-        var active = filter === c[0];
-        html += '<button class="tp-btn ' + (active ? 'tp-btn-primary' : 'tp-btn-ghost') + '" onclick="window._invEqFilter=\'' + c[0] + '\';_invDebouncedRender();" style="font-size: var(--fs-sm);padding: var(--space-xs) var(--space-sm);">' + c[1] + '</button>';
-    });
-    html += '</div>';
-
-    var byAsset = {}, noAsset = [];
-    equip.forEach(function(e) {
-        var hay = (e.name + ' ' + (e.kmmId || '') + ' ' + (e.model || '') + ' ' + (e.serialNo || '') + ' ' + (e.magnitude || '')).toLowerCase();
-        if (search && hay.indexOf(search) < 0) return;
-        var st = invCalStatus(e).code;
-        if (filter !== 'all' && st !== filter) return;
-        var asset = assets.find(function(a) { return a.id === e.assetId; });
-        if (!asset) { noAsset.push(e); return; }
-        if (!byAsset[asset.id]) byAsset[asset.id] = { asset: asset, items: [] };
-        byAsset[asset.id].items.push(e);
-    });
-    var groups = assets.map(function(a) { return byAsset[a.id]; }).filter(Boolean);
-    if (noAsset.length > 0) groups.push({ asset: null, items: noAsset });
-
-    if (groups.length === 0) {
-        html += '<div style="text-align:center;padding: var(--space-xl);color:var(--tp-dim);">Sin instrumentos que coincidan.</div>';
+        out.forEach(function(g) {
+            g.items.sort(function(x, y) { return peso(x) - peso(y); });
+            g.worst = peso(g.items[0]);
+            g.vencidos = g.items.filter(function(r) { return r.st.code === 'vencido'; }).length;
+            g.req = g.items.filter(function(r) { return r.st.code !== 'noaplica'; }).length;   // a lo que no aplica no se le pide vigencia
+            g.vigentes = g.items.filter(function(r) { return r.st.code === 'vigente'; }).length;
+            g.tone = g.items.some(function(r) { return r.att === 'detiene'; }) ? 'bad' : g.items.some(function(r) { return r.att === 'atender'; }) ? 'warn'
+                   : g.items.some(function(r) { return r.att === 'pronto'; }) ? 'soon' : g.vigentes ? 'ok' : 'mute';
+        });
+        return out;
+    };
+    var sections;
+    if (filter === 'pendientes') {
+        sections = INV_EQ_SECTIONS.map(function(s) {
+            var list = rows.filter(function(r) { return r.att === s[0]; });
+            return { key: s[0], title: s[1], tone: s[2], n: list.length,
+                     criticos: list.filter(function(r) { return r.eq.critical === 'Si' && r.st.code === 'vencido'; }).length,
+                     groups: group(list, s[0]).sort(function(x, y) { return x.worst - y.worst; }) };
+        }).filter(function(s) { return s.n; });
     } else {
-        var order = { vencido: 5, sinregistro: 4, porvencer: 3, encalibracion: 2, vigente: 1, noaplica: 0 };
-        var colorOf = { vencido: '#ef4444', sinregistro: '#64748b', porvencer: '#f59e0b', encalibracion: '#3b82f6', vigente: '#10b981', noaplica: '#94a3b8' };
-        groups.forEach(function(g) {
-            var worst = 'noaplica';
-            g.items.forEach(function(e) { var c = invCalStatus(e).code; if (order[c] > order[worst]) worst = c; });
-            var okCount = g.items.filter(function(e) { return invCalStatus(e).code === 'vigente'; }).length;
-            var openAttr = (worst === 'vencido' || worst === 'sinregistro') ? ' open' : '';
-            html += '<details' + openAttr + ' style="margin-bottom: var(--space-sm);border:1px solid var(--tp-border);border-radius: var(--radius-xl);overflow:hidden;">';
-            html += '<summary style="cursor:pointer;padding: var(--space-sm) var(--space-md);display:flex;justify-content:space-between;align-items:center;background:var(--tp-card);border-left:4px solid ' + colorOf[worst] + ';list-style:none;">';
-            html += '<span style="font-weight:700;font-size:12px;">' + (g.asset ? escapeHtml(g.asset.name) : 'Sin equipo padre') + '</span>';
-            html += '<span style="display:flex;gap: var(--space-sm);align-items:center;">';
-            html += '<span style="font-size: var(--fs-xs);color:var(--tp-dim);">' + okCount + '/' + g.items.length + ' vigentes</span>';
-            if (g.asset) html += '<button class="tp-btn tp-btn-ghost" onclick="event.stopPropagation();event.preventDefault();invAddAsset(\'' + g.asset.id + '\')" style="font-size: var(--fs-sm);" title="Editar equipo" aria-label="Editar equipo padre">✏️</button>';
-            html += '</span></summary>';
-            html += '<div style="padding: var(--space-sm) var(--space-sm);">';
-            g.items.forEach(function(e) {
-                var st = invCalStatus(e);
-                html += '<div style="display:flex;justify-content:space-between;align-items:center;padding: var(--space-sm) var(--space-sm);margin-bottom: var(--space-2xs);border-bottom:1px solid var(--tp-border);flex-wrap:wrap;gap: var(--space-xs);">';
-                html += '<div style="flex:1;min-width:150px;"><div style="font-weight:600;font-size: var(--fs-sm);">' + escapeHtml(e.magnitude || e.type || e.name) + '</div>';
-                html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);">' + (e.kmmId ? 'KMM ' + escapeHtml(e.kmmId) + ' · ' : '') + (e.nextCalDate ? 'próxima ' + e.nextCalDate : 'sin fecha') + '</div></div>';
-                html += '<div style="display:flex;gap: var(--space-xs);align-items:center;">';
-                html += '<span style="font-size: var(--fs-xs);padding: var(--space-2xs) var(--space-sm);border-radius: var(--radius-md);background:' + st.color + '20;color:' + st.color + ';">' + st.label + '</span>';
-                if (e.requiresCal !== 'No') {
-                    // [3.6.0] Fuera a calibrar: "Regresó" en lugar de "Enviar".
-                    if (st.code === 'encalibracion') html += '<button class="tp-btn tp-btn-ghost" onclick="invCalBackConfirm(\'' + e.id + '\')" style="font-size: var(--fs-sm);padding: var(--space-xs) var(--space-sm);" title="Regresó sin registrar calibración">↩ Regresó</button>';
-                    else if (st.code !== 'vigente') html += '<button class="tp-btn tp-btn-ghost" onclick="invShowCalOutModal(\'' + e.id + '\')" style="font-size: var(--fs-sm);padding: var(--space-xs) var(--space-sm);" title="Se fue a calibrar y aún no regresa">🚚 En calibración</button>';
-                    html += '<button class="tp-btn tp-btn-primary" onclick="invShowCalRegisterModal(\'' + e.id + '\')" style="font-size: var(--fs-sm);padding: var(--space-xs) var(--space-sm);">✅ Calibrado</button>';
-                }
-                html += '<button class="tp-btn tp-btn-ghost" onclick="invEditEquipment(\'' + e.id + '\')" style="font-size: var(--fs-sm);" title="Editar" aria-label="Editar instrumento">✏️</button>';
-                html += '</div></div>';
-            });
-            html += '</div></details>';
-        });
+        sections = rows.length ? [{ key: filter, title: '', tone: '', n: rows.length, criticos: 0, groups: group(rows, filter).sort(function(x, y) {
+            return (x.asset ? order[x.asset.id] : 1e6) - (y.asset ? order[y.asset.id] : 1e6); }) }] : [];
     }
-    html += '</div>';
-    el.innerHTML = html;
+    return { filter: filter, q: q, counts: counts, sections: sections, shown: rows.length, next: next, open: rows.length <= INV_EQ_OPEN_MAX };
+}
+
+var _invEqOpen = {};   // lo que la persona abrió o cerró a mano: un repintado no se lo cambia
+function _invEqModel() {
+    return invEquipModel({ equipment: invState.equipment, assets: invState.assets, statusOf: invCalStatus, filter: window._invEqFilter, q: window._invEqSearch,
+        match: typeof tpSearchMatch === 'function' ? tpSearchMatch : function(t, q) { return t.toLowerCase().indexOf(q.toLowerCase()) >= 0; } });
+}
+
+function invRenderEquipment(el) {
+    var sum = invCalSummary();
+    var h = '<div class="tp-card eq"><div class="tp-card-title" data-help="inv-equipment-help"><span>🔧 Equipos y calibración</span></div>' +
+        '<div class="eq-top">' + _invEqRoundButtonHTML() +
+        '<button class="tp-btn tp-btn-ghost" onclick="invCalImportOpen()" title="Subir el COP15-F11 actualizado (.xlsx o .csv): fechas, certificados y próxima calibración">📥 Subir Excel</button>' +
+        '<button class="tp-btn tp-btn-ghost" onclick="invAddEquipment()">＋ Instrumento</button></div>';
+    // Mismo criterio que Datos → Alertas: tantos a la vez casi siempre son fechas sin traer.
+    if (sum.vencidos >= 5 && sum.vencidos / sum.requiere >= 0.5) {
+        h += '<div class="eq-note">' + sum.vencidos + ' de ' + sum.requiere + ' instrumentos aparecen vencidos. ¿Falta subir el F11 más reciente? ' +
+             'Con <b>📥 Subir Excel</b> se actualizan todos de una vez.</div>';
+    }
+    h += '<input type="search" id="inv-eq-q" class="eq-q" aria-label="Buscar instrumento, KMM, serie o equipo" placeholder="Nombre, KMM, serie o equipo" value="' +
+         escapeHtml(window._invEqSearch || '') + '" oninput="window._invEqSearch=this.value;_invEqPaint()">' +
+         '<div id="inv-eq-body"></div></div>';
+    el.innerHTML = h;
+    _invEqPaint();
+}
+
+/** Pinta fichas y lista. El buscador queda fuera: repintarlo le quitaría el foco en cada letra. */
+function _invEqPaint() {
+    var host = document.getElementById('inv-eq-body'); if (!host) return;
+    host.innerHTML = _invEqBodyHTML(_invEqModel());
+    if (typeof uiNavHints === 'function') uiNavHints(host);
+}
+function invEqSetFilter(f) {
+    window._invEqFilter = f; window._invEqSearch = '';
+    var q = document.getElementById('inv-eq-q'); if (q) q.value = '';
+    _invEqPaint();
+}
+/** Abrir Equipos ya filtrado: lo usan las alertas y HOY. */
+function invEquipOpen(filter) {
+    window._invEqFilter = filter || 'pendientes'; window._invEqSearch = '';
+    dashGo('inventory', 'inv-equipment');
+}
+
+function _invEqBodyHTML(m) {
+    var c = m.counts, req = c.all - c.noaplica;
+    var h = '<div class="eq-filters" role="group" aria-label="Qué instrumentos ver">' + INV_EQ_FILTERS.filter(function(f) {
+        return c[f[0]] || f[0] === 'pendientes' || f[0] === 'all' || f[0] === m.filter;
+    }).map(function(f) {
+        var on = m.filter === f[0];
+        return '<button type="button" class="hist-chip' + (on ? ' is-on active' : '') + '" aria-pressed="' + on + '" onclick="invEqSetFilter(\'' + f[0] + '\')">' + f[1] + ' <span class="hist-chip-n">' + c[f[0]] + '</span></button>';
+    }).join('') + '</div>';
+    if (m.q) h += '<p class="eq-line">' + (m.shown ? m.shown + (m.shown === 1 ? ' instrumento coincide' : ' instrumentos coinciden') + ', buscando en todos.'
+                                                    : 'Ningún instrumento coincide con «' + escapeHtml(m.q) + '». Prueba con menos letras o con su KMM.') + '</p>';
+    else if (m.filter === 'pendientes' && !m.shown) {
+        h += '<div class="eq-done"><b>✅ Equipos al día</b><span>Nada vencido ni por vencer en los próximos 60 días.' +
+             (m.next ? ' El siguiente es ' + escapeHtml(m.next.eq.name) + ', en ' + invDaysText(m.next.st.days) + '.' : '') + '</span></div>';
+    } else if (!m.shown) h += '<p class="eq-line">No hay instrumentos en este grupo.</p>';
+    m.sections.forEach(function(s) {
+        if (s.title) h += '<h3 class="eq-sec eq-tone-' + s.tone + '">' + s.title + ' <span>' + s.n + '</span></h3>';
+        if (s.criticos) h += '<p class="eq-line eq-crit">' + (s.criticos === 1 ? '1 es crítico: identifícalo' : s.criticos + ' son críticos: identifícalos') + ' como NO OPERABLE.</p>';
+        h += '<div class="eq-groups">' + s.groups.map(function(g) { return _invEqGroupHTML(g, m.open || (m.q && m.shown <= 12)); }).join('') + '</div>';
+    });
+    if (m.filter === 'pendientes' && !m.q && c.all) {
+        h += '<p class="eq-line">' + c.vigente + ' de ' + req + ' calibraciones vigentes' + (req ? ' (' + Math.round(c.vigente / req * 100) + ' %)' : '') +
+             '. <button type="button" class="eq-link" onclick="invEqSetFilter(\'all\')">Ver los ' + c.all + ' instrumentos</button></p>';
+    }
+    return h;
+}
+
+function _invEqGroupHTML(g, open) {
+    var one = g.items.length === 1 ? g.items[0] : null, sin = g.items.filter(function(r) { return r.st.code === 'sinregistro'; }).length;
+    var sub = one ? escapeHtml(one.eq.name) + ' · ' + escapeHtml(invCalText(one.st))
+        : g.vencidos ? g.vencidos + ' de ' + g.req + (g.vencidos === 1 ? ' vencido' : ' vencidos') + ' · el más viejo hace ' + invDaysText(g.worst)
+        : g.tone === 'soon' ? 'El primero vence en ' + invDaysText(g.worst)
+        : sin === g.items.length ? 'Sin fecha de calibración'
+        : g.tone === 'mute' ? 'No requieren calibración' : g.vigentes + ' de ' + g.req + ' vigentes';
+    // Con pocos a la vista, un equipo de un solo instrumento va directo: abrirlo repetiría el nombre.
+    if (one && open) return '<div class="eq-group eq-tone-' + g.tone + '">' + _invEqItemHTML(one, g.name) + '</div>';
+    if (Object.prototype.hasOwnProperty.call(_invEqOpen, g.key)) open = _invEqOpen[g.key];
+    return '<details class="eq-group eq-tone-' + g.tone + '"' + (open ? ' open' : '') + ' ontoggle="_invEqOpen[\'' + escapeHtml(g.key) + '\']=this.open">' +
+        '<summary><span class="eq-g-txt"><b>' + escapeHtml(g.name) + '</b><span>' + sub + '</span></span><span class="eq-g-n">' + g.items.length + '</span></summary>' +
+        g.items.map(function(r) { return _invEqItemHTML(r); }).join('') +
+        (g.asset ? '<button type="button" class="eq-link eq-g-edit" onclick="invAddAsset(\'' + g.asset.id + '\')">✏️ Editar el equipo ' + escapeHtml(g.asset.name) + '</button>' : '') +
+        '</details>';
+}
+
+function _invEqItemHTML(r, equipo) {
+    var e = r.eq, st = r.st, id = escapeHtml(e.id), cal = e.requiresCal !== 'No';
+    var sub = [equipo && String(e.name || '').indexOf(equipo) < 0 ? equipo : '', e.magnitude && e.magnitude !== e.name ? e.magnitude : '', e.kmmId ? 'KMM ' + e.kmmId : '', e.serialNo && !/^(-|n\/a|s\/n)$/i.test(e.serialNo) ? 'serie ' + e.serialNo : ''].filter(Boolean).join(' · ');
+    var facts = [e.lastCalDate ? 'Última: ' + e.lastCalDate : '', e.nextCalDate ? (st.code === 'vencido' ? 'Tocaba: ' : 'Toca: ') + e.nextCalDate : '', e.calCertNo ? 'Certificado ' + e.calCertNo : '', e.calLab || '', e.calFreq || ''].filter(Boolean).join(' · ');
+    return '<div class="eq-item"><div class="eq-i-txt"><b>' + escapeHtml(e.name || e.type || 'Instrumento') + (e.critical === 'Si' ? ' <span class="eq-i-crit">Crítico</span>' : '') + '</b>' +
+        (sub ? '<span class="eq-i-sub">' + escapeHtml(sub) + '</span>' : '') +
+        '<span class="eq-i-st eq-tone-' + (r.att === 'detiene' || st.code === 'vencido' ? 'bad' : r.att === 'atender' ? 'warn' : r.att === 'pronto' ? 'soon' : st.code === 'vigente' ? 'ok' : 'mute') + '">' + escapeHtml(invCalText(st)) + '</span></div>' +
+        (cal ? '<button type="button" class="tp-btn tp-btn-ghost" onclick="invShowCalRegisterModal(\'' + id + '\')">✅ Calibrado</button>' : '') +
+        '<button type="button" class="tp-btn tp-btn-ghost eq-i-more" aria-expanded="false" aria-label="Más opciones de ' + escapeHtml(e.name || 'este instrumento') + '" onclick="invEqMore(this)">⋯</button>' +
+        '<div class="eq-i-acts" hidden>' + (facts ? '<span class="eq-i-sub">' + escapeHtml(facts) + '</span>' : '') +
+            // [3.6.0] Fuera a calibrar: "Regresó" en lugar de "Se fue a calibrar".
+            (!cal ? '' : st.code === 'encalibracion'
+                ? '<button type="button" class="tp-btn tp-btn-ghost" onclick="invCalBackConfirm(\'' + id + '\')">↩ Regresó sin calibrar</button>'
+                : '<button type="button" class="tp-btn tp-btn-ghost" onclick="invShowCalOutModal(\'' + id + '\')">🚚 Se fue a calibrar</button>') +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="invEditEquipment(\'' + id + '\')">✏️ Editar</button>' +
+            (typeof fichaOpen === 'function' ? '<button type="button" class="tp-btn tp-btn-ghost" onclick="fichaOpen(\'instrumento\',\'' + id + '\')">🔎 Historia</button>' : '') +
+        '</div></div>';
+}
+function invEqMore(btn) {
+    var acts = btn.parentNode.querySelector('.eq-i-acts'), abrir = acts.hidden;
+    acts.hidden = !abrir;
+    btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
 }
 
 // ── Modal mínimo de calibración diaria: fecha + certificado + proveedor ──
@@ -2830,8 +2935,9 @@ function invSaveCalRegister(eqId) {
     var date = document.getElementById('inv-calreg-date').value;
     var certNo = document.getElementById('inv-calreg-cert').value.trim();
     var provider = document.getElementById('inv-calreg-prov').value.trim();
-    if (!date) { showToast('Fecha requerida', 'error'); return; }
-    invCalRegister(eqId, { date: date, certNo: certNo, provider: provider });
+    if (!date) return uiInvalid(document.getElementById('inv-calreg-date'), 'Pon la fecha en que se calibró.');
+    if (date > localToday()) return uiInvalid(document.getElementById('inv-calreg-date'), 'La fecha no puede ser futura.');
+    if (!invCalRegister(eqId, { date: date, certNo: certNo, provider: provider })) return;
     document.getElementById('invModal').style.display = 'none';
     invRender(); invUpdateBadges();
 }
@@ -7988,12 +8094,13 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         'El código de zona (ej. A03) marca su ubicación física en el Mapa.',
         'Exporta/Importa en JSON para respaldar o mover el catálogo entre dispositivos.'
     ]},
-    'inv-equipment': { title: 'Equipos y Calibración (COP15-F11)', text: 'Instrumentos del laboratorio agrupados por equipo padre, con semáforo de calibración (60 días para "por vencer"). Un crítico vencido debe identificarse como NO OPERABLE.', tips: [
+    'inv-equipment': { title: 'Equipos y Calibración (COP15-F11)', text: 'Abre en lo pendiente: primero lo que detiene pruebas, luego lo que hay que atender y al final lo que vence en 60 días. Cada renglón es un equipo; tócalo para ver sus instrumentos. Un crítico vencido debe identificarse como NO OPERABLE.', tips: [
         'Botón "✅ Calibrado" en cada instrumento: solo pide fecha, certificado y proveedor — la próxima fecha se calcula sola.',
         '"🧭 Hacer la ronda" te lleva por lo vencido y lo que vence en 14 días, uno por uno, con los mismos datos que "✅ Calibrado". "Después" lo deja pendiente sin registrar nada.',
-        '"📥 Actualizar desde Excel": sube el COP15-F11 o el Plan Anual de Calibración (.xlsx o .csv). La app encuentra sola la hoja, identifica cada instrumento (por No., KMM, serie, descripción y modelo) y te muestra qué cambia antes de guardar. Una calibración registrada en la app nunca se retrocede; las fechas dudosas o futuras se listan sin aplicar.',
-        'Los filtros 🔴🟠🟢⚪ arriba muestran solo lo que necesita atención.',
-        'El ✏️ del encabezado de cada grupo edita el equipo padre (laboratorio, marca, si bloquea pruebas).'
+        '"📥 Subir Excel": sube el COP15-F11 o el Plan Anual de Calibración (.xlsx o .csv). La app encuentra sola la hoja, identifica cada instrumento (por No., KMM, serie, descripción y modelo) y te muestra qué cambia antes de guardar. Una calibración registrada en la app nunca se retrocede; las fechas dudosas o futuras se listan sin aplicar.',
+        'Las fichas de arriba dicen cuántos hay de cada estado y los filtran. El buscador busca siempre en todos.',
+        'El ⋯ de un instrumento trae "🚚 Se fue a calibrar", "✏️ Editar" y su historia. Mientras está fuera no cuenta como vencido.',
+        '"✏️ Editar el equipo", al final de cada grupo abierto, cambia el equipo padre (laboratorio, marca, si detiene pruebas).'
     ]},
     'inv-maint': { title: 'Mantenimiento (COP15-F11)', text: 'Plan Maestro de mantenimiento preventivo: vencidos y programados de la semana arriba, la matriz de 52 semanas y el catálogo de actividades abajo, plegados.', tips: [
         '"✔ Hecho" registra el mantenimiento con un toque (fecha de hoy y tu usuario); "…con detalle" agrega horas y comentarios.',
