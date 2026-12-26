@@ -310,7 +310,11 @@ console.log('\n== tpPlanHorizon: un solo lazo para varias semanas ==');
 
 t('el deficit DECAE de una semana a la siguiente', () => {
     reset([]);
+    // [3.49.0] Pide varias por configuración: la prueba dice su regla, no usa las de fábrica.
+    const antes = S.rules;
+    S.rules = [{ id: 1, region: '*', regulation: '*', ratio: 3, per: 1000, label: 'Todas' }]; sandbox.tpInvalidateCache();
     const H = sandbox.tpPlanHorizon({ weeks: 3, startDate: '2026-09-07', capacity: 1 });
+    S.rules = antes; sandbox.tpInvalidateCache();
     eq(H.weeks.length, 3);
     // Lo que se verifica es que el deficit que declara la MISMA configuración vaya bajando
     // entre semanas — eso es lo que antes no pasaba porque cada lazo llevaba su propio

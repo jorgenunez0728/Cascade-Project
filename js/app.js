@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.48.0';
+var APP_VERSION = '3.49.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,15 @@ var APP_VERSION = '3.48.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    {
+        version: '3.49.0', date: '26 dic 2026', title: 'Reglas del plan: de 17 pantallas a 2',
+        bullets: [
+            'Plan → Reglas abre en lo que falta decidir: las normas con producción que no tienen regla. "Así está bien" lo deja escrito y no se vuelve a preguntar.',
+            'Cada regla se lee como una frase y se corrige al tocarla. Antes de guardar dice cuántas pruebas pediría.',
+            'Dice qué familias lleva corporativo: con ellas el armador no usa la regla.',
+            'El orden de prueba se ve de entrada; la tabla de prioridad se abre con "Cambiar", un tablero a la vez.'
+        ]
+    },
     { version: '3.48.0', date: '26 dic 2026', title: 'Equipos: primero lo que necesita atención',
       bullets: ['Consumibles → Equipos abre en lo pendiente: primero lo que detiene pruebas, luego lo que hay que atender y al final lo que vence en 60 días. Lo que está al día queda a un toque.',
                 'Un renglón por equipo; tócalo y salen sus instrumentos. Con los 49 instrumentos vencidos la pantalla pasó de 14 pantallas de teléfono a menos de 3.',
@@ -10512,7 +10521,8 @@ function v7GoToVehicleStep(gotoSection) {
 //     label(id, el),           // texto para los anuncios de accesibilidad
 //     canDrop(id, from, to),   // opcional; false ⇒ esa celda no acepta
 //     onDrop(id, from, to),    // obligatorio
-//     onTap(cell, el)          // opcional: toque corto
+//     onTap(cell, el),         // opcional: toque corto
+//     dropOnItem               // soltar o tocar sobre OTRA ficha cuenta como su celda
 //   })
 //
 // Reglas que NO se pueden perder al tocar esto:
@@ -10652,7 +10662,7 @@ function gridDragInit(container, opts) {
     function kbdOpts() {
         return { idAttr: ID_ATTR, cellAttr: CELL_ATTR, selectedClass: SELCLASS, ns: NS,
                  itemSelector: SEL, refocusSelector: opts.refocusSelector,
-                 label: labelOf, canDrop: canDrop, onDrop: onDrop };
+                 label: labelOf, canDrop: canDrop, onDrop: onDrop, dropOnItem: !!opts.dropOnItem };
     }
 
     /** Un toque corto que no llegó a arrastre. */
@@ -10713,7 +10723,7 @@ function gridDragInit(container, opts) {
         if (!comprometido) { if (from) _gridTap(from, el0); return; }
 
         var targetEl = document.elementFromPoint(pt.x, pt.y);
-        if (targetEl) targetEl = targetEl.closest(SEL);
+        if (targetEl) targetEl = _gridCellEl(targetEl.closest(SEL), kbdOpts());
         if (!targetEl) { if (typeof showToast === 'function') showToast('Soltar fuera del tablero — cancelado', 'warning'); return; }
         var to = targetEl.getAttribute(CELL_ATTR);
         if (!to || to === from) return;
@@ -10776,6 +10786,15 @@ function gridDragInit(container, opts) {
 }
 
 /**
+ * [3.49.0] El destino de un movimiento. Con `dropOnItem`, una ficha vale por la celda que la
+ * contiene: en un nivel lleno de fichas no hay hueco que tocar con el pulgar.
+ */
+function _gridCellEl(el, o) {
+    if (!el || !o.dropOnItem || !el.getAttribute(o.idAttr)) return el;
+    return el.parentElement.closest('[' + o.cellAttr + ']:not([' + o.idAttr + '])') || el;
+}
+
+/**
  * Máquina de estados del movimiento por teclado (v17.8, generalizada):
  * Enter/Espacio sobre una celda CON carga la selecciona; sobre una celda que la acepta,
  * la mueve; sobre la MISMA celda, cancela; sobre otra celda con carga, cambia la selección.
@@ -10786,6 +10805,7 @@ function gridKbdSelect(slotEl, o) {
 
     if (_gridKbd.id && _gridKbd.ns === o.ns) {
         if (cell === _gridKbd.from) { gridKbdCancel(); return; }
+        slotEl = _gridCellEl(slotEl, o);
         if (o.canDrop(_gridKbd.id, _gridKbd.from, cell, slotEl)) {
             var movido = _gridKbd.label, origen = _gridKbd.from, quien = _gridKbd.id;
             _gridKbd = { id:null, from:null, label:'', ns:null, cls:null };
