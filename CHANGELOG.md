@@ -20,6 +20,32 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.46.0 — El cambio de año no borra nada (2026-12-26)
+
+Con el reloj adelantado al 1 de enero aparecieron varias fallas que solo ocurren al cambiar de año.
+
+### Nuevo
+- **Elegir el año en el CoP** (Panorama, Europa y Validador). En enero se siguen cerrando los juicios de 2026 y su estatus
+  se puede ver, imprimir y copiar para correo. Al volver a abrir la app se ve el año en curso.
+- **El primer archivo de producción del año pregunta de qué año es su acumulado** (`count_hist`), con los dos totales a la
+  vista y una sugerencia. Si todavía trae lo del año anterior, sirve para cerrar ese año y no se suma al nuevo.
+- **Aviso al armar en diciembre una semana de enero**: propone los ensayos CoP del año que entra.
+
+### Cambió
+- Una familia que se sacó del reporte CoP sigue fuera el año siguiente, hasta que alguien la regrese.
+
+### Arreglado
+- **El correo del CoP de la semana que cruza de año** sale con corte al 31 de diciembre. Antes habría salido el año nuevo en
+  ceros y el año anterior se quedaba sin su último estatus.
+- **El primer archivo de producción de enero borraba el estatus del año anterior.** Ahora su producción queda guardada.
+- Abrir el estatus el 1 de enero ya no pisa el último corte del año anterior.
+- Un mantenimiento vencido del año pasado ya no desaparece el 1 de enero: sigue hasta que se registre, y dice de qué semana y
+  año es. Lo hecho del 28 al 31 de diciembre cuenta para la semana 1.
+- Una semana de enero armada desde diciembre pedía los pendientes del año que termina.
+
+### Para desarrollo
+- Ver la sección 3.46.0 de CLAUDE.md. Prueba: `tests/anio.node.js` (fechas fijas) y `tests/v3460.e2e.js`.
+
 ## 3.45.0 — La ronda, más rápida que la hoja (2026-12-26)
 
 El equipo seguía anotando en papel porque la plataforma tardaba más. Se midió por qué: la ronda pedía 61 puntos

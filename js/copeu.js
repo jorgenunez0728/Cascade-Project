@@ -134,7 +134,7 @@ function copEuModel(year) {
         if (r.approved) (r.coc.ok ? m.ok : m.pend).push(r);
         else if (!r.coc.ok) m.live.push(r);
     });
-    var rep = copYearReportModel({ cutIso: localToday() });
+    var rep = copYearReportModel({ cutIso: copRepCutFor(year, localToday()) });
     if (!rep || rep.year !== year) return m;
     rep.rows.forEach(function(f) {
         if (f.region !== 'EUROPE') return;
@@ -244,7 +244,7 @@ function _copEuTools(m) {
 function copBuildEuropeHTML() {
     if (typeof homoInit === 'function') homoInit();
     var m = copEuModel(copRepYear());
-    var h = '<div id="cop-eu" class="cop-eu"><p class="cop-eu-lead">Lo que pide la norma para la conformidad de la producción en Europa, y cómo va cada familia en ' + m.year + '. PRE-EURO 7 y EURO 7 se juzgan igual: las dos remiten a UN R154, párrafo 8.</p>' + _copEuCocHTML(m);
+    var h = '<div id="cop-eu" class="cop-eu"><p class="cop-eu-lead">Lo que pide la norma para la conformidad de la producción en Europa, y cómo va cada familia en ' + m.year + '. PRE-EURO 7 y EURO 7 se juzgan igual: las dos remiten a UN R154, párrafo 8.</p>' + copYearPickerHTML(m.year) + _copEuCocHTML(m);
     h += '<section class="card"><div class="card-title" data-help="cop-eu-help">🇪🇺 Requisitos por familia</div>';
     if (!m.fams.length) h += '<p class="u-muted">Ninguna familia de Europa tiene producción en ' + m.year + ' en el plan importado.</p>';
     else h += '<div class="cop-eu-grid">' + m.fams.map(function(f) {

@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.45.0';
+var APP_VERSION = '3.46.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,13 @@ var APP_VERSION = '3.45.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.46.0', date: '26 dic 2026', title: 'El cambio de año no borra nada',
+      bullets: ['El correo del CoP del viernes 1 de enero cierra 2026 con corte al 31 de diciembre. Antes habría salido 2027 en ceros y el último estatus de 2026 no se habría enviado.',
+                'Al importar el primer archivo de producción de 2027, la producción de 2026 queda guardada: su estatus CoP se puede seguir viendo, imprimiendo y enviando.',
+                'Ese primer archivo pregunta de qué año es su acumulado y sugiere la respuesta. Si aún trae lo de 2026, ya no se suma a 2027 ni pide ensayos de más.',
+                'CoP: Panorama, Europa y Validador dejan elegir el año, para cerrar en enero los juicios con pruebas de diciembre.',
+                'Una familia que sacaron del reporte sigue fuera en 2027 hasta que alguien la regrese.',
+                'Un mantenimiento que quedó sin hacer en 2026 sigue pendiente en enero. Y una semana de enero armada en diciembre ya propone lo que pide 2027.'] },
     { version: '3.45.0', date: '26 dic 2026', title: 'La ronda, más rápida que la hoja',
       bullets: ['La ronda de lecturas va sobre el mapa: se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita. Toca otro cilindro y salta a él.',
                 'Pide solo lo que cambia cada turno: los cilindros conectados y los tambos abiertos. Lo del almacén va aparte y se ofrece cuando lleva 21 días sin leerse.',
@@ -5918,7 +5925,7 @@ function dashCollectActivities() {
             invMaintOverdue().forEach(function(o) {
                 acts.push({ id: 'act-mtto-' + o.act.id, cat: 'inventario', icon: '🛠️', debt: 'mtto',
                     title: (o.asset ? o.asset.name + ': ' : '') + o.act.desc + ' — vencido',
-                    meta: 'Desde semana ' + o.lastWeek + ' (' + o.count + ' semana' + (o.count > 1 ? 's' : '') + ' sin registrar)',
+                    meta: 'Desde ' + invMaintWeekText(o) + ' (' + o.count + ' semana' + (o.count > 1 ? 's' : '') + ' sin registrar)',
                     assignee: (o.act && o.act.responsible) || '',
                     status: 'atrasado', urgency: 3,
                     checkbox: { js: "invMaintMarkDone('" + o.act.id + "');dailyDashRender();", checked: false },
