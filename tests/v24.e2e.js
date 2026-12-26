@@ -143,7 +143,7 @@ const frame = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() =>
             invSwitchTab('inv-readings'); await new Promise(r => setTimeout(r, 300));
             const c = document.getElementById('inv-content');
             return { save: c.querySelectorAll('.inv-capture-savebar').length, headSave: [...c.querySelectorAll('.tp-card-title button')].filter(b => /Guardar/.test(b.textContent)).length,
-                     reserva: !!c.querySelector('details summary') && /reserva/i.test(c.querySelector('details summary').textContent),
+                     reserva: [...c.querySelectorAll('details:not([open]) > summary')].some(s => /reserva/i.test(s.textContent)),
                      invisible: [...c.querySelectorAll('strong')].filter(x => x.style.color === 'rgb(255, 255, 255)' || x.style.color === '#fff').length };
         });
         chk('B4: captura con UN Guardar abajo (fijo) y reserva plegada', cap.save === 1 && cap.headSave === 0 && cap.reserva, JSON.stringify(cap));

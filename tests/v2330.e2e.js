@@ -85,7 +85,7 @@ const SEED = () => {
         s = await page.evaluate(() => {
             const host = window._tpMyWeekHost;
             const txt = (host && host.innerText) || '';
-            return { tab: tpState.activeTab, semana: /Semana del 2026-09-28/.test(txt), del: !!document.getElementById('tp-week-del'),
+            return { tab: tpState.activeTab, semana: /Semana del 28 sep/.test(txt), del: !!document.getElementById('tp-week-del'),
                      cal: !!document.getElementById('tp-week-to-cal'), indice: /Semanas generadas/.test(document.body.innerText) };
         });
         chk('▸ abre Mi semana en esa semana', s.tab === 'tp-myweek' && s.semana, JSON.stringify(s));

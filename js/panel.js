@@ -873,12 +873,6 @@ function pnSwitchTab(tabId) {
     }
     // keepCache solo al saltar de pestana — todo lo demas repinta (issue #110).
     pnRender({ keepCache: true });
-    // v16.0: banner de ayuda de pestañas Alpine — su contenido vive en un x-show estático
-    // que NO pasa por tabCacheSwitch/pnRender, así que se pinta en un slot propio aquí.
-    if (_pnAlpineTabs[tabId] && typeof helpBannerHTML === 'function') {
-        var slot = document.getElementById('help-banner-slot-' + tabId);
-        if (slot) slot.innerHTML = helpBannerHTML(tabId);
-    }
     // v22.0: mismo caso que el banner — el selector de densidad vive en el x-show
     // estático de pn-system, que no pasa por pnRender.
     if (tabId === 'pn-system') pnDensityRenderChoices();
@@ -1000,7 +994,7 @@ function pnRender(opts) {
     // Las pestañas Alpine (_pnAlpineTabs) usan su propio slot estático (ver pnSwitchTab) —
     // su "-cached" queda vacío (_pnAlpineTabRenderer), así que se excluyen aquí para no duplicar.
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (!_pnAlpineTabs[tab] && typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('pn', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.5] Mismo problema de RAF diferido de las Fases 2-5: hace alcanzables por Tab los
     // <div onclick> de la pestaña activa. Las pestañas Alpine usan @click (Alpine ya delega
     // el manejo de teclado a los elementos reales que uses en su plantilla), así que este
@@ -1021,8 +1015,17 @@ function pnUpdateBadges() {
     if (badge) {
         // [3.0.0] Grupos, no filas: "3 alertas" en vez de "88 alertas".
         var c = pnAlertGroupCounts(pnActiveAlertGroups());
-        badge.textContent = c.total > 0 ? c.total + (c.total === 1 ? ' alerta' : ' alertas') : 'ok';
-        badge.style.color = c.CRITICA > 0 ? '#f87171' : (c.total > 0 ? '#fbbf24' : '#34d399');
+        badge.textContent = c.total + (c.total === 1 ? ' alerta' : ' alertas');
+        badge.hidden = !c.total;
+        badge.title = pnAlertCountsText(c);
+        badge.classList.toggle('is-crit', c.CRITICA > 0);   // rojo SOLO si algo detiene pruebas
+        // [3.47.0] El mismo número en la barra de abajo (teléfono y tableta no ven la de arriba).
+        var bn = document.getElementById('bnav-alerts-badge');
+        if (bn) {
+            bn.hidden = !c.total; bn.textContent = c.total;
+            bn.classList.toggle('is-crit', c.CRITICA > 0);
+            bn.setAttribute('aria-label', badge.textContent + ': ' + badge.title);
+        }
     }
 }
 
@@ -1290,19 +1293,17 @@ function _labPulseHTML(p) {
 
     // 4) Cobertura REQ — el verificado SIEMPRE al lado (v20)
     var c = p.coverage;
-    h += tile(c.pct >= 80 ? 'ok' : (c.pct >= 50 ? 'warn' : 'danger'), "dashGo('testplan','tp-dashboard')", 'Configuraciones vigentes con su REQ cumplido. Toca para abrir el resumen del Plan.', '🎯 Cobertura REQ',
+    // [3.47.0] Una cobertura baja se atiende, no detiene una prueba: ámbar. Y sin nada que cubrir no es "0 %".
+    if (!c.vigentes) h += tile('neutral', "dashGo('testplan','tp-dashboard')", 'Todavía no hay configuraciones que pidan pruebas. Toca para abrir el Plan.', '🎯 Cobertura REQ', '—', '', 'Nada pide pruebas todavía');
+    else h += tile(c.pct >= 80 ? 'ok' : 'warn', "dashGo('testplan','tp-dashboard')", 'Configuraciones vigentes con su REQ cumplido. Toca para abrir el resumen del Plan.', '🎯 Cobertura REQ',
               num(c.pct, '%'), '<span class="dash-pulse-bar"><i style="width:' + c.pct + '%"></i></span>',
               c.ok + ' de ' + c.vigentes + ' configs · ' + c.pctVerified + '% solo verificadas');
 
     // 5) Atención
     var a = p.attention;
     // [3.0.0] Grupos de alertas (pnAlertGroups): rojo solo si algo detiene una prueba.
-    var aBits = [];
-    if (a.crit) aBits.push(a.crit + ' detiene' + (a.crit === 1 ? '' : 'n') + ' pruebas');
-    if (a.high) aBits.push(a.high + ' por atender');
-    if (a.med) aBits.push(a.med + ' aviso' + (a.med === 1 ? '' : 's'));
     h += tile(a.crit ? 'danger' : (a.high ? 'warn' : 'ok'), "dashGo('panel','pn-alerts')", 'Grupos de alertas de todos los módulos. Toca para abrir Datos → Alertas.', '⚠️ Atención',
-              num(a.total), '', aBits.join(' · ') || 'Sin alertas activas');
+              num(a.total), '', pnAlertCountsText({ CRITICA: a.crit, ALTA: a.high, MEDIA: a.med }));
 
     return h + '</div>';
 }
@@ -1501,7 +1502,7 @@ function pnRenderDashboard(el) {
     html += '<div>';
     var authUser = (typeof authGetCurrentUser === 'function') ? authGetCurrentUser() : null;
     html += '<div style="font-size:18px;font-weight:800;color:var(--tp-blue);">Resumen del laboratorio</div>';
-    html += '<div style="font-size: var(--fs-sm);color:var(--tp-dim);text-transform:capitalize;">' + todayStr + '</div>';
+    html += '<div style="font-size: var(--fs-sm);color:var(--tp-dim);">' + todayStr.charAt(0).toUpperCase() + todayStr.slice(1) + '</div>';
     html += '<div style="font-size: var(--fs-xs);color:var(--tp-amber);margin-top: var(--space-xs);">' + shiftLabel + '</div>';
     if (authUser) {
         html += '<div style="display:flex;align-items:center;gap: var(--space-sm);margin-top: var(--space-sm);">';
@@ -2267,12 +2268,19 @@ function pnGetActiveAlerts() {
     // (2) Comparaba PSI absolutos (200/500) contra cilindros de cualquier tamaño; ahora
     // usa invGasLevel, que es LA definición del nivel y trabaja en % de la nominal.
     invGases.forEach(function(g) {
+        // [3.47.0] Vigencia del cilindro: Consumibles la avisaba por su lado y aquí no salía, así que
+        // las dos pantallas daban números distintos. Un cilindro vacío ya no cuenta.
+        if (g.status !== 'Empty' && typeof invGasExpiry === 'function') {
+            var exp = invGasExpiry(g), nom = (g.formula || g.gasType || 'Gas') + (g.controlNo ? ' #' + g.controlNo : '') + (g.zone ? ' (' + g.zone + ')' : '');
+            if (exp.status === 'expired') alerts.push(_pnAlert('ALTA', 'gas-vencido', 'Inventario', nom + ': certificado vencido hace ' + Math.abs(exp.days) + ' días', { days: Math.abs(exp.days) }));
+            else if (exp.status === 'warning') alerts.push(_pnAlert('MEDIA', 'gas-porvencer', 'Inventario', nom + ': el certificado vence en ' + exp.days + ' días'));
+        }
         if (!g.readings || g.readings.length === 0) return;
         if (typeof invGasLevel !== 'function') return;
         var lvl = invGasLevel(g);
         var etiqueta = (g.formula || g.gasType || 'Gas') + (g.controlNo ? ' #' + g.controlNo : '');
         if (lvl.status === 'critico') {
-            alerts.push(_pnAlert('CRITICA', 'gas-critico', 'Inventario', etiqueta + ' en nivel CRITICO: ' + lvl.psi + ' psi (' + lvl.pct + '%)'));
+            alerts.push(_pnAlert('CRITICA', 'gas-critico', 'Inventario', etiqueta + ' en nivel crítico: ' + lvl.psi + ' psi (' + lvl.pct + '%)'));
         } else if (lvl.status === 'bajo') {
             alerts.push(_pnAlert('ALTA', 'gas-bajo', 'Inventario', etiqueta + ' bajo: ' + lvl.psi + ' psi (' + lvl.pct + '%) — reordenar'));
         } else if (typeof invGasReorder === 'function' && g.status !== 'Spare') {
@@ -2307,14 +2315,14 @@ function pnGetActiveAlerts() {
             var nombre = (eq.name || 'instrumento') + (asset ? ' (' + (asset.name || asset.id) + ')' : '');
             if (st.code === 'vencido') {
                 alerts.push(_pnAlert(deprueba ? 'CRITICA' : 'ALTA', deprueba ? 'cal-vencida-prueba' : 'cal-vencida', 'Inventario',
-                    'Calibración de ' + nombre + ' VENCIDA hace ' + Math.abs(st.days) + ' dias', { days: Math.abs(st.days) }));
+                    'Calibración de ' + nombre + ' vencida hace ' + Math.abs(st.days) + ' días', { days: Math.abs(st.days) }));
             } else if (st.code === 'encalibracion' && st.late > 0) {
                 // [3.6.0] Fuera a calibrar: solo avisa si ya pasó su regreso esperado.
-                alerts.push(_pnAlert('ALTA', 'cal-regreso', 'Inventario', nombre + ' no ha regresado de calibración (' + st.late + ' dias de atraso)', { days: st.late }));
+                alerts.push(_pnAlert('ALTA', 'cal-regreso', 'Inventario', nombre + ' no ha regresado de calibración (' + st.late + ' días de atraso)', { days: st.late }));
             } else if (st.code === 'porvencer' && st.days <= 7) {
-                alerts.push(_pnAlert('ALTA', 'cal-7d', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' dias', { days: st.days }));
+                alerts.push(_pnAlert('ALTA', 'cal-7d', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' días', { days: st.days }));
             } else if (st.code === 'porvencer') {
-                alerts.push(_pnAlert('MEDIA', 'cal-porvencer', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' dias', { days: st.days }));
+                alerts.push(_pnAlert('MEDIA', 'cal-porvencer', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' días', { days: st.days }));
             }
         });
     }
@@ -2417,6 +2425,8 @@ var PN_ALERT_KINDS = {
     'cal-vencida-prueba': { icon: '🔧', one: 'Calibración vencida en un equipo de prueba', many: 'calibraciones vencidas en equipos de prueba', go: "dashGo('inventory','inv-equipment')" },
     'veh-detenido':       { icon: '🚗', one: 'Vehículo sin avanzar', many: 'vehículos sin avanzar', go: "dashGo('cop15','seguimiento')" },
     'gas-bajo':           { icon: '🧪', one: 'Cilindro bajo', many: 'cilindros bajos', go: "dashGo('inventory','inv-gases')" },
+    'gas-vencido':        { icon: '🧪', one: 'Cilindro con certificado vencido', many: 'cilindros con certificado vencido', go: "dashGo('inventory','inv-gases')" },
+    'gas-porvencer':      { icon: '🧪', one: 'Cilindro con certificado por vencer', many: 'cilindros con certificado por vencer', go: "dashGo('inventory','inv-gases')" },
     'comprar':            { icon: '🛒', one: 'Por comprar', many: 'por comprar', go: "dashGo('inventory','inv-report')" },
     'consumo':            { icon: '📉', one: 'Gas o combustible insuficiente para el plan', many: 'faltantes para el plan', go: "dashGo('inventory','inv-predict')" },
     'cal-vencida':        { icon: '🔧', one: 'Calibración vencida', many: 'calibraciones vencidas', go: "dashGo('inventory','inv-equipment')" },
@@ -2492,6 +2502,19 @@ function pnAlertGroupCounts(groups) {
     (groups || []).forEach(function(g) { c[g.level] = (c[g.level] || 0) + 1; c.total++; });
     return c;
 }
+
+/** [3.47.0] LA frase de cuántas alertas hay: "1 detiene pruebas · 2 por atender · 1 aviso". PURA. */
+function pnAlertCountsText(c) {
+    c = c || {};
+    var t = [];
+    if (c.CRITICA) t.push(c.CRITICA + (c.CRITICA === 1 ? ' detiene pruebas' : ' detienen pruebas'));
+    if (c.ALTA) t.push(c.ALTA + ' por atender');
+    if (c.MEDIA) t.push(c.MEDIA + (c.MEDIA === 1 ? ' aviso' : ' avisos'));
+    return t.join(' · ') || 'Sin alertas';
+}
+/** Los grupos que son de Consumibles (gases, combustible, equipos, mantenimiento). PURA. */
+var PN_ALERT_INV_SOURCES = { 'Inventario': 1, 'Mantenimiento': 1, 'Consumo': 1 };
+function pnAlertGroupsOfInventory(groups) { return (groups || []).filter(function(g) { return PN_ALERT_INV_SOURCES[g.source]; }); }
 
 /** Los grupos de las alertas vigentes de este equipo (lo que se lee en pantalla). */
 function pnActiveAlertGroups() {
@@ -5360,7 +5383,7 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'pn-turnaround-help': { title: 'Tiempo por etapa', text: 'Promedio de días/horas que un vehículo pasa en cada etapa del proceso (recepción, preacondicionamiento, prueba, liberación).' },
     'pn-users-help': { title: 'Alta de operador', text: 'Registra el nombre y rol de un técnico del laboratorio para que pueda ser elegido en el picker de operador.' },
     'pn-shift-help': { title: 'Bitácora', text: 'Registra aquí eventos de tu turno: inicio, incidencias, mantenimiento, calibraciones y observaciones.' },
-    'pn-alerts-help': { title: 'Resumen de alertas', text: 'Conteo de alertas Críticas / Altas / Medias activas ahora mismo en todo el laboratorio.' },
+    'pn-alerts-help': { title: 'Resumen de alertas', text: 'Cuántos asuntos hay ahora mismo: los que detienen una prueba o un resultado (rojo), los que hay que atender (ámbar) y los avisos. Es el mismo número de la pestaña DATOS y del Pulso de HOY.' },
     'reg_compartidos': { title: 'Límites compartidos', text: 'Los límites contra los que se juzga cada resultado son los mismos en todos los equipos. Quien administra regulaciones publica una versión (con motivo); los demás equipos la toman solos si no tienen cambios propios. Si un equipo tiene límites distintos, se muestran las diferencias y un Signatario o Manager decide: usar los del laboratorio o publicar los de ese equipo como versión nueva. Nunca gana en silencio el último que editó. Cada versión queda guardada y en el historial de cambios con el antes y el después.' },
     'pn-audit-integrity': { title: 'Integridad del historial', text: 'Desde 2.6.0 cada cambio se guarda en la nube como un registro que no se puede modificar ni borrar, con la hora del servidor. Cada equipo numera sus registros y cada uno lleva la huella del anterior: si falta uno, o alguien edita uno ya escrito, aquí aparece el aviso. "Buscar en la nube" consulta la historia completa, también la de hace más de 90 días.' },
     'pn-audit-help': { title: 'Control de cambios', text: 'Bitácora automática de auditoría: cada acción importante queda aquí con operador, fecha y detalle.' },

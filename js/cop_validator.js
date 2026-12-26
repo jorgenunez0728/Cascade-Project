@@ -328,7 +328,7 @@ function copCo2CombosHTML(c, test) {
     if (c.dropped.length) h += '<p class="u-muted-xs">Hay ' + (c.dropped.length + c.n) + ' vehículos: se combinan los ' + c.n + ' más recientes (' + c.dropped.length + ' más viejos no entran: ' + c.dropped.map(function(d) { return _copEsc(d.vin); }).join(', ') + ').</p>';
     h += '<div class="cop-combo-tests" role="radiogroup" aria-label="Prueba con la que se filtra">' + [['r154', 'UN R154'], ['appendixI', 'Apéndice I'], ['both', 'Las dos']].map(function(o) {
         return '<button type="button" role="radio" aria-checked="' + (o[0] === test) + '" class="btn btn-sm ' + (o[0] === test ? '' : 'btn-ghost') + '"' +
-               (o[0] === test ? ' style="background:var(--accent-cop);color:#fff;"' : '') + ' onclick="copComboSetTest(\'' + o[0] + '\')">' + o[1] + '</button>';
+               (o[0] === test ? ' style="background:var(--primary);color:#fff;"' : '') + ' onclick="copComboSetTest(\'' + o[0] + '\')">' + o[1] + '</button>';
     }).join('') + '</div>';
     // Vehículos por número (orden de prueba)
     h += '<div class="cop-combo-legend">' + c.order.map(function(o) {
@@ -420,7 +420,7 @@ function _copJudgmentStaleNoteHTML(j, withButton) {
         '<div class="cop-note-title">⚠ El juicio guardado el ' + _copEsc(String(j.date || '').slice(0, 10)) + ' incluye ' + st.length + ' ensayo(s) que hoy no cuentan para CoP</div>' +
         st.map(function(x) { return '<div><span style="font-family:monospace;">' + _copEsc(x.vin) + '</span> — ' + _copEsc(x.text) + '</div>'; }).join('') +
         '<div class="u-muted-xs" style="margin-top: var(--space-xs);">El juicio no se modifica (es evidencia de lo que se decidió entonces). Revisa la mesa y guárdalo de nuevo para que el vigente salga sin esos ensayos.</div>' +
-        (withButton ? '<button class="btn btn-sm" style="margin-top: var(--space-sm);background:var(--accent-cop);color:#fff;" onclick="copSaveJudgment()">💾 Guardar el juicio de nuevo</button>' : '') +
+        (withButton ? '<button class="btn btn-sm" style="margin-top: var(--space-sm);background:var(--primary);color:#fff;" onclick="copSaveJudgment()">💾 Guardar el juicio de nuevo</button>' : '') +
         '</div>';
 }
 
@@ -2664,6 +2664,7 @@ function copRender() {
     // v16.0: banners/tooltips de ayuda (render síncrono — sin caché de pestañas de por medio)
     if (typeof cascadeInjectTooltips === 'function') cascadeInjectTooltips();
     if (typeof a11yClickables === 'function') a11yClickables(container);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
 }
 
 // v22.2 — LA definición de las vistas del CoP. Estaba escrita en línea dentro del
@@ -3092,7 +3093,7 @@ function copBuildDossierHTML() {
     });
     html += '</select></div>';
     if (row) {
-        html += '<button type="button" class="btn btn-sm" style="background:var(--accent-cop);color:#fff;" ' +
+        html += '<button type="button" class="btn btn-sm" style="background:var(--primary);color:#fff;" ' +
                 'onclick="copFamilyPDF()">📄 Expediente PDF</button>';
         html += '<button type="button" class="btn btn-sm btn-ghost" onclick="copExportFamilyCSV()">CSV</button>';
     }
@@ -3344,14 +3345,13 @@ function copBuildHTML() {
     var view = copState.view || 'overview';
     var html = '<div class="container cop-main" style="padding-top: var(--space-xl);padding-bottom: var(--space-xl);">';
 
-    // Cabecera de plataforma — las otras 4 plataformas la tienen; el CoP no la tenía.
-    html += '<div class="cop-header">';
-    html += '<div class="cop-header-title">🔬 Conformidad de Producción — Tipo 1';
-    if (copState.present) html += '<span class="cop-chip cop-chip--info">Modo presentación</span>';
-    html += '</div>';
-    html += '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' +
-            _copEsc(copScopeLabel()) + '</b></div>';
-    html += '</div>';
+    // [3.47.0] La cabecera con el alcance solo sale al proyectar (auditoría); trabajando, el alcance
+    // va al pie: en el teléfono la banda de arriba empujaba las familias a media pantalla.
+    if (copState.present) {
+        html += '<div class="cop-header"><div class="cop-header-title">Conformidad de Producción — Tipo 1' +
+                '<span class="cop-chip cop-chip--info">Modo presentación</span></div>' +
+                '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' + _copEsc(copScopeLabel()) + '</b></div></div>';
+    } else html += '<h2 class="sr-only">Conformidad de Producción</h2>';
 
     // Navegación
     html += '<nav class="cop-nav" aria-label="Vistas de CoP">';
@@ -3363,18 +3363,12 @@ function copBuildHTML() {
     });
     html += '</nav>';
 
-    // v16.0: el banner de ayuda de esta pestaña. HELP_TABS traía las entradas del CoP
-    // desde v16.0 pero nadie llamaba helpBannerHTML() aquí, así que nunca se vieron.
-    var helpKey = { overview: 'cop-overview', europe: 'cop-europe', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
-    if (helpKey && typeof helpBannerHTML === 'function') {
-        try { html += helpBannerHTML(helpKey); } catch (e) { }
-    }
-
     html += view === 'overview' ? copBuildOverviewHTML()
           : view === 'europe'   ? copBuildEuropeHTML()
           : view === 'spc'      ? copBuildSpcHTML()
           : view === 'dossier'  ? copBuildDossierHTML()
           :                       copBuildValidatorHTML();
+    if (!copState.present) html += '<p class="cop-scope-note">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: ' + _copEsc(copScopeLabel()) + '</p>';
     html += '</div>'; // container
     return html;
 }
@@ -3416,7 +3410,7 @@ function copBuildValidatorHTML() {
     // [3.12.0] Corporativo cuenta el CoP por AÑO CALENDARIO (todos los MY de la familia).
     var _copCal = uiPref('copGroupBy') !== 'my';
     var _copYr = copYearOfKey(copState.familyKey) || (typeof copRepYear === 'function' ? copRepYear() : new Date().getFullYear());
-    html += '<div class="card-title" data-help="cop-validator-help" style="border-bottom-color:var(--accent-cop);">📋 ' +
+    html += '<div class="card-title" data-help="cop-validator-help">📋 ' +
             (_copCal ? 'Validador ' + _copYr + ' · año calendario' : 'Validador de conformidad · por año modelo') + '</div>';
     // El reglamento (R154/R83) es el PROCEDIMIENTO de ensayo; la norma de emisiones
     // (EURO-5, PRE-EURO 7…) es de dónde salen los límites. Son dos cosas distintas y
@@ -3482,7 +3476,7 @@ function copBuildValidatorHTML() {
         var active = copState.regulation === r;
         cfgHtml += '<button onclick="copSetRegulation(\'' + r + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + r + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -3495,7 +3489,7 @@ function copBuildValidatorHTML() {
         var active = copState.fuelType === f;
         cfgHtml += '<button onclick="copSetFuel(\'' + f + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + f + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -3509,7 +3503,7 @@ function copBuildValidatorHTML() {
         var label = p.label + (p.note ? ' <span style="font-size: var(--fs-xs);opacity:0.65;">(' + p.note + ')</span>' : '');
         cfgHtml += '<button onclick="copTogglePoll(\'' + p.id + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + label + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -3534,7 +3528,7 @@ function copBuildValidatorHTML() {
     html += '<button onclick="copAddManualRow()" class="btn btn-sm btn-ghost" style="color:var(--info);">➕ VIN manual</button>';
     html += '<button onclick="copSortMesaByDate()" class="btn btn-sm btn-ghost" title="Ordena los VINes de la prueba más vieja a la más reciente">↕ Por fecha de prueba</button>';
     html += '<button onclick="copClearData()" class="btn btn-sm btn-ghost">Limpiar valores</button>';
-    html += '<button onclick="copSaveJudgment()" class="btn btn-sm" style="background:var(--accent-cop);color:#fff;margin-left:auto;">💾 Guardar juicio</button>';
+    html += '<button onclick="copSaveJudgment()" class="btn btn-sm" style="background:var(--primary);color:#fff;margin-left:auto;">💾 Guardar juicio</button>';
     html += '</div>';
 
     if (activeLimits.length === 0) {
@@ -3652,7 +3646,7 @@ function copBuildValidatorHTML() {
     // ── Juicios guardados ──────────────────────────────────────────────────────
     if (copState.saved && copState.saved.length) {
         html += '<div class="card" style="margin-bottom: var(--space-lg);">';
-        html += '<div class="card-title" style="border-bottom-color:var(--accent-cop);display:flex;align-items:center;gap: var(--space-sm);flex-wrap:wrap;"><span>💾 Juicios guardados (' + copState.saved.length + ')</span>' +
+        html += '<div class="card-title" style="display:flex;align-items:center;gap: var(--space-sm);flex-wrap:wrap;"><span>💾 Juicios guardados (' + copState.saved.length + ')</span>' +
                 (typeof copMasterImportOpen === 'function' ? '<button type="button" class="btn btn-sm btn-ghost" style="margin-left:auto;font-size: var(--fs-sm);" onclick="copMasterImportOpen()" title="PM/PN, ficha del ICMS y EvC/FCF desde el COP Master del laboratorio">📥 COP Master</button>' : '') + '</div>';
         copState.saved.forEach(function(r) {
             var decTxt = r.decision === 'PASS' ? 'CONCORDANTE' : r.decision === 'FAIL' ? 'NO CONCORDANTE' : r.decision === 'CONTINUE' ? 'INCOMPLETO' : r.decision;
@@ -4170,8 +4164,8 @@ function copBuildSpcHTML() {
     // Selección familia + gas + toggles
     html += '<div class="card" style="margin-bottom: var(--space-lg);">';
     html += sel.master
-        ? '<div class="card-title" data-help="cop-spc-master-help" style="border-bottom-color:var(--accent-cop);">🎯 Carta de control de la celda (vehículos Master)</div>'
-        : '<div class="card-title" data-help="cop-spc-help" style="border-bottom-color:var(--accent-cop);">📈 Carta de control I-MR por familia × gas</div>';
+        ? '<div class="card-title" data-help="cop-spc-master-help">🎯 Carta de control de la celda (vehículos Master)</div>'
+        : '<div class="card-title" data-help="cop-spc-help">📈 Carta de control I-MR por familia × gas</div>';
     // [3.25.0] Qué se vigila: el producto (familias) o la celda (el mismo vehículo una y otra vez).
     html += '<div class="cop-spc-source" role="group" aria-label="Qué vigilar">' +
         '<button type="button" class="cop-spc-src' + (sel.master ? '' : ' is-on') + '" aria-pressed="' + !sel.master + '" onclick="copSpcSetSource(\'familia\')">📈 Producto (familias)</button>' +
@@ -4206,7 +4200,7 @@ function copBuildSpcHTML() {
     sel.gases.forEach(function(g) {
         var active = sel.gas && g.field === sel.gas.field;
         html += '<button onclick="copSpcSelectGas(\'' + _copEsc(g.field) + '\')" class="btn btn-sm ' + (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') + '>' + _copEsc(g.label) + '</button>';
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') + '>' + _copEsc(g.label) + '</button>';
     });
     html += '</div></div>';
     html += '</div>';
@@ -4261,7 +4255,7 @@ function copBuildSpcHTML() {
 
     // Carta MR
     html += '<div class="card" style="margin-bottom: var(--space-lg);">';
-    html += '<div class="card-title" style="border-bottom-color:var(--accent-cop);">📉 Carta de rangos móviles (MR)</div>';
+    html += '<div class="card-title">📉 Carta de rangos móviles (MR)</div>';
     if (st.mrs.length < 1) {
         html += '<p class="label-title" style="margin:0;">Se necesitan ≥2 ensayos.</p>';
     } else {

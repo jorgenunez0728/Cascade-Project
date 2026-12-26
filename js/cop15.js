@@ -623,7 +623,7 @@ setAltaDatetimeIfEmpty(true);
                 '<span style="font-size: var(--fs-sm);">Si el vehículo existe pero no está en el catálogo (por ejemplo una variante HEV nueva), ' +
                 'puedes darlo de alta sin salir de aquí.</span><br>' +
                 '<button type="button" onclick="if(typeof openManualConfigForm===\'function\')openManualConfigForm();" ' +
-                'style="margin-top: var(--space-sm);padding: var(--space-sm) var(--space-md);font-size: var(--fs-sm);font-weight:700;background:var(--kia-red);color:#fff;border:none;border-radius: var(--radius-lg);cursor:pointer;">' +
+                'style="margin-top: var(--space-sm);padding: var(--space-sm) var(--space-md);font-size: var(--fs-sm);font-weight:700;background:var(--primary);color:#fff;border:none;border-radius: var(--radius-lg);cursor:pointer;">' +
                 '➕ Nueva configuración manual</button>';
             return;
         }
@@ -647,7 +647,7 @@ setAltaDatetimeIfEmpty(true);
             resultDiv.innerHTML = `
                 <strong>✅ CONFIGURACIÓN ÚNICA ENCONTRADA:</strong><br>
                 <div style="display:flex;align-items:center;gap: var(--space-sm);margin-top: var(--space-md);">
-                    <div style="font-family: monospace; color: var(--kia-red); font-weight: bold;flex:1;">
+                    <div style="font-family: monospace; color: var(--text); font-weight: bold;flex:1;">
                         ${config.codigo_config_text}
                     </div>
                     <button onclick="copyToClipboard('${config.codigo_config_text.replace(/'/g,"\\'")}', this)" style="background:var(--kia-dark);color:#fff;border:none;padding: var(--space-sm) var(--space-md);border-radius: var(--radius-lg);font-size: var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copiar</button>
@@ -1227,11 +1227,8 @@ function initCascadeTree() {
         updateProgressBar();
         // Re-inject tooltips for the new tab
         cascadeInjectTooltips();
-        // v16.0: banner de ayuda de esta pestaña (slot estático, ver index.html panel-*)
-        if (typeof helpBannerHTML === 'function') {
-            var _hSlot = document.getElementById('help-banner-slot-cop15-' + tab.dataset.tab);
-            if (_hSlot) _hSlot.innerHTML = helpBannerHTML('cop15-' + tab.dataset.tab);
-        }
+        if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
+        if (typeof _uiNavActiveInView === 'function') _uiNavActiveInView(tab.parentNode);
     }
 
     // Setup real-time field validation for Alta form
@@ -1288,12 +1285,6 @@ function initCascadeTree() {
 
     // Inject field help tooltips (CASCADE_TOOLTIPS may not be ready yet)
     try { cascadeInjectTooltips(); } catch(e) {}
-
-    // v16.0: banner de ayuda del tab activo por defecto (Alta) — el resto se puebla al hacer clic
-    try {
-        var _hSlot0 = document.getElementById('help-banner-slot-cop15-alta');
-        if (_hSlot0 && typeof helpBannerHTML === 'function') _hSlot0.innerHTML = helpBannerHTML('cop15-alta');
-    } catch (e) {}
 
     function toggleMode() {
         const isExternal = document.getElementById('modeToggle').checked;
@@ -1455,7 +1446,7 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         const total = db.vehicles.filter(v => !vehicleIsHistoric(v)).length;
         if(total === 0) {
             document.getElementById('mainProgress').style.width = '0%';
-            document.getElementById('progressText').textContent = 'Sin vehículos';
+            document.getElementById('progressText').textContent = '';
             return;
         }
         
@@ -1463,7 +1454,7 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         const percentage = Math.round((archived / total) * 100);
         
         document.getElementById('mainProgress').style.width = percentage + '%';
-        document.getElementById('progressText').textContent = `${archived}/${total} completados (${percentage}%)`;
+        document.getElementById('progressText').textContent = `${archived} de ${total} pruebas completadas`;
     }
 
 
@@ -9381,7 +9372,7 @@ function openManualConfigForm(editIdx) {
 
     html += '<div class="mcf-preview" id="mcfPreview">' +
         '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-2xs);">Código generado:</div>' +
-        '<div id="mcfPreviewCode" style="font-family:monospace;font-size: var(--fs-sm);color:var(--kia-red);font-weight:700;word-break:break-all;">-</div>' +
+        '<div id="mcfPreviewCode" style="font-family:monospace;font-size: var(--fs-sm);color:var(--text);font-weight:700;word-break:break-all;">-</div>' +
         '</div></div>';
 
     showModal(html, editIdx !== undefined ? 'Editar Configuración Manual' : 'Nueva Configuración Manual',

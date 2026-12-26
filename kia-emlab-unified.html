@@ -448,6 +448,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             --kia-red-dark: #8e1121;     /* hover/active */
             --kia-dark: #0b1a24;
 
+            /* [3.47.0] Acción. El rojo significa UNA cosa: problema (--danger-*). Lo que se toca o
+               está elegido es --primary; un texto que lleva a otro lado, --link. --kia-red queda
+               para la marca (la línea de la barra, la bienvenida), nunca para un botón. */
+            --primary: #0b1a24;
+            --primary-hover: #1d3647;
+            --link: #0b5cad;
+
             /* ═══ Base ═══ */
             --bg: #f4f6f8;
             --surface: #ffffff;
@@ -695,7 +702,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             user-select: none; font-family: inherit;
         }
         .platform-tab:hover { background: rgba(255,255,255,0.08); }
-        .platform-tab.active { color: #fff; font-weight: 800; border-bottom-color: var(--kia-red); background: rgba(187,22,43,0.16); }
+        .platform-tab.active { color: #fff; font-weight: 800; border-bottom-color: var(--primary); background: rgba(11,26,36,0.16); }
         .platform-tab .pt-badge {
             font-size: 0.75rem; padding: 2px 7px; border-radius: 10px;
             font-weight: 700; letter-spacing: 0;
@@ -709,12 +716,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         
         /* Progress Bar */
         .progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 5px; background: #ccc; z-index: 1000; }
-        .progress-bar { height: 100%; background: var(--kia-red); width: 0%; transition:width var(--dur-slow); }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition:width var(--dur-slow); }
 
         /* Tabs */
         .tabs { display: flex; gap: var(--space-xs); margin-bottom: var(--space-xl); overflow-x: auto; }
         .tab { padding: var(--space-md) var(--space-xl); background: #e2e5ea; cursor: pointer; border-radius: 8px 8px 0 0; font-weight: bold; white-space: nowrap; }
-        .tab.active { background: var(--kia-red); color: white; }
+        .tab.active { background: var(--primary); color: white; }
         .tab-panel { display: none; background: white; padding: var(--space-xl); border-radius: 0 8px 8px 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .tab-panel.active { display: block; }
 
@@ -730,7 +737,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         .card-title, .tp-card-title {
             font-size: var(--font-base); font-weight: var(--weight-bold); color: var(--text);
             margin-bottom: var(--space-md); display: flex; align-items: center; gap: var(--space-sm);
-            border-bottom: 2px solid var(--kia-red); padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--border); padding-bottom: var(--space-sm);
         }
         .section-title { font-size: var(--font-md); font-weight: var(--weight-black); color: var(--text); margin-bottom: var(--space-md); }
         .label-title { font-size: var(--font-sm); font-weight: var(--weight-semibold); color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -748,7 +755,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         input:valid { border-color: var(--success); }
         
         /* Select highlighting cuando está seleccionado */
-        select.selected { border: 2px solid var(--kia-red); background: #fff5f5; }
+        select.selected { border: 2px solid var(--primary); background: var(--surface-alt); }
 
         /* ═══ Unified Button System (Glass + Neumorphism) ═══ */
         .btn, .btn-primary, .btn-secondary, .btn-reset, .tp-btn {
@@ -761,8 +768,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         .btn:active, .btn-primary:active, .btn-secondary:active, .btn-reset:active, .tp-btn:active {
             transform: scale(0.97); box-shadow: var(--shadow-pressed);
         }
-        .btn-primary { background: var(--kia-red); color: white; width: 100%; }
-        .btn-primary:hover { background: #9a1323; box-shadow: var(--shadow-md); }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: var(--shadow-md); }
         .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
         .btn-secondary { background: var(--muted); color: white; }
         .btn-secondary:hover { background: #475569; box-shadow: var(--shadow-md); }
@@ -779,12 +786,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         /* Toggle & Modals */
         .toggle-wrapper { display: flex; align-items: center; justify-content: center; gap: var(--space-lg); background: #f8fafc; padding: var(--space-lg); border-radius: var(--radius-2xl); margin-bottom: var(--space-xl); }
         .mode-label { font-weight: bold; color: #94a3b8; cursor: pointer; transition:color var(--dur-base); }
-        .mode-label.active { color: var(--kia-red); }
+        .mode-label.active { color: var(--link); }
         .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top:0; left:0; right:0; bottom:0; background: #cbd5e1; border-radius: 34px; transition:background-color .4s; }
         .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; transition:transform .4s; border-radius: 50%; }
-        input:checked + .slider { background: var(--kia-red); }
+        input:checked + .slider { background: var(--primary); }
         input:checked + .slider:before { transform: translateX(26px); }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 3000; }
@@ -871,7 +878,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 }
 
 .unit.active {
-  color: var(--kia-red);
+  color: var(--link);
 }
         
         /* Status Badge */
@@ -886,13 +893,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
         /* Timeline */
         .timeline { margin-top: var(--space-lg); }
-        .timeline-item { border-left: 3px solid var(--kia-red); padding-left: var(--space-lg); margin-bottom: var(--space-lg); position: relative; }
-        .timeline-item:before { content: ''; position: absolute; left: -7px; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--kia-red); }
+        .timeline-item { border-left: 3px solid var(--primary); padding-left: var(--space-lg); margin-bottom: var(--space-lg); position: relative; }
+        .timeline-item:before { content: ''; position: absolute; left: -7px; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--primary); }
         .timeline-time { font-size: 0.75rem; color: #64748b; }
         .timeline-action { font-weight: bold; color: var(--kia-dark); }
 
         /* Config Result Display */
-        .config-result { margin-top: var(--space-lg); padding: var(--space-lg); background: #f8fafc; border-radius: var(--radius-xl); border: 2px dashed var(--kia-red); }
+        .config-result { margin-top: var(--space-lg); padding: var(--space-lg); background: #f8fafc; border-radius: var(--radius-xl); border: 2px dashed var(--primary); }
         .config-result.empty { border-color: #cbd5e1; color: #94a3b8; }
         .config-result.complete { background: #d1fae5; border-color: #10b981; }
         
@@ -916,7 +923,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   	font-weight: var(--weight-black);
   	color: var(--text);
   	font-size: var(--font-base);
-  	border-left: 4px solid var(--kia-red);
+  	border-left: 4px solid var(--primary);
   	padding-left: var(--space-md);
 	}
 
@@ -1119,7 +1126,7 @@ input:focus, select:focus, textarea:focus{
   border: 1px solid var(--border-strong); border-radius: var(--radius-full);
   font-size: var(--fs-base); background: var(--surface); color: var(--text);
 }
-.hist-search input:focus { outline: 2px solid var(--kia-red); outline-offset: 1px; }
+.hist-search input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
 .hist-search-ic { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .6; }
 .hist-f { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
 .hist-f > span:first-child { font-size: var(--fs-2xs); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -1147,7 +1154,7 @@ input:focus, select:focus, textarea:focus{
 .hist-more > summary { cursor: pointer; padding: var(--space-sm) var(--space-md); font-size: var(--fs-sm); font-weight: 700; color: var(--text); list-style: none; display: flex; align-items: center; gap: var(--space-xs); }
 .hist-more > summary::-webkit-details-marker { display: none; }
 .hist-more > .hist-filter-bar { padding: 0 var(--space-md) var(--space-md); margin: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-.hist-badge { display: inline-block; min-width: 18px; padding: 0 var(--space-xs); border-radius: var(--radius-full); background: var(--kia-red); color: #fff; font-size: var(--fs-2xs); text-align: center; }
+.hist-badge { display: inline-block; min-width: 18px; padding: 0 var(--space-xs); border-radius: var(--radius-full); background: var(--primary); color: #fff; font-size: var(--fs-2xs); text-align: center; }
 .hist-active { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs); }
 .hist-active:empty { display: none; }
 .hist-active-chip {
@@ -1156,7 +1163,7 @@ input:focus, select:focus, textarea:focus{
   font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
 }
 .hist-active-chip:hover { background: var(--info-bg); }
-.hist-active-clear { background: none; border: none; color: var(--kia-red); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; padding: var(--space-xs); text-decoration: underline; }
+.hist-active-clear { background: none; border: none; color: var(--link); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; padding: var(--space-xs); text-decoration: underline; }
 .hist-listbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin: var(--space-sm) 0; font-size: var(--fs-sm); }
 .hist-listbar-sp { flex: 1 1 auto; }
 .hist-summary { color: var(--muted); }
@@ -1185,7 +1192,7 @@ input:focus, select:focus, textarea:focus{
 .history-table.hist-v2 td { vertical-align: middle; padding: var(--space-sm) var(--space-md); }
 .history-table.hist-v2 tr.hist-row.is-sel td { background: var(--info-tint); }
 .hist-vin { background: none; border: none; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; letter-spacing: .02em; text-align: left; }
-.hist-vin:hover { color: var(--kia-red); text-decoration: underline; }
+.hist-vin:hover { color: var(--link); text-decoration: underline; }
 .hist-mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
 .hist-cfg-model { font-weight: 700; font-size: var(--fs-sm); }
 .hist-cfg-tags { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-2xs); }
@@ -1203,7 +1210,7 @@ input:focus, select:focus, textarea:focus{
 .history-table.hist-v2 tr.hist-group > td { background: var(--surface-alt); padding: var(--space-xs) var(--space-md); border-top: 2px solid var(--border-strong); }
 .history-table.hist-v2 tr.hist-group:hover { background: transparent; }
 .hist-group-in { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
-.hist-gchk { width: 18px; height: 18px; accent-color: var(--kia-red); cursor: pointer; }
+.hist-gchk { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
 .hist-group-toggle {
   display: block; flex: 1 1 260px; min-width: 0;
   min-height: var(--target-min); padding: var(--space-xs) 0; background: none; border: none; text-align: left; cursor: pointer; color: var(--text); font: inherit;
@@ -1382,7 +1389,7 @@ body{ overflow-x: hidden; }
 .btn-unsaved {
   animation:pulse-save 1.5s infinite;
 }
-@keyframes pulse-save { 0%,100%{box-shadow:0 0 0 0 rgba(187,22,43,0.4);} 50%{box-shadow:0 0 0 8px rgba(187,22,43,0);} }
+@keyframes pulse-save { 0%,100%{box-shadow:0 0 0 0 rgba(11,26,36,0.4);} 50%{box-shadow:0 0 0 8px rgba(11,26,36,0);} }
 
 .action-bar .btn-primary,
 .action-bar .btn-secondary{
@@ -1451,15 +1458,6 @@ body{ overflow-x: hidden; }
 #platform-testplan, #platform-results, #platform-inventory, #platform-panel { background: var(--bg); color: var(--tp-text); min-height: 100vh; }
 #platform-testplan *, #platform-results *, #platform-inventory *, #platform-panel * { font-family: 'Segoe UI', -apple-system, sans-serif; }
 
-/* TP Header — Glassmorphism */
-.tp-header {
-    padding: var(--space-md) var(--space-2xl); border-bottom: 1px solid var(--glass-border);
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-sm); position: sticky; top: 43px; z-index: 100;
-}
-.tp-header h2 { font-size: var(--font-md); font-weight: var(--weight-black); color: var(--text); letter-spacing: 0.02em; }
-.tp-header small { font-size: var(--font-xs); color: var(--muted); }
 /* ═══ Unified Badge System ═══ */
 .tp-badge, .badge, .status-badge, .pt-badge, .smart-badge, .daily-dash-card-badge, .lab-dash-alert-badge {
     display: inline-flex; align-items: center; padding: 2px 8px;
@@ -1501,9 +1499,6 @@ body{ overflow-x: hidden; }
 .tp-tab-more-menu .tp-tab { width: 100%; justify-content: flex-start; }
 /* Highlight the "Más" trigger when one of its advanced tabs is active */
 .tp-tab-more-wrap:has(.tp-tab.active) > .tp-tab-more-btn { background: var(--kia-dark); color: #fff; box-shadow: var(--shadow-md); }
-#platform-testplan .tp-tab-more-wrap:has(.tp-tab.active) > .tp-tab-more-btn { background: var(--accent-testplan); }
-#platform-inventory .tp-tab-more-wrap:has(.tp-tab.active) > .tp-tab-more-btn { background: var(--accent-inventory); }
-#platform-panel .tp-tab-more-wrap:has(.tp-tab.active) > .tp-tab-more-btn { background: var(--accent-panel); }
 .tp-tabs { position: relative; }
 .tp-main { padding: var(--space-xl) var(--space-2xl); max-width: var(--content-max); margin: 0 auto; }
 
@@ -1543,8 +1538,8 @@ body{ overflow-x: hidden; }
 .tp-select:focus { border-color: var(--info); box-shadow: 0 0 0 3px rgba(59,130,246,0.12), var(--shadow-inset); }
 
 /* TP Button variants — inherit from unified .btn system */
-.tp-btn-primary { background: var(--kia-red); color: #fff; }
-.tp-btn-primary:hover { background: #9a1323; box-shadow: var(--shadow-md); }
+.tp-btn-primary { background: var(--primary); color: #fff; }
+.tp-btn-primary:hover { background: var(--primary-hover); box-shadow: var(--shadow-md); }
 .tp-btn-danger { background: var(--danger); color: #fff; }
 .tp-btn-danger:hover { background: #dc2626; box-shadow: var(--shadow-md); }
 .tp-btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); box-shadow: none; }
@@ -1598,7 +1593,8 @@ body{ overflow-x: hidden; }
 
 /* ═══ Toast Notification System ═══ */
 #toast-container {
-    position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+    /* [3.47.0] Abajo, encima del menú: arriba tapaba el buscador y las pestañas. */
+    position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
     z-index: 9999; display: flex; flex-direction: column; gap: var(--space-sm);
     pointer-events: none; width: max-content; max-width: 90vw;   /* [3.39.0] sin width, left:50% lo dejaba a media pantalla */
 }
@@ -1622,8 +1618,8 @@ body{ overflow-x: hidden; }
 .toast-error { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
 .toast-warning { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
 .toast-info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
-@keyframes toastIn { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
-@keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-10px); } }
+@keyframes toastIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(10px); } }
 
 /* Auto-advance status toast Sí/No buttons (cop15.js) — press feedback */
 .auto-advance-btn { transition:transform var(--dur-fast) var(--ease-out); }
@@ -1769,7 +1765,7 @@ body{ overflow-x: hidden; }
     flex-shrink: 0;
 }
 .cascade-breadcrumb-item:hover {
-    background: rgba(187,22,43,0.3);
+    background: rgba(11,26,36,0.3);
 }
 .cascade-breadcrumb-item .crumb-label {
     color: #94a3b8;
@@ -1835,7 +1831,7 @@ body{ overflow-x: hidden; }
 }
 .cascade-level-header .level-change {
     font-size: 0.7rem;
-    color: var(--kia-red);
+    color: var(--link);
     cursor: pointer;
     font-weight: 600;
 }
@@ -1866,16 +1862,16 @@ body{ overflow-x: hidden; }
     -webkit-tap-highlight-color: transparent;
 }
 .cascade-chip:hover {
-    border-color: var(--kia-red);
-    background: #fff5f5;
+    border-color: var(--primary);
+    background: var(--surface-alt);
 }
 .cascade-chip:active {
     transform: scale(0.97);
 }
 .cascade-chip.selected {
-    background: var(--kia-red);
+    background: var(--primary);
     color: #fff;
-    border-color: var(--kia-red);
+    border-color: var(--primary);
 }
 .cascade-chip.auto-selected {
     background: #d1fae5;
@@ -1928,11 +1924,11 @@ body{ overflow-x: hidden; }
 }
 .bottom-nav-item .bnav-icon { font-size: 20px; line-height: 1; transition:transform var(--dur-base); }
 .bottom-nav-item:hover { color: var(--text); }
-.bottom-nav-item.active { color: var(--kia-red); }
+.bottom-nav-item.active { color: var(--link); }
 .bottom-nav-item.active .bnav-icon { transform: translateY(-2px) scale(1.1); }
 .bottom-nav-item.active::before {
     content: ''; position: absolute; top: -1px; left: 25%; right: 25%;
-    height: 3px; background: var(--kia-red); border-radius: 0 0 3px 3px;
+    height: 3px; background: var(--primary); border-radius: 0 0 3px 3px;
     animation:pillSlideIn var(--dur-slow) var(--ease-out);
 }
 @keyframes pillSlideIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -2129,7 +2125,7 @@ body{ overflow-x: hidden; }
 .batch-pdf-bar { height: 8px; background: #e2e8f0; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: var(--space-sm); }
 .batch-pdf-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); border-radius: var(--radius-lg); transition:width var(--dur-base); width: 0%; }
 .batch-pdf-btn { background: #1e40af !important; color: #fff !important; border: none !important; }
-.hist-chk { width: 16px; height: 16px; cursor: pointer; accent-color: var(--kia-red); }
+.hist-chk { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); }
 
 /* ══════════════════════════════════════════════════════════════════════ */
 /* [R3-M2] ACCESSIBILITY — Reduced Motion                              */
@@ -2152,7 +2148,7 @@ body{ overflow-x: hidden; }
     .inv-zone-slot:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
     .fab:hover { transform: scale(1.08); box-shadow: var(--shadow-xl); }
     .v7-config-chip:hover, .v7-fav-chip:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
-    .cascade-help-btn:hover { background: var(--accent-cascade, #bb162b); color: #fff; transform: scale(1.15); }
+    .cascade-help-btn:hover { background: var(--primary); color: #fff; transform: scale(1.15); }
     .anim-card-hover:hover { transform: translateY(-2px) scale(1.008); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
 }
 
@@ -2282,10 +2278,10 @@ body{ overflow-x: hidden; }
 
 .chart-config-panel { margin-bottom: var(--space-md); border:1px solid var(--tp-border); border-radius: var(--radius-xl); overflow:hidden; }
 .chart-config-panel summary { padding: var(--space-sm) var(--space-md); cursor:pointer; font-size: var(--fs-xs); font-weight:700; color:var(--tp-dim); background:#f8fafc; user-select:none; }
-.chart-config-panel summary:hover { color:var(--kia-red); }
+.chart-config-panel summary:hover { color: var(--link); }
 .chart-config-panel .cfg-label { font-size: var(--fs-xs); color:var(--tp-dim); display:flex; align-items:center; gap: var(--space-xs); margin-bottom: var(--space-2xs); }
-.chart-config-panel .cfg-value { font-size: var(--fs-xs); font-weight:700; color:var(--kia-red); }
-.chart-config-panel input[type="range"] { width:100%; accent-color:var(--kia-red); }
+.chart-config-panel .cfg-value { font-size: var(--fs-xs); font-weight:700; color: var(--link); }
+.chart-config-panel input[type="range"] { width:100%; accent-color:var(--primary); }
 .chart-config-panel > div { background:#f8fafc; }
 
 /* ══════════════════════════════════════════════════════════════════════ */
@@ -2383,7 +2379,7 @@ body{ overflow-x: hidden; }
 /* ── Animated tab underline (sliding indicator) ── */
 .anim-tab-indicator {
     position: absolute; bottom: -3px; height: 3px;
-    background: var(--kia-red);
+    background: var(--primary);
     border-radius: 3px 3px 0 0;
     transition:left var(--dur-slow) ease, width var(--dur-slow) ease;
 }
@@ -2443,9 +2439,9 @@ body{ overflow-x: hidden; }
     border-color: rgba(255,255,255,0.4);
 }
 .immersive-mode #immersive-toggle-btn {
-    background: rgba(187,22,43,0.2);
-    color: var(--kia-red);
-    border-color: var(--kia-red);
+    background: rgba(11,26,36,0.2);
+    color: var(--link);
+    border-color: var(--primary);
 }
 
 /* ══════════════════════════════════════════════════════════════════════ */
@@ -2543,28 +2539,10 @@ body{ overflow-x: hidden; }
 /* PER-MODULE ACCENT HEADERS                                            */
 /* ══════════════════════════════════════════════════════════════════════ */
 
-/* Test Plan accent */
-#platform-testplan > .tp-header { border-left: 4px solid var(--accent-testplan); }
-#platform-testplan .tp-tab.active { background: var(--accent-testplan); }
-#platform-testplan .tp-card-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--accent-testplan); border-radius: var(--radius-sm); margin-right: var(--space-sm); flex-shrink: 0; }
+/* [3.47.0] Un solo estilo en todos los módulos: antes la pestaña abierta era morada en Plan, verde en
+   Consumibles, gris en Datos, azul en CoP y roja en Pruebas. Los --accent-* quedan para distinguir
+   CATEGORÍAS (los recuadros de HOY), no para el marco de cada pantalla. */
 
-/* Results accent */
-#platform-results > .tp-header { border-left: 4px solid var(--accent-results); }
-#platform-results .tp-tab.active { background: var(--accent-results); }
-#platform-results .tp-card-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--accent-results); border-radius: var(--radius-sm); margin-right: var(--space-sm); flex-shrink: 0; }
-
-/* Inventory accent */
-#platform-inventory > .tp-header { border-left: 4px solid var(--accent-inventory); }
-#platform-inventory .tp-tab.active { background: var(--accent-inventory); }
-#platform-inventory .tp-card-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--accent-inventory); border-radius: var(--radius-sm); margin-right: var(--space-sm); flex-shrink: 0; }
-
-/* Panel accent */
-#platform-panel > .tp-header { border-left: 4px solid var(--accent-panel); }
-#platform-panel .tp-tab.active { background: var(--accent-panel); }
-
-/* CoP Type 1 accent */
-#platform-cop .card-title { border-bottom-color: var(--accent-cop); }
-#ptab-cop.active { border-bottom-color: var(--accent-cop) !important; background: rgba(8,145,178,0.08) !important; }
 
 /* ══════════════════════════════════════════════════════════════════════ */
 /* DAILY DASHBOARD (Vista Hoy)                                          */
@@ -2604,8 +2582,8 @@ body{ overflow-x: hidden; }
 }
 .ui-bar-btn:hover { background: var(--surface-alt); }
 .ui-bar-btn:active { transform: scale(0.97); }
-.ui-bar-btn--cta { background: var(--kia-red); border-color: var(--kia-red); color: #fff; }
-.ui-bar-btn--cta:hover { background: var(--kia-red-dark); }
+.ui-bar-btn--cta { background: var(--primary); border-color: var(--primary); color: #fff; }
+.ui-bar-btn--cta:hover { background: var(--primary-hover); }
 .ui-bar-ico { font-size: var(--fs-base); line-height: 1; }
 /* El "campo" es un botón: abre el lanzador, donde vive el input de verdad. */
 .ui-bar-search {
@@ -2647,8 +2625,8 @@ body{ overflow-x: hidden; }
 }
 .dash-launch-btn:hover { background: var(--surface-alt); }
 .dash-launch-btn:active { transform: scale(0.97); }
-.dash-launch-btn--cta { background: var(--kia-red); border-color: var(--kia-red); color: #fff; }
-.dash-launch-btn--cta:hover { background: var(--kia-red-dark); }
+.dash-launch-btn--cta { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dash-launch-btn--cta:hover { background: var(--primary-hover); }
 .daily-dash-section {
     margin-bottom: var(--space-lg);
 }
@@ -3228,7 +3206,7 @@ html.booting, html.booting body { overflow: hidden; }
 .auth-pin-digit::-webkit-outer-spin-button,
 .auth-pin-digit::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .auth-pin-digit:focus { border-color: var(--focus); }
-.auth-pin-digit.filled { border-color: var(--kia-red); }
+.auth-pin-digit.filled { border-color: var(--primary); }
 .auth-pin-digit.error { border-color: var(--danger); }
 .auth-pin-6 .auth-pin-digit { width: 38px; height: 50px; font-size: var(--font-lg); }
 
@@ -3274,7 +3252,7 @@ html.booting, html.booting body { overflow: hidden; }
     transition:transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
 .auth-btn:active { transform: scale(0.98); }
-.auth-btn--primary { background: var(--kia-red); color: #fff; box-shadow: var(--shadow-md); }
+.auth-btn--primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-md); }
 .auth-btn--secondary { background: var(--info); color: #fff; box-shadow: var(--shadow-md); }
 .auth-btn--ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 
@@ -3436,7 +3414,7 @@ html.booting, html.booting body { overflow: hidden; }
     background: none; border: none; border-bottom: 2px solid transparent; padding: var(--space-sm) var(--space-md);
     font-size: var(--fs-sm); font-weight: 700; color: var(--tp-dim); cursor: pointer; font-family: inherit;
 }
-.pn-proj-viewtab.active { color: var(--accent-panel); border-bottom-color: var(--accent-panel); }
+.pn-proj-viewtab.active { color: var(--primary); border-bottom-color: var(--primary); }
 
 /* Tabla tipo Loop: Paso · Responsable · Estatus · Fecha objetivo · Cumplimiento · Obstáculo */
 .pn-proj-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
@@ -3665,7 +3643,7 @@ html.booting, html.booting body { overflow: hidden; }
 .fab {
     position: fixed; bottom: 80px; right: 20px; z-index: 1500;
     width: 56px; height: 56px; border-radius: 50%; border: none;
-    background: var(--kia-red); color: #fff; font-size: 24px;
+    background: var(--primary); color: #fff; font-size: 24px;
     display: flex; align-items: center; justify-content: center;
     box-shadow: var(--shadow-lg); cursor: pointer;
     transition:transform var(--dur-base), box-shadow var(--dur-base);
@@ -3813,7 +3791,7 @@ body.has-next-step #soak-floating-badge { bottom: 128px !important; }
 .v7-next-step-text { flex: 1; font-size: var(--font-sm); font-weight: var(--weight-bold); color: var(--text); }
 .v7-next-step-go {
     width: 40px; height: 40px; border-radius: 50%; border: none;
-    background: var(--kia-red); color: white; font-size: 18px; font-weight: 700;
+    background: var(--primary); color: white; font-size: 18px; font-weight: 700;
     cursor: pointer; box-shadow: var(--shadow-md);
     transition:transform var(--dur-fast), box-shadow var(--dur-fast);
 }
@@ -3848,12 +3826,12 @@ body.has-next-step #soak-floating-badge { bottom: 128px !important; }
 /* ── Quick-Pick Chips (E1) ── */
 #v7-quick-picks { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
 .v7-quick-chip {
-    padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-full); border: 1.5px solid var(--kia-red);
-    background: rgba(187,22,43,0.06); color: var(--kia-red); font-size: var(--font-sm);
+    padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-full); border: 1.5px solid var(--primary);
+    background: rgba(11,26,36,0.06); color: var(--link); font-size: var(--font-sm);
     font-weight: var(--weight-bold); cursor: pointer;
     transition:background var(--dur-base), transform var(--dur-fast); min-height: 36px;
 }
-.v7-quick-chip:hover { background: rgba(187,22,43,0.12); }
+.v7-quick-chip:hover { background: rgba(11,26,36,0.12); }
 .v7-quick-chip:active { transform: scale(0.95); }
 
 /* ── Smart Config Cards (E2) ── */
@@ -3894,13 +3872,13 @@ body.has-next-step #soak-floating-badge { bottom: 128px !important; }
 .v7-mi-turno-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
     padding: var(--space-lg); box-shadow: var(--shadow-sm);
-    border-left: 4px solid var(--kia-red);
+    border-left: 4px solid var(--primary);
 }
 .v7-mi-turno-header {
     display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);
 }
 .v7-mi-turno-avatar {
-    width: 40px; height: 40px; border-radius: 50%; background: var(--kia-red);
+    width: 40px; height: 40px; border-radius: 50%; background: var(--primary);
     color: white; display: flex; align-items: center; justify-content: center;
     font-size: var(--font-md); font-weight: var(--weight-black); flex-shrink: 0;
 }
@@ -3926,7 +3904,7 @@ body.has-next-step #soak-floating-badge { bottom: 128px !important; }
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
     padding: var(--space-lg); text-align: center; box-shadow: var(--shadow-sm);
 }
-.v7-exec-kpi-value { font-size: var(--font-xl); font-weight: var(--weight-black); color: var(--kia-red); }
+.v7-exec-kpi-value { font-size: var(--font-xl); font-weight: var(--weight-black); color: var(--text); }
 .v7-exec-kpi-label { font-size: var(--font-xs); color: var(--muted); font-weight: var(--weight-semibold); margin-top: var(--space-xs); }
 .v7-exec-compliance { display: flex; flex-direction: column; gap: var(--space-md); }
 .v7-exec-metric {
@@ -4470,24 +4448,14 @@ tr.hist-field-locked input:not(:disabled), tr.hist-field-locked select:not(:disa
     box-sizing: border-box; min-height: var(--target-min);
 }
 
-/* ===== v16.0 · Ayuda / Autoguía: banners por pestaña, botón ℹ️, menú de ayuda ===== */
-.help-banner {
-    display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-sm);
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-lg);   /* [3.38.0] con --radius-full un aviso de varias líneas salía como óvalo */
-    padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md); font-size: 12.5px; line-height: 1.5; color: #1e3a5f;
-}
-.help-banner-icon { font-size: 15px; line-height: 1.4; }
-.help-banner-text { flex: 1 1 220px; min-width: 0; }
-.help-banner-text b { color: #1d4ed8; }
-.help-banner-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center; margin-left: auto; }
-.help-banner-more, .help-banner-ok {
+/* ===== v16.0 · Ayuda: botón ? y menú de ayuda ===== */
+.help-banner-more {
     font-size: var(--fs-sm); font-weight: 700; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-lg); cursor: pointer;
     white-space: nowrap; min-height: 28px;
 }
-.help-banner-more { background: #fff; border: 1px solid #93c5fd; color: #1d4ed8; }
-.help-banner-more:hover { background: #dbeafe; }
-.help-banner-ok { background: #1d4ed8; border: 1px solid #1d4ed8; color: #fff; }
-.help-banner-ok:hover { background: #1e40af; }
+.help-banner-more { background: var(--surface); border: 1px solid var(--border); color: var(--link); }
+.help-banner-more:hover { background: var(--surface-alt); }
+.help-more-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .help-tab-btn {
     background: none; border: 1px solid #cbd5e1; border-radius: 999px; cursor: pointer;
     font-size: 12px; width: 26px; height: 26px; min-height: 26px; line-height: 1; padding: 0;
@@ -4499,13 +4467,6 @@ tr.hist-field-locked input:not(:disabled), tr.hist-field-locked select:not(:disa
     border: 1px solid #e2e8f0; background: #f8fafc; color: #1e293b; cursor: pointer; min-height: 40px;
 }
 .help-menu-item:hover { background: #eff6ff; border-color: #93c5fd; }
-@media (max-width: 640px) {
-    .help-banner { flex-direction: column; }
-    /* [3.38.0] En columna, el `flex-basis: 220px` del texto era su ALTO: dejaba un hueco. */
-    .help-banner-text { flex: 0 0 auto; }
-    .help-banner-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
-}
-
 /* ═══════════════════════════════════════════════════════════════
    [v17.0] Utilidades compartidas — patrones repetidos en los 7 módulos.
    Consumir ESTAS clases en código nuevo en vez de estilos inline con hex.
@@ -4704,14 +4665,9 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
 .tp-planner-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 @media (min-width: 900px) {
     .tp-planner-grid { grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.3fr); align-items: start; }
-    /* [v20] `top: 8px` sin z-index metía la propuesta en vivo DEBAJO de `.tp-header`
-       (sticky, top 43px, alto ~75px, z-index 100): al bajar a las perillas la
-       propuesta —lo que el usuario dijo que sí funciona— se perdía tras el
-       encabezado. 126px libera esa pila; el z-index la sube sobre el contenido
-       hermano pero la deja pasar por debajo del encabezado, que es lo correcto. */
     .tp-planner-side {
-        position: sticky; top: 126px; z-index: 1;
-        max-height: calc(100vh - 140px); overflow-y: auto;
+        position: sticky; top: 60px; z-index: 1;   /* debajo de la barra de la app */
+        max-height: calc(100vh - 76px); overflow-y: auto;
     }
 }
 /* Las tarjetas dentro del planificador ya llevan su propio margin-top */
@@ -4754,7 +4710,7 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
 }
 .cop-nav-btn:hover { background: var(--surface-alt); }
 .cop-nav-btn.active {
-    background: var(--accent-cop); color: #fff; border-color: var(--accent-cop);
+    background: var(--primary); color: #fff; border-color: var(--primary);
     font-weight: var(--weight-bold);
 }
 /* [3.41.0] Vista Europa (js/copeu.js) */
@@ -4762,7 +4718,7 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
 .cop-eu-lead { font-size: var(--fs-sm); line-height: var(--lh-base); margin: 0 0 var(--space-md); max-width: 80ch; }
 .cop-eu-tools { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm); }
 .cop-eu-tools > .btn, .cop-eu-row-act > .btn { width: auto; flex: 0 0 auto; }
-.cop-eu-file { cursor: pointer; background: var(--accent-cop); color: #fff; }
+.cop-eu-file { cursor: pointer; background: var(--primary); color: #fff; }
 .cop-eu-file:focus-within { outline: 2px solid var(--accent-cop); outline-offset: 2px; }
 .cop-eu-h { font-size: var(--fs-md); margin: var(--space-lg) 0 var(--space-2xs); }
 .cop-eu-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
@@ -4787,10 +4743,6 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
 }
 
 /* La barrita de acento que TP/Inventory/Results sí tenían y CoP no. */
-#platform-cop .card-title::before {
-    content: ''; display: inline-block; width: 3px; height: 14px;
-    background: var(--accent-cop); border-radius: var(--radius-sm); margin-right: var(--space-sm); flex-shrink: 0;
-}
 
 /* ── [3.12.0] CoP por año calendario: tarjeta del Panorama + visor del reporte ── */
 .cop-rep-card {
@@ -5814,7 +5766,7 @@ button.tp-blk:hover { border-color: var(--border-strong); }
     min-height: var(--target-min, 40px);
     transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.dash-range-tab--on { background: var(--info-text); color: #fff; }
+.dash-range-tab--on { background: var(--primary); color: #fff; }
 
 .dash-week { margin-bottom: var(--space-lg); }
 .dash-week-head {
@@ -5868,12 +5820,12 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .chips-native { position: absolute !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; clip: rect(0 0 0 0); }
 .ui-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .ui-chip { min-height: var(--target-min); padding: var(--space-xs) var(--space-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast); }
-.ui-chip:hover:not(:disabled) { border-color: var(--kia-red); }
-.ui-chip.is-on { background: var(--kia-red); border-color: var(--kia-red); color: #fff; }
+.ui-chip:hover:not(:disabled) { border-color: var(--primary); }
+.ui-chip.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .ui-chip:disabled { opacity: 0.5; cursor: not-allowed; }
 .ui-chip-more { border-style: dashed; color: var(--muted); }
 .ui-chip-other { display: inline-flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; }
-.ui-chip-input { min-height: var(--target-min); font-size: var(--fs-base); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--kia-red); border-radius: var(--radius-md); min-width: 160px; }
+.ui-chip-input { min-height: var(--target-min); font-size: var(--fs-base); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--primary); border-radius: var(--radius-md); min-width: 160px; }
 .chips-native.field-missing + .ui-chips .ui-chip { border-color: var(--warn-fill); background: var(--warn-tint); }
 
 /* [v23.4] Operación en solo lectura (vehículo en aprobación o archivado) */
@@ -5889,10 +5841,10 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .ui-num-row > input { flex: 1; min-width: 0; text-align: center; font-size: var(--fs-base); font-weight: 700; }
 .ui-num-big .ui-num-row > input { text-align: left; }
 .ui-num-btn { min-width: var(--target-min); min-height: var(--target-min); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 1.4rem; font-weight: 700; line-height: 1; cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast); }
-.ui-num-btn:hover:not(:disabled) { border-color: var(--kia-red); }
+.ui-num-btn:hover:not(:disabled) { border-color: var(--primary); }
 .ui-num-btn:active:not(:disabled) { background: var(--surface-alt); }
 .ui-num-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.ui-num-range { width: 100%; min-height: var(--target-min); accent-color: var(--kia-red); }
+.ui-num-range { width: 100%; min-height: var(--target-min); accent-color: var(--primary); }
 .ui-num-range.is-empty { opacity: 0.45; }
 .ui-num-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .ui-num-chip { min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: var(--fs-sm); font-weight: 600; }
@@ -5901,7 +5853,7 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 /* ── Campos derivados y sugerencias (cop15.js: cascadeDerivedRefresh) ── */
 .cascade-hint { font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .cascade-hint b { color: var(--text); }
-.cascade-hint-apply { min-height: 36px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--kia-red); border-radius: var(--radius-md); background: var(--surface); color: var(--kia-red); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; }
+.cascade-hint-apply { min-height: 36px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--primary); border-radius: var(--radius-md); background: var(--surface); color: var(--link); font-weight: 700; font-size: var(--fs-sm); cursor: pointer; }
 @media (pointer: coarse) { .cascade-hint-apply { min-height: var(--target-min); } }
 .cascade-dt-row { display: flex; gap: var(--space-xs); align-items: stretch; }
 .cascade-dt-row > input { flex: 1; min-width: 0; }
@@ -5923,8 +5875,8 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 /* ── Tarjetas de vehículo (cop15.js: cascadeVehicleCardsRender) ── */
 .veh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
 .veh-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: var(--space-sm) var(--space-md); min-height: var(--target-min); border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color var(--dur-fast), background var(--dur-fast); }
-.veh-card:hover { border-color: var(--kia-red); }
-.veh-card.is-on { border-color: var(--kia-red); background: var(--surface-alt); box-shadow: inset 3px 0 0 var(--kia-red); }
+.veh-card:hover { border-color: var(--primary); }
+.veh-card.is-on { border-color: var(--primary); background: var(--surface-alt); box-shadow: inset 3px 0 0 var(--primary); }
 .veh-card-vin { font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; }
 .veh-card-full { font-family: ui-monospace, monospace; font-size: var(--fs-2xs); color: var(--muted); }
 .veh-card-cfg { font-size: var(--fs-sm); font-weight: 600; word-break: break-word; }
@@ -6021,7 +5973,7 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 /* [v24] Dependencias de un paso de proyecto: casillas, no <select multiple>. */
 .pn-dep-list { display: flex; flex-wrap: wrap; gap: var(--space-xs); max-height: 12rem; overflow-y: auto; }
 .pn-dep-chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: var(--fs-sm); cursor: pointer; position: relative; }
-.pn-dep-chip:has(input:checked) { border-color: var(--accent, #bb162b); background: var(--info-tint, #eff6ff); font-weight: 600; }
+.pn-dep-chip:has(input:checked) { border-color: var(--primary); background: var(--info-tint, #eff6ff); font-weight: 600; }
 
 /* [v24] Captura de lecturas: Guardar siempre al alcance, encima de la barra inferior. */
 /* [3.45.0] La hoja de la semana: la de papel, en pantalla */
@@ -6412,7 +6364,7 @@ body.op-cards #op-content .form-grid:has(> .oc-half) > .oc-card { grid-column: 1
 body.op-cards #op-content .form-grid > .oc-card.oc-half { grid-column: auto; }
 body.op-cards #panel-seguimiento { padding: 0 !important; background: none; box-shadow: none; border: 0; }
 /* El aviso va sobre el pie, no sobre el título del paso. */
-body.op-cards #toast-container { top: auto; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body.op-cards #toast-container, body.lib-steps #toast-container, body.uf-open #toast-container { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 /* Una lectura se teclea: la barra y los botones de 25 en 25 % no ayudan a escribir "88". */
 body.op-cards .oc-current .ui-num-pct .ui-num-range, body.op-cards .oc-current .ui-num-pct .ui-num-chips { display: none; }
 body.op-cards #op-emissions-block, body.op-cards #op-simple-block { max-width: 560px; margin: 0 auto !important; padding: 0 var(--space-md); }
@@ -6460,7 +6412,7 @@ body.op-cards .etw-box.oc-current { border: 0; background: none; text-align: lef
 .oc-auto-box b { color: var(--text); }
 .oc-auto-t { font-weight: 700; }
 .oc-auto-why { font-size: var(--fs-xs); }
-.oc-change { min-height: var(--target-min); padding: 0; border: 0; background: none; color: var(--kia-red); font: inherit; font-weight: 700; cursor: pointer; }
+.oc-change { min-height: var(--target-min); padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
 .oc-seg.is-locked { opacity: 0.45; cursor: default; }
 .oc-in { animation: ocIn var(--dur-base) var(--ease-out) both; }
 .oc-in-back { animation: ocInBack var(--dur-base) var(--ease-out) both; }
@@ -6486,7 +6438,7 @@ body.op-cards .etw-box.oc-current { border: 0; background: none; text-align: lef
 .oc-seg { flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
 .oc-seg-bar { display: block; width: 100%; height: 6px; border-radius: var(--radius-full); background: var(--border); overflow: hidden; }
 .oc-seg.is-here .oc-seg-bar { height: 8px; }
-.oc-seg-fill { display: block; height: 100%; background: var(--kia-red); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.oc-seg-fill { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
 
 .oc-foot {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
@@ -6496,7 +6448,7 @@ body.op-cards .etw-box.oc-current { border: 0; background: none; text-align: lef
 }
 .oc-save {
     min-height: 56px; border: 0; border-radius: var(--radius-lg); cursor: pointer;
-    background: var(--kia-red); color: #fff; font-size: var(--fs-md); font-weight: var(--weight-black);
+    background: var(--primary); color: #fff; font-size: var(--fs-md); font-weight: var(--weight-black);
     white-space: nowrap; padding: 0 var(--space-md);
 }
 .oc-back { min-width: 56px; font-size: var(--fs-lg) !important; }
@@ -6550,7 +6502,7 @@ body.uf-open { overflow: hidden; }
 .uf-seg { flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
 .uf-seg-bar { display: block; width: 100%; height: 6px; border-radius: var(--radius-full); background: var(--border); overflow: hidden; }
 .uf-seg.is-here .uf-seg-bar { height: 8px; }
-.uf-seg-fill { display: block; height: 100%; background: var(--kia-red); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.uf-seg-fill { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
 
 .uf-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .uf-card, .uf-final { max-width: 560px; margin: var(--space-lg) auto; padding: 0 var(--space-md); }
@@ -6605,7 +6557,7 @@ body.uf-open { overflow: hidden; }
 }
 .uf-save {
     min-height: 56px; border: 0; border-radius: var(--radius-lg); cursor: pointer;
-    background: var(--kia-red); color: #fff; font-size: var(--fs-md); font-weight: var(--weight-black);
+    background: var(--primary); color: #fff; font-size: var(--fs-md); font-weight: var(--weight-black);
     white-space: nowrap; padding: 0 var(--space-md);
 }
 .uf-save:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -6628,7 +6580,7 @@ body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 .uf--ronda .uf-context, .uf--ronda .uf-q { margin-bottom: var(--space-xs); }
 .uf--ronda .uf-warn { min-height: 0; margin-top: var(--space-xs); }
 .uf--ronda .uf-warn:empty { margin: 0; }
-.uf--ronda .uf-big-input { min-height: 56px; caret-color: var(--kia-red); }
+.uf--ronda .uf-big-input { min-height: 56px; caret-color: var(--primary); }
 .uf-qrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-sm); }
 .uf-q-conc { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--muted); }
 .rnd-auto { margin-left: auto; min-height: 32px; padding: 0 var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-full);
@@ -6639,8 +6591,8 @@ body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 .uf--ronda .rnd-quick .uf-alt:first-child { flex: 1.5; border-color: var(--ok-text); color: var(--ok-text); }
 .rnd-map, .rnd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rnd-svg { display: block; user-select: none; -webkit-user-select: none; }
-.rnd-svg .rm-cyl--sel .rm-body { stroke: var(--kia-red); stroke-width: 3; vector-effect: non-scaling-stroke; }
-.rnd-svg .rm-selring { fill: rgba(187, 22, 43, 0.16); stroke: var(--kia-red); }
+.rnd-svg .rm-cyl--sel .rm-body { stroke: var(--link); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.rnd-svg .rm-selring { fill: rgba(11, 92, 173, 0.18); stroke: var(--link); }
 .rnd-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--space-lg); text-align: center; color: var(--muted); }
 .rnd-none[hidden] { display: none; }
 .uf--ronda .uf-foot { position: static; display: block; max-width: none; margin: 0; padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
@@ -6705,12 +6657,12 @@ body.uf-at-final .rnd-pad { grid-template-columns: 56px; }
     transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
 .uf-choice small { font-weight: var(--weight-normal); color: var(--muted); }
-.uf-choice.is-on { border-color: var(--kia-red); background: var(--info-tint); }
-.uf-choice:focus-visible { outline: 2px solid var(--kia-red); outline-offset: 2px; }
+.uf-choice.is-on { border-color: var(--primary); background: var(--info-tint); }
+.uf-choice:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .uf-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .uf-link {
     min-height: var(--target-min); padding: 0 var(--space-sm); border: 0; background: none; cursor: pointer;
-    color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); white-space: nowrap;
+    color: var(--link); font-size: var(--fs-sm); font-weight: var(--weight-bold); white-space: nowrap;
 }
 .uf-next:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -6741,7 +6693,7 @@ body.uf-at-final .rnd-pad { grid-template-columns: 56px; }
 .dia-title { margin: 0; font-size: var(--fs-md); font-weight: var(--weight-black); color: var(--text); }
 .dia-new {
     min-height: var(--target-min); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-lg); cursor: pointer;
-    background: var(--kia-red); color: #fff; font-size: var(--fs-sm); font-weight: var(--weight-bold);
+    background: var(--primary); color: #fff; font-size: var(--fs-sm); font-weight: var(--weight-bold);
 }
 .dia-sec { margin: var(--space-md) 0 var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--muted); }
 /* En pantalla ancha las tres listas van lado a lado: HOY entero (pulso y categorías) sigue cabiendo sin bajar. */
@@ -6762,10 +6714,10 @@ body.uf-at-final .rnd-pad { grid-template-columns: 56px; }
     flex-shrink: 0; min-width: 92px; min-height: var(--target-min); padding: 0 var(--space-md); cursor: pointer;
     border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: var(--weight-bold);
 }
-.dia-go.is-main { border-color: var(--kia-red); background: var(--kia-red); color: #fff; }
+.dia-go.is-main { border-color: var(--primary); background: var(--primary); color: #fff; }
 .dia-link {
     display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0; border: 0; background: none; cursor: pointer;
-    color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); text-align: left;
+    color: var(--link); font-size: var(--fs-sm); font-weight: var(--weight-bold); text-align: left;
 }
 .dia-link.is-soft { color: var(--info-text); font-weight: var(--weight-semibold); }
 .dia-none, .dia-done { margin: 0; padding: var(--space-xs) 0; font-size: var(--fs-sm); color: var(--muted); }
@@ -6795,8 +6747,8 @@ input.dia-l-vin { font-size: var(--fs-lg); font-weight: var(--weight-bold); lett
 .dia-prop-need { margin-top: var(--space-xs); font-size: var(--fs-sm); font-weight: var(--weight-semibold); }
 .dia-prop-btns { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
 .dia-prop-btns span { width: 100%; }
-.dia-l-pick { min-height: var(--target-min); padding: 0 var(--space-md); border: 1px solid var(--kia-red); border-radius: var(--radius-lg); background: var(--surface); color: var(--kia-red); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
-.dia-l-pick.is-on { background: var(--kia-red); color: #fff; }
+.dia-l-pick { min-height: var(--target-min); padding: 0 var(--space-md); border: 1px solid var(--primary); border-radius: var(--radius-lg); background: var(--surface); color: var(--link); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
+.dia-l-pick.is-on { background: var(--primary); color: #fff; }
 .dia-l-other { display: block; width: 100%; min-height: var(--target-min); margin-top: var(--space-md); border: 0; background: none; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; }
 .dia-verdict { margin-top: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-alt); color: var(--text); font-size: var(--fs-sm); }
 .dia-verdict b { font-size: var(--fs-base); }
@@ -6837,7 +6789,7 @@ input.dia-l-vin { font-size: var(--fs-lg); font-weight: var(--weight-bold); lett
 .ficha-stepper { display: flex; gap: var(--space-2xs); margin-top: var(--space-sm); }
 .ficha-step { flex: 1; height: 6px; border-radius: var(--radius-full); background: var(--border); }
 .ficha-step.is-done { background: var(--ok-fill); }
-.ficha-step.is-now { background: var(--kia-red); }
+.ficha-step.is-now { background: var(--primary); }
 .ficha-next { display: block; width: 100%; min-height: 52px; margin-top: var(--space-md); font-size: var(--fs-base); }
 .ficha-note { margin: var(--space-sm) 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .ficha-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-sm) var(--space-md); margin: var(--space-md) 0 0; }
@@ -6867,7 +6819,7 @@ input.dia-l-vin { font-size: var(--fs-lg); font-weight: var(--weight-bold); lett
     display: inline; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; text-align: left;
     font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px;
 }
-.ficha-link:hover { color: var(--kia-red); }
+.ficha-link:hover { color: var(--link); }
 body.ficha-open { overflow: hidden; }
 
 /* [2.25.0] Grupos de líneas de una ficha (el relevo). Una línea con ficha es un botón. */
@@ -7267,7 +7219,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .fbrev-row { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); cursor: pointer; min-height: var(--target-min); box-sizing: border-box; }
 .fbrev-row:hover { background: var(--surface-alt); }
 .fbrev-row.is-old { background: var(--warn-tint); }
-.fbrev-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--kia-red); }
+.fbrev-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--primary); }
 .fbrev-main { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; font-size: var(--fs-sm); }
 .fbrev-vin { letter-spacing: .02em; }
 .fbrev-meta { color: var(--muted); font-size: var(--fs-xs); }
@@ -7538,7 +7490,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-zbtn b { font-size: var(--fs-md); }
 .rm-zbtn span { font-size: var(--fs-2xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 .rm-zbtn:hover { border-color: var(--accent-inventory); }
-.rm-zbtn--on { background: var(--accent-inventory); border-color: var(--accent-inventory); color: #fff; }
+.rm-zbtn--on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .rm-zbtn--on span { color: rgba(255, 255, 255, 0.85); }
 
 
@@ -7582,7 +7534,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   opacity: 0; transform: translate(-50%, -6px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 .rm-focusbar[hidden] { display: none; }
 .rm-focusbar.is-in { opacity: 1; transform: translate(-50%, 0); }
-.rm-focus-back { min-height: 36px; padding: var(--space-2xs) var(--space-md); border: 0; border-radius: var(--radius-full); background: var(--accent-inventory); color: #fff;
+.rm-focus-back { min-height: 36px; padding: var(--space-2xs) var(--space-md); border: 0; border-radius: var(--radius-full); background: var(--primary); color: #fff;
   font: inherit; font-size: var(--fs-sm); font-weight: 800; cursor: pointer; white-space: nowrap; }
 .rm-focus-title { display: flex; flex-direction: column; min-width: 0; padding: 0 var(--space-xs); }
 .rm-focus-title b { font-size: var(--fs-sm); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7623,9 +7575,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .rm-foot-btn--warn { border-color: #f59e0b; color: var(--warn-text); }
 .rm-foot-btn--info { color: var(--info-text); }
-.rm-foot-btn--go { min-height: 40px; background: var(--accent-inventory); border-color: transparent; color: #fff; }
+.rm-foot-btn--go { min-height: 40px; background: var(--primary); border-color: transparent; color: #fff; }
 .rm-foot-btn--go.is-done { background: var(--ok-bg); color: var(--ok-text); }
-.rm-act--go { flex: none; width: 100%; min-height: 40px; color: var(--accent-inventory); border-color: var(--accent-inventory); }
+.rm-act--go { flex: none; width: 100%; min-height: 40px; color: var(--primary); border-color: var(--primary); }
 /* Textos del pie: completos con espacio, cortos en el teléfono. */
 .rm-slim { display: none; }
 @media (max-width: 700px) { .rm-wide { display: none; } .rm-slim { display: inline; } }
@@ -7697,7 +7649,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-switch-btn { min-height: 30px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-full); background: transparent;
   font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .rm-switch-btn:hover { color: var(--text); }
-.rm-switch-btn--on { background: var(--accent-inventory); color: #fff; box-shadow: var(--shadow-sm); }
+.rm-switch-btn--on { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
 .rm-switch-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .rm-kpi-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25) inset; }
 .rm-dash .rm-kpi--type .rm-kpi-l { display: inline; font-weight: 700; }
@@ -7948,7 +7900,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .st-more { margin-top: var(--space-sm); }
 .st-more > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 .rm-room--lab .rm-door-lbl { font-size: calc(18px * var(--ls, 1)); }
-.rm-bar-btn--on { background: var(--accent-inventory, #10b981); color: #fff; }
+.rm-bar-btn--on { background: var(--primary); color: #fff; }
 
 /* ══ [3.21.0] Mapa regulatorio (Datos → 📚 Normas) ══ */
 .nm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-md); }
@@ -7957,7 +7909,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
     min-height: var(--target-min); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full, 999px);
     border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
 }
-.nm-chip.is-on { background: var(--accent-cop); border-color: var(--accent-cop); color: #fff; }
+.nm-chip.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .nm-title h3 { margin: 0; font-size: var(--fs-md, 18px); color: var(--text); }
 .nm-title h3 small { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
 .nm-title p { margin: var(--space-xs) 0 var(--space-md); font-size: var(--fs-sm); color: var(--muted); }
@@ -8031,7 +7983,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
     border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-alt); flex-wrap: wrap; }
 .cop-spc-src { border: 0; background: transparent; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md);
     font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; min-height: var(--target-min, 40px); }
-.cop-spc-src.is-on { background: var(--accent-cop); color: #fff; }
+.cop-spc-src.is-on { background: var(--primary); color: #fff; }
 .cop-spc-cell-tag { font-size: var(--fs-2xs); font-weight: 700; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-sm);
     background: var(--info-bg, #e8f1fb); color: var(--info-text); }
 /* [3.25.0] Gases del vehículo Master en Operación (formato simple) */
@@ -8114,7 +8066,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .tp-wd-chips { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .tp-wd-chip { min-width: var(--target-min, 32px); min-height: var(--target-min, 32px); border: 1px solid var(--tp-border); border-radius: var(--radius-md);
     background: var(--surface); color: var(--tp-text); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
-.tp-wd-chip[aria-checked="true"] { background: var(--info-text); color: var(--surface); border-color: var(--info-text); }
+.tp-wd-chip[aria-checked="true"] { background: var(--primary); color: var(--surface); border-color: var(--primary); }
 .tp-wd-acts { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .tp-wd-act { font-size: var(--fs-sm); padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--tp-border); border-radius: var(--radius-lg);
     background: var(--surface); color: var(--muted); cursor: pointer; }
@@ -8257,7 +8209,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .lib-subtabs.has-pill > .ui-pill { background: var(--kia-dark); box-shadow: var(--shadow-md); }
 .lib-subtabs.has-pill > .tp-tab.active { background: transparent; box-shadow: none; color: #fff; }
 /* Barra inferior: un tinte suave detrás del activo, en vez de la rayita de arriba. */
-.bottom-nav.has-pill > .ui-pill { background: color-mix(in srgb, var(--kia-red) 12%, transparent); border-radius: var(--radius-full); }
+.bottom-nav.has-pill > .ui-pill { background: color-mix(in srgb, var(--primary) 12%, transparent); border-radius: var(--radius-full); }
 .bottom-nav.has-pill .bottom-nav-item.active::before { display: none; }
 
 /* 3. Barras flotantes. La barra inferior ocupa lo MISMO que antes (6 + 56 = 62 px): lo que
@@ -8318,7 +8270,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .ifo-or { margin-left: var(--space-md); color: var(--muted); }
 .ifo-busy { padding: var(--space-xl) 0; font-size: var(--fs-base); color: var(--text); text-align: center; }
 .ifo-bar { height: 6px; margin: var(--space-md) auto var(--space-sm); max-width: 320px; border-radius: var(--radius-full); background: var(--surface-alt); overflow: hidden; }
-.ifo-bar span { display: block; height: 100%; background: var(--kia-red); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.ifo-bar span { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
 .ifo-sec { padding: var(--space-md) 0; border-top: 1px solid var(--border); }
 .ifo-sec:first-of-type { border-top: 0; padding-top: var(--space-xs); }
 .ifo-sec h3 { margin: 0 0 var(--space-xs); font-size: var(--fs-base); font-weight: var(--weight-black); color: var(--text); }
@@ -8365,6 +8317,117 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .vq-opt { display: block; width: 100%; min-height: 56px; margin: 0 0 var(--space-xs); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font-size: var(--fs-base); text-align: left; cursor: pointer; }
 .vq-opt span { display: block; font-size: var(--fs-sm); color: var(--muted); }
 .vq-down { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   [3.47.0] ENCABEZADO DE UN RENGLÓN, UN SOLO MENÚ
+   En el teléfono, antes de llegar al contenido había barra + buscador + título del módulo +
+   pestañas + recuadro de ayuda: de 42 a 57 % de la pantalla.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 1. Un menú por tamaño de pantalla. Desde 1025 px están las 5 pestañas de arriba; la barra de
+      abajo las repetía y tapaba contenido. En pantalla completa la de arriba se esconde al
+      desplazarse, así que ahí la de abajo se queda. */
+@media (min-width: 1025px) {
+    body:not(.immersive-mode) .bottom-nav { display: none; }
+    #toast-container { bottom: var(--space-xl); left: auto; right: var(--space-xl); transform: none; }
+}
+body.has-next-step #toast-container { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+/* Con un diálogo abierto sus botones están abajo: ahí el aviso va arriba. */
+body:has(> .custom-modal-overlay, > .hist-complete-overlay) #toast-container { bottom: auto; top: var(--space-lg); }
+
+/* 2. Buscar, crear y ayuda: en teléfono y tableta, dentro de la barra de arriba. */
+.topbar-sync { align-self: center; }
+.topbar-quick { display: none; }
+.topbar-icon-btn { color: rgba(255,255,255,0.82); }
+.help-screen-btn { position: relative; font-weight: 800; }
+.topbar-icon-btn.help-screen-btn { font-size: var(--fs-base); }
+.help-screen-btn.is-new::after {
+    content: ''; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--focus-yellow); border: 1px solid var(--primary);
+}
+.ui-bar .help-screen-btn.is-new::after { top: 4px; right: 6px; }
+.ui-bar .help-screen-btn .ui-bar-ico {
+    display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+    border: 1.5px solid currentColor; border-radius: 50%; font-size: var(--fs-xs);
+}
+.tbm-item--phone, .tbm-item[hidden] { display: none !important; }
+@media (max-width: 1024px) {
+    .ui-bar { display: none; }
+    .topbar-quick { display: inline-flex; }
+    .platform-bar { padding: var(--space-2xs) var(--space-xs); }
+    .platform-bar .topbar-icon-btn { min-width: var(--target-min); min-height: var(--target-min); }
+}
+@media (max-width: 600px) {
+    .topbar-history { display: none; }
+    .tbm-item--phone:not([hidden]) { display: flex !important; }
+    .topbar-op button { max-width: 112px !important; }
+    .platform-bar .topbar-icon-btn { min-width: 40px; }
+}
+
+/* 3. Contadores: neutros. Rojo solo cuando algo detiene pruebas. */
+.platform-tab.active { border-bottom-color: #fff; background: rgba(255,255,255,0.12); }
+.platform-tab .pt-badge { background: rgba(255,255,255,0.14); color: #fff; }
+.platform-tab .pt-badge[hidden], .bnav-badge[hidden] { display: none; }
+.platform-tab .pt-badge.is-crit { background: var(--danger-fill); }
+.bottom-nav-item .bnav-badge {
+    top: 2px; right: 50%; transform: translateX(26px); background: var(--border-strong); color: #fff;
+    font-size: var(--fs-2xs); line-height: 1.4; border-radius: var(--radius-full);
+}
+.bottom-nav-item .bnav-badge.is-crit { background: var(--danger-fill); }
+.bottom-nav-item.active { color: var(--text); }
+
+/* 4. Pestañas: el mismo estilo en los cinco módulos, y grupos + pestañas en una franja. */
+.ui-tabline {
+    display: flex; align-items: center; gap: var(--space-lg);
+    padding: var(--space-xs) var(--space-2xl); background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.ui-tabline > .ui-tabgroups { flex: 0 0 auto; margin: 0; }
+.ui-tabline > .tp-tabs { flex: 1 1 auto; min-width: 0; padding: 0; border: none; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; scrollbar-width: none; }
+.tp-main > .ui-tabline { padding: 0 0 var(--space-xs); margin-bottom: var(--space-md); background: none; }
+.tp-tabs::-webkit-scrollbar, .tabs::-webkit-scrollbar, .cop-nav::-webkit-scrollbar { display: none; }
+.platform-section > .ui-subtabs { margin: 0; padding: var(--space-sm) var(--space-2xl) 0; }
+.tabs {
+    position: static; margin-bottom: var(--space-md); padding: 0 0 var(--space-xs); gap: var(--space-xs);
+    background: none; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--border); scrollbar-width: none;
+}
+.tab {
+    padding: var(--space-md) var(--space-lg); min-height: var(--target-min); border-radius: var(--radius-md);
+    background: transparent; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--weight-bold); gap: var(--space-xs); flex: 0 0 auto;
+}
+.tab:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+.tab.active { background: var(--primary); color: #fff; }
+.cop-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--space-xs); margin-bottom: var(--space-md); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border); }
+.cop-nav-btn { flex: 0 0 auto; min-height: var(--target-min); white-space: nowrap; border-color: transparent; background: transparent; color: var(--muted); font-weight: var(--weight-bold); }
+.cop-scope-note { margin: var(--space-lg) 0 0; font-size: var(--fs-xs); color: var(--muted); }
+.inv-back {
+    flex: 0 0 auto; min-height: var(--target-min); min-width: var(--target-min); padding: 0 var(--space-md);
+    border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
+    font: inherit; font-size: var(--fs-sm); font-weight: var(--weight-bold); cursor: pointer; white-space: nowrap;
+}
+.inv-al-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); margin: var(--space-md) 0 var(--space-sm); font-size: var(--fs-sm); }
+.cop15-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-xs) var(--space-md); padding: var(--space-lg); font-size: var(--fs-xs); color: var(--muted); }
+.cascade-version-pill, .cascade-version-pill:hover { background: transparent; color: var(--muted); border-color: var(--border); }
+#progressText { font-size: var(--fs-xs); opacity: 1; }
+body.op-cards .cop15-foot, body.lib-steps .cop15-foot { display: none; }
+@media (max-width: 1024px) {
+    .ui-tabline { flex-direction: column; align-items: stretch; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); }
+    .platform-section > .ui-subtabs { padding: var(--space-sm) var(--space-md) 0; }
+}
+@media (max-width: 640px) {
+    .container { margin-top: var(--space-xs); }
+    .tab-n { display: none; }
+    .tabs { gap: 0; justify-content: space-between; margin-inline: calc(-1 * var(--space-sm)); }
+    .tab { padding: var(--space-sm) clamp(4px, 1.1vw, var(--space-sm)); font-size: 14px; }
+    .inv-back span, #tp-week-to-cal span { display: none; }
+    .tp-main { padding-top: var(--space-sm); }
+    .cop-main { padding-top: var(--space-xs) !important; }
+    .daily-dash { padding-top: var(--space-md); }
+}
+
+/* 5. Un botón principal por pantalla: el secundario va en contorno (los que traen su propio
+      fondo en línea lo conservan). */
+.btn-secondary:not([style*="background"]) { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+.btn-secondary:not([style*="background"]):hover { background: var(--surface-alt); }
     </style>
 </head>
 
@@ -8401,16 +8464,15 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('plan')" id="ptab-plan" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-testplan" title="Plan: Planificación y priorización de pruebas semanales">
         📋 PLAN
-        <span class="pt-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;" id="tp-coverage-badge">--</span>
+        <span class="pt-badge" id="tp-coverage-badge" hidden></span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('pruebas')" id="ptab-pruebas" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-cop15" style="position:relative;" title="Pruebas: Registro, operación, liberación de vehículos + consumibles">
         🔬 PRUEBAS
-        <span class="pt-badge" style="background:rgba(187,22,43,0.2);color:#f87171;" id="cop15-count-badge">0 activos</span>
-        <span id="inv-alert-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--danger-fill);color:#fff;font-size: var(--fs-xs);font-weight:700;text-align:center;line-height:16px;padding:0 4px;">0</span>
+        <span class="pt-badge" id="cop15-count-badge">0 activos</span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('datos')" id="ptab-datos" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-panel" title="Datos: Panel de control y configuración">
         📊 DATOS
-        <span id="pn-alerts-badge" style="background:rgba(6,182,212,0.2);color:#22d3ee;" class="pt-badge">ok</span>
+        <span id="pn-alerts-badge" class="pt-badge" hidden></span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('cop')" id="ptab-cop" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-cop" title="CoP Type 1: Validador estadístico de Conformidad de Producción">
         📐 CoP
@@ -8420,8 +8482,12 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
          en styles.css) — antes envolvía a una segunda fila casi vacía. -->
     <div id="fb-sync-indicator" class="topbar-sync" onclick="fbSyncSheetOpen()" title="Estado de sincronización"></div>
     <div id="op-picker" class="topbar-op" title="Operador actual"></div>
+    <!-- [3.47.0] Teléfono y tableta: buscar, crear y ayuda viven AQUÍ (la .ui-bar es solo de escritorio). -->
+    <button type="button" class="topbar-icon-btn topbar-quick" onclick="openCommandPalette('launcher')" title="Buscar una pantalla" aria-label="Buscar una pantalla o un comando">🔍</button>
+    <button type="button" class="topbar-icon-btn topbar-quick" onclick="openCommandPalette('create')" title="Dar de alta algo nuevo" aria-label="Crear algo nuevo">➕</button>
+    <button type="button" class="topbar-icon-btn topbar-quick help-screen-btn" data-help-screen onclick="helpScreenOpen()" title="Qué hace esta pantalla" aria-label="Qué hace esta pantalla">?</button>
     <button class="topbar-icon-btn topbar-icon-btn--badged" onclick="toggleNotificationCenter()" title="Centro de notificaciones" aria-label="Centro de notificaciones">🔔<span id="notif-badge" class="topbar-badge" hidden>0</span></button>
-    <button class="topbar-icon-btn" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios" aria-label="Historial de cambios">🕘</button>
+    <button class="topbar-icon-btn topbar-history" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios" aria-label="Historial de cambios">🕘</button>
     <button id="topbar-more-btn" class="topbar-icon-btn" onclick="topbarMoreToggle()" title="Más opciones" aria-label="Más opciones" aria-haspopup="true" aria-expanded="false">⋯</button>
     <div class="topbar-more-group" id="topbar-more-group" role="menu" aria-label="Más opciones">
         <button class="tbm-item tbm-item--wide" role="menuitem" onclick="if(typeof fbPullAll==='function')fbPullAll(true);" title="Descargar los datos más recientes del laboratorio">
@@ -8432,6 +8498,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
              búsqueda de VIN, que es otra función (busca DATOS, no pantallas). -->
         <button class="tbm-item" role="menuitem" onclick="toggleGlobalSearch()" title="Buscar un VIN en todos los módulos" aria-label="Buscar VIN en todos los módulos">
             <span class="tbm-ico" aria-hidden="true">🔍</span><span class="tbm-label">Buscar VIN</span>
+        </button>
+        <button class="tbm-item tbm-item--phone" role="menuitem" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios">
+            <span class="tbm-ico" aria-hidden="true">🕘</span><span class="tbm-label">Historial de cambios</span>
         </button>
         <button id="immersive-toggle-btn" class="tbm-item" role="menuitem" onclick="immersiveToggle()" title="Modo App (pantalla completa)" aria-label="Modo pantalla completa">
             <span class="tbm-ico" aria-hidden="true">⛶</span><span class="tbm-label">Pantalla completa</span>
@@ -8473,6 +8542,10 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
             title="Dar de alta algo nuevo" aria-label="Crear algo nuevo">
         <span class="ui-bar-ico" aria-hidden="true">➕</span><span class="ui-bar-label">Crear</span>
     </button>
+    <button type="button" class="ui-bar-btn help-screen-btn" data-help-screen onclick="helpScreenOpen()"
+            title="Qué hace esta pantalla" aria-label="Qué hace esta pantalla">
+        <span class="ui-bar-ico" aria-hidden="true">?</span><span class="ui-bar-label">Ayuda</span>
+    </button>
 </div>
 
 <!-- Global VIN Search Bar -->
@@ -8499,27 +8572,19 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 <!-- ═══ PLATFORM 1: COP15 CASCADE ═══ -->
 <div class="platform-section" id="platform-cop15" role="region" aria-label="COP15 Cascade">
 
-<div class="topbar">
-    <div><strong>KIA Laboratorio de Emisiones</strong> <!-- [3.4.0] Versión de CASCADE con significado: CASCADE_VERSION (app.js), la pinta cascadeVersionRender. -->
-        <button type="button" id="cascade-version-pill" class="cascade-version-pill u-hit" onclick="cascadeVersionShow()">CASCADE</button>
-
-    <span style="display:none;"></span></div>
-    <div id="progressText">Sistema Inicializado</div>
-</div>
-
+<h2 class="sr-only">Pruebas</h2>
 <div class="container">
     <div class="tabs" role="tablist" aria-label="Secciones COP15">
-        <div class="tab active" data-tab="alta" role="tab" aria-selected="true">1. Alta</div>
-        <div class="tab" data-tab="seguimiento" role="tab" aria-selected="false">2. Operación <span id="unsaved-dot" style="display:none;color:var(--danger-text);font-size:14px;">●</span></div>
-        <div class="tab" data-tab="liberacion" role="tab" aria-selected="false">3. Liberación</div>
+        <div class="tab active" data-tab="alta" role="tab" aria-selected="true"><span class="tab-n">1.</span> Alta</div>
+        <div class="tab" data-tab="seguimiento" role="tab" aria-selected="false"><span class="tab-n">2.</span> Operación <span id="unsaved-dot" style="display:none;color:var(--danger-text);font-size:14px;">●</span></div>
+        <div class="tab" data-tab="liberacion" role="tab" aria-selected="false"><span class="tab-n">3.</span> Liberación</div>
         <div class="tab" data-tab="kanban" role="tab" aria-selected="false">Cola</div>
         <div class="tab" data-tab="dashboard" role="tab" aria-selected="false">Historial</div>
-        <div class="tab" data-tab="consumibles" role="tab" aria-selected="false" style="border-left:2px solid rgba(16,185,129,0.3);margin-left:4px;">📦 Consumibles</div>
+        <div class="tab" data-tab="consumibles" role="tab" aria-selected="false"><span class="tab-n">📦</span> Consumibles</div>
     </div>
 
     <!-- ==================== TAB 1: ALTA ==================== -->
     <div class="tab-panel active" id="panel-alta" role="tabpanel">
-        <div id="help-banner-slot-cop15-alta"></div>
         <!-- Banner shown when this Alta was started from a weekly plan item -->
         <div id="plan-preload-banner" style="display:none;"></div>
         <!-- [3.40.0] El alta corta: con el VIN la app propone la configuración -->
@@ -8815,11 +8880,10 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
     <!-- ==================== TAB 2: OPERACIÓN ==================== -->
     <div class="tab-panel" id="panel-seguimiento" role="tabpanel">
-        <div id="help-banner-slot-cop15-seguimiento"></div>
         <div id="op-veh-cards" class="veh-cards" aria-label="Vehículos en Operación"></div>
         <div class="form-group veh-select-fallback">
             <label for="activeVehSelect">O busca cualquier vehículo</label>
-            <select id="activeVehSelect" onchange="loadVehicle()" style="background:#fff5f5; border:2px solid var(--kia-red); font-weight: bold;">
+            <select id="activeVehSelect" onchange="loadVehicle()" style="font-weight: bold;">
                 <option value="">Elige un vehículo…</option>
             </select>
         </div>
@@ -9380,7 +9444,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
     <!-- ==================== TAB 3: LIBERACIÓN ==================== -->
     <div class="tab-panel" id="panel-liberacion" role="tabpanel">
-        <div id="help-banner-slot-cop15-liberacion"></div>
         <!-- Sub-tabs: Liberador / Aprobador -->
         <div id="lib-subtabs" class="lib-subtabs">
             <button id="lib-subtab-liberador" class="tp-tab active" onclick="libSwitchSubtab('liberador')" style="flex:1;border-radius:0;font-size:12px;">
@@ -9443,7 +9506,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
                             🔄 Repetir la prueba (Retest)
                         </button>
                     </div>
-                    <button class="btn-primary" onclick="generateCOP15PDF(activeVehicleId)" style="margin-top:12px;background:var(--accent-results);">
+                    <button class="btn-primary" onclick="generateCOP15PDF(activeVehicleId)" style="margin-top:12px;">
                         📄 Generar PDF COP15-F05
                     </button>
                 </div>
@@ -9502,13 +9565,11 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
     <!-- ==================== KANBAN: COLA VISUAL ==================== -->
     <div class="tab-panel" id="panel-kanban" role="tabpanel">
-        <div id="help-banner-slot-cop15-kanban"></div>
         <div id="kanban-board"></div>
     </div>
 
     <!-- ==================== TAB 4: HISTORIAL ==================== -->
     <div class="tab-panel" id="panel-dashboard" role="tabpanel">
-        <div id="help-banner-slot-cop15-dashboard"></div>
         <div class="card">
             <div class="card-title" data-help="hist-filter-help">📚 Historial Completo de Pruebas</div>
             <div id="historyFilterBar"></div>
@@ -9531,14 +9592,20 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
             <button class="btn-secondary" onclick="confirmReset()" style="width: auto; background: #dc2626;">
                 🗑️ Resetear Sistema
             </button>
-<button class="btn-secondary" onclick="exportAndPurgeArchived()" style="width:auto; margin-right:10px; background:var(--accent-results);">
+<button class="btn-secondary" onclick="exportAndPurgeArchived()" style="width:auto; margin-right:10px;">
   📦 Exportar + Purgar Archivados
 </button>
-<button class="btn-secondary" onclick="triggerImportArchive()" style="width:auto; margin-right:10px; background:#2563eb;">
+<button class="btn-secondary" onclick="triggerImportArchive()" style="width:auto; margin-right:10px;">
   📤 Importar Archivo (JSON)
 </button>
 <input type="file" id="archiveFileInput" accept="application/json" style="display:none;" onchange="handleImportArchive(event)">
         </div>
+    </div>
+
+    <!-- [3.47.0] Lo que antes era una banda negra arriba de las pestañas: la versión del procedimiento y el avance. -->
+    <div class="cop15-foot">
+        <button type="button" id="cascade-version-pill" class="cascade-version-pill u-hit" onclick="cascadeVersionShow()">CASCADE</button>
+        <span id="progressText"></span>
     </div>
 </div>
 
@@ -9558,21 +9625,10 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 2: TEST PLAN MANAGER
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-testplan" role="region" aria-label="Test Plan Manager">
+<div class="platform-section" id="platform-testplan" role="region" aria-label="Plan de pruebas">
 
-    <div class="tp-header">
-        <div>
-            <h2>🔬 COP15 TEST PLAN MANAGER</h2>
-            <small>Plan de Pruebas Inteligente — Laboratorio de Emisiones</small>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-            <span class="tp-badge" style="background:rgba(16,185,129,0.15);color:var(--tp-green);border:1px solid rgba(16,185,129,0.3);" id="tp-configs-badge">0 configs</span>
-            <span class="tp-badge" style="background:rgba(59,130,246,0.15);color:var(--tp-blue);border:1px solid rgba(59,130,246,0.3);" id="tp-tested-badge">0 probadas</span>
-            <span class="tp-badge" style="background:rgba(245,158,11,0.15);color:var(--tp-amber);border:1px solid rgba(245,158,11,0.3);" id="tp-rules-badge">0 reglas</span>
-        </div>
-    </div>
-
-    <div class="tp-tabs" id="tp-tabs-bar" role="tablist" aria-label="Secciones Test Plan">
+    <h2 class="sr-only">Plan de pruebas</h2>
+    <div class="tp-tabs" id="tp-tabs-bar" role="tablist" aria-label="Secciones del Plan">
         <button class="tp-tab active" role="tab" aria-selected="true" onclick="tpSwitchTab('tp-calendar')">🗓️ Calendario</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="tpSwitchTab('tp-myweek')">📅 Mi semana</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="tpSwitchTab('tp-dashboard')">📊 Dashboard</button>
@@ -9600,15 +9656,11 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 5: INVENTORY (Consumibles)
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-inventory" role="region" aria-label="Lab Inventory">
+<div class="platform-section" id="platform-inventory" role="region" aria-label="Consumibles">
     <div class="tp-main">
-        <div class="tp-header" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <button class="btn btn-ghost btn-sm" onclick="switchPlatform('cop15')" title="Volver a COP15 Pruebas" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--tp-border);">🔬 ← COP15</button>
-                <h2 style="margin:0;font-size:16px;color:var(--tp-text);">📦 Consumibles &amp; Inventario</h2>
-            </div>
-        </div>
-        <div class="tp-tabs" id="inv-tabs-bar" role="tablist" aria-label="Secciones Inventory" style="margin-bottom:12px;">
+        <h2 class="sr-only">Consumibles</h2>
+        <div class="tp-tabs" id="inv-tabs-bar" role="tablist" aria-label="Secciones de Consumibles">
+            <button type="button" class="inv-back" onclick="switchPlatform('cop15')" title="Volver a Pruebas" aria-label="Volver a Pruebas">←<span> Pruebas</span></button>
             <button class="tp-tab active" role="tab" aria-selected="true" onclick="invSwitchTab('inv-dashboard')">📊 Dashboard</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-zonemap')">🗺️ Cuarto</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-sheet')">📋 Hoja de la semana</button>
@@ -9635,19 +9687,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 6: PANEL (Dashboard, Users, Shift Log, Alerts)
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-panel" role="region" aria-label="Panel de Control">
-    <div class="tp-header">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div>
-                    <h2 style="margin:0;font-size:16px;font-weight:800;">Panel de Control</h2>
-                    <p style="margin:4px 0 0;font-size: var(--fs-sm);color:var(--muted);">Resumen, operadores, bitácora, alertas y regulaciones</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="tp-tabs" id="pn-tabs-bar" role="tablist" aria-label="Secciones Panel">
+<div class="platform-section" id="platform-panel" role="region" aria-label="Datos">
+    <h2 class="sr-only">Datos</h2>
+    <div class="tp-tabs" id="pn-tabs-bar" role="tablist" aria-label="Secciones de Datos">
         <button class="tp-tab active" role="tab" aria-selected="true" onclick="pnSwitchTab('pn-dashboard')">📊 Dashboard</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="pnSwitchTab('pn-reports')">📤 Reportes</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="pnSwitchTab('pn-alerts')">🔔 Alertas</button>
@@ -9683,7 +9725,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── USERS TAB ───── -->
         <div x-show="activeTab === 'pn-users'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-users"></div>
 
             <!-- Antes, sin permiso, los 22 campos salían en gris SIN ninguna
                  explicación y parecía que la app estaba rota (issues #100/#103/#105). -->
@@ -10059,7 +10100,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── SHIFT LOG TAB ───── -->
         <div x-show="activeTab === 'pn-shift'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-shift"></div>
             <!-- Shift report buttons -->
             <div style="display:flex;gap:8px;margin-bottom:12px;">
                 <button class="tp-btn tp-btn-primary" @click="generateShiftReport()" style="font-size: var(--fs-sm);">🔄 Cerrar Turno</button>
@@ -10145,7 +10185,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── ALERTS TAB ───── -->
         <div x-show="activeTab === 'pn-alerts'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-alerts"></div>
             <!-- [3.0.0] Resumen por GRUPOS: rojo = detiene una prueba o un resultado. -->
             <div class="pn-al-summary">
                 <div class="tp-card pn-al-sum" :class="alertCount('CRITICA') > 0 ? 'is-crit' : ''">
@@ -10177,7 +10216,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── SYSTEM HEALTH TAB ───── -->
         <div x-show="activeTab === 'pn-system'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-system"></div>
             <h3 style="color:var(--tp-amber);margin:0 0 12px 0;font-size:14px;">💾 Monitor de Salud del Sistema</h3>
 
             <!-- v16.6: Historial de versiones — para que siempre se sepa exactamente qué versión
@@ -10418,7 +10456,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── CALENDAR TAB ───── -->
         <div x-show="activeTab === 'pn-calendar'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-calendar"></div>
             <div class="tp-card" style="padding:16px;">
                 <!-- Header with nav -->
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -10479,7 +10516,6 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
         <!-- ───── AUDIT TRAIL TAB ───── -->
         <div x-show="activeTab === 'pn-audit'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-audit"></div>
             <!-- Filters -->
             <div class="tp-card" style="margin-bottom:8px;">
                 <div class="tp-card-title"><span>🔍 Filtros de Auditoría</span></div>
@@ -10643,6 +10679,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
     <button type="button" class="bottom-nav-item" onclick="switchPlatform('datos')" id="bnav-datos">
         <span class="bnav-icon" aria-hidden="true">📊</span>
         <span>Datos</span>
+        <span class="bnav-badge" id="bnav-alerts-badge" hidden></span>
     </button>
     <button type="button" class="bottom-nav-item" onclick="switchPlatform('cop')" id="bnav-cop">
         <span class="bnav-icon" aria-hidden="true">📐</span>
@@ -11122,10 +11159,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612262008';
+var APP_BUILD = '202612262049';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = '729e0a47bfcba49bfc56e77d9539f32aa8d991b8';
+var APP_COMMIT = '61c54257f43da2e8e8e557749341271987972b7c';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11133,7 +11170,7 @@ var APP_COMMIT = '729e0a47bfcba49bfc56e77d9539f32aa8d991b8';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.46.0';
+var APP_VERSION = '3.47.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -11141,6 +11178,15 @@ var APP_VERSION = '3.46.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.47.0', date: '26 dic 2026', title: 'Más contenido y menos marco',
+      bullets: ['En el teléfono el contenido empieza arriba: los encabezados pasaron de ocupar entre 42 y 57 % de la pantalla a entre 14 y 23 %.',
+                'El recuadro azul de ayuda ya no sale en cada pestaña. Ahora hay un botón "?" siempre en el mismo lugar que explica la pantalla abierta; lleva un punto amarillo si todavía no la lees.',
+                'Buscar, crear y ayuda están en la barra de arriba (teléfono y tableta). El historial de cambios pasó al menú ⋯ en el teléfono.',
+                'En computadora hay un solo menú, el de arriba: el de abajo lo repetía y tapaba contenido.',
+                'Un solo número de alertas en toda la app: la pestaña DATOS, el Pulso, Alertas y Consumibles cuentan lo mismo y lo dicen igual ("1 detiene pruebas · 2 por atender"). El número también sale en el menú de abajo.',
+                'Los cilindros con certificado vencido o por vencer ahora salen en Datos → Alertas (antes solo en Consumibles).',
+                'El rojo significa una sola cosa: un problema. Los botones y lo elegido van en oscuro, igual en los cinco módulos.',
+                'Los avisos salen abajo, encima del menú: ya no tapan el buscador ni las pestañas.'] },
     { version: '3.46.0', date: '26 dic 2026', title: 'El cambio de año no borra nada',
       bullets: ['El correo del CoP del viernes 1 de enero cierra 2026 con corte al 31 de diciembre. Antes habría salido 2027 en ceros y el último estatus de 2026 no se habría enviado.',
                 'Al importar el primer archivo de producción de 2027, la producción de 2026 queda guardada: su estatus CoP se puede seguir viendo, imprimiendo y enviando.',
@@ -12534,14 +12580,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612262008' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612262049' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612262008' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612262049' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12557,7 +12603,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612262008' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612262049' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -13739,7 +13785,7 @@ function _swPromptReload() {
         'background:#05141f;color:#f8fafc;border:1px solid rgba(255,255,255,0.2);border-radius: var(--radius-2xl);' +
         'padding: var(--space-md) var(--space-lg);display:flex;align-items:center;gap: var(--space-md);box-shadow:0 12px 28px rgba(0,0,0,0.35);font-size:13px;';
     bar.innerHTML = '⬆️ Nueva versión disponible' +
-        '<button onclick="appReloadSafely()" style="padding: var(--space-sm) var(--space-lg);background:var(--kia-red,#bb162b);color:#fff;border:none;border-radius: var(--radius-xl);cursor:pointer;font-weight:700;font-size:12px;min-height:40px;">Actualizar ahora</button>' +
+        '<button onclick="appReloadSafely()" style="padding: var(--space-sm) var(--space-lg);background:var(--primary);color:#fff;border:none;border-radius: var(--radius-xl);cursor:pointer;font-weight:700;font-size:12px;min-height:40px;">Actualizar ahora</button>' +
         '<button onclick="document.getElementById(\'sw-update-banner\').remove()" aria-label="Cerrar" style="background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:16px;padding: var(--space-xs);">✕</button>';
     document.body.appendChild(bar);
 }
@@ -15839,6 +15885,7 @@ function switchPlatform(platform, swipeDir) {
     // Update vehicle checklist visibility
     if (typeof vclUpdate === 'function') vclUpdate();
 
+    helpBtnSync();   // [3.47.0]
     // v16.0: primera visita a este módulo → recorrido guiado corto (solo desktop)
     if (typeof _tourMaybeAutoStart === 'function') _tourMaybeAutoStart(sectionId);
 
@@ -15954,9 +16001,6 @@ function dailyDashRender() {
 
     var html = '';
 
-    // v16.0: banner de ayuda de esta pestaña
-    if (typeof helpBannerHTML === 'function') html += helpBannerHTML('today');
-
     // ── [2.0.0] Encabezado de UNA línea ──
     // Saludo + fecha + operador + el único atajo que la .ui-bar no tiene (el último
     // vehículo). La tarjeta "Mi turno" se retiró: medía contra una meta fija de 8
@@ -15975,7 +16019,7 @@ function dailyDashRender() {
     if (currentOp) html += '<span class="v7-mi-turno-avatar" aria-hidden="true">' + escapeHtml(currentOp.charAt(0).toUpperCase()) + '</span>';
     html += '<div class="dash-head-text">';
     html += '<div class="daily-dash-greeting">' + greeting + (currentOp ? ', ' + escapeHtml(currentOp.split(' ')[0]) : '') + '</div>';
-    html += '<div class="daily-dash-date">' + days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + '</div>';
+    html += '<div class="daily-dash-date">' + days[now.getDay()] + ' ' + now.getDate() + ' de ' + months[now.getMonth()].toLowerCase() + '</div>';
     html += '</div>';
     if (lastVehicle) {
         var lModel = lastVehicle.config ? (lastVehicle.config.Modelo || '') : '';
@@ -16017,6 +16061,7 @@ function dailyDashRender() {
     _dashRegisterHelp();
     if (typeof cascadeInjectTooltips === 'function') cascadeInjectTooltips();
     a11yClickables(el);
+    helpBtnSync();   // [3.47.0]
 }
 
 // v16.0: CASCADE_TOOLTIPS se define en cop15.js, que carga DESPUÉS de app.js — hay que
@@ -17254,6 +17299,13 @@ function dashTaskModalSave() {
 
 // Refresco vivo del tablero: data:saved (saveDB/invSave) con debounce + tick de 60 s
 // (solo mientras HOY está visible — el countdown fino de soak vive en el badge global)
+// [3.47.0] El número de alertas de DATOS también: antes solo cambiaba al entrar a Datos, y
+// podía decir otra cosa que la pantalla que se estaba viendo.
+var _alertBadgeT = null;
+window.addEventListener('data:saved', function() {
+    clearTimeout(_alertBadgeT);
+    _alertBadgeT = setTimeout(function() { try { if (typeof pnUpdateBadges === 'function') pnUpdateBadges(); } catch (e) {} }, 1200);
+});
 var _dashRefreshT = null;
 window.addEventListener('data:saved', function() {
     var sec = document.getElementById('platform-today');
@@ -17434,7 +17486,7 @@ function vclGoToField(fieldId) {
             field.scrollIntoView({ behavior: 'smooth', block: 'center' });
             // Flash highlight
             field.style.transition = 'box-shadow 0.3s';
-            field.style.boxShadow = '0 0 0 3px rgba(187,22,43,0.3)';
+            field.style.boxShadow = '0 0 0 3px rgba(11,92,173,0.35)';
             setTimeout(function() { field.style.boxShadow = ''; }, 1500);
             field.focus();
         }, 100);
@@ -18305,6 +18357,7 @@ if (speedEl) speedEl.addEventListener('input', calculateFanFlowFromSpeed);
         // [v24] Y todo lo que se pinte después (renders, repintados parciales, modales).
         try { uiEnhanceObserve(); } catch(obsErr) { void 0; }
         // [v24] Pestañas por grupos en Plan, Consumibles y Datos.
+        try { uiNavHints(document); } catch (nhErr) {}   // [3.47.0]
         ['tp', 'inv', 'pn'].forEach(function(m) { try { uiTabGroupsInit(m); } catch (tgErr) { void 0; } });
         try { if (typeof cascadeNowButtonsInit === 'function') cascadeNowButtonsInit(); } catch(nowErr) { void 0; }
         bootMark('mejoras-ui');
@@ -18548,9 +18601,7 @@ function uiNavRegistry() {
     document.querySelectorAll('#platformBar .platform-tab').forEach(function(b) {
         var p = _uiParseOnclick(b.getAttribute('onclick'));
         if (!p || p.fn !== 'switchPlatform') return;
-        // Se descartan TODOS los <span>, no solo .pt-badge: la pestaña Pruebas lleva
-        // un segundo badge (#inv-alert-badge) sin esa clase, y por él la etiqueta
-        // salía como "PRUEBAS 0". El nombre de la pestaña es un nodo de texto suelto.
+        // Se descartan TODOS los <span> (contadores): el nombre de la pestaña es un nodo de texto suelto.
         var s = _uiSplitIcon(_uiCleanLabel(b, 'span'), '🏠');
         push({ id: 'plat:' + p.arg, icon: s.icon, label: s.label, group: 'Principal',
                keywords: '', go: (function(a){ return function(){ switchPlatform(a); }; })(p.arg) });
@@ -18915,12 +18966,7 @@ function _uiTabMergedSync(mod, tab) {
         var on = cur === set;
         hostBtn.classList.toggle('active', on);
         hostBtn.setAttribute('aria-selected', on ? 'true' : 'false');
-        // La barra se desplaza en teléfono: que la anfitriona activa quede a la vista
-        // (se mueve solo la barra, nunca la página).
-        if (on && bar.scrollWidth > bar.clientWidth) {
-            var l = hostBtn.offsetLeft - bar.offsetLeft, r = l + hostBtn.offsetWidth;
-            if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - hostBtn.offsetWidth) / 2);
-        }
+        if (on) _uiNavActiveInView(bar);   // en teléfono la barra se desplaza: que quede a la vista
         // La anfitriona se ve si este rol ve ALGUNA de sus secciones.
         hostBtn.classList.toggle('ui-role-hidden', !set.tabs.some(function(t) { return uiTabVisible(t.id); }));
     });
@@ -19058,7 +19104,12 @@ function uiTabGroupsInit(mod) {
         b.addEventListener('click', function() { uiTabGroupsGo(mod, g.id); });
         row.appendChild(b);
     });
-    bar.parentNode.insertBefore(row, bar);
+    // [3.47.0] Grupos y pestañas comparten una franja: en escritorio van en el mismo renglón.
+    var line = document.createElement('div');
+    line.className = 'ui-tabline';
+    bar.parentNode.insertBefore(line, bar);
+    line.appendChild(row);
+    line.appendChild(bar);
     if (cfg.groups.length < 2) row.hidden = true;   // [3.34.0] un solo grupo no necesita fila
     bar.setAttribute('data-grouped', '1');
 
@@ -19084,7 +19135,7 @@ function uiTabGroupsInit(mod) {
             var b = e.target.closest ? e.target.closest('[data-subtab]') : null;
             if (b && typeof window[cfg.sw] === 'function') window[cfg.sw](b.getAttribute('data-subtab'));
         });
-        bar.parentNode.insertBefore(sub, bar.nextSibling);
+        line.parentNode.insertBefore(sub, line.nextSibling);
         // Tocar la anfitriona abre la sección que esta persona usó la última vez. En
         // captura: así el onclick del botón (que abriría siempre la primera) no corre.
         bar.addEventListener('click', function(e) {
@@ -19106,7 +19157,7 @@ function uiTabGroupsInit(mod) {
             // [2.16.0] Un enlace (lanzador, HOY, dashGo) a una pestaña que este rol no ve
             // explica por qué, en vez de abrir una pantalla donde no puede hacer nada.
             if (typeof tab === 'string' && !uiTabVisible(tab)) { uiTabExplainHidden(tab); return; }
-            var r = fn.apply(this, arguments); try { uiTabGroupsSync(mod); } catch (e) {} return r;
+            var r = fn.apply(this, arguments); try { uiTabGroupsSync(mod); helpBtnSync(); } catch (e) {} return r;
         };
         wrapped._grouped = true;
         window[cfg.sw] = wrapped;
@@ -19195,7 +19246,7 @@ function uiEnhanceObserve() {
             if (!inp._num) { try { _uiNumAttach(inp); } catch (e) { void 0; } }
         });
         try { uiTableCards(document); } catch (e) {}
-        try { uiScrollHints(document); } catch (e) {}   // [3.35.0]
+        try { uiScrollHints(document); uiNavHints(document); } catch (e) {}   // [3.35.0] [3.47.0]
     };
     window._uiEnhanceMO = new MutationObserver(function(muts) {
         if (pending) return;
@@ -19311,6 +19362,36 @@ function uiScrollHints(root) {
         if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(function() { _uiScrollHintSync(el); }).observe(el); } catch (e) {} }
         _uiScrollHintSync(el);
     });
+}
+
+/**
+ * [3.47.0] Lo mismo para las barras de pestañas: si hay más de las que caben, el borde se
+ * desvanece (antes la última salía cortada a la mitad y no se sabía que había otras), y la
+ * pestaña abierta queda a la vista.
+ */
+var UI_NAV_BARS = '.tp-tabs, .tabs, .cop-nav, .ui-subtabs, .ui-tabgroups';
+function uiNavHints(root) {
+    if (!root || !root.querySelectorAll) return;
+    [].forEach.call(root.querySelectorAll(UI_NAV_BARS), function(el) {
+        if (el._xs) return;
+        el._xs = true;
+        el.classList.add('u-xscroll');
+        el.addEventListener('scroll', function() { _uiScrollHintSync(el); }, { passive: true });
+        var seen = 0, fit = function() {
+            if (el.clientWidth && el.clientWidth !== seen) { seen = el.clientWidth; _uiNavActiveInView(el); }
+            _uiScrollHintSync(el);
+        };
+        // El observador ya mide solo la primera vez; medir aquí obligaba a acomodar la página a medio arranque.
+        if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(fit).observe(el); return; } catch (e) {} }
+        fit();
+    });
+}
+/** Mueve la BARRA (nunca la página) para que su opción activa se vea completa. */
+function _uiNavActiveInView(el) {
+    var a = el.querySelector('.active:not(.ui-merged-hidden):not(.ui-tg-hidden)');
+    if (!a || el.scrollWidth <= el.clientWidth + 1) return;
+    var b = el.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) el.scrollLeft += (r.left + r.width / 2) - (b.left + b.width / 2);
 }
 
 function uiChipsEnhance(root) {
@@ -20403,7 +20484,7 @@ function _cleanTourHighlight() {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// [v16.0] AYUDA / AUTOGUÍA — banners por pestaña, glosario, menú de ayuda
+// [v16.0] AYUDA / AUTOGUÍA — el botón "?" de cada pantalla, glosario, menú de ayuda
 // Cada módulo (testplan.js/inventory.js/panel.js/cop_validator.js) agrega sus
 // claves a HELP_TABS con Object.assign al final de su archivo (cargan después
 // de app.js). Este módulo (app.js) registra las suyas (today) dentro de
@@ -20419,46 +20500,42 @@ function helpDismiss(tabId) {
     var d = helpDismissed();
     d[tabId] = 1;
     try { localStorage.setItem('kia_help_dismissed', JSON.stringify(d)); } catch (e) {}
-    var el = document.getElementById('help-banner-' + tabId);
-    if (el) el.remove();
+    helpBtnSync();
 }
 
-/** Banner corto y descartable para una pestaña. Devuelve '' si no hay contenido o ya se descartó — úsalo prepend en el HTML de cada render de pestaña. */
-function helpBannerHTML(tabId) {
-    var h = HELP_TABS[tabId];
-    if (!h || helpDismissed()[tabId]) return '';
-    return '<div class="help-banner" id="help-banner-' + tabId + '">' +
-        '<span class="help-banner-icon" aria-hidden="true">💡</span>' +
-        '<span class="help-banner-text"><b>' + escapeHtml(h.title) + ':</b> ' + escapeHtml(h.text) + '</span>' +
-        '<span class="help-banner-actions">' +
-        '<button type="button" class="help-banner-more" onclick="helpShowTab(\'' + tabId + '\')">Ver más</button>' +
-        '<button type="button" class="help-banner-ok" onclick="helpDismiss(\'' + tabId + '\')" aria-label="Cerrar ayuda de esta pestaña">Entendido ✓</button>' +
-        '</span></div>';
+// ── [3.47.0] La ayuda de la pantalla vive en UN botón "?" ────────────────
+// Antes cada pestaña abría con un recuadro azul de 140 a 200 px (un cuarto del teléfono).
+// Ahora hay un solo "?" siempre en el mismo lugar (barra de arriba; en escritorio, junto a
+// Crear) y explica la pantalla en la que estás. Lleva un punto mientras esa ayuda no se ha
+// abierto en este equipo: quien llega nuevo lo ve sin que le tape nada.
+/** La clave de HELP_TABS de la pantalla abierta ('' si no tiene). */
+function helpCurrentTab() {
+    var sec = (typeof PLATFORM_SECTION_MAP !== 'undefined' && PLATFORM_SECTION_MAP[_currentPlatform]) || _currentPlatform;
+    if (sec === 'testplan') return (typeof tpState !== 'undefined' && tpState.activeTab) || '';
+    if (sec === 'inventory') return (typeof invState !== 'undefined' && invState.activeTab) || '';
+    if (sec === 'panel') return (typeof pnState !== 'undefined' && pnState.activeTab) || '';
+    if (sec === 'cop') return 'cop-' + ((typeof copState !== 'undefined' && copState.view) || 'overview');
+    if (sec === 'cop15') { var t = document.querySelector('#platform-cop15 .tab.active'); return t ? 'cop15-' + t.getAttribute('data-tab') : ''; }
+    return 'today';
 }
-
-/**
- * v16.0 — Inserta el banner de ayuda como PRIMER elemento del contenedor cacheado de una
- * pestaña (tp-, inv-, pn- no-Alpine), sin tener que tocar cada función de render:
- * tabCacheSwitch() posee y reemplaza por completo el innerHTML de "<tabId>-cached" en cada
- * re-render, así que el banner se re-inserta aquí después. Idempotente (no duplica) y
- * respeta kia_help_dismissed (helpBannerHTML devuelve '' si el usuario ya lo cerró).
- */
-function helpInjectBannerIntoCachedTab(moduleId, tabId) {
-    if (typeof helpBannerHTML !== 'function') return;
-    var target = document.getElementById(tabId + '-cached');
-    if (!target || target.querySelector('#help-banner-' + tabId)) return;
-    var html = helpBannerHTML(tabId);
-    if (html) target.insertAdjacentHTML('afterbegin', html);
-}
-
-/** Versión diferida (doble RAF) — usar tras tpRender()/invRender()/pnRender(), que pueden
- *  posponer el render real de la pestaña vía tabCacheSwitch(). */
-function helpInjectBannerDeferred(moduleId, tabId) {
-    requestAnimationFrame(function() {
-        requestAnimationFrame(function() {
-            helpInjectBannerIntoCachedTab(moduleId, tabId);
-        });
+/** ¿El "?" lleva punto? PURA. */
+function helpIsNew(tabId, tabs, seen) { return !!(tabId && tabs && tabs[tabId] && !(seen && (seen[tabId] || seen['*']))); }
+/** Pone al día el "?" con la pantalla abierta. Se llama al cambiar de pantalla o de pestaña. */
+function helpBtnSync() {
+    if (typeof document === 'undefined') return;
+    var tab = helpCurrentTab(), nuevo = helpIsNew(tab, HELP_TABS, helpDismissed());
+    var name = HELP_TABS[tab] ? 'Qué es esto: ' + HELP_TABS[tab].title : 'Ayuda';
+    [].forEach.call(document.querySelectorAll('[data-help-screen]'), function(b) {
+        b.classList.toggle('is-new', nuevo);
+        b.title = name;
+        b.setAttribute('aria-label', name + (nuevo ? ' (sin leer)' : ''));
     });
+}
+function helpScreenOpen() {
+    var tab = helpCurrentTab();
+    if (!HELP_TABS[tab]) { helpMenuOpen(); return; }
+    helpDismiss(tab);
+    helpShowTab(tab);
 }
 
 function _helpCloseModal() {
@@ -20475,7 +20552,8 @@ function helpShowTab(tabId) {
             h.tips.map(function(t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>';
     }
     html += '<div style="margin-top: var(--space-lg);text-align:left;border-top:1px solid var(--border);padding-top: var(--space-md);">' +
-        '<button type="button" class="help-banner-more" onclick="helpShowGlossary()">📖 Ver glosario del laboratorio</button></div>';
+        '<div class="help-more-row"><button type="button" class="help-banner-more" onclick="helpShowGlossary()">📖 Glosario</button>' +
+        '<button type="button" class="help-banner-more" onclick="_helpCloseModal();helpMenuOpen()">🧭 Recorridos guiados</button></div></div>';
     showModal({ title: '💡 ' + h.title, message: html, showCancel: false, confirmText: 'Entendido', type: 'info' });
 }
 
@@ -20540,7 +20618,7 @@ function helpFilterGlossary(q) {
 function helpStartTourFromMenu(moduleKey) {
     _helpCloseModal();
     if (window.innerWidth < 768) {
-        showToast('El recorrido guiado funciona mejor en pantalla grande (tablet/PC). Usa los banners 💡 y los botones ? de cada pestaña.', 'info');
+        showToast('El recorrido guiado funciona mejor en pantalla grande (tablet/PC). Toca el botón ? de arriba para saber qué hace cada pantalla.', 'info');
         return;
     }
     if (typeof startTour === 'function') startTour(moduleKey);
@@ -22403,7 +22481,7 @@ setAltaDatetimeIfEmpty(true);
                 '<span style="font-size: var(--fs-sm);">Si el vehículo existe pero no está en el catálogo (por ejemplo una variante HEV nueva), ' +
                 'puedes darlo de alta sin salir de aquí.</span><br>' +
                 '<button type="button" onclick="if(typeof openManualConfigForm===\'function\')openManualConfigForm();" ' +
-                'style="margin-top: var(--space-sm);padding: var(--space-sm) var(--space-md);font-size: var(--fs-sm);font-weight:700;background:var(--kia-red);color:#fff;border:none;border-radius: var(--radius-lg);cursor:pointer;">' +
+                'style="margin-top: var(--space-sm);padding: var(--space-sm) var(--space-md);font-size: var(--fs-sm);font-weight:700;background:var(--primary);color:#fff;border:none;border-radius: var(--radius-lg);cursor:pointer;">' +
                 '➕ Nueva configuración manual</button>';
             return;
         }
@@ -22427,7 +22505,7 @@ setAltaDatetimeIfEmpty(true);
             resultDiv.innerHTML = `
                 <strong>✅ CONFIGURACIÓN ÚNICA ENCONTRADA:</strong><br>
                 <div style="display:flex;align-items:center;gap: var(--space-sm);margin-top: var(--space-md);">
-                    <div style="font-family: monospace; color: var(--kia-red); font-weight: bold;flex:1;">
+                    <div style="font-family: monospace; color: var(--text); font-weight: bold;flex:1;">
                         ${config.codigo_config_text}
                     </div>
                     <button onclick="copyToClipboard('${config.codigo_config_text.replace(/'/g,"\\'")}', this)" style="background:var(--kia-dark);color:#fff;border:none;padding: var(--space-sm) var(--space-md);border-radius: var(--radius-lg);font-size: var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copiar</button>
@@ -23007,11 +23085,8 @@ function initCascadeTree() {
         updateProgressBar();
         // Re-inject tooltips for the new tab
         cascadeInjectTooltips();
-        // v16.0: banner de ayuda de esta pestaña (slot estático, ver index.html panel-*)
-        if (typeof helpBannerHTML === 'function') {
-            var _hSlot = document.getElementById('help-banner-slot-cop15-' + tab.dataset.tab);
-            if (_hSlot) _hSlot.innerHTML = helpBannerHTML('cop15-' + tab.dataset.tab);
-        }
+        if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
+        if (typeof _uiNavActiveInView === 'function') _uiNavActiveInView(tab.parentNode);
     }
 
     // Setup real-time field validation for Alta form
@@ -23068,12 +23143,6 @@ function initCascadeTree() {
 
     // Inject field help tooltips (CASCADE_TOOLTIPS may not be ready yet)
     try { cascadeInjectTooltips(); } catch(e) {}
-
-    // v16.0: banner de ayuda del tab activo por defecto (Alta) — el resto se puebla al hacer clic
-    try {
-        var _hSlot0 = document.getElementById('help-banner-slot-cop15-alta');
-        if (_hSlot0 && typeof helpBannerHTML === 'function') _hSlot0.innerHTML = helpBannerHTML('cop15-alta');
-    } catch (e) {}
 
     function toggleMode() {
         const isExternal = document.getElementById('modeToggle').checked;
@@ -23235,7 +23304,7 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         const total = db.vehicles.filter(v => !vehicleIsHistoric(v)).length;
         if(total === 0) {
             document.getElementById('mainProgress').style.width = '0%';
-            document.getElementById('progressText').textContent = 'Sin vehículos';
+            document.getElementById('progressText').textContent = '';
             return;
         }
         
@@ -23243,7 +23312,7 @@ function setupAccordionSingleOpen(containerId, defaultOpenId = '') {
         const percentage = Math.round((archived / total) * 100);
         
         document.getElementById('mainProgress').style.width = percentage + '%';
-        document.getElementById('progressText').textContent = `${archived}/${total} completados (${percentage}%)`;
+        document.getElementById('progressText').textContent = `${archived} de ${total} pruebas completadas`;
     }
 
 
@@ -31161,7 +31230,7 @@ function openManualConfigForm(editIdx) {
 
     html += '<div class="mcf-preview" id="mcfPreview">' +
         '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-2xs);">Código generado:</div>' +
-        '<div id="mcfPreviewCode" style="font-family:monospace;font-size: var(--fs-sm);color:var(--kia-red);font-weight:700;word-break:break-all;">-</div>' +
+        '<div id="mcfPreviewCode" style="font-family:monospace;font-size: var(--fs-sm);color:var(--text);font-weight:700;word-break:break-all;">-</div>' +
         '</div></div>';
 
     showModal(html, editIdx !== undefined ? 'Editar Configuración Manual' : 'Nueva Configuración Manual',
@@ -34537,19 +34606,13 @@ var _invAlertShown = false;
 function invCheckProactiveAlerts() {
     if (_invAlertShown) return;
     _invAlertShown = true;
-    var criticals = [];
-    invState.gases.forEach(function(g) {
-        if (invGasExpiry(g).status === 'expired') criticals.push(g.formula + ' #' + g.controlNo + ' VENCIDO');
-        if (invGasLevel(g).status === 'critico') criticals.push(g.formula + ' #' + g.controlNo + ' nivel crítico');
-    });
-    invState.equipment.forEach(function(e) {
-        if (!e.nextCalDate) return;
-        var diff = Math.round((new Date(e.nextCalDate) - new Date()) / (1000*60*60*24));
-        if (diff < 0) criticals.push(e.name + ' calibración vencida');
-    });
-    if (criticals.length > 0) {
-        showToast(criticals.length + ' alertas críticas en Consumibles — revísalas en Resumen.', 'warning');
-    }
+    // [3.47.0] Las MISMAS alertas agrupadas de Datos → Alertas y solo si algo detiene pruebas. Antes
+    // contaba por su lado, fila por fila ("41 alertas críticas"), y Alertas decía "1 detiene pruebas".
+    if (typeof pnActiveAlertGroups !== 'function') return;
+    var stop = pnAlertGroupsOfInventory(pnActiveAlertGroups()).filter(function(g) { return g.level === 'CRITICA'; });
+    if (!stop.length) return;
+    showToast('Detiene pruebas: ' + stop.map(function(g) { return g.title.charAt(0).toLowerCase() + g.title.slice(1); }).join(' · '), 'warning', 7000,
+        function() { dashGo('panel', 'pn-alerts'); }, 'Ver');
 }
 
 function _invGetRenderer(tabId) {
@@ -34578,7 +34641,7 @@ function invRender(opts) {
     if (renderer) tabCacheSwitch('inv', tab, renderer, opts);
     // v16.0: banners/tooltips de ayuda — tabCacheSwitch puede diferir el render real a un RAF
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('inv', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.3] Mismo problema de RAF diferido: los <div onclick> de la pestaña activa
     // (mapa de zonas, tarjetas de equipo/mantenimiento) necesitan quedar alcanzables
     // por teclado sin importar qué pestaña se acabe de renderizar.
@@ -34595,20 +34658,6 @@ function invRender(opts) {
 function invUpdateBadges() {
     var b = document.getElementById('inv-count-badge');
     if (b) b.textContent = invState.gases.length + ' gases' + ((invState.fuelTanks||[]).length > 0 ? ', ' + invState.fuelTanks.length + ' tambos' : '');
-    // Expiration alert badge on platform tab
-    var expired = invState.gases.filter(function(g){ return invGasExpiry(g).status === 'expired'; }).length;
-    var warning = invState.gases.filter(function(g){ return invGasExpiry(g).status === 'warning'; }).length;
-    var alertCount = expired + warning;
-    var alertBadge = document.getElementById('inv-alert-badge');
-    if (alertBadge) {
-        if (alertCount > 0) {
-            alertBadge.textContent = alertCount;
-            alertBadge.style.display = 'inline-block';
-            alertBadge.style.background = expired > 0 ? '#ef4444' : '#f59e0b';
-        } else {
-            alertBadge.style.display = 'none';
-        }
-    }
 }
 
 function invGenId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -34959,14 +35008,13 @@ function invRenderDashboard(el) {
     var expired = gases.filter(function(g){ return invGasExpiry(g).status === 'expired'; }).length;
     var warning = gases.filter(function(g){ return invGasExpiry(g).status === 'warning'; }).length;
     var lowLevel = gases.filter(invGasIsLow).length;   // v21.1: criterio único
-    var eqExpired = equip.filter(function(e){ var d = new Date(e.nextCalDate); return d < new Date(); }).length;
-    var eqWarn = equip.filter(function(e){ var d = new Date(e.nextCalDate); var diff = (d - new Date())/(1000*60*60*24); return diff > 0 && diff < 30; }).length;
+    var eqExpired = equip.filter(function(e){ return invCalStatus(e).code === 'vencido'; }).length;   // [3.47.0] LA definición: el mismo número que Equipos y Alertas
 
     var html = '<div style="display:flex;justify-content:flex-end;margin-bottom: var(--space-sm);"><button class="tp-btn tp-btn-ghost" onclick="switchPlatform(\'panel\');if(typeof pnSwitchTab===\'function\')pnSwitchTab(\'pn-dashboard\');" style="font-size: var(--fs-sm);" title="Resumen cross-módulo del laboratorio">📊 Ver Resumen del Lab →</button></div>';
     html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap: var(--space-sm);margin-bottom: var(--space-md);">';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-blue)">' + gases.length + '</div><div class="tp-metric-label">Cilindros</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-red)">' + expired + '</div><div class="tp-metric-label">Vencidos</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-amber)">' + warning + '</div><div class="tp-metric-label"><30 dias</div></div>';
+    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-amber)">' + warning + '</div><div class="tp-metric-label">Por vencer</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--danger-text)">' + lowLevel + '</div><div class="tp-metric-label">Nivel bajo</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-blue)">' + equip.length + '</div><div class="tp-metric-label">Equipos</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:' + (eqExpired > 0 ? 'var(--tp-red)' : 'var(--tp-green)') + '">' + eqExpired + '</div><div class="tp-metric-label">Cal. vencida</div></div>';
@@ -35009,34 +35057,14 @@ function invRenderDashboard(el) {
         html += '</div>';
     }
 
-    // Alerts
-    var alerts = [];
-    gases.forEach(function(g) {
-        var exp = invGasExpiry(g);
-        var lvl = invGasLevel(g);
-        if (exp.status === 'expired') alerts.push({sev:'red', msg: g.formula + ' #' + g.controlNo + ' (' + g.zone + ') — ' + exp.text});
-        else if (exp.status === 'warning') alerts.push({sev:'amber', msg: g.formula + ' #' + g.controlNo + ' — ' + exp.text});
-        // [v23.2] `invGasLevel` ya devuelve el status; volver a comparar el pct contra
-        // 15/30 era re-escribir los umbrales que `INV_LEVEL_*_PCT` ya define.
-        if (lvl.status === 'critico') alerts.push({sev:'red', msg: g.formula + ' #' + g.controlNo + ' — Nivel critico: ' + lvl.text});
-        else if (lvl.status === 'bajo') alerts.push({sev:'amber', msg: g.formula + ' #' + g.controlNo + ' — Nivel bajo: ' + lvl.text});
-    });
-    equip.forEach(function(e) {
-        if (!e.nextCalDate) return;
-        var d = new Date(e.nextCalDate); var diff = Math.round((d - new Date())/(1000*60*60*24));
-        if (diff < 0) alerts.push({sev:'red', msg: e.name + ' (S/N ' + e.serialNo + ') — Cal. vencida hace ' + Math.abs(diff) + 'd'});
-        else if (diff < 30) alerts.push({sev:'amber', msg: e.name + ' — Cal. vence en ' + diff + 'd'});
-    });
-
-    if (alerts.length > 0) {
-        alerts.sort(function(a,b){ return a.sev === 'red' ? -1 : 1; });
-        html += '<div class="tp-card" style="border-left:3px solid var(--tp-red);"><div class="tp-card-title"><span style="color:var(--tp-red);">Alertas (' + alerts.length + ')</span></div>';
-        alerts.slice(0, 15).forEach(function(a) {
-            html += '<div style="padding: var(--space-2xs) var(--space-sm);font-size: var(--fs-xs);color:' + (a.sev==='red'?'#fca5a5':'#fde68a') + ';border:1px solid ' + (a.sev==='red'?'rgba(239,68,68,0.2)':'rgba(245,158,11,0.2)') + ';border-radius: var(--radius-md);margin-bottom: var(--space-2xs);">' + a.msg + '</div>';
-        });
-        html += '</div>';
-    } else if (gases.length > 0) {
-        html += '<div class="tp-card" style="border-left:3px solid var(--tp-green);text-align:center;padding: var(--space-xl);color:var(--tp-green);">Sin alertas de vigencia/nivel. Todos los gases y equipos OK.</div>';
+    // [3.47.0] Alertas: los mismos recuadros (y el mismo número) de Datos → Alertas, solo lo de Consumibles.
+    if (typeof pnActiveAlertGroups === 'function') {
+        var invGroups = pnAlertGroupsOfInventory(pnActiveAlertGroups());
+        if (invGroups.length) {
+            html += '<div class="inv-al-head"><b>Alertas de Consumibles</b> <span class="u-muted">' + pnAlertCountsText(pnAlertGroupCounts(invGroups)) + '</span></div>' + pnAlertGroupsHTML(invGroups);
+        } else if (gases.length > 0) {
+            html += '<div class="tp-card" style="border-left:3px solid var(--tp-green);text-align:center;padding: var(--space-xl);color:var(--ok-text);">Sin alertas: gases, equipos y mantenimiento en orden.</div>';
+        }
     }
 
     // Anomaly detection banner
@@ -40045,7 +40073,7 @@ function invRenderReorderAlerts() {
     if (alerts.length === 0) return '';
 
     var html = '<div class="tp-card" style="border-left:3px solid #f97316;">';
-    html += '<div class="tp-card-title"><span style="color:#f97316;">Alertas de Reorden (' + alerts.length + ')</span></div>';
+    html += '<div class="tp-card-title"><span>🛒 Por comprar</span></div>';
     html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">Cilindros en o bajo su límite inferior (consumo por día hábil × días de reposición × ' + INV_REORDER_SAFETY + '). Crítica = al ritmo actual se acaba antes de que llegue el pedido.</div>';
 
     alerts.forEach(function(a) {
@@ -42888,11 +42916,10 @@ function _invRoomFitStage(stageId, wrapId) {
     if (!st) return;
     var nav = document.querySelector('.bottom-nav');
     var navH = nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0;
-    // Lo que se queda pegado arriba al desplazarse: la barra de la app y la cabecera de Consumibles.
+    // Lo que se queda pegado arriba al desplazarse: la barra de la app.
     var barH = 0;
-    [document.querySelector('.platform-bar'), st.closest('.platform-section') && st.closest('.platform-section').querySelector('.tp-header')].forEach(function(e) {
-        if (e && /sticky|fixed/.test(getComputedStyle(e).position)) barH += e.offsetHeight;
-    });
+    var top = document.querySelector('.platform-bar');
+    if (top && /sticky|fixed/.test(getComputedStyle(top).position)) barH = top.offsetHeight;
     var h = Math.round(window.innerHeight - barH - navH - 32);
     st.style.height = Math.max(_invRoomNarrow() ? 420 : 480, Math.min(1200, h)) + 'px';
     // Lugar debajo para que la página pueda subir el tablero hasta arriba (si no, no hay a dónde desplazarse).
@@ -43286,6 +43313,17 @@ function invRoomMoveTo(gasId, code) {
     return !!moved;
 }
 
+/** [3.47.0] En pantalla táctil el navegador manda un `click` DESPUÉS de levantar el dedo, a lo que haya ahí en
+ *  ese momento. Si la hoja se abrió bajo el dedo, ese click caía en su ✕ y la cerraba al instante. */
+function _invRoomSwallowClick() {
+    var eat = function(ev) {
+        off();
+        if (ev.target.closest && ev.target.closest('.rm-pop-host')) { ev.preventDefault(); ev.stopPropagation(); }
+    };
+    var off = function() { document.removeEventListener('click', eat, true); clearTimeout(t); };
+    var t = setTimeout(off, 350);
+    document.addEventListener('click', eat, true);
+}
 function _invRoomTapSlot(code) {
     if (_invRoom.moving) { invRoomMoveTo(_invRoom.moving, code); return; }
     _invRoom.sel = null; _invRoom.selSlot = code;
@@ -43460,6 +43498,7 @@ function _invRoomBindStage() {
         _invRoomPtr = null;
         if (e.type === 'pointercancel') { _invRoomGhost(null); return; }
         if (p.mode === 'pending') {
+            if (e.pointerType !== 'mouse') _invRoomSwallowClick();
             if (p.chip && !_invRoom.moving) invRoomFocus(p.chip);
             else if (p.cyl) _invRoomTapGas(p.cyl);
             else if (p.slot) _invRoomTapSlot(p.slot);
@@ -46269,7 +46308,7 @@ function _siteBindStage() {
         if (p.mode === 'pinch') { if (!Object.keys(pointers).length) { _sitePtr = null; _siteCamSave(); } return; }
         _sitePtr = null;
         if (e.type === 'pointercancel') { if (p.mode === 'drag' || p.mode === 'car') sitePaint(); return; }
-        if (p.mode === 'pending') { var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
+        if (p.mode === 'pending') { if (e.pointerType !== 'mouse') _invRoomSwallowClick(); var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
         else if (p.mode === 'pan') _siteCamSave();
         else if (p.mode === 'drag') _siteDragEnd(p);
         else if (p.mode === 'car') _siteCarEnd(p);
@@ -50228,18 +50267,13 @@ function tpImportPlanCSV(csvText, opts) {
 // ── Badges ──
 function tpUpdateBadges() {
     const n = tpState.planData.length;
-    const t = tpState.testedList.length;
-    const r = tpState.rules.length;
-    const pausedN = tpState.planData.filter(c => c.paused).length;
-    document.getElementById('tp-configs-badge').textContent = n + ' configs' + (pausedN > 0 ? ' (' + pausedN + ' pausadas)' : '');
-    document.getElementById('tp-tested-badge').textContent = t + ' probadas';
-    document.getElementById('tp-rules-badge').textContent = r + ' reglas';
-
     // v16.2: badge de cobertura — LA fuente de verdad es tpCoverageSummary() (% de configs
     // vigentes al día); antes se calculaba localmente aquí y de otra forma en HOY/Ejecutivo.
     if (n > 0) {
         const cov = tpCoverageSummary();
-        document.getElementById('tp-coverage-badge').textContent = cov.pct + '% cobertura';
+        const cb = document.getElementById('tp-coverage-badge');
+        cb.textContent = cov.pct + '% cobertura';
+        cb.hidden = !cov.vigentes;
     }
 
     // COP15 badge
@@ -50309,7 +50343,7 @@ function tpRender(opts) {
     if (renderer) tabCacheSwitch('tp', tab, renderer, opts);
     // v16.0: banners/tooltips de ayuda — tabCacheSwitch puede diferir el render real a un RAF
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('tp', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.4] Mismo problema de RAF diferido: los <div onclick> de la pestaña activa
     // (tarjetas de familia, celdas del calendario, filas del plan semanal) necesitan
     // quedar alcanzables por teclado sin importar qué pestaña se acabe de renderizar.
@@ -53710,6 +53744,15 @@ function tpMoveItemToDay(weekIdx, itemIdx, day, opts) {
 // capacidad de 4-8 pruebas son 1-2 tarjetas por columna y cabe en una pantalla.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/** [3.47.0] El lunes de una semana como se dice: '2026-12-21' → '21 dic' (con año si no es el actual). PURA. */
+function tpWeekLabel(iso, thisYear) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    if (!m) return '—';
+    var y = thisYear || new Date().getFullYear();
+    return Number(m[3]) + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(m[2]) - 1] +
+           (Number(m[1]) === y ? '' : ' ' + m[1]);
+}
+
 /** Semana que está mirando el tablero. Vive en window: es estado de vista, no dato. */
 function tpBoardWeekDate() {
     if (window._tpBoardWeek) return tpMondayIso(window._tpBoardWeek) || window._tpBoardWeek;
@@ -54562,9 +54605,9 @@ function tpRenderMyWeek(el) {
     h += '<div class="tp-week-head">' +
          '<div class="tp-week-nav">' +
            // [2.33.0] El tablero es el "zoom" de una semana del calendario: de aquí se regresa.
-           '<button class="tp-btn tp-btn-ghost" id="tp-week-to-cal" onclick="tpCalendarOpenMonthOf(\'' + (b.weekDate || '') + '\')">🗓️ Calendario</button>' +
+           '<button class="tp-btn tp-btn-ghost" id="tp-week-to-cal" onclick="tpCalendarOpenMonthOf(\'' + (b.weekDate || '') + '\')" aria-label="Volver al Calendario">🗓️<span> Calendario</span></button>' +
            '<button class="tp-btn tp-btn-ghost" onclick="tpBoardShiftWeek(-1)" aria-label="Semana anterior">◀</button>' +
-           '<div class="tp-week-title"><strong>Semana del ' + (b.weekDate || '—') + '</strong>' + etiqueta + '</div>' +
+           '<div class="tp-week-title"><strong>Semana del ' + tpWeekLabel(b.weekDate) + '</strong>' + etiqueta + '</div>' +
            '<button class="tp-btn tp-btn-ghost" onclick="tpBoardShiftWeek(1)" aria-label="Semana siguiente">▶</button>' +
            (b.isCurrentWeek ? '' : '<button class="tp-btn tp-btn-ghost" onclick="tpBoardGoToday()">Ir a hoy</button>') +
          '</div>' +
@@ -58158,7 +58201,7 @@ function tpRenderAlertsBanner() {
     const typeColor = { critical:'var(--tp-red)', warning:'var(--tp-amber)', info:'var(--tp-blue)' };
     return `
     <div class="tp-card" style="padding: var(--space-md) var(--space-lg);border-color:${typeColor[alerts[0].type]};">
-        <div class="tp-card-title" style="margin-bottom: var(--space-sm);"><span>🔔 Centro de Alertas (${alerts.length})</span></div>
+        <div class="tp-card-title" style="margin-bottom: var(--space-sm);"><span>🔎 Qué revisar en el plan</span></div>
         ${alerts.slice(0,6).map(a => `
             <div style="display:flex;align-items:flex-start;gap: var(--space-sm);padding:5px 0;border-bottom:1px solid var(--tp-border)15;">
                 <span style="font-size:14px;flex-shrink:0;">${a.icon}</span>
@@ -61106,7 +61149,7 @@ function _tpReviewFinalHTML(model) {
     var rows = (b && b.rows) || [];
     var riesgo = rows.filter(function(r) { return !r.done && r.risk && r.risk.level === 'riesgo'; }).length;
     var sinRev = model.cards.filter(function(c) { return c.status !== 'hecho'; }).length;
-    var h = '<div class="uf-final-title">' + (b && b.accepted ? '✔ Semana aceptada' : 'Semana del ' + escapeHtml(_tpReview.weekDate)) + '</div>';
+    var h = '<div class="uf-final-title">' + (b && b.accepted ? '✔ Semana aceptada' : 'Semana del ' + tpWeekLabel(_tpReview.weekDate)) + '</div>';
     h += '<div class="uf-stats">' +
         '<div class="uf-stat"><b>' + rows.length + '</b><span>Pruebas en la semana</span></div>' +
         '<div class="uf-stat"><b class="is-ok">' + _tpReview.moved.length + '</b><span>Movidas</span></div>' +
@@ -63181,12 +63224,6 @@ function pnSwitchTab(tabId) {
     }
     // keepCache solo al saltar de pestana — todo lo demas repinta (issue #110).
     pnRender({ keepCache: true });
-    // v16.0: banner de ayuda de pestañas Alpine — su contenido vive en un x-show estático
-    // que NO pasa por tabCacheSwitch/pnRender, así que se pinta en un slot propio aquí.
-    if (_pnAlpineTabs[tabId] && typeof helpBannerHTML === 'function') {
-        var slot = document.getElementById('help-banner-slot-' + tabId);
-        if (slot) slot.innerHTML = helpBannerHTML(tabId);
-    }
     // v22.0: mismo caso que el banner — el selector de densidad vive en el x-show
     // estático de pn-system, que no pasa por pnRender.
     if (tabId === 'pn-system') pnDensityRenderChoices();
@@ -63308,7 +63345,7 @@ function pnRender(opts) {
     // Las pestañas Alpine (_pnAlpineTabs) usan su propio slot estático (ver pnSwitchTab) —
     // su "-cached" queda vacío (_pnAlpineTabRenderer), así que se excluyen aquí para no duplicar.
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (!_pnAlpineTabs[tab] && typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('pn', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.5] Mismo problema de RAF diferido de las Fases 2-5: hace alcanzables por Tab los
     // <div onclick> de la pestaña activa. Las pestañas Alpine usan @click (Alpine ya delega
     // el manejo de teclado a los elementos reales que uses en su plantilla), así que este
@@ -63329,8 +63366,17 @@ function pnUpdateBadges() {
     if (badge) {
         // [3.0.0] Grupos, no filas: "3 alertas" en vez de "88 alertas".
         var c = pnAlertGroupCounts(pnActiveAlertGroups());
-        badge.textContent = c.total > 0 ? c.total + (c.total === 1 ? ' alerta' : ' alertas') : 'ok';
-        badge.style.color = c.CRITICA > 0 ? '#f87171' : (c.total > 0 ? '#fbbf24' : '#34d399');
+        badge.textContent = c.total + (c.total === 1 ? ' alerta' : ' alertas');
+        badge.hidden = !c.total;
+        badge.title = pnAlertCountsText(c);
+        badge.classList.toggle('is-crit', c.CRITICA > 0);   // rojo SOLO si algo detiene pruebas
+        // [3.47.0] El mismo número en la barra de abajo (teléfono y tableta no ven la de arriba).
+        var bn = document.getElementById('bnav-alerts-badge');
+        if (bn) {
+            bn.hidden = !c.total; bn.textContent = c.total;
+            bn.classList.toggle('is-crit', c.CRITICA > 0);
+            bn.setAttribute('aria-label', badge.textContent + ': ' + badge.title);
+        }
     }
 }
 
@@ -63598,19 +63644,17 @@ function _labPulseHTML(p) {
 
     // 4) Cobertura REQ — el verificado SIEMPRE al lado (v20)
     var c = p.coverage;
-    h += tile(c.pct >= 80 ? 'ok' : (c.pct >= 50 ? 'warn' : 'danger'), "dashGo('testplan','tp-dashboard')", 'Configuraciones vigentes con su REQ cumplido. Toca para abrir el resumen del Plan.', '🎯 Cobertura REQ',
+    // [3.47.0] Una cobertura baja se atiende, no detiene una prueba: ámbar. Y sin nada que cubrir no es "0 %".
+    if (!c.vigentes) h += tile('neutral', "dashGo('testplan','tp-dashboard')", 'Todavía no hay configuraciones que pidan pruebas. Toca para abrir el Plan.', '🎯 Cobertura REQ', '—', '', 'Nada pide pruebas todavía');
+    else h += tile(c.pct >= 80 ? 'ok' : 'warn', "dashGo('testplan','tp-dashboard')", 'Configuraciones vigentes con su REQ cumplido. Toca para abrir el resumen del Plan.', '🎯 Cobertura REQ',
               num(c.pct, '%'), '<span class="dash-pulse-bar"><i style="width:' + c.pct + '%"></i></span>',
               c.ok + ' de ' + c.vigentes + ' configs · ' + c.pctVerified + '% solo verificadas');
 
     // 5) Atención
     var a = p.attention;
     // [3.0.0] Grupos de alertas (pnAlertGroups): rojo solo si algo detiene una prueba.
-    var aBits = [];
-    if (a.crit) aBits.push(a.crit + ' detiene' + (a.crit === 1 ? '' : 'n') + ' pruebas');
-    if (a.high) aBits.push(a.high + ' por atender');
-    if (a.med) aBits.push(a.med + ' aviso' + (a.med === 1 ? '' : 's'));
     h += tile(a.crit ? 'danger' : (a.high ? 'warn' : 'ok'), "dashGo('panel','pn-alerts')", 'Grupos de alertas de todos los módulos. Toca para abrir Datos → Alertas.', '⚠️ Atención',
-              num(a.total), '', aBits.join(' · ') || 'Sin alertas activas');
+              num(a.total), '', pnAlertCountsText({ CRITICA: a.crit, ALTA: a.high, MEDIA: a.med }));
 
     return h + '</div>';
 }
@@ -63809,7 +63853,7 @@ function pnRenderDashboard(el) {
     html += '<div>';
     var authUser = (typeof authGetCurrentUser === 'function') ? authGetCurrentUser() : null;
     html += '<div style="font-size:18px;font-weight:800;color:var(--tp-blue);">Resumen del laboratorio</div>';
-    html += '<div style="font-size: var(--fs-sm);color:var(--tp-dim);text-transform:capitalize;">' + todayStr + '</div>';
+    html += '<div style="font-size: var(--fs-sm);color:var(--tp-dim);">' + todayStr.charAt(0).toUpperCase() + todayStr.slice(1) + '</div>';
     html += '<div style="font-size: var(--fs-xs);color:var(--tp-amber);margin-top: var(--space-xs);">' + shiftLabel + '</div>';
     if (authUser) {
         html += '<div style="display:flex;align-items:center;gap: var(--space-sm);margin-top: var(--space-sm);">';
@@ -64575,12 +64619,19 @@ function pnGetActiveAlerts() {
     // (2) Comparaba PSI absolutos (200/500) contra cilindros de cualquier tamaño; ahora
     // usa invGasLevel, que es LA definición del nivel y trabaja en % de la nominal.
     invGases.forEach(function(g) {
+        // [3.47.0] Vigencia del cilindro: Consumibles la avisaba por su lado y aquí no salía, así que
+        // las dos pantallas daban números distintos. Un cilindro vacío ya no cuenta.
+        if (g.status !== 'Empty' && typeof invGasExpiry === 'function') {
+            var exp = invGasExpiry(g), nom = (g.formula || g.gasType || 'Gas') + (g.controlNo ? ' #' + g.controlNo : '') + (g.zone ? ' (' + g.zone + ')' : '');
+            if (exp.status === 'expired') alerts.push(_pnAlert('ALTA', 'gas-vencido', 'Inventario', nom + ': certificado vencido hace ' + Math.abs(exp.days) + ' días', { days: Math.abs(exp.days) }));
+            else if (exp.status === 'warning') alerts.push(_pnAlert('MEDIA', 'gas-porvencer', 'Inventario', nom + ': el certificado vence en ' + exp.days + ' días'));
+        }
         if (!g.readings || g.readings.length === 0) return;
         if (typeof invGasLevel !== 'function') return;
         var lvl = invGasLevel(g);
         var etiqueta = (g.formula || g.gasType || 'Gas') + (g.controlNo ? ' #' + g.controlNo : '');
         if (lvl.status === 'critico') {
-            alerts.push(_pnAlert('CRITICA', 'gas-critico', 'Inventario', etiqueta + ' en nivel CRITICO: ' + lvl.psi + ' psi (' + lvl.pct + '%)'));
+            alerts.push(_pnAlert('CRITICA', 'gas-critico', 'Inventario', etiqueta + ' en nivel crítico: ' + lvl.psi + ' psi (' + lvl.pct + '%)'));
         } else if (lvl.status === 'bajo') {
             alerts.push(_pnAlert('ALTA', 'gas-bajo', 'Inventario', etiqueta + ' bajo: ' + lvl.psi + ' psi (' + lvl.pct + '%) — reordenar'));
         } else if (typeof invGasReorder === 'function' && g.status !== 'Spare') {
@@ -64615,14 +64666,14 @@ function pnGetActiveAlerts() {
             var nombre = (eq.name || 'instrumento') + (asset ? ' (' + (asset.name || asset.id) + ')' : '');
             if (st.code === 'vencido') {
                 alerts.push(_pnAlert(deprueba ? 'CRITICA' : 'ALTA', deprueba ? 'cal-vencida-prueba' : 'cal-vencida', 'Inventario',
-                    'Calibración de ' + nombre + ' VENCIDA hace ' + Math.abs(st.days) + ' dias', { days: Math.abs(st.days) }));
+                    'Calibración de ' + nombre + ' vencida hace ' + Math.abs(st.days) + ' días', { days: Math.abs(st.days) }));
             } else if (st.code === 'encalibracion' && st.late > 0) {
                 // [3.6.0] Fuera a calibrar: solo avisa si ya pasó su regreso esperado.
-                alerts.push(_pnAlert('ALTA', 'cal-regreso', 'Inventario', nombre + ' no ha regresado de calibración (' + st.late + ' dias de atraso)', { days: st.late }));
+                alerts.push(_pnAlert('ALTA', 'cal-regreso', 'Inventario', nombre + ' no ha regresado de calibración (' + st.late + ' días de atraso)', { days: st.late }));
             } else if (st.code === 'porvencer' && st.days <= 7) {
-                alerts.push(_pnAlert('ALTA', 'cal-7d', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' dias', { days: st.days }));
+                alerts.push(_pnAlert('ALTA', 'cal-7d', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' días', { days: st.days }));
             } else if (st.code === 'porvencer') {
-                alerts.push(_pnAlert('MEDIA', 'cal-porvencer', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' dias', { days: st.days }));
+                alerts.push(_pnAlert('MEDIA', 'cal-porvencer', 'Inventario', 'Calibración de ' + nombre + ' vence en ' + st.days + ' días', { days: st.days }));
             }
         });
     }
@@ -64725,6 +64776,8 @@ var PN_ALERT_KINDS = {
     'cal-vencida-prueba': { icon: '🔧', one: 'Calibración vencida en un equipo de prueba', many: 'calibraciones vencidas en equipos de prueba', go: "dashGo('inventory','inv-equipment')" },
     'veh-detenido':       { icon: '🚗', one: 'Vehículo sin avanzar', many: 'vehículos sin avanzar', go: "dashGo('cop15','seguimiento')" },
     'gas-bajo':           { icon: '🧪', one: 'Cilindro bajo', many: 'cilindros bajos', go: "dashGo('inventory','inv-gases')" },
+    'gas-vencido':        { icon: '🧪', one: 'Cilindro con certificado vencido', many: 'cilindros con certificado vencido', go: "dashGo('inventory','inv-gases')" },
+    'gas-porvencer':      { icon: '🧪', one: 'Cilindro con certificado por vencer', many: 'cilindros con certificado por vencer', go: "dashGo('inventory','inv-gases')" },
     'comprar':            { icon: '🛒', one: 'Por comprar', many: 'por comprar', go: "dashGo('inventory','inv-report')" },
     'consumo':            { icon: '📉', one: 'Gas o combustible insuficiente para el plan', many: 'faltantes para el plan', go: "dashGo('inventory','inv-predict')" },
     'cal-vencida':        { icon: '🔧', one: 'Calibración vencida', many: 'calibraciones vencidas', go: "dashGo('inventory','inv-equipment')" },
@@ -64800,6 +64853,19 @@ function pnAlertGroupCounts(groups) {
     (groups || []).forEach(function(g) { c[g.level] = (c[g.level] || 0) + 1; c.total++; });
     return c;
 }
+
+/** [3.47.0] LA frase de cuántas alertas hay: "1 detiene pruebas · 2 por atender · 1 aviso". PURA. */
+function pnAlertCountsText(c) {
+    c = c || {};
+    var t = [];
+    if (c.CRITICA) t.push(c.CRITICA + (c.CRITICA === 1 ? ' detiene pruebas' : ' detienen pruebas'));
+    if (c.ALTA) t.push(c.ALTA + ' por atender');
+    if (c.MEDIA) t.push(c.MEDIA + (c.MEDIA === 1 ? ' aviso' : ' avisos'));
+    return t.join(' · ') || 'Sin alertas';
+}
+/** Los grupos que son de Consumibles (gases, combustible, equipos, mantenimiento). PURA. */
+var PN_ALERT_INV_SOURCES = { 'Inventario': 1, 'Mantenimiento': 1, 'Consumo': 1 };
+function pnAlertGroupsOfInventory(groups) { return (groups || []).filter(function(g) { return PN_ALERT_INV_SOURCES[g.source]; }); }
 
 /** Los grupos de las alertas vigentes de este equipo (lo que se lee en pantalla). */
 function pnActiveAlertGroups() {
@@ -67668,7 +67734,7 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'pn-turnaround-help': { title: 'Tiempo por etapa', text: 'Promedio de días/horas que un vehículo pasa en cada etapa del proceso (recepción, preacondicionamiento, prueba, liberación).' },
     'pn-users-help': { title: 'Alta de operador', text: 'Registra el nombre y rol de un técnico del laboratorio para que pueda ser elegido en el picker de operador.' },
     'pn-shift-help': { title: 'Bitácora', text: 'Registra aquí eventos de tu turno: inicio, incidencias, mantenimiento, calibraciones y observaciones.' },
-    'pn-alerts-help': { title: 'Resumen de alertas', text: 'Conteo de alertas Críticas / Altas / Medias activas ahora mismo en todo el laboratorio.' },
+    'pn-alerts-help': { title: 'Resumen de alertas', text: 'Cuántos asuntos hay ahora mismo: los que detienen una prueba o un resultado (rojo), los que hay que atender (ámbar) y los avisos. Es el mismo número de la pestaña DATOS y del Pulso de HOY.' },
     'reg_compartidos': { title: 'Límites compartidos', text: 'Los límites contra los que se juzga cada resultado son los mismos en todos los equipos. Quien administra regulaciones publica una versión (con motivo); los demás equipos la toman solos si no tienen cambios propios. Si un equipo tiene límites distintos, se muestran las diferencias y un Signatario o Manager decide: usar los del laboratorio o publicar los de ese equipo como versión nueva. Nunca gana en silencio el último que editó. Cada versión queda guardada y en el historial de cambios con el antes y el después.' },
     'pn-audit-integrity': { title: 'Integridad del historial', text: 'Desde 2.6.0 cada cambio se guarda en la nube como un registro que no se puede modificar ni borrar, con la hora del servidor. Cada equipo numera sus registros y cada uno lleva la huella del anterior: si falta uno, o alguien edita uno ya escrito, aquí aparece el aviso. "Buscar en la nube" consulta la historia completa, también la de hace más de 90 días.' },
     'pn-audit-help': { title: 'Control de cambios', text: 'Bitácora automática de auditoría: cada acción importante queda aquí con operador, fecha y detalle.' },
@@ -75747,7 +75813,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612262008' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612262049' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -80958,7 +81024,7 @@ function copCo2CombosHTML(c, test) {
     if (c.dropped.length) h += '<p class="u-muted-xs">Hay ' + (c.dropped.length + c.n) + ' vehículos: se combinan los ' + c.n + ' más recientes (' + c.dropped.length + ' más viejos no entran: ' + c.dropped.map(function(d) { return _copEsc(d.vin); }).join(', ') + ').</p>';
     h += '<div class="cop-combo-tests" role="radiogroup" aria-label="Prueba con la que se filtra">' + [['r154', 'UN R154'], ['appendixI', 'Apéndice I'], ['both', 'Las dos']].map(function(o) {
         return '<button type="button" role="radio" aria-checked="' + (o[0] === test) + '" class="btn btn-sm ' + (o[0] === test ? '' : 'btn-ghost') + '"' +
-               (o[0] === test ? ' style="background:var(--accent-cop);color:#fff;"' : '') + ' onclick="copComboSetTest(\'' + o[0] + '\')">' + o[1] + '</button>';
+               (o[0] === test ? ' style="background:var(--primary);color:#fff;"' : '') + ' onclick="copComboSetTest(\'' + o[0] + '\')">' + o[1] + '</button>';
     }).join('') + '</div>';
     // Vehículos por número (orden de prueba)
     h += '<div class="cop-combo-legend">' + c.order.map(function(o) {
@@ -81050,7 +81116,7 @@ function _copJudgmentStaleNoteHTML(j, withButton) {
         '<div class="cop-note-title">⚠ El juicio guardado el ' + _copEsc(String(j.date || '').slice(0, 10)) + ' incluye ' + st.length + ' ensayo(s) que hoy no cuentan para CoP</div>' +
         st.map(function(x) { return '<div><span style="font-family:monospace;">' + _copEsc(x.vin) + '</span> — ' + _copEsc(x.text) + '</div>'; }).join('') +
         '<div class="u-muted-xs" style="margin-top: var(--space-xs);">El juicio no se modifica (es evidencia de lo que se decidió entonces). Revisa la mesa y guárdalo de nuevo para que el vigente salga sin esos ensayos.</div>' +
-        (withButton ? '<button class="btn btn-sm" style="margin-top: var(--space-sm);background:var(--accent-cop);color:#fff;" onclick="copSaveJudgment()">💾 Guardar el juicio de nuevo</button>' : '') +
+        (withButton ? '<button class="btn btn-sm" style="margin-top: var(--space-sm);background:var(--primary);color:#fff;" onclick="copSaveJudgment()">💾 Guardar el juicio de nuevo</button>' : '') +
         '</div>';
 }
 
@@ -83294,6 +83360,7 @@ function copRender() {
     // v16.0: banners/tooltips de ayuda (render síncrono — sin caché de pestañas de por medio)
     if (typeof cascadeInjectTooltips === 'function') cascadeInjectTooltips();
     if (typeof a11yClickables === 'function') a11yClickables(container);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
 }
 
 // v22.2 — LA definición de las vistas del CoP. Estaba escrita en línea dentro del
@@ -83722,7 +83789,7 @@ function copBuildDossierHTML() {
     });
     html += '</select></div>';
     if (row) {
-        html += '<button type="button" class="btn btn-sm" style="background:var(--accent-cop);color:#fff;" ' +
+        html += '<button type="button" class="btn btn-sm" style="background:var(--primary);color:#fff;" ' +
                 'onclick="copFamilyPDF()">📄 Expediente PDF</button>';
         html += '<button type="button" class="btn btn-sm btn-ghost" onclick="copExportFamilyCSV()">CSV</button>';
     }
@@ -83974,14 +84041,13 @@ function copBuildHTML() {
     var view = copState.view || 'overview';
     var html = '<div class="container cop-main" style="padding-top: var(--space-xl);padding-bottom: var(--space-xl);">';
 
-    // Cabecera de plataforma — las otras 4 plataformas la tienen; el CoP no la tenía.
-    html += '<div class="cop-header">';
-    html += '<div class="cop-header-title">🔬 Conformidad de Producción — Tipo 1';
-    if (copState.present) html += '<span class="cop-chip cop-chip--info">Modo presentación</span>';
-    html += '</div>';
-    html += '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' +
-            _copEsc(copScopeLabel()) + '</b></div>';
-    html += '</div>';
+    // [3.47.0] La cabecera con el alcance solo sale al proyectar (auditoría); trabajando, el alcance
+    // va al pie: en el teléfono la banda de arriba empujaba las familias a media pantalla.
+    if (copState.present) {
+        html += '<div class="cop-header"><div class="cop-header-title">Conformidad de Producción — Tipo 1' +
+                '<span class="cop-chip cop-chip--info">Modo presentación</span></div>' +
+                '<div class="cop-header-sub">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: <b>' + _copEsc(copScopeLabel()) + '</b></div></div>';
+    } else html += '<h2 class="sr-only">Conformidad de Producción</h2>';
 
     // Navegación
     html += '<nav class="cop-nav" aria-label="Vistas de CoP">';
@@ -83993,18 +84059,12 @@ function copBuildHTML() {
     });
     html += '</nav>';
 
-    // v16.0: el banner de ayuda de esta pestaña. HELP_TABS traía las entradas del CoP
-    // desde v16.0 pero nadie llamaba helpBannerHTML() aquí, así que nunca se vieron.
-    var helpKey = { overview: 'cop-overview', europe: 'cop-europe', validator: 'cop-validator', spc: 'cop-spc', dossier: 'cop-dossier' }[view];
-    if (helpKey && typeof helpBannerHTML === 'function') {
-        try { html += helpBannerHTML(helpKey); } catch (e) { }
-    }
-
     html += view === 'overview' ? copBuildOverviewHTML()
           : view === 'europe'   ? copBuildEuropeHTML()
           : view === 'spc'      ? copBuildSpcHTML()
           : view === 'dossier'  ? copBuildDossierHTML()
           :                       copBuildValidatorHTML();
+    if (!copState.present) html += '<p class="cop-scope-note">UN R154, párrafo 8 y Apéndices 1 y 2 · Alcance: ' + _copEsc(copScopeLabel()) + '</p>';
     html += '</div>'; // container
     return html;
 }
@@ -84046,7 +84106,7 @@ function copBuildValidatorHTML() {
     // [3.12.0] Corporativo cuenta el CoP por AÑO CALENDARIO (todos los MY de la familia).
     var _copCal = uiPref('copGroupBy') !== 'my';
     var _copYr = copYearOfKey(copState.familyKey) || (typeof copRepYear === 'function' ? copRepYear() : new Date().getFullYear());
-    html += '<div class="card-title" data-help="cop-validator-help" style="border-bottom-color:var(--accent-cop);">📋 ' +
+    html += '<div class="card-title" data-help="cop-validator-help">📋 ' +
             (_copCal ? 'Validador ' + _copYr + ' · año calendario' : 'Validador de conformidad · por año modelo') + '</div>';
     // El reglamento (R154/R83) es el PROCEDIMIENTO de ensayo; la norma de emisiones
     // (EURO-5, PRE-EURO 7…) es de dónde salen los límites. Son dos cosas distintas y
@@ -84112,7 +84172,7 @@ function copBuildValidatorHTML() {
         var active = copState.regulation === r;
         cfgHtml += '<button onclick="copSetRegulation(\'' + r + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + r + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -84125,7 +84185,7 @@ function copBuildValidatorHTML() {
         var active = copState.fuelType === f;
         cfgHtml += '<button onclick="copSetFuel(\'' + f + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + f + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -84139,7 +84199,7 @@ function copBuildValidatorHTML() {
         var label = p.label + (p.note ? ' <span style="font-size: var(--fs-xs);opacity:0.65;">(' + p.note + ')</span>' : '');
         cfgHtml += '<button onclick="copTogglePoll(\'' + p.id + '\')" class="btn btn-sm ' +
                 (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') +
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') +
                 '>' + label + '</button>';
     });
     cfgHtml += '</div></div>';
@@ -84164,7 +84224,7 @@ function copBuildValidatorHTML() {
     html += '<button onclick="copAddManualRow()" class="btn btn-sm btn-ghost" style="color:var(--info);">➕ VIN manual</button>';
     html += '<button onclick="copSortMesaByDate()" class="btn btn-sm btn-ghost" title="Ordena los VINes de la prueba más vieja a la más reciente">↕ Por fecha de prueba</button>';
     html += '<button onclick="copClearData()" class="btn btn-sm btn-ghost">Limpiar valores</button>';
-    html += '<button onclick="copSaveJudgment()" class="btn btn-sm" style="background:var(--accent-cop);color:#fff;margin-left:auto;">💾 Guardar juicio</button>';
+    html += '<button onclick="copSaveJudgment()" class="btn btn-sm" style="background:var(--primary);color:#fff;margin-left:auto;">💾 Guardar juicio</button>';
     html += '</div>';
 
     if (activeLimits.length === 0) {
@@ -84282,7 +84342,7 @@ function copBuildValidatorHTML() {
     // ── Juicios guardados ──────────────────────────────────────────────────────
     if (copState.saved && copState.saved.length) {
         html += '<div class="card" style="margin-bottom: var(--space-lg);">';
-        html += '<div class="card-title" style="border-bottom-color:var(--accent-cop);display:flex;align-items:center;gap: var(--space-sm);flex-wrap:wrap;"><span>💾 Juicios guardados (' + copState.saved.length + ')</span>' +
+        html += '<div class="card-title" style="display:flex;align-items:center;gap: var(--space-sm);flex-wrap:wrap;"><span>💾 Juicios guardados (' + copState.saved.length + ')</span>' +
                 (typeof copMasterImportOpen === 'function' ? '<button type="button" class="btn btn-sm btn-ghost" style="margin-left:auto;font-size: var(--fs-sm);" onclick="copMasterImportOpen()" title="PM/PN, ficha del ICMS y EvC/FCF desde el COP Master del laboratorio">📥 COP Master</button>' : '') + '</div>';
         copState.saved.forEach(function(r) {
             var decTxt = r.decision === 'PASS' ? 'CONCORDANTE' : r.decision === 'FAIL' ? 'NO CONCORDANTE' : r.decision === 'CONTINUE' ? 'INCOMPLETO' : r.decision;
@@ -84800,8 +84860,8 @@ function copBuildSpcHTML() {
     // Selección familia + gas + toggles
     html += '<div class="card" style="margin-bottom: var(--space-lg);">';
     html += sel.master
-        ? '<div class="card-title" data-help="cop-spc-master-help" style="border-bottom-color:var(--accent-cop);">🎯 Carta de control de la celda (vehículos Master)</div>'
-        : '<div class="card-title" data-help="cop-spc-help" style="border-bottom-color:var(--accent-cop);">📈 Carta de control I-MR por familia × gas</div>';
+        ? '<div class="card-title" data-help="cop-spc-master-help">🎯 Carta de control de la celda (vehículos Master)</div>'
+        : '<div class="card-title" data-help="cop-spc-help">📈 Carta de control I-MR por familia × gas</div>';
     // [3.25.0] Qué se vigila: el producto (familias) o la celda (el mismo vehículo una y otra vez).
     html += '<div class="cop-spc-source" role="group" aria-label="Qué vigilar">' +
         '<button type="button" class="cop-spc-src' + (sel.master ? '' : ' is-on') + '" aria-pressed="' + !sel.master + '" onclick="copSpcSetSource(\'familia\')">📈 Producto (familias)</button>' +
@@ -84836,7 +84896,7 @@ function copBuildSpcHTML() {
     sel.gases.forEach(function(g) {
         var active = sel.gas && g.field === sel.gas.field;
         html += '<button onclick="copSpcSelectGas(\'' + _copEsc(g.field) + '\')" class="btn btn-sm ' + (active ? '' : 'btn-ghost') + '" ' +
-                (active ? 'style="background:var(--accent-cop);color:#fff;"' : '') + '>' + _copEsc(g.label) + '</button>';
+                (active ? 'style="background:var(--primary);color:#fff;"' : '') + '>' + _copEsc(g.label) + '</button>';
     });
     html += '</div></div>';
     html += '</div>';
@@ -84891,7 +84951,7 @@ function copBuildSpcHTML() {
 
     // Carta MR
     html += '<div class="card" style="margin-bottom: var(--space-lg);">';
-    html += '<div class="card-title" style="border-bottom-color:var(--accent-cop);">📉 Carta de rangos móviles (MR)</div>';
+    html += '<div class="card-title">📉 Carta de rangos móviles (MR)</div>';
     if (st.mrs.length < 1) {
         html += '<p class="label-title" style="margin:0;">Se necesitan ≥2 ensayos.</p>';
     } else {
@@ -99333,8 +99393,7 @@ function pnRenderNormas(el) {
     if (!sel || names.indexOf(sel) === -1) sel = names[0];
     var f = sel ? normaFacts(sel, src) : null;
     var esc = (typeof escapeHtml === 'function') ? escapeHtml : function(s) { return String(s); };
-    var h = (typeof helpBannerHTML === 'function') ? helpBannerHTML('pn-normas') : '';
-    h += '<div class="nm-head"><div class="nm-chips" role="tablist" aria-label="Normas">' + names.map(function(n) {
+    var h = '<div class="nm-head"><div class="nm-chips" role="tablist" aria-label="Normas">' + names.map(function(n) {
         return '<button type="button" role="tab" aria-selected="' + (n === sel) + '" class="nm-chip' + (n === sel ? ' is-on' : '') + '" onclick="normasSelect(\'' + String(n).replace(/'/g, "\\'") + '\')">' + esc(n) + '</button>';
     }).join('') + '</div>' +
         '<button type="button" class="tp-btn" onclick="normasExportMarkdown()" title="Un archivo con todas las reglas, para subirlo a tu asistente junto con los PDF de las normas">📤 Exportar para tu asistente</button></div>';
@@ -100792,7 +100851,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10656,"mods":[[10659,"js/app.js",21435],[21439,"js/uiflow.js",21777],[21781,"js/cop15.js",33619],[33623,"js/inventory.js",41751],[41755,"js/cuarto.js",44005],[44009,"js/sitio.js",46381],[46385,"js/ronda.js",46665],[46669,"js/hoja.js",46892],[46896,"js/conslist.js",47504],[47508,"js/testplan.js",61260],[61264,"js/bloques.js",61892],[61896,"js/resumen.js",62305],[62309,"js/panel.js",67680],[67684,"js/projects.js",69973],[69977,"js/auth.js",71050],[71054,"js/signatures.js",71416],[71420,"js/firebase-sync.js",79553],[79557,"js/envivo.js",80627],[80631,"js/cop_validator.js",85795],[85799,"js/copreport.js",88035],[88039,"js/cophq.js",88850],[88854,"js/copeu.js",89270],[89274,"js/homolog.js",91399],[91403,"js/icmsfoto.js",92217],[92221,"js/vets.js",94060],[94064,"js/vetsqr.js",94469],[94473,"js/historico.js",95387],[95391,"js/review.js",95863],[95867,"js/opcards.js",96599],[96603,"js/pasos.js",96954],[96958,"js/handoff.js",97237],[97241,"js/ficha.js",97750],[97754,"js/relevo.js",98134],[98138,"js/momentos.js",98275],[98279,"js/diaria.js",99001],[99005,"js/normas.js",99429],[99433,"js/digest.js",100364],[100368,"js/xlsxw.js",100748],[100752,"js/bugreport.js",101955]]};
+var BUG_LINE_MAP = {"tag":10693,"mods":[[10696,"js/app.js",21513],[21517,"js/uiflow.js",21855],[21859,"js/cop15.js",33688],[33692,"js/inventory.js",41779],[41783,"js/cuarto.js",44044],[44048,"js/sitio.js",46420],[46424,"js/ronda.js",46704],[46708,"js/hoja.js",46931],[46935,"js/conslist.js",47543],[47547,"js/testplan.js",61303],[61307,"js/bloques.js",61935],[61939,"js/resumen.js",62348],[62352,"js/panel.js",67746],[67750,"js/projects.js",70039],[70043,"js/auth.js",71116],[71120,"js/signatures.js",71482],[71486,"js/firebase-sync.js",79619],[79623,"js/envivo.js",80693],[80697,"js/cop_validator.js",85855],[85859,"js/copreport.js",88095],[88099,"js/cophq.js",88910],[88914,"js/copeu.js",89330],[89334,"js/homolog.js",91459],[91463,"js/icmsfoto.js",92277],[92281,"js/vets.js",94120],[94124,"js/vetsqr.js",94529],[94533,"js/historico.js",95447],[95451,"js/review.js",95923],[95927,"js/opcards.js",96659],[96663,"js/pasos.js",97014],[97018,"js/handoff.js",97297],[97301,"js/ficha.js",97810],[97814,"js/relevo.js",98194],[98198,"js/momentos.js",98335],[98339,"js/diaria.js",99061],[99065,"js/normas.js",99488],[99492,"js/digest.js",100423],[100427,"js/xlsxw.js",100807],[100811,"js/bugreport.js",102014]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

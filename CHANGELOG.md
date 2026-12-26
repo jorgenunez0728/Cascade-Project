@@ -20,6 +20,33 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.47.0 — Más contenido y menos marco (2026-12-26)
+
+**Nuevo**
+- Un botón **?** siempre en el mismo lugar explica la pantalla abierta (y de ahí se llega al glosario y a los recorridos). Lleva un punto amarillo mientras esa ayuda no se ha leído en este equipo.
+- El número de alertas sale también en el menú de abajo (teléfono y tableta), en rojo solo si algo detiene pruebas.
+- Datos → Alertas incluye los cilindros con certificado vencido (por atender) y por vencer (aviso).
+
+**Cambió**
+- El encabezado del teléfono y la tableta es de un renglón: nube, operador, buscar, crear, ayuda y campana. Se quitaron las bandas con el título del módulo y el recuadro azul de ayuda. El contenido empieza en el 14–23 % de la pantalla (antes 42–57 %).
+- En computadora queda un solo menú (el de arriba). En pantalla completa el de abajo se conserva.
+- Las seis pestañas de Pruebas caben en el teléfono; las barras que no caben se desvanecen en el borde y dejan a la vista la abierta.
+- En computadora, los grupos y las pestañas de Plan y Datos van en el mismo renglón.
+- Un solo color para lo que se toca o está elegido. El rojo queda para problemas y para borrar.
+- Consumibles → Resumen muestra los mismos recuadros de alertas que Datos → Alertas, solo lo de Consumibles.
+- Al entrar a Consumibles el aviso sale solo si algo detiene pruebas, y lleva a Alertas.
+- La cobertura baja se ve en ámbar (se atiende, no detiene una prueba); sin configuraciones que cubrir dice "—", no "0 %".
+- El alcance del CoP pasó al pie de la pantalla; arriba solo sale en modo presentación. La versión de CASCADE y el avance van al pie de Pruebas.
+
+**Arreglado**
+- "41 alertas críticas" en un aviso contra "1 detiene pruebas" en Alertas: eran dos cuentas distintas de lo mismo.
+- Los avisos ya no tapan el buscador ni las pestañas.
+- En el teléfono, al tocar un cilindro o un cajón del mapa la hoja podía cerrarse sola al instante: el mismo toque caía en su ✕.
+- "Cal. vencida" en Consumibles contaba también los instrumentos que están fuera calibrándose.
+- "Semana del 2026-12-21" ahora se lee "Semana del 21 dic".
+
+**Para desarrollo**: `helpScreenOpen`/`helpBtnSync`/`helpCurrentTab`, `uiNavHints`, `pnAlertCountsText`, `pnAlertGroupsOfInventory`, tokens `--primary` y `--link`. Pruebas `tests/aspecto.node.js` y `tests/v3470.e2e.js`.
+
 ## 3.46.0 — El cambio de año no borra nada (2026-12-26)
 
 Con el reloj adelantado al 1 de enero aparecieron varias fallas que solo ocurren al cambiar de año.

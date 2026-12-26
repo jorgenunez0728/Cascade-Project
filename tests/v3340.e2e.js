@@ -28,12 +28,14 @@ const seed = (role) => `
 const barra = (page, barId) => page.evaluate((id) => {
     const bar = document.getElementById(id);
     const vis = (b) => getComputedStyle(b).display !== 'none';
+    // [3.47.0] Grupos y pestañas van en una franja; las secciones, debajo de ella.
+    const line = bar.closest('.ui-tabline') || bar, sub = line.nextElementSibling, grp = line.querySelector('.ui-tabgroups') || bar.previousElementSibling;
     return {
         tabs: [...bar.querySelectorAll('.tp-tab')].filter(vis).map(b => b.textContent.trim()),
         activa: ([...bar.querySelectorAll('.tp-tab.active')].filter(vis)[0] || {}).textContent || '',
-        secciones: [...(bar.nextElementSibling.classList.contains('ui-subtabs') && !bar.nextElementSibling.hidden ? bar.nextElementSibling.querySelectorAll('.ui-subtab') : [])].map(b => b.textContent.trim()),
-        seccion: ((bar.nextElementSibling.querySelector('.ui-subtab.active')) || {}).textContent || '',
-        grupos: getComputedStyle(bar.previousElementSibling).display !== 'none'
+        secciones: [...(sub.classList.contains('ui-subtabs') && !sub.hidden ? sub.querySelectorAll('.ui-subtab') : [])].map(b => b.textContent.trim()),
+        seccion: ((sub.querySelector('.ui-subtab.active')) || {}).textContent || '',
+        grupos: !!grp && getComputedStyle(grp).display !== 'none'
     };
 }, barId);
 

@@ -1134,11 +1134,10 @@ function _invRoomFitStage(stageId, wrapId) {
     if (!st) return;
     var nav = document.querySelector('.bottom-nav');
     var navH = nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0;
-    // Lo que se queda pegado arriba al desplazarse: la barra de la app y la cabecera de Consumibles.
+    // Lo que se queda pegado arriba al desplazarse: la barra de la app.
     var barH = 0;
-    [document.querySelector('.platform-bar'), st.closest('.platform-section') && st.closest('.platform-section').querySelector('.tp-header')].forEach(function(e) {
-        if (e && /sticky|fixed/.test(getComputedStyle(e).position)) barH += e.offsetHeight;
-    });
+    var top = document.querySelector('.platform-bar');
+    if (top && /sticky|fixed/.test(getComputedStyle(top).position)) barH = top.offsetHeight;
     var h = Math.round(window.innerHeight - barH - navH - 32);
     st.style.height = Math.max(_invRoomNarrow() ? 420 : 480, Math.min(1200, h)) + 'px';
     // Lugar debajo para que la página pueda subir el tablero hasta arriba (si no, no hay a dónde desplazarse).
@@ -1532,6 +1531,17 @@ function invRoomMoveTo(gasId, code) {
     return !!moved;
 }
 
+/** [3.47.0] En pantalla táctil el navegador manda un `click` DESPUÉS de levantar el dedo, a lo que haya ahí en
+ *  ese momento. Si la hoja se abrió bajo el dedo, ese click caía en su ✕ y la cerraba al instante. */
+function _invRoomSwallowClick() {
+    var eat = function(ev) {
+        off();
+        if (ev.target.closest && ev.target.closest('.rm-pop-host')) { ev.preventDefault(); ev.stopPropagation(); }
+    };
+    var off = function() { document.removeEventListener('click', eat, true); clearTimeout(t); };
+    var t = setTimeout(off, 350);
+    document.addEventListener('click', eat, true);
+}
 function _invRoomTapSlot(code) {
     if (_invRoom.moving) { invRoomMoveTo(_invRoom.moving, code); return; }
     _invRoom.sel = null; _invRoom.selSlot = code;
@@ -1706,6 +1716,7 @@ function _invRoomBindStage() {
         _invRoomPtr = null;
         if (e.type === 'pointercancel') { _invRoomGhost(null); return; }
         if (p.mode === 'pending') {
+            if (e.pointerType !== 'mouse') _invRoomSwallowClick();
             if (p.chip && !_invRoom.moving) invRoomFocus(p.chip);
             else if (p.cyl) _invRoomTapGas(p.cyl);
             else if (p.slot) _invRoomTapSlot(p.slot);

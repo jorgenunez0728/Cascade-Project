@@ -50,7 +50,7 @@ const SEED = () => {
         const pill = page.locator('#cascade-version-pill');
         const v = await page.evaluate(() => CASCADE_VERSION);
         ok('la barra de Pruebas dice "CASCADE ' + v + '"', (await pill.textContent()).trim() === 'CASCADE ' + v);
-        ok('ya no dice el "v1.0615" fijo', !(await page.locator('.topbar').first().textContent()).includes('v1.0615 EmLab'));
+        ok('ya no dice el "v1.0615" fijo', !(await page.locator('.cop15-foot').first().textContent()).includes('v1.0615 EmLab'));
         const box = await pill.boundingBox();
         ok('el botón es tocable (≥ 24px de alto) y cabe en la pantalla', box && box.height >= 24 && box.x + box.width <= vp.width,
             JSON.stringify(box));

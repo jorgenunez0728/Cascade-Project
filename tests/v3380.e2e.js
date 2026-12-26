@@ -146,6 +146,9 @@ const enSuLugar = (p) => p && !p.err && p.dx <= 1 && p.dy <= 1 && p.dw <= 1 && p
     await page.goto('file://' + path.join(REPO, 'index.html')); await page.waitForTimeout(2800);
     await page.evaluate(() => { switchPlatform('panel'); pnSwitchTab('pn-reports'); }); await page.waitForTimeout(700);
     chk('grupos y secciones con su pastilla', enSuLugar(await pastilla(page, '#platform-panel .ui-tabgroups')) && enSuLugar(await pastilla(page, '#ui-subtabs-pn')));
+    // [3.47.0] Con las 5 pestañas de arriba a la vista, la de abajo sobra. En tableta sí sale, como dock.
+    chk('en computadora no se repite el menú abajo', await page.evaluate(() => document.getElementById('bottomNav').offsetWidth === 0));
+    await page.setViewportSize({ width: 1000, height: 1017 }); await page.waitForTimeout(500);
     const dock = await page.evaluate(() => { const r = document.getElementById('bottomNav').getBoundingClientRect(); return { w: Math.round(r.width), izq: Math.round(r.left), der: Math.round(innerWidth - r.right) }; });
     chk('la barra inferior queda centrada como un dock, no de lado a lado', dock.w <= 640 && Math.abs(dock.izq - dock.der) <= 1, JSON.stringify(dock));
     chk('… con su pastilla bajo Datos', enSuLugar(await pastilla(page, '#bottomNav')));
