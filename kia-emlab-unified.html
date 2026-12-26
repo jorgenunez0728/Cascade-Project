@@ -6594,6 +6594,59 @@ body.uf-open { overflow: hidden; }
 body.uf-at-final .uf-save, body.uf-at-final .uf-later { display: none; }
 body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 
+/* [3.45.0] La ronda sobre el mapa: mapa arriba, tarjeta corta y teclado propio abajo. En tableta
+   acostada, mapa a la izquierda y todo lo que se toca a la derecha, a la altura del pulgar. */
+.uf-stage { flex: 1 1 0; min-height: 170px; position: relative; overflow: hidden; background: linear-gradient(180deg, #f8fafc, #e8edf3); }
+.uf--ronda .uf-body { flex: 0 1 auto; }
+.uf--ronda .uf-card { margin: var(--space-sm) auto 0; padding: 0 var(--space-md); }
+.uf--ronda .uf-kicker { margin-bottom: 0; }
+.uf--ronda .uf-context, .uf--ronda .uf-q { margin-bottom: var(--space-xs); }
+.uf--ronda .uf-warn { min-height: 0; margin-top: var(--space-xs); }
+.uf--ronda .uf-warn:empty { margin: 0; }
+.uf--ronda .uf-big-input { min-height: 56px; caret-color: var(--kia-red); }
+.uf-qrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-sm); }
+.uf-q-conc { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--muted); }
+.rnd-auto { margin-left: auto; min-height: 32px; padding: 0 var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-full);
+    background: var(--surface); font: inherit; font-size: var(--fs-sm); font-weight: var(--weight-semibold); color: var(--muted); cursor: pointer; }
+.rnd-auto[aria-pressed="true"] { color: var(--ok-text); border-color: currentColor; }
+.rnd-quick { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
+.uf--ronda .rnd-quick .uf-alt { flex: 1; margin: 0; min-height: 48px; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.uf--ronda .rnd-quick .uf-alt:first-child { flex: 1.5; border-color: var(--ok-text); color: var(--ok-text); }
+.rnd-map, .rnd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rnd-svg { display: block; user-select: none; -webkit-user-select: none; }
+.rnd-svg .rm-cyl--sel .rm-body { stroke: var(--kia-red); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.rnd-svg .rm-selring { fill: rgba(187, 22, 43, 0.16); stroke: var(--kia-red); }
+.rnd-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--space-lg); text-align: center; color: var(--muted); }
+.rnd-none[hidden] { display: none; }
+.uf--ronda .uf-foot { position: static; display: block; max-width: none; margin: 0; padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+    border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.rnd-pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 560px; margin: 0 auto; touch-action: manipulation; }
+.uf--ronda .rnd-key { min-width: 0; min-height: 52px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+    font: inherit; font-size: var(--fs-lg); font-weight: var(--weight-bold); color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.uf--ronda .rnd-key--txt { font-size: var(--fs-sm); }
+.uf--ronda .rnd-key:active { background: var(--surface-alt); }
+.uf--ronda .rnd-next { grid-column: 4; grid-row: 3 / span 2; padding: 0 var(--space-2xs); font-size: var(--fs-sm); white-space: normal; position: relative; overflow: hidden; }
+.rnd-next.is-arming::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(255, 255, 255, 0.28); transform-origin: bottom; animation: rndArm 650ms linear both; }
+@keyframes rndArm { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+body.uf-at-final .uf-stage, body.uf-at-final .rnd-key:not(.uf-back) { display: none; }
+body.uf-at-final .uf--ronda .uf-body { flex: 1; }
+body.uf-at-final .rnd-pad { grid-template-columns: 56px; }
+@media (min-width: 820px) and (orientation: landscape) {
+    .uf--ronda { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .uf--ronda .uf-head { grid-column: 1 / -1; }
+    .uf--ronda .uf-stage { grid-column: 1; grid-row: 2 / span 2; }
+    .uf--ronda .uf-body { grid-column: 2; grid-row: 2; align-self: end; max-height: 100%; }
+    .uf--ronda .uf-foot { grid-column: 2; grid-row: 3; padding-bottom: var(--space-xl); }
+    .uf--ronda .rnd-key { min-height: 64px; }
+    body.uf-at-final .uf--ronda .uf-body, body.uf-at-final .uf--ronda .uf-foot { grid-column: 1 / -1; align-self: stretch; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+    .uf--ronda .rnd-key { min-height: 44px; }
+    .uf--ronda .uf-stage { min-height: 150px; }
+    .uf--ronda .uf-big-input { min-height: 48px; }
+    .uf--ronda .rnd-quick .uf-alt { min-height: 44px; }
+}
+
 .uf-final-title { font-size: var(--fs-lg); font-weight: var(--weight-black); color: var(--text); margin-bottom: var(--space-md); }
 .uf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
 .uf-stat {
@@ -7268,10 +7321,18 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-floor-lbl { font-size: 13px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
 .rm-door { stroke: #f59e0b; stroke-width: 6; stroke-linecap: round; }
 .rm-door-lbl { font-size: 11px; font-weight: 700; fill: #b45309; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-.rm-wall { fill: #dfe6ef; stroke: #94a3b8; stroke-width: 1; }
-.rm-wall--front { fill: rgba(226, 232, 240, 0.16); stroke: rgba(148, 163, 184, 0.45); }
-.rm-wall-cap { stroke: #475569; stroke-width: 3; stroke-linecap: round; }
-.rm-wall-cap--front { stroke: rgba(71, 85, 105, 0.35); stroke-width: 2; }
+.rm-wall { stroke: #a9b6c6; stroke-width: 1; }
+.rm-wall--front { fill: #c9d3e0; stroke: #a9b6c6; }
+.rm-wall-cap { fill: #64748b; stroke: #64748b; stroke-width: 1; stroke-linejoin: round; }
+.rm-wall-cap--front { fill: #8a99ad; stroke: #8a99ad; }
+/* [3.45.0] Sombra al pie de los muros, brillo, superficie del nivel y la palomita de "leído". */
+.rm-ao { fill: rgba(15, 23, 42, 0.055); pointer-events: none; }
+.rm-gloss { stroke: rgba(255, 255, 255, 0.5); stroke-linecap: round; fill: none; pointer-events: none; }
+.rm-meniscus { opacity: 0.85; pointer-events: none; }
+.rm-lid-rim { fill: none; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.4; pointer-events: none; }
+.rm-check { pointer-events: none; }
+.rm-check circle { fill: #047857; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.rm-check path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .rm-rack-plate { fill: rgba(250, 204, 21, 0.14); stroke: #eab308; stroke-width: 2; }
 .rm-rack { stroke: #eab308; stroke-width: 4; stroke-linecap: round; }
 .rm-cart-plate { fill: rgba(22, 163, 74, 0.18); stroke: #16a34a; stroke-width: 2; }
@@ -7283,9 +7344,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 /* Lo decorativo nunca recibe el toque: el muro de frente se pinta ENCIMA de los cilindros. */
 .rm-floor-layer > :not(.rm-slot), .rm-wall, .rm-wall-cap, .rm-rack, .rm-cart, .rm-reg, .rm-hose, .rm-door-lbl { pointer-events: none; }
 .rm-cyl { cursor: pointer; outline: none; transition: opacity var(--dur-base); }
-.rm-body { fill: url(#rm-g-metal); stroke: #64748b; stroke-width: 1; }
+.rm-body { stroke: #7c8aa0; stroke-width: 1; }
 /* Conectados: el cuerpo es una barrita de nivel — lo vacío pálido, lo lleno de color. */
-.rm-cyl--gauge .rm-body { fill: #f1f5f9; stroke: #94a3b8; }
+.rm-cyl--gauge .rm-body { stroke: #94a3b8; }
 .rm-stag rect { fill: #475569; stroke: #fff; stroke-width: 1.5; }
 .rm-stag text { font-size: 9.5px; font-weight: 800; fill: #fff; text-anchor: middle; }
 .rm-stag--ok rect { fill: #059669; }
@@ -7328,9 +7389,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-chip { cursor: pointer; outline: none; }
 .rm-chip:hover rect, .rm-chip:focus-visible rect { stroke: #fff; stroke-width: 2; filter: brightness(1.15); }
 .rm-chip-sub { font-size: 9.5px !important; font-weight: 600 !important; fill: rgba(255, 255, 255, 0.88) !important; }
-.rm-off { opacity: var(--rm-off, 0.1); pointer-events: none; }
+.rm-off { opacity: var(--rm-off, 0); pointer-events: none; }
 /* Recuadros, marcadores y etiquetas de las otras zonas desaparecen del todo al llegar (0 con --rm-off = 0.1). */
-.rm-chip.rm-off, .rm-pin.rm-off, .rm-lbl.rm-off, .rm-door-lbl.rm-off, .rm-floor-lbl.rm-off, .rm-door.rm-off, .rm-wall--front.rm-off, .rm-wall-cap--front.rm-off { opacity: calc((var(--rm-off, 0.1) - 0.1) / 0.9); }
+.rm-chip.rm-off, .rm-pin.rm-off, .rm-lbl.rm-off, .rm-door-lbl.rm-off, .rm-floor-lbl.rm-off, .rm-door.rm-off, .rm-wall--front.rm-off, .rm-wall-cap--front.rm-off { opacity: var(--rm-off, 0); }
 .rm-flying .rm-svg { pointer-events: none; }
 .rm-chip rect { fill: rgba(15, 23, 42, 0.82); }
 .rm-chip--buffer rect { fill: rgba(161, 98, 7, 0.88); }
@@ -7537,6 +7598,29 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .rm-foot-btn--warn { border-color: #f59e0b; color: var(--warn-text); }
 .rm-foot-btn--info { color: var(--info-text); }
+.rm-foot-btn--go { min-height: 40px; background: var(--accent-inventory); border-color: transparent; color: #fff; }
+.rm-foot-btn--go.is-done { background: var(--ok-bg); color: var(--ok-text); }
+.rm-act--go { flex: none; width: 100%; min-height: 40px; color: var(--accent-inventory); border-color: var(--accent-inventory); }
+/* Textos del pie: completos con espacio, cortos en el teléfono. */
+.rm-slim { display: none; }
+@media (max-width: 700px) { .rm-wide { display: none; } .rm-slim { display: inline; } }
+/* Laboratorio: elegir la unidad que llegó, y los cinco lugares en una lista. */
+.st-cands { display: grid; gap: var(--space-xs); }
+.st-cand { display: flex; flex-direction: column; align-items: flex-start; min-height: var(--target-min); padding: var(--space-xs) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.st-cand:hover { border-color: var(--accent-inventory); }
+.st-cand span, .st-where-sub { font-size: var(--fs-sm); color: var(--muted); }
+.st-where-list { display: grid; gap: var(--space-sm); }
+.st-where.rm-listpop { max-height: calc(100% - 64px); }
+.st-where-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: 0 var(--space-sm); }
+.st-where-row label { font-size: var(--fs-sm); font-weight: 700; }
+.st-where-row select { min-width: 0; padding-inline: var(--space-sm); min-height: var(--target-min); font-size: var(--fs-base); }
+.st-where-sub { grid-column: 2; }
+.st-inst li > span { flex: 1; min-width: 7rem; }
+.st-do { min-height: 36px; padding: 0 var(--space-sm); border: 1px solid var(--accent-inventory); border-radius: var(--radius-full); background: var(--surface); font: inherit; font-size: var(--fs-sm); font-weight: 700;
+  color: var(--accent-inventory); cursor: pointer; white-space: nowrap; }
+.st-spot--over { fill: rgba(13, 148, 136, 0.45) !important; stroke: var(--accent-inventory) !important; stroke-width: 4 !important; }
+.st-dragghost, .st-dragging .rm-solid-layer { pointer-events: none; }
 .rm-listpop { position: absolute; left: var(--space-sm); bottom: 46px; z-index: 5; width: min(560px, calc(100% - 16px)); max-height: 58%; overflow-y: auto;
   padding: var(--space-md); background: rgba(255, 255, 255, 0.97); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
   display: grid; gap: var(--space-md); animation: rmPopIn var(--dur-base) var(--ease-out); }
@@ -7578,7 +7662,8 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 /* [3.10.0] Fluidez del vuelo: mientras la cámara se mueve, nada de desenfoque de vidrio (se
    recalcula sobre la escena en cada cuadro) ni degradados por cilindro. En movimiento no se nota. */
 .rm-flying .rm-bar, .rm-flying .rm-ctrl, .rm-flying .rm-focusbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.95); }
-.rm-flying .rm-body { fill: #d5dce6; }
+.rm-flying .rm-body { fill: #d5dce6 !important; }
+.rm-flying .rm-gloss, .rm-flying .rm-meniscus, .rm-flying .rm-check, .rm-flying .rm-ao { display: none; }
 .rm-flying .rm-level { fill: currentColor; }
 .rm-flying .rm-shadow, .rm-flying .rm-tiles { display: none; }
 
@@ -7599,8 +7684,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-mark-grate { fill: none; stroke: rgba(113, 63, 18, 0.55); stroke-width: 1.4; pointer-events: none; }
 .rm-mark-lbl { fill: #713f12; font-size: 12px; }
 .rm-mark, .rm-pallet { pointer-events: none; }
-.rm-room--gasolina .rm-body { fill: url(#rm-g-drum); stroke: #334155; }
-.rm-room--gasolina .rm-cyl--gauge .rm-body { fill: url(#rm-g-drum); stroke: #334155; }
+.rm-room--gasolina .rm-cyl--gauge .rm-body { stroke: #334155; }
 .rm-hoop { fill: none; stroke: rgba(15, 23, 42, 0.45); stroke-width: 1.2; pointer-events: none; }
 .rm-lid { stroke: #1e293b; stroke-width: 1.2; }
 .rm-bung { fill: #475569; }
@@ -7818,7 +7902,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .st-health--warn { background: var(--warn-bg); color: var(--warn-text); }
 .st-health--ok { background: var(--ok-bg); color: var(--ok-text); }
 .st-inst { list-style: none; margin: var(--space-xs) 0; padding: 0; font-size: var(--fs-sm); }
-.st-inst li { display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; border-bottom: 1px solid var(--border); }
+.st-inst li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; border-bottom: 1px solid var(--border); }
 .st-row { display: flex; justify-content: space-between; gap: var(--space-sm); font-size: var(--fs-sm); padding: var(--space-2xs) 0; }
 .st-row span { color: var(--muted); }
 .st-unit-sub { font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--space-xs); }
@@ -11012,10 +11096,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612261745';
+var APP_BUILD = '202612261835';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'd335974cabfb78cc26f4100962104459811064ca';
+var APP_COMMIT = 'a26286b59b8b2c335ea804ed78bf470c436921b9';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11023,7 +11107,7 @@ var APP_COMMIT = 'd335974cabfb78cc26f4100962104459811064ca';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.44.0';
+var APP_VERSION = '3.45.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -11031,6 +11115,12 @@ var APP_VERSION = '3.44.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.45.0', date: '26 dic 2026', title: 'La ronda, más rápida que la hoja',
+      bullets: ['La ronda de lecturas va sobre el mapa: se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita. Toca otro cilindro y salta a él.',
+                'Pide solo lo que cambia cada turno: los cilindros conectados y los tambos abiertos. Lo del almacén va aparte y se ofrece cuando lleva 21 días sin leerse.',
+                'Teclado propio y grande. Si el manómetro marca lo mismo, o un escalón menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'Laboratorio: elige qué unidad llegó a cada lugar sin teclear su VIN, o arrastra el auto. En cada equipo se registra ahí mismo la calibración o el mantenimiento.',
+                'Los tres mapas se ven mejor: cilindros con forma real, muros con volumen, sin fantasmas al entrar a una zona y sin letreros encimados.'] },
     { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
       bullets: ['Lo que cambia una persona se ve en los demás equipos en segundos, en toda la plataforma. Antes solo pasaba en Pruebas, Plan y Consumibles; Datos, CoP y Homologación llegaban al volver a abrir la app.',
                 'Si dos personas guardan casi a la vez, queda lo de las dos. Antes el segundo guardado podía borrar el del primero.',
@@ -12410,14 +12500,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612261745' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612261835' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612261745' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612261835' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12433,7 +12523,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612261745' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612261835' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -13488,6 +13578,7 @@ var UI_PREFS_DEFAULTS = {
     invMapView: 'cuarto',  // [3.10.0] Consumibles → Cuarto: 'cuarto' (isométrico) | 'reticula'
     roomCam: null,         // [3.10.0] cámara del cuarto {az, el, zoom, panX, panY} — leer con invRoomCamNormalize
     roomLabels: null,      // [3.10.0] etiquetas en el cuarto (null = sí en escritorio, no en teléfono)
+    roundAuto: true,       // [3.45.0] ronda de lecturas: avanzar solo cuando el número no deja duda
     roomWhich: 'gases',    // [3.11.0] qué cuarto se ve: 'gases' | 'gasolina'
     roomCamFuel: null,     // [3.11.0] cámara del cuarto de gasolina (como roomCam)
     copGroupBy: 'cal',     // [3.12.0] Validador CoP: 'cal' (año calendario, todos los MY) | 'my' (año modelo)
@@ -16208,7 +16299,7 @@ function dashCollectActivities() {
                 // esto es un toque desde el arranque hasta estar capturando. La retícula
                 // completa (para pasar la libreta) queda como acción secundaria.
                 action: { label: '🔄 Hacer la ronda', aria: 'Iniciar la ronda de lecturas',
-                          js: "dashGo('inventory','inv-readings');setTimeout(function(){if(typeof invStartReadingRound==='function')invStartReadingRound();},350)" },
+                          js: "invStartReadingRound()" },
                 action2: { label: '📋', aria: 'Abrir la captura en bloque', ghost: true,
                            js: "dashGo('inventory','inv-readings')" } });
         }
@@ -16218,7 +16309,7 @@ function dashCollectActivities() {
                 meta: rd.daysSinceLast === null ? '' : 'Van ' + rd.daysSinceLast + ' días desde la última',
                 status: 'atrasado', urgency: 3,
                 action: { label: '🔄 Hacer la ronda', aria: 'Iniciar la ronda de lecturas',
-                          js: "dashGo('inventory','inv-readings');setTimeout(function(){if(typeof invStartReadingRound==='function')invStartReadingRound();},350)" } });
+                          js: "invStartReadingRound()" } });
         }
     }
 
@@ -20631,6 +20722,7 @@ function bootStage(stage, info) {
     if (stage === 'lista') {
         document.documentElement.classList.remove('booting');
         // [2.25.0] "Desde tu última vez": se decide al terminar de entrar (también al cambiar de usuario).
+        if (prev !== 'lista') setTimeout(appShortcutRun, 250);
         if (prev !== 'lista' && typeof relevoOnReady === 'function') {
             setTimeout(function() { try { relevoOnReady(); } catch (e) {} }, 400);
         }
@@ -20661,6 +20753,23 @@ function bootStage(stage, info) {
     }
     return true;
 }
+
+// [3.45.0] Los accesos directos del ícono (manifest.json → shortcuts). Estaban declarados desde
+// hace meses y nadie los atendía: abrían la app y ya.
+var APP_SHORTCUTS = {
+    'inventory-reading': function() { invStartReadingRound(); },
+    'new-vehicle': function() { if (typeof diaLlegadaOpen === 'function') diaLlegadaOpen({}); else dashGo('cop15', 'alta'); },
+    'testplan': function() { switchPlatform('testplan'); }
+};
+function appShortcutRun() {
+    var k = String((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '');
+    if (!APP_SHORTCUTS[k] || _bootStage !== 'lista') return false;
+    // Se quita de la dirección: recargar no debe volver a abrirlo.
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { APP_SHORTCUTS[k](); } catch (e) { void 0; }
+    return true;
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', appShortcutRun);
 
 /** Texto de lo que se está haciendo (se ve en cuanto el hilo principal se libera). */
 function bootProgress(msg) {
@@ -21370,6 +21479,8 @@ function uiFlowNextIndex(model, idx, onlyPending) {
 
 /**
  * opts: {id, title, subtitle, steps, state, startAt, saveLabel,
+ *        cls                clase extra de la capa · stageHTML  zona fija entre encabezado y tarjeta
+ *        footHTML           pie propio: DEBE traer .uf-save, .uf-later y .uf-back   [3.45.0]
  *        onStep(idx)        cada vez que se muestra una tarjeta (para guardar el avance)
  *        onFinal(model)     → HTML del resumen (su propio título incluido)
  *        onClose(reason, model)   reason: 'done' (Terminar) | 'cancel' (✕ a media ronda)}
@@ -21385,7 +21496,7 @@ function uiFlowOpen(opts) {
 
     var el = document.createElement('div');
     el.id = 'ui-flow';
-    el.className = 'uf';
+    el.className = 'uf' + (opts.cls ? ' ' + opts.cls : '');
     el.innerHTML =
         '<div class="uf-head">' +
             '<div class="uf-head-row">' +
@@ -21395,11 +21506,12 @@ function uiFlowOpen(opts) {
             '</div>' +
             '<div class="uf-segs" id="uf-segs"></div>' +
         '</div>' +
+        (opts.stageHTML ? '<div class="uf-stage" id="uf-stage">' + opts.stageHTML + '</div>' : '') +
         '<div class="uf-body" id="uf-body"></div>' +
-        '<div class="uf-foot">' +
+        '<div class="uf-foot">' + (opts.footHTML ? opts.footHTML :
             '<button type="button" class="uf-back" onclick="uiFlowBack()" aria-label="Tarjeta anterior">‹</button>' +
             '<button type="button" class="uf-later" onclick="uiFlowLater()" title="Avanzar sin registrar este punto">Después</button>' +
-            '<button type="button" class="uf-save" onclick="uiFlowSave()"></button>' +
+            '<button type="button" class="uf-save" onclick="uiFlowSave()"></button>') +
         '</div>';
     document.body.appendChild(el);
     document.body.classList.add('uf-open');
@@ -21572,7 +21684,7 @@ function uiFlowSave() {
     _uf.state.done[step.key] = true;
     delete _uf.state.skipped[step.key];
     delete _uf.state.others[step.key];
-    _ufFlash('✓ Guardado');
+    _ufFlash((res && res.flash) || '✓ Guardado');
     _ufGo(uiFlowNextIndex(_ufModel(), _uf.idx, _uf.onlyPending), 1);
 }
 
@@ -21601,7 +21713,7 @@ function uiFlowResume() {
     _ufGo(m.firstPending >= 0 ? m.firstPending : 0, 1);
 }
 
-function uiFlowGoTo(i) { if (_uf) _ufGo(i, (_uf.final || i >= _uf.idx) ? 1 : -1); }
+function uiFlowGoTo(i, exact) { if (_uf) _ufGo(i, exact ? -1 : (_uf.final || i >= _uf.idx) ? 1 : -1); }   // exact: ese punto, aunque ya lo haya hecho otra persona
 
 // Deslizar SOLO navega (nunca guarda). Enter en un campo = Guardar.
 function _ufSwipe(el) {
@@ -34747,7 +34859,10 @@ function invReadingStatusToday() {
     var safe = { inUseTotal: 0, capturedToday: 0, daysSinceLast: null, shiftNow: 'am', capturedAm: 0, capturedPm: 0 };
     if (typeof invState === 'undefined' || !invState) return safe;
     var todayISO = localToday();
-    var inUse = (invState.gases || []).filter(function(g){ return g.status !== 'Empty'; });
+    // [3.45.0] Se cuentan los que se leen a diario (los conectados), no los del almacén: con
+    // los guardados adentro la toma nunca llegaba a completa.
+    var wall = typeof invWallZoneIds === 'function' ? invWallZoneIds() : [];
+    var inUse = (invState.gases || []).filter(function(g) { return typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : g.status !== 'Empty'; });
     // v21: busca la lectura de HOY en toda la serie, no solo en la última. Con la
     // captura retrofechada (pasar la libreta de ayer) la última lectura puede ser de
     // otro día aunque la de hoy exista, y el contador de HOY se quedaba corto.
@@ -35806,14 +35921,15 @@ function invRenderReadings(el) {
     html += '<div class="tp-card"><div class="tp-card-title" data-help="inv-readings-help"><span>Captura Diaria — Gases (psi)</span>';
     html += '<div style="display:flex;gap: var(--space-sm);flex-wrap:wrap;">';
     html += '<button class="tp-btn tp-btn-primary" onclick="invStartReadingRound()" style="font-size: var(--fs-sm);">🔄 Hacer la ronda</button>';
+    html += '<button class="tp-btn tp-btn-ghost" onclick="invStartReadingRound({scope:\'almacen\',fresh:true})" style="font-size: var(--fs-sm);" title="Los cilindros guardados y los tambos cerrados, uno por uno">📦 Leer el almacén</button>';
     html += '<button class="tp-btn tp-btn-ghost" onclick="invScanBarcode()" style="font-size: var(--fs-sm);">📷 Escanear</button>';
     html += '<button class="tp-btn tp-btn-ghost" onclick="invConsImportOpen()" style="font-size: var(--fs-sm);" title="Cargar el reporte semanal (Excel, tabla copiada del correo o imagen)">📥 Importar reporte</button>';
     html += '</div></div>';
     // v21: los dos modos reales del laboratorio, dichos con todas sus letras — la
     // ronda para el recorrido con el celular, esta retícula para pasar la libreta.
     html += '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-md);line-height:1.5;">' +
-            '<strong>¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: te va pidiendo un cilindro a la vez, en el orden en que están acomodados. ' +
-            '<strong>¿Traes la libreta?</strong> Captura aquí abajo y elige la fecha del recorrido.</div>';
+            '<strong data-help="inv-ronda">¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: el mapa te enseña cuál toca y lo tecleas ahí mismo. Pide solo los conectados; lo guardado va aparte, en 📦. ' +
+            '<strong>¿Traes la libreta?</strong> Captura aquí abajo y elige la fecha del recorrido; con Enter pasas al siguiente.</div>';
     // La fecha del lote: capturar de papel casi siempre ocurre después del recorrido.
     html += '<div class="u-flex-between" style="flex-wrap:wrap;gap: var(--space-sm);margin-bottom: var(--space-md);padding: var(--space-sm) var(--space-md);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-lg);">' +
             '<label for="inv-capture-date" style="font-size: var(--fs-sm);font-weight:700;color:var(--text);">📅 Fecha de estas lecturas</label>' +
@@ -35850,7 +35966,7 @@ function invRenderReadings(el) {
                 last5.forEach(function(x){ r += '<span style="font-size: var(--fs-xs);padding: var(--space-2xs) var(--space-xs);border-radius: var(--radius-md);background:var(--surface-alt);border:1px solid var(--tp-border);color:var(--tp-dim);">' + x.date.slice(5) + (x.auto ? '' : ' ' + INV_SHIFTS[invReadingShift(x)].short) + ': <strong style="color:var(--text);">' + x.psi + '</strong></span>'; });
             } else { r += '<span style="font-size: var(--fs-xs);color:var(--tp-dim);">Sin lecturas</span>'; }
             r += '</div>';
-            r += '<input type="number" inputmode="numeric" id="inv-rd-' + g.id + '" placeholder="psi" aria-label="Presión de ' + escapeHtml(g.controlNo || g.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
+            r += '<input type="number" inputmode="numeric" enterkeyhint="next" onkeydown="invCaptureNext(event)" id="inv-rd-' + g.id + '" placeholder="psi" aria-label="Presión de ' + escapeHtml(g.controlNo || g.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
             r += '</div>';
             return r;
         };
@@ -35873,7 +35989,7 @@ function invRenderReadings(el) {
             var lastR = (t.readings && t.readings.length) ? t.readings[t.readings.length-1] : null;
             html += '<div style="display:flex;align-items:center;gap: var(--space-sm);padding: var(--space-sm) var(--space-sm);margin-bottom: var(--space-2xs);border:1px solid var(--tp-border);border-radius: var(--radius-lg);background:var(--tp-card);flex-wrap:wrap;">';
             html += '<div style="min-width:120px;"><div style="font-weight:700;font-size: var(--fs-xs);">' + (t.name||'Tanque') + '</div><div style="font-size: var(--fs-xs);color:var(--tp-dim);">Actual: ' + (t.currentLevel!=null?t.currentLevel:'?') + ' ' + (t.unit||'L') + (lastR?(' | '+lastR.date.slice(5)):'') + '</div></div>';
-            html += '<input type="number" inputmode="decimal" id="inv-fuel-rd-' + t.id + '" placeholder="' + (t.unit||'L') + '" aria-label="Nivel de ' + escapeHtml(t.name || t.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
+            html += '<input type="number" inputmode="decimal" enterkeyhint="next" onkeydown="invCaptureNext(event)" id="inv-fuel-rd-' + t.id + '" placeholder="' + (t.unit||'L') + '" aria-label="Nivel de ' + escapeHtml(t.name || t.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
             html += '</div>';
         });
     }
@@ -35900,6 +36016,15 @@ function invRenderReadings(el) {
     } else { html += '<div style="text-align:center;padding: var(--space-lg);color:var(--tp-dim);">Sin lecturas registradas.</div>'; }
     html += '</div>';
     el.innerHTML = html;
+}
+
+/** [3.45.0] Pasar la libreta sin soltar el teclado: Enter lleva al siguiente renglón (el último, a Guardar). */
+function invCaptureNext(e) {
+    if (!e || e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    var all = Array.prototype.filter.call(document.querySelectorAll('input[id^="inv-rd-"], input[id^="inv-fuel-rd-"]'), function(x) { return x.offsetParent !== null; });
+    var nx = all[all.indexOf(e.target) + 1] || document.querySelector('.inv-capture-savebar button');
+    if (nx) { nx.focus(); if (nx.scrollIntoView) nx.scrollIntoView({ block: 'center' }); }
 }
 
 // Unified daily capture: saves gas PSI + fuel levels in a single action.
@@ -40955,8 +41080,21 @@ var _invLastRound = null;                 // resumen de la última ronda, para e
 var INV_ROUND_TRANCHE_N = 5;
 var INV_ROUND_TRANCHE_MS = 30 * 1000;
 
-/** Los puntos del recorrido, en el orden en que están acomodados físicamente. */
-function invRoundItems() {
+/**
+ * Los puntos del recorrido, en el orden en que están acomodados físicamente.
+ * [3.45.0] `scope`: 'diario' = lo que cambia de un turno a otro (conectados y tambos abiertos);
+ * 'almacen' = lo demás; sin scope, todo.
+ */
+function invRoundItems(scope) {
+    var all = _invRoundAllItems();
+    if (scope !== 'diario' && scope !== 'almacen') return all;
+    var wall = invWallZoneIds();
+    return all.filter(function(it) {
+        var ref = _invRoundRef(it);
+        return (it.kind === 'fuel' ? invFuelReadsDaily(ref) : invReadsDaily(ref, wall)) === (scope === 'diario');
+    });
+}
+function _invRoundAllItems() {
     var items = (invState.gases || [])
         .filter(function(g) { return g && g.status !== 'Empty'; })   // el mismo criterio que la pestaña Captura
         .map(function(g) { return { kind: 'gas', id: g.id, zone: g.zone || 'ZZZ' }; });
@@ -40992,7 +41130,7 @@ function _invRoundPersist() {
         if (!_readingRound) { localStorage.removeItem(INV_ROUND_LS_KEY); return; }
         localStorage.setItem(INV_ROUND_LS_KEY, JSON.stringify({
             index: _readingRound.index, date: _readingRound.date, shift: _readingRound.shift,
-            startTime: _readingRound.startTime, results: _readingRound.results,
+            scope: _readingRound.scope || '', startTime: _readingRound.startTime, results: _readingRound.results,
             ids: _readingRound.items.map(_invRoundKey)
         }));
     } catch (e) {}   // que se llene el almacenamiento no debe tumbar la ronda
@@ -41001,36 +41139,53 @@ function _invRoundPersist() {
 // [2.21.0] La ronda corre sobre uiFlow (js/uiflow.js): el mismo encabezado, pie y gesto
 // que Operación en tarjetas. Lo que NO cambió: el orden por zona, el escritor único
 // (invAddReading / invAddFuelReading con skipSave), el guardado único y la reanudación.
+// [3.45.0] opts: {scope: 'diario' (de fábrica) | 'almacen' | 'todo', startId, fresh, resume}
 function invStartReadingRound(opts) {
     opts = opts || {};
-    var items = invRoundItems();
-    if (!items.length) { showToast('No hay cilindros ni tanques que leer', 'warning'); return; }
-
-    // ¿Quedó una ronda a medias? Se ofrece retomarla en vez de perder lo caminado.
-    if (!opts.fresh && !opts.resume) {
-        var prev = null;
+    var r = opts.resume, prev = null, hoy = localToday(), turno = invShiftNow();
+    if (!opts.fresh && !r && !opts.scope) {
         try { prev = JSON.parse(localStorage.getItem(INV_ROUND_LS_KEY)); } catch (e) {}
-        if (prev && prev.index > 0 && prev.index < items.length && typeof showConfirmDialog === 'function') {
-            showConfirmDialog({
-                title: '🔄 Tienes una ronda a medias',
-                message: 'Ibas en el punto ' + (prev.index + 1) + ' de ' + items.length + ' (' + (prev.date || '') + ', ' + invShiftLabel(prev.shift || 'am').toLowerCase() + ').\n\n¿Retomarla donde la dejaste?',
-                type: 'info', confirmText: 'Retomar', cancelText: 'Empezar de nuevo'
-            }).then(function(ok) {
-                invStartReadingRound(ok ? { resume: prev } : { fresh: true });
-            });
-            return;
+        if (prev && prev.index > 0 && prev.index < (prev.ids || []).length) {
+            // La de este mismo turno se retoma sola: preguntarlo era un toque de más cada vez que
+            // alguien salía a contestar algo. Una de otro día sí se pregunta.
+            if (prev.date === hoy && (prev.shift || 'am') === turno) r = prev;
+            else if (typeof showConfirmDialog === 'function') {
+                showConfirmDialog({
+                    title: '🔄 Tienes una ronda a medias',
+                    message: 'Ibas en el punto ' + (prev.index + 1) + ' de ' + prev.ids.length + ' (' + (prev.date || '') + ', ' + invShiftLabel(prev.shift || 'am').toLowerCase() + ').\n\n¿Retomarla donde la dejaste?',
+                    type: 'info', confirmText: 'Retomar', cancelText: 'Empezar de nuevo'
+                }).then(function(ok) {
+                    invStartReadingRound(ok ? { resume: prev, startId: opts.startId } : { fresh: true, startId: opts.startId });
+                });
+                return;
+            }
         }
     }
+    var scope = (r && r.scope) || opts.scope || (r ? 'todo' : 'diario');
+    var items = invRoundItems(scope);
+    // Nada marcado en uso ni en las paredes: se pide todo, en vez de decir que no hay qué leer.
+    if (!items.length && scope === 'diario') { scope = 'todo'; items = invRoundItems(scope); }
+    if (opts.startId && !items.some(function(x) { return x.id === opts.startId; })) {
+        var extra = _invRoundAllItems().filter(function(x) { return x.id === opts.startId; });
+        items = extra.concat(items);
+    }
+    if (!items.length) { showToast(scope === 'almacen' ? 'No hay nada guardado que leer' : 'No hay cilindros ni tanques que leer', 'warning'); return; }
 
-    var r = opts.resume;
+    // Se retoma por identidad, no por número: el inventario pudo cambiar entre medias.
+    var at = -1, key = opts.startId ? '' : r && r.ids ? r.ids[r.index] : '';
+    if (opts.startId) at = items.findIndex(function(x) { return x.id === opts.startId; });
+    else if (key) at = items.findIndex(function(x) { return _invRoundKey(x) === key; });
+    if (at < 0) at = r && r.index < items.length ? r.index : 0;
+
     _readingRound = {
         items: items,
-        index: (r && r.index < items.length) ? r.index : 0,
+        index: at,
+        scope: scope,
         results: (r && Array.isArray(r.results)) ? r.results : [],
         startTime: (r && r.startTime) || Date.now(),
-        date: (r && r.date) || localToday(),
+        date: (r && r.date) || hoy,
         // [3.16.0] La ronda es de UN turno: la de la mañana o la de la tarde.
-        shift: (r && (r.shift === 'pm' || r.shift === 'am')) ? r.shift : invShiftNow(),
+        shift: (r && (r.shift === 'pm' || r.shift === 'am')) ? r.shift : turno,
         audited: false
     };
     _invRoundPersist();
@@ -41040,17 +41195,32 @@ function invStartReadingRound(opts) {
         var k = x.kind + ':' + x.id;
         if (x.skipped) state.skipped[k] = true; else state.done[k] = true;
     });
+    var mapa = typeof invRoundStageHTML === 'function' && typeof INV_ROOM_LAYOUT !== 'undefined';
     uiFlowOpen({
         id: 'gasRound',
-        title: '🔄 Ronda de lecturas',
+        title: scope === 'almacen' ? '📦 Lecturas del almacén' : '🔄 Ronda de lecturas',
         subtitle: _readingRound.date + ' · ' + invShiftLabel(_readingRound.shift),
+        cls: mapa ? 'uf--ronda' : '',
+        stageHTML: mapa ? invRoundStageHTML() : '',
+        footHTML: mapa ? invRoundPadHTML() : '',
+        saveLabel: mapa ? 'Siguiente ▸' : '',
         steps: items.map(_invRoundStep),
         state: state,
         startAt: _readingRound.index,
-        onStep: function(i) { if (_readingRound) { _readingRound.index = i; _invRoundPersist(); _invRoundTranche(false); } },
+        onStep: function(i) {
+            if (!_readingRound) return;
+            _readingRound.index = i; _invRoundPersist(); _invRoundTranche(false);
+            if (mapa) { if (!_rnd) invRoundStageOpen(); invRoundStagePaint(items[i]); }
+        },
         onFinal: _invRoundFinalHTML,
-        onClose: _invRoundClose
+        onClose: function(reason) { if (mapa) invRoundStageClose(); _invRoundClose(reason); }
     });
+}
+
+/** Desde el resumen: lo del almacén que lleva tiempo sin leerse. */
+function invRoundStorageStart() {
+    uiFlowClose('done');
+    invStartReadingRound({ scope: 'almacen', fresh: true });
 }
 
 /** Un punto del recorrido como tarjeta de uiFlow. */
@@ -41148,10 +41318,15 @@ function _invRoundRenderCard(host, item) {
     var lastVal = _invRoundPrevReading(ref, esFuel, _readingRound.date, _readingRound.shift);
     var mine = (_readingRound.results || []).filter(function(x) { return !x.skipped && x.kind + ':' + x.id === _invRoundKey(item); })[0];
     var titulo = esFuel ? (ref.name || 'Combustible') : (ref.gasType || 'Gas');
+    var mapa = !!document.getElementById('rnd-pad');
     var sub = esFuel
         ? ((ref.regulation || '—') + ' · capacidad ' + (ref.capacity || '?') + ' ' + unidad)
-        : ((ref.controlNo || ref.id) + ' · Zona ' + (ref.zone || '—') + (ref.concNominal ? ' · ' + ref.concNominal : ''));
-    var spark = _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
+        : ((ref.controlNo || ref.id) + ' · Zona ' + (ref.zone || '—'));
+    var pared = mapa ? _rndZoneLabel(ref, esFuel) : '';
+    if (esFuel && ref.pos) sub = ref.pos + ' · ' + sub;
+    if (pared) sub += ' · ' + pared;
+    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal, ref.readings);
+    var spark = mapa ? '' : _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
 
     var otro = _invRoundOtherReading(item);
     var hechas = (_readingRound.results || []).filter(function(x) { return !x.skipped; }).length;
@@ -41161,34 +41336,44 @@ function _invRoundRenderCard(host, item) {
                 { here: true, screen: 'Ronda', progress: hechas + '/' + _readingRound.items.length })
             : '') +
         '<div class="uf-kicker">' + escapeHtml(sub) + '</div>' +
-        (otro ? '<div class="uf-note is-other" role="note">✓ Ya la tomó ' + escapeHtml(otro.label) + ': <b>' +
+        (otro ? '<div class="uf-note is-other" role="note">✓ ' + (/^tú/.test(otro.label) ? 'Ya la tomaste' + escapeHtml(otro.label.slice(2)) : 'Ya la tomó ' + escapeHtml(otro.label)) + ': <b>' +
             escapeHtml(String(esFuel ? otro.reading.level : otro.reading.psi)) + ' ' + escapeHtml(unidad) +
             '</b>. Si la lees otra vez, queda la tuya como corrección.</div>' : '') +
-        '<label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
-        (spark || lastVal !== ''
+        '<div class="uf-qrow"><label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
+            (!esFuel && ref.concNominal ? '<span class="uf-q-conc">' + escapeHtml(ref.concNominal) + '</span>' : '') +
+            '</div>' +
+        (spark || lastVal !== '' || mapa
             ? '<div class="uf-context">' + spark +
-              (lastVal !== '' ? '<span>Última: <b>' + escapeHtml(String(lastVal)) + ' ' + escapeHtml(unidad) + '</b></span>' : '') + '</div>'
+              (lastVal !== '' ? '<span>Última: <b>' + escapeHtml(String(lastVal)) + ' ' + escapeHtml(unidad) + '</b></span>' : mapa ? '<span>Sin lecturas</span>' : '') +
+              (mapa && !esFuel ? '<button type="button" class="rnd-auto" id="rnd-auto" aria-pressed="' + invRoundAutoOn() + '" onclick="invRoundAutoToggle()" title="Avanzar sin tocar Siguiente cuando el número no deja duda">' + _rndAutoLabel() + '</button>' : '') + '</div>'
             : '') +
         '<div class="uf-big">' +
-            '<input type="number" id="round-reading-input" class="uf-big-input" min="0" step="any" ' +
-            'inputmode="' + (esFuel ? 'decimal' : 'numeric') + '" ' +
+            // Con el teclado propio no se abre el del teléfono (inputmode none); un teclado físico sí escribe.
+            '<input type="text" id="round-reading-input" class="uf-big-input" autocomplete="off" ' +
+            'inputmode="' + (mapa ? 'none' : esFuel ? 'decimal' : 'numeric') + '" ' + (mine ? 'data-fresh="1" ' : '') +
             'aria-label="Lectura de ' + escapeHtml(titulo) + ' en ' + escapeHtml(unidad) + '" ' +
             'placeholder="Lectura" ' +
             'data-last="' + escapeHtml(String(lastVal)) + '" value="' + (mine ? escapeHtml(String(mine.value)) : '') + '">' +
             '<span class="uf-big-unit">' + escapeHtml(unidad) + '</span>' +
         '</div>' +
         '<div id="round-warn" class="uf-warn" aria-live="polite"></div>' +
-        (lastVal !== '' ? '<button type="button" class="uf-alt" onclick="_invRoundSameValue()">= Igual que la última (' + escapeHtml(String(lastVal)) + ')</button>' : '');
+        (rapidos.length || lastVal !== '' ? '<div class="rnd-quick" role="group" aria-label="Lo que puede marcar el manómetro">' +
+            '<button type="button" class="uf-alt" onclick="_invRoundSameValue()">= Igual' + (mapa ? ' <b>' : ' que la última (') + escapeHtml(String(lastVal)) + (mapa ? '</b>' : ')') + '</button>' +
+            rapidos.slice(1).map(function(v) { return '<button type="button" class="uf-alt" onclick="invRoundPick(' + v + ')"><b>' + v + '</b></button>'; }).join('') + '</div>' : '');
 
     // Aviso en vivo mientras teclea: ámbar que informa, nunca un candado.
     var inp = host.querySelector('#round-reading-input');
     if (inp) inp.addEventListener('input', function() {
         var w = host.querySelector('#round-warn');
         if (!w || !_readingRound) return;
+        inp.dataset.fresh = '';
+        var limpio = String(inp.value).replace(',', '.').replace(/[^0-9.]/g, '');
+        if (limpio !== inp.value) inp.value = limpio;
         var v = parseFloat(inp.value);
-        if (isNaN(v)) { w.textContent = ''; return; }
+        if (isNaN(v)) { w.textContent = ''; if (mapa) invRoundAutoCancel(); return; }
         var msg = esFuel ? invFuelReadingWarning(ref, v, _readingRound.date) : invReadingWarning(ref, v, _readingRound.date, _readingRound.shift);
         w.textContent = msg ? '⚠ ' + msg : '';
+        if (mapa && !esFuel) invRoundAutoArm(inp.value, lastVal, msg);
     });
 }
 
@@ -41237,7 +41422,7 @@ function _invRoundSaveCard(host, item) {
         alert: dropPct > 15 || !!res.warning
     });
     _invRoundTranche(true);
-    return { ok: true };
+    return { ok: true, flash: '✓ ' + val };
 }
 
 /** "Después": el punto no se pudo leer (manómetro tapado, cilindro fuera). No guarda nada. */
@@ -41300,6 +41485,10 @@ function _invRoundFinalHTML(model) {
         '<div class="uf-stat"><b class="' + (bajos.length ? 'is-bad' : 'is-ok') + '">' + bajos.length + '</b><span>Quedaron bajos</span></div>' +
         '<div class="uf-stat"><b>' + mins + ':' + String(secs).padStart(2, '0') + '</b><span>Tiempo</span></div>' +
         '</div>';
+    // [3.45.0] Cuántas quedaron idénticas a la anterior: se dice, porque "= Igual" es el toque más
+    // fácil y una ronda entera de iguales merece una segunda mirada.
+    var iguales = capturadas.filter(function(x) { return x.kind === 'gas' && x.prev > 0 && x.prev === x.value; }).length;
+    if (iguales) h += '<p class="uf-note">' + (iguales === 1 ? '1 cilindro quedó' : iguales + ' cilindros quedaron') + ' igual que en la lectura anterior.</p>';
     if (bajos.length) {
         h += '<div class="uf-list is-bad"><b>🔴 Pedir o cambiar pronto</b>' + bajos.map(function(x) {
             var g = _invRoundRef(x);
@@ -41327,6 +41516,11 @@ function _invRoundFinalHTML(model) {
         h += '<div class="uf-list"><b>↷ Sin lectura</b>' + saltadas.map(function(s) {
             return '<div>' + escapeHtml(s.controlNo) + '</div>';
         }).join('') + '</div>';
+    }
+    if (_readingRound.scope === 'diario' && typeof invStorageToRead === 'function') {
+        var alm = invStorageToRead(invState.gases, _readingRound.date, INV_ROUND_STORAGE_DAYS);
+        if (alm.length) h += '<div class="uf-list"><b>📦 Almacén</b><div>' + (alm.length === 1 ? '1 cilindro guardado lleva' : alm.length + ' cilindros guardados llevan') + ' ' + INV_ROUND_STORAGE_DAYS +
+            ' días o más sin lectura. A los 30 dejan de contar en la Lista de consumibles.</div><button type="button" class="uf-alt" onclick="invRoundStorageStart()">Leer el almacén ahora</button></div>';
     }
     h += '<button type="button" class="uf-alt" onclick="_invRoundCopyReport()">📋 Copiar resumen</button>';
     return h;
@@ -41869,17 +42063,21 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     var el = Math.max(10, Math.min(90, cam.el)) * Math.PI / 180;
     var sinE = Math.sin(el), cosE = Math.cos(el), S = INV_ROOM_S;
     var top = cam.el >= 80;
-    var floorL = [], solid = [], over = [];
+    var floorL = [], solid = [], over = [], cylBoxes = [], chipBoxes = [], roomBox = null;
+    // [3.45.0] Ids propios por dibujo (la ronda pinta la misma escena encima del mapa: con ids
+    // repetidos el recorte del piso de una usaría la cámara de la otra) y `only`: pintar una sola
+    // zona, para no dejar fantasmas de las demás detrás de lo que se está leyendo.
+    var U = opts.uid || '', ONLY = opts.only || null;
 
     // Piso + loseta
     var fl = layout.floor.map(function(p) { return P(p[0], p[1], 0); });
-    floorL.push('<clipPath id="rm-floor-clip"><polygon points="' + _invRoomPts(fl) + '"/></clipPath>');
+    floorL.push('<clipPath id="rm-floor-clip' + U + '"><polygon points="' + _invRoomPts(fl) + '"/></clipPath>');
     floorL.push('<polygon class="rm-floor" points="' + _invRoomPts(fl) + '"/>');
     var tiles = [], fxs = layout.floor.map(function(p) { return p[0]; }), fys = layout.floor.map(function(p) { return p[1]; });
     var X1 = Math.max.apply(null, fxs) + 0.2, Y1 = Math.max.apply(null, fys) + 0.2;
     for (var tx = 0; tx <= X1; tx += 0.6) { var a = P(tx, -0.2, 0), b = P(tx, Y1, 0); tiles.push('M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1)); }
     for (var ty = 0; ty <= Y1; ty += 0.6) { var c1 = P(-0.2, ty, 0), c2 = P(X1, ty, 0); tiles.push('M' + c1.x.toFixed(1) + ' ' + c1.y.toFixed(1) + 'L' + c2.x.toFixed(1) + ' ' + c2.y.toFixed(1)); }
-    if (!opts.lite) floorL.push('<path class="rm-tiles" clip-path="url(#rm-floor-clip)" d="' + tiles.join('') + '"/>');
+    if (!opts.lite) floorL.push('<path class="rm-tiles" clip-path="url(#rm-floor-clip' + U + ')" d="' + tiles.join('') + '"/>');
     var foff = opts.focus ? ' rm-off' : '';
     (layout.rooms || []).forEach(function(r) {
         var rp = r.floor.map(function(p) { return P(p[0], p[1], 0); });
@@ -41908,21 +42106,30 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         }
     });
 
-    // Muros: de fondo sólidos y altos; de frente translúcidos (no tapan nada).
-    var WH = 1.25;
+    // Muros. [3.45.0] Los del fondo completos y con su grosor; los de enfrente se cortan bajos, como en
+    // la maqueta del laboratorio (3.17.0): se ve adentro sin un muro transparente encima.
+    var WH = 1.25, WT = 0.09, CUT = 0.16;
     var zoff = opts.focus ? ' rm-off' : '';   // dentro de una zona: lo que cruza la vista se desvanece
     layout.walls.forEach(function(w) {
-        var back = invRoomWallIsBack(w[4], w[5], cam);
-        var p1 = P(w[0], w[1], 0), p2 = P(w[2], w[3], 0), p3 = P(w[2], w[3], WH), p4 = P(w[0], w[1], WH);
+        var back = invRoomWallIsBack(w[4], w[5], cam), H = back ? WH : CUT;
+        if (!back && ONLY) return;
+        var nx = w[4] * WT, ny = w[5] * WT;
+        var p1 = P(w[0], w[1], 0), p2 = P(w[2], w[3], 0), p3 = P(w[2], w[3], H), p4 = P(w[0], w[1], H);
+        var o1 = P(w[0] + nx, w[1] + ny, 0), o2 = P(w[2] + nx, w[3] + ny, 0), o3 = P(w[2] + nx, w[3] + ny, H), o4 = P(w[0] + nx, w[1] + ny, H);
         var dmid = (p1.d + p2.d) / 2;
         solid.push({ d: back ? dmid - 2 : dmid + 0.05,
-            s: '<polygon class="rm-wall' + (back ? '' : ' rm-wall--front' + zoff) + '" points="' + _invRoomPts([p1, p2, p3, p4]) + '"/>' +
-               '<line class="rm-wall-cap' + (back ? '' : ' rm-wall-cap--front' + zoff) + '" x1="' + p4.x.toFixed(1) + '" y1="' + p4.y.toFixed(1) + '" x2="' + p3.x.toFixed(1) + '" y2="' + p3.y.toFixed(1) + '"/>' });
+            s: '<polygon class="rm-wall' + (back ? '" fill="url(#rm-g-wall' + U + ')' : ' rm-wall--front' + zoff) + '" points="' + _invRoomPts(back ? [p1, p2, p3, p4] : [o1, o2, o3, o4]) + '"/>' +
+               '<polygon class="rm-wall-cap' + (back ? '' : ' rm-wall-cap--front' + zoff) + '" points="' + _invRoomPts([p4, p3, o3, o4]) + '"/>' });
+        // Sombra al pie del muro: asienta el cuarto en el piso.
+        if (!opts.lite) [0.34, 0.14].forEach(function(o) {
+            floorL.push('<polygon class="rm-ao' + (back ? '' : zoff) + '" points="' + _invRoomPts([p1, p2, P(w[2] - w[4] * o, w[3] - w[5] * o, 0), P(w[0] - w[4] * o, w[1] - w[5] * o, 0)]) + '"/>');
+        });
     });
 
     // Racks de los buffers y diablito
     Object.keys(layout.zones).forEach(function(zid) {
         var def = layout.zones[zid];
+        if (ONLY && zid !== ONLY) return;
         if (def.rack && !(opts.lite && opts.focus && opts.focus !== zid && !(opts.explode || {})[zid])) {
             var r = def.rack, H = 0.5;
             var ram = (opts.explode || {})[zid] || 0;
@@ -41982,6 +42189,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     }
     scene.slots.forEach(function(s) {
         var def = layout.zones[s.zone] || {};
+        if (ONLY && s.zone !== ONLY) return;
         var drum = layout.item === 'drum';   // [3.11.0] tambos de gasolina en vez de cilindros
         var r = drum ? (def.r || 0.27) : s.big ? 0.14 : (s.kind === 'wall' ? 0.1 : 0.095);
         var h = drum ? (def.h || 0.88) : s.big ? 1.0 : 0.85;
@@ -42011,7 +42219,9 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         var L = look[s.gasId] || { tone: 'none', pct: 0, short: '', pin: '', aria: s.code };
         var tone = INV_ROOM_TONES[L.tone] || INV_ROOM_TONES.none;
         var pct = Math.max(0, Math.min(1, (L.pct || 0) / 100));
-        var lv = P(sx, sy, z0 + h * 0.92 * pct);
+        // [3.45.0] Un cilindro de gas tiene hombro y cuello; un tambo es recto. `ts` = donde acaba lo recto.
+        var hs = drum ? h : h * 0.86, ts = drum ? t : P(sx, sy, z0 + hs);
+        var lv = P(sx, sy, z0 + hs * (drum ? 0.92 : 0.97) * pct);
         var sel = opts.sel === s.gasId, mov = opts.moving === s.gasId;
         var g = '';
         if (lite) {
@@ -42036,11 +42246,15 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         }
         var gauge = s.kind === 'wall' || drum;   // los conectados y todos los tambos muestran el nivel
         g += '<g class="rm-cyl rm-cyl--' + L.tone + (gauge ? ' rm-cyl--gauge' : ' rm-cyl--stock') + (L.dim ? ' rm-dim' : '') + (sel ? ' rm-cyl--sel' : '') + off + '" data-gas-id="' + _invRoomEsc(s.gasId) + '" data-code="' + s.code + '" tabindex="0" role="button" aria-label="' + _invRoomEsc(L.aria || s.code) + '"><title>' + _invRoomEsc(L.aria || s.code) + '</title>';
-        // cuerpo (metal) + nivel (color del estado) + domo + válvula
-        g += '<path class="rm-body" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (t.x - rx).toFixed(1) + ' ' + t.y.toFixed(1) + 'L' + (t.x + rx).toFixed(1) + ' ' + t.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+        // cuerpo (metal) + nivel (color del estado) + hombro + válvula o capuchón
+        g += '<path class="rm-body" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'L' + (ts.x + rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z" style="fill:url(#rm-g-' + (drum ? 'drum' : gauge ? 'glass' : 'metal') + U + ')"/>';
         if (gauge && !top && pct > 0) {
-            g += '<path class="rm-level" fill="url(#rm-g-' + L.tone + ')" color="' + tone.fill + '" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (lv.x - rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (lv.x + rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+            g += '<path class="rm-level" fill="url(#rm-g-' + L.tone + U + ')" color="' + tone.fill + '" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (lv.x - rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (lv.x + rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+            // La superficie del nivel: una línea clara que se lee de lejos.
+            if (pct < 0.98) g += '<ellipse class="rm-meniscus" cx="' + lv.x.toFixed(1) + '" cy="' + lv.y.toFixed(1) + '" rx="' + (rx - 0.6).toFixed(1) + '" ry="' + Math.max(0.6, ry - 0.4).toFixed(1) + '" fill="' + tone.light + '"/>';
         }
+        // Brillo a lo largo: es lo que lo hace ver redondo.
+        if (!top) g += '<path class="rm-gloss" d="M' + (b.x - rx * 0.42).toFixed(1) + ' ' + (b.y + ry * 0.55).toFixed(1) + 'L' + (ts.x - rx * 0.42).toFixed(1) + ' ' + (ts.y + ry * 0.7).toFixed(1) + '" stroke-width="' + (rx * 0.26).toFixed(1) + '"/>';
         if (drum) {
             // Aros del tambo (a un tercio y dos tercios), la mitad de enfrente.
             [0.33, 0.66].forEach(function(f) {
@@ -42048,16 +42262,37 @@ function invRoomSceneSVG(scene, cam, look, opts) {
                 g += '<path class="rm-hoop" d="M' + (hp.x - rx).toFixed(1) + ' ' + hp.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (hp.x + rx).toFixed(1) + ' ' + hp.y.toFixed(1) + '"/>';
             });
         }
-        g += '<ellipse class="rm-dome' + (drum ? ' rm-lid' : '') + '" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + (ry + 0.3).toFixed(1) + '"' + (drum ? _invRoomLidFill(L) : _invRoomDomeFill(gauge, tone, L.tag)) + '/>';
+        var domeFill = drum ? _invRoomLidFill(L) : _invRoomDomeFill(gauge, tone, L.tag);
+        if (drum || top) {
+            g += '<ellipse class="rm-dome' + (drum ? ' rm-lid' : '') + '" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + (ry + 0.3).toFixed(1) + '"' + domeFill + '/>';
+            if (drum && !top) g += '<ellipse class="rm-lid-rim" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + (rx * 0.84).toFixed(1) + '" ry="' + (ry * 0.84).toFixed(1) + '"/>';
+        } else {
+            // El hombro: arco de enfrente abajo y la curva hacia el cuello arriba (nunca por debajo
+            // del canto de atrás, para que visto desde muy arriba siga cerrando).
+            var rn = rx * 0.34, ay = Math.min(t.y, ts.y - ry * 0.95);
+            g += '<path class="rm-dome"' + domeFill + ' d="M' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (ts.x + rx).toFixed(1) + ' ' + ts.y.toFixed(1) +
+                 'C' + (ts.x + rx).toFixed(1) + ' ' + ((ts.y + ay * 2) / 3).toFixed(1) + ' ' + (t.x + rn * 1.7).toFixed(1) + ' ' + ay.toFixed(1) + ' ' + (t.x + rn).toFixed(1) + ' ' + ay.toFixed(1) + 'L' + (t.x - rn).toFixed(1) + ' ' + ay.toFixed(1) +
+                 'C' + (t.x - rn * 1.7).toFixed(1) + ' ' + ay.toFixed(1) + ' ' + (ts.x - rx).toFixed(1) + ' ' + ((ts.y + ay * 2) / 3).toFixed(1) + ' ' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'Z"/>';
+        }
         if (top && gauge) {
             var circ = 2 * Math.PI * rx * 0.78;
             g += '<circle class="rm-ring" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" r="' + (rx * 0.78).toFixed(1) + '" stroke="' + tone.fill + '" stroke-dasharray="' + (circ * pct).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 ' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')"/>';
         }
         var vh = Math.max(2, (drum ? 0.03 : 0.08) * S * cosE);
         if (drum) g += '<rect class="rm-valve rm-bung" x="' + (t.x + rx * 0.35).toFixed(1) + '" y="' + (t.y - vh - ry * 0.2).toFixed(1) + '" width="' + (rx * 0.22).toFixed(1) + '" height="' + vh.toFixed(1) + '" rx="1"/>';
-        else g += '<rect class="rm-valve" x="' + (t.x - rx * 0.28).toFixed(1) + '" y="' + (t.y - vh - 1).toFixed(1) + '" width="' + (rx * 0.56).toFixed(1) + '" height="' + vh.toFixed(1) + '" rx="1.5"/>';
+        else {
+            // Conectado: válvula con su volante. Guardado: el capuchón que lleva puesto.
+            g += '<rect class="rm-valve" x="' + (t.x - rx * (gauge ? 0.2 : 0.36)).toFixed(1) + '" y="' + (t.y - vh - 1).toFixed(1) + '" width="' + (rx * (gauge ? 0.4 : 0.72)).toFixed(1) + '" height="' + (vh + 1.5).toFixed(1) + '" rx="' + (gauge ? 1 : Math.min(rx * 0.3, vh * 0.5)).toFixed(1) + '"/>';
+            if (gauge && !top) g += '<rect class="rm-valve" x="' + (t.x - rx * 0.42).toFixed(1) + '" y="' + (t.y - vh - 2.4).toFixed(1) + '" width="' + (rx * 0.84).toFixed(1) + '" height="2.4" rx="1.2"/>';
+        }
+        // [3.45.0] Leído en este turno: la palomita que en la hoja sería el renglón lleno.
+        if (L.check && !L.dim) {
+            var ck = 1 / Math.max(0.55, FZ ? ppu : 1), cr = 7 * ck, cyy = top ? t.y : t.y - vh - (FZ ? 14 : 9) * ck;
+            g += '<g class="rm-check"><circle cx="' + t.x.toFixed(1) + '" cy="' + cyy.toFixed(1) + '" r="' + cr.toFixed(1) + '"/><path d="M' + (t.x - cr * 0.45).toFixed(1) + ' ' + cyy.toFixed(1) + 'l' + (cr * 0.32).toFixed(1) + ' ' + (cr * 0.34).toFixed(1) + 'l' + (cr * 0.6).toFixed(1) + ' ' + (-cr * 0.68).toFixed(1) + '" stroke-width="' + (cr * 0.28).toFixed(1) + '"/></g>';
+        }
         g += '</g>';
         solid.push({ d: b.d, s: g });
+        if (!opts.focus && !def.pallet) cylBoxes.push([b.x - rx, t.y - vh - 4, b.x + rx, b.y + ry]);
 
         // Fuera de pared NO hay etiqueta suelta en la vista general: en un buffer visto en 3D se
         // enciman. La tapa lleva el color, el recuadro de la zona los resume y la vista de frente
@@ -42073,7 +42308,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         // desde cualquier ángulo: ahí el nombre sale al pasar el ratón (<title>) y en el panel.
         if (opts.labels !== false && L.short && gauge && !drum && opts.focusLabels !== s.zone) {
             var lt = L.short + (L.tone !== 'none' && L.tone !== 'empty' ? ' · ' + Math.round(L.pct || 0) + '%' : '');
-            over.push({ d: b.d, s: '<text class="rm-lbl' + (L.dim ? ' rm-dim' : '') + off + '" x="' + b.x.toFixed(1) + '" y="' + (b.y + ry + 13).toFixed(1) + '">' + _invRoomEsc(lt) + '</text>' });
+            over.push({ d: b.d, box: _invRoomTextBox(b.x, b.y + ry + 13, lt.length * 5.6, 11), pri: sel ? 9 : L.dim ? 0 : L.tone === 'low' ? 5 : L.tone === 'mid' ? 4 : 1, s: '<text class="rm-lbl' + (L.dim ? ' rm-dim' : '') + off + '" x="' + b.x.toFixed(1) + '" y="' + (b.y + ry + 13).toFixed(1) + '">' + _invRoomEsc(lt) + '</text>' });
         }
         if (FZ === s.zone) over.push({ d: 97, s: _invRoomFocusLabel(s, L, gauge, b, ry, ppu, fdet) });
     });
@@ -42081,7 +42316,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     // Recuadro de cada zona: ocupación + resumen (se toca para entrar a la zona)
     scene.zones.forEach(function(z) {
         var ss = chips[z.id];
-        if (!ss || !ss.length || opts.lite) return;
+        if (!ss || !ss.length || opts.lite || ONLY) return;
         var def = layout.zones[z.id] || {};
         var cx = 0, cy = 0;
         ss.forEach(function(s) { cx += s.x; cy += s.y; });
@@ -42102,9 +42337,33 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         var sub = invRoomZoneSummary(ss, look, def.kind);
         var w = Math.max(txt.length * 7.4, sub.length * 5.6) + 22, hh = sub ? 34 : 22;
         var off = opts.focus ? ' rm-off' : '';
+        // [3.45.0] El recuadro se pone donde MENOS cilindros tapa (arriba, abajo o a un lado de su
+        // zona) desde el ángulo que se esté viendo: encima de ellos no dejaba verlos ni tocarlos.
+        if (!def.pallet && !opts.focus) {
+            var q0 = [Infinity, Infinity, -Infinity, -Infinity];
+            ss.forEach(function(s) {
+                var lo = P(s.x, s.y, 0), hi = P(s.x, s.y, s.gasId ? (def.kind === 'wall' ? 1.2 : 0.95) : 0);
+                q0 = [Math.min(q0[0], lo.x - 12), Math.min(q0[1], hi.y), Math.max(q0[2], lo.x + 12), Math.max(q0[3], lo.y + 12)];
+            });
+            roomBox = roomBox || invRoomBox(layout, cam);
+            var mx = (q0[0] + q0[2]) / 2, my = (q0[1] + q0[3]) / 2, gp = 5;
+            var best = null;
+            [[p.x, p.y], [mx, q0[1] - hh / 2 - gp], [mx, q0[3] + hh / 2 + gp], [q0[0] - w / 2 - gp, my], [q0[2] + w / 2 + gp, my],
+             [q0[0] - w / 2 - gp, q0[1] + hh / 2], [q0[2] + w / 2 + gp, q0[1] + hh / 2], [q0[0] - w / 2 - gp, q0[3] - hh / 2], [q0[2] + w / 2 + gp, q0[3] - hh / 2]].forEach(function(c, k) {
+                var r = [c[0] - w / 2, c[1] - hh / 2, c[0] + w / 2, c[1] + hh / 2];
+                var hit = function(o) { return Math.max(0, Math.min(r[2], o[2]) - Math.max(r[0], o[0])) * Math.max(0, Math.min(r[3], o[3]) - Math.max(r[1], o[1])); };
+                var cost = k * 3 + Math.sqrt((c[0] - mx) * (c[0] - mx) + (c[1] - my) * (c[1] - my)) * 0.6;
+                cylBoxes.forEach(function(o) { cost += hit(o); });
+                chipBoxes.forEach(function(o) { cost += hit(o) * 4; });
+                if (r[0] < roomBox.x || r[2] > roomBox.x + roomBox.w || r[1] < roomBox.y || r[3] > roomBox.y + roomBox.h) cost += 4000;
+                if (!best || cost < best.cost) best = { cost: cost, c: c, r: r };
+            });
+            p = { x: best.c[0], y: best.c[1], d: p.d };
+            chipBoxes.push(best.r);
+        }
         // [3.11.0] El de una tarima va en el piso y se pinta por profundidad: lo que está delante
         // (los tambos de la tarima de enfrente) lo tapa, como en el cuarto real, y él no los tapa.
-        (def.pallet ? solid : over).push({ d: def.pallet ? p.d : 98, s: '<g class="rm-chip rm-chip--' + (def.kind || 'x') + off + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="Ver de frente la zona ' + z.id + ' (' + _invRoomEsc(z.label) + '): ' + z.used + ' de ' + z.total + (sub ? ', ' + _invRoomEsc(sub) : '') + '">' +
+        (def.pallet ? solid : over).push({ d: def.pallet ? p.d : 98, box: def.pallet || opts.focus ? null : [p.x - w / 2, p.y - hh / 2, p.x + w / 2, p.y + hh / 2], pri: 10, s: '<g class="rm-chip rm-chip--' + (def.kind || 'x') + off + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="Ver de frente la zona ' + z.id + ' (' + _invRoomEsc(z.label) + '): ' + z.used + ' de ' + z.total + (sub ? ', ' + _invRoomEsc(sub) : '') + '">' +
             '<rect x="' + (p.x - w / 2).toFixed(1) + '" y="' + (p.y - hh / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh + '" rx="11"/>' +
             '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + (sub ? -2 : 4)).toFixed(1) + '">' + _invRoomEsc(txt) + '</text>' +
             (sub ? '<text class="rm-chip-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11).toFixed(1) + '">' + _invRoomEsc(sub) + '</text>' : '') + '</g>' });
@@ -42112,22 +42371,49 @@ function invRoomSceneSVG(scene, cam, look, opts) {
 
     var byD = function(a, b) { return a.d - b.d; };
     solid.sort(byD); over.sort(byD);
+    over = invRoomDeclutter(over);
 
     var box = invRoomBox(layout, cam);
 
     var grads = Object.keys(INV_ROOM_TONES).map(function(k) {
         var t = INV_ROOM_TONES[k];
-        return '<linearGradient id="rm-g-' + k + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + t.dark + '"/><stop offset="0.45" stop-color="' + t.light + '"/><stop offset="1" stop-color="' + t.fill + '"/></linearGradient>';
+        return '<linearGradient id="rm-g-' + k + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + t.dark + '"/><stop offset="0.45" stop-color="' + t.light + '"/><stop offset="1" stop-color="' + t.fill + '"/></linearGradient>';
     }).join('');
     var defs = '<defs>' + grads +
-        '<linearGradient id="rm-g-metal" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset="0.4" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a8b3c4"/></linearGradient>' +
-        (layout.item === 'drum' ? '<linearGradient id="rm-g-drum" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="0.42" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>' : '') + '</defs>';
+        '<linearGradient id="rm-g-wall' + U + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset="1" stop-color="#d3dce8"/></linearGradient>' +
+        '<linearGradient id="rm-g-glass' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#cbd5e1"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="1" stop-color="#c3cedb"/></linearGradient>' +
+        '<linearGradient id="rm-g-metal' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset="0.4" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a8b3c4"/></linearGradient>' +
+        (layout.item === 'drum' ? '<linearGradient id="rm-g-drum' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="0.42" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>' : '') + '</defs>';
     return {
         box: box,
         svg: defs + '<g class="rm-floor-layer">' + floorL.join('') + '</g>' +
              '<g class="rm-solid-layer">' + solid.map(function(x) { return x.s; }).join('') + '</g>' +
              '<g class="rm-over-layer">' + over.map(function(x) { return x.s; }).join('') + '</g>'
     };
+}
+
+/** Caja de un texto centrado en (x, y = línea base). PURA. */
+function _invRoomTextBox(x, y, w, h) { return [x - w / 2, y - h, x + w / 2, y + 3]; }
+
+/**
+ * [3.45.0] Etiquetas que no se enciman. PURA. Cada entrada con `box` compite por su lugar: gana la de
+ * mayor `pri` (lo elegido, lo crítico) y la que quedaría encima de otra no se dibuja — un montón de
+ * nombres encimados no se lee y tapa el dibujo. Lo que no trae `box` se queda siempre. El dato no se
+ * pierde: al tocar, al acercarse o al entrar a la zona se ve.
+ */
+function invRoomDeclutter(list) {
+    var kept = [], hide = {}, moved = {};
+    var free = function(q) { return !kept.some(function(k) { return q[0] < k[2] && q[2] > k[0] && q[1] < k[3] && q[3] > k[1]; }); };
+    list.map(function(x, i) { return { x: x, i: i }; }).filter(function(e) { return e.x.box; })
+        .sort(function(a, b) { return (b.x.pri || 0) - (a.x.pri || 0) || (b.x.d || 0) - (a.x.d || 0) || a.i - b.i; })
+        .forEach(function(e) {
+            if (free(e.x.box)) { kept.push(e.x.box); return; }
+            // `tries` = otros lugares donde también se entiende (la etiqueta de un auto, más arriba).
+            var alt = (e.x.tries || []).filter(function(t) { return free(t.box); })[0];
+            if (alt) { kept.push(alt.box); moved[e.i] = alt; return; }
+            hide[e.i] = true;
+        });
+    return list.map(function(x, i) { return moved[i] ? Object.assign({}, x, { s: moved[i].s() }) : x; }).filter(function(x, i) { return !hide[i]; });
 }
 
 var INV_ROOM_OPEN_SP = 0.36;    // separación entre cilindros con el rack abierto (unidades)
@@ -42263,7 +42549,7 @@ function invRoomKpis(scene, info) {
         if (i.tone === 'mid') k.low++;
         if (i.expired) k.expired++;
         if (i.reorder) k.reorder++;
-        if (i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
+        if (i.daily !== undefined ? i.daily : i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
     });
     return k;
 }
@@ -42275,7 +42561,7 @@ function invRoomFilterMatch(filter, i) {
     if (filter === 'critico') return i.tone === 'low' || i.tone === 'mid';
     if (filter === 'vencido') return !!i.expired;
     if (filter === 'pedir') return !!i.reorder;
-    if (filter === 'sinleer') return i.counts && !i.readToday;
+    if (filter === 'sinleer') return (i.daily !== undefined ? i.daily : i.counts) && !i.readToday;
     if (filter === 'recepcion') return INV_ROOM_RECEPTION_KINDS.indexOf(i.kind) >= 0;
     return true;
 }
@@ -42395,9 +42681,11 @@ function _invRoomGas(id) {
 
 /** Estado resuelto de cada cilindro, de las definiciones únicas de Consumibles. */
 function _invRoomInfo(scene) {
-    if (_invRoomIsFuel()) return _invFuelRoomInfo(scene);
+    return _invRoomIsFuel() ? _invFuelRoomInfo(scene) : _invGasRoomInfo(scene);
+}
+function _invGasRoomInfo(scene) {
     var info = {}, today = typeof localToday === 'function' ? localToday() : '';
-    var kindOf = {};
+    var kindOf = {}, wall = typeof invWallZoneIds === 'function' ? invWallZoneIds() : [];
     scene.slots.forEach(function(s) { if (s.gasId) kindOf[s.gasId] = s.kind; });
     ((typeof invState !== 'undefined' && invState.gases) || []).forEach(function(g) {
         if (!g || !g.id) return;
@@ -42409,10 +42697,12 @@ function _invRoomInfo(scene) {
         var counts = g.status !== 'Empty';
         var readToday = counts && typeof invFindReadingOn === 'function' && !!invFindReadingOn(g, today, typeof invShiftNow === 'function' ? invShiftNow() : undefined);
         var reorder = counts && ro.status === 'comprar';
+        // [3.45.0] Lo que se lee cada turno: los conectados (invReadsDaily), no lo guardado.
+        var daily = typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : counts;
         var short = String(g.formula || g.gasType || '?').split('/')[0] + (g.concNominal ? ' ' + String(g.concNominal).replace(/\s*ppm/i, '') : '');
         info[g.id] = {
             tone: tone, pct: g.status === 'Empty' ? 0 : (lvl.pct || 0), short: short.slice(0, 14),
-            expired: ex.status === 'expired', reorder: reorder, counts: counts, readToday: readToday, kind: kindOf[g.id] || null,
+            expired: ex.status === 'expired', reorder: reorder, counts: counts, daily: daily, readToday: readToday, kind: kindOf[g.id] || null,
             pin: tone === 'low' || ex.status === 'expired' ? 'alerta' : reorder ? 'pedir' : '',
             tag: invRoomStockTag(lx),
             name: ((g.formula || g.gasType || '') + ' ' + (g.concNominal || '')).trim().slice(0, 18), ctrl: g.controlNo || '', psi: lvl.psi != null ? lvl.psi : null,
@@ -42429,6 +42719,21 @@ function _invRoomSceneNow() {
         return invRoomScene(INV_FUEL_ROOM_LAYOUT, invFuelRoomZones(INV_FUEL_ROOM_LAYOUT), invFuelRoomItems((typeof invState !== 'undefined' && invState.fuelTanks) || []));
     }
     return invRoomScene(_invRoomL(), (typeof invState !== 'undefined' && invState.zones) || [], (typeof invState !== 'undefined' && invState.gases) || []);
+}
+
+/** [3.45.0] La ronda sale de aquí, con lo que falta a la vista. */
+function _invRoomRoundBtn(info) {
+    if (typeof invStartReadingRound !== 'function') return '';
+    var t = 0, d = 0;
+    Object.keys(info || {}).forEach(function(id) { if (info[id].daily) { t++; if (info[id].readToday) d++; } });
+    if (!t) return '';
+    return '<button type="button" class="rm-foot-btn rm-foot-btn--go' + (d >= t ? ' is-done' : '') + '" onclick="invStartReadingRound(' + (_invRoomIsFuel() ? '{startId:_invRoomFirstUnread()}' : '') + ')" title="Leer uno tras otro, sobre el mapa">' +
+           (d >= t ? '✓ Leídos' : '▶ Ronda') + ' <b>' + d + '/' + t + '</b></button>';
+}
+/** Desde el cuarto de gasolina la ronda empieza por los tambos. */
+function _invRoomFirstUnread() {
+    var info = _invRoom.info || {}, ids = Object.keys(info).filter(function(id) { return info[id].daily; });
+    return ids.filter(function(id) { return !info[id].readToday; })[0] || ids[0] || '';
 }
 
 /** Punto de entrada: pinta la pestaña 🗺️ Cuarto dentro de `el`. */
@@ -42586,7 +42891,7 @@ function _invRoomLook(info) {
     Object.keys(info).forEach(function(id) {
         var i = info[id];
         look[id] = { tone: i.tone, pct: i.pct, short: i.short, pin: i.pin, tag: i.tag, aria: i.aria, name: i.name, ctrl: i.ctrl, psi: i.psi, sub: i.sub,
-                     typeColor: i.typeColor, liters: i.liters,
+                     typeColor: i.typeColor, liters: i.liters, check: i.readToday,
                      dim: !!_invRoom.filter && !invRoomFilterMatch(_invRoom.filter, i) };
     });
     return look;
@@ -42605,12 +42910,12 @@ function _invRoomPaintScene() {
     var ppu = (ctm && ctm.a ? ctm.a : 1) * cam.zoom;   // px de pantalla por unidad de escena
     var zone = _invRoom.focus || _invRoom.flying || null;
     var out = invRoomSceneSVG(_invRoom.scene, cam, _invRoom.look || {}, { layout: _invRoomL(), sel: _invRoom.sel, selSlot: _invRoom.selSlot, moving: _invRoom.moving,
-        labels: !flying, lite: flying, focus: zone, explode: _invRoom.explode || null, focusLabels: _invRoom.focus && !flying ? _invRoom.focus : null, pxPerUnit: ppu });
+        labels: !flying, lite: flying, focus: zone, explode: _invRoom.explode || null, focusLabels: _invRoom.focus && !flying ? _invRoom.focus : null, only: _invRoom.focus && !flying ? _invRoom.focus : null, pxPerUnit: ppu });
     _invRoom.box = out.box;
     g.innerHTML = out.svg;
     // Lo que no es la zona se desvanece de a poco durante el vuelo (variable, no transición:
     // la escena se repinta en cada cuadro y una transición CSS no alcanzaría a correr).
-    svg.style.setProperty('--rm-off', String(_invRoom.offOpacity == null ? 0.1 : _invRoom.offOpacity));
+    svg.style.setProperty('--rm-off', String(_invRoom.offOpacity == null ? 1 : _invRoom.offOpacity));
     if (_invRoom.flFresh) { g.classList.add('rm-fl-in'); _invRoom.flFresh = false; } else g.classList.remove('rm-fl-in');
     _invRoomApplyCam(true);
 }
@@ -42782,7 +43087,7 @@ function _invRoomGasPanelHTML(id) {
         h += '<form class="rm-read" onsubmit="return invRoomSaveReading(event)">' +
              '<label for="rm-psi" class="rm-read-l">' + (todayR ? '✓ Leído (' + shTxt + '): <b>' + todayR.psi + ' psi</b> — corregir' : 'Lectura de la ' + shTxt + ' (psi)') + '</label>' +
              '<div class="rm-read-row"><input id="rm-psi" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej.: 1250" value="' + (todayR ? todayR.psi : '') + '">' +
-             (last && !todayR ? '<button type="button" class="rm-same" onclick="document.getElementById(\'rm-psi\').value=\'' + last.psi + '\';document.getElementById(\'rm-psi\').focus()" title="Repetir la última lectura (' + e(last.date) + ')">= ' + last.psi + '</button>' : '') +
+             (last && !todayR ? '<button type="button" class="rm-same" onclick="invRoomSaveSame(' + Number(last.psi) + ')" title="Marca lo mismo que el ' + e(last.date) + ': se guarda con este toque">= ' + last.psi + '</button>' : '') +
              '<button type="submit" class="btn btn-primary rm-read-btn">Guardar</button></div></form>';
     }
     // Estatus
@@ -42792,6 +43097,7 @@ function _invRoomGasPanelHTML(id) {
     h += '<div class="rm-status"><label for="rm-status" class="rm-read-l">Estatus</label><select id="rm-status" data-chips onchange="invRoomSetStatus(\'' + e(id) + '\', this.value)">' + stOpts + '</select></div>';
     if (slot && slot.kind === 'wall' && g.status !== 'In use' && g.status !== 'Empty') h += '<p class="rm-hint">Está en una pared con tablero. Si ya quedó conectado, márcalo <b>En uso</b>.</p>';
     if (slot && slot.kind !== 'wall' && g.status === 'In use') h += '<p class="rm-hint">Dice <b>En uso</b> pero está en ' + e(zoneDef.label || 'recepción') + ', sin tablero. ¿Ya se desconectó?</p>';
+    if (g.status !== 'Empty') h += '<button type="button" class="rm-act rm-act--go" onclick="invRoomClose();invStartReadingRound({startId:\'' + e(id) + '\'})">▶ Seguir la ronda desde aquí</button>';
     h += '<div class="rm-actions">' +
          '<button type="button" class="rm-act" onclick="invRoomMoveStart(\'' + e(id) + '\')">↔ Mover</button>' +
          (typeof fichaOpen === 'function' ? '<button type="button" class="rm-act" onclick="fichaOpen(\'cilindro\', \'' + e(id) + '\', this)">📄 Ficha</button>' : '') +
@@ -42871,8 +43177,8 @@ function _invRoomPaintList(scene, info) {
     }).join('');
     var extra = scene.zones.filter(function(z) { return !z.inPlan || z.drawn < z.total; });
     var fb = document.getElementById('rm-foot-btns');
-    if (fb) fb.innerHTML = '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()">⚠ Atención <b>' + rows.length + '</b></button>' +
-        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Cilindros sin posición, con posición repetida o en una zona que no existe">No se ven en el plano <b>' + scene.unplaced.length + '</b></button>' : '');
+    if (fb) fb.innerHTML = _invRoomRoundBtn(info) + '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()" aria-label="Atención: ' + rows.length + '">⚠<span class="rm-wide"> Atención</span> <b>' + rows.length + '</b></button>' +
+        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Cilindros sin posición, con posición repetida o en una zona que no existe"><span class="rm-wide">No se ven en el plano</span><span class="rm-slim">Sin lugar</span> <b>' + scene.unplaced.length + '</b></button>' : '');
     host.hidden = !_invRoom.listOpen;
     host.innerHTML = '<div class="rm-listpop-head"><b>Atención y pendientes</b><button type="button" class="rm-x" onclick="invRoomToggleList(false)" aria-label="Cerrar">✕</button></div>' +
         '<div class="rm-list-col"><h4>Atención <span class="rm-count">' + rows.length + '</span></h4>' +
@@ -42937,6 +43243,12 @@ function invRoomSaveReading(ev) {
     _invRoomPanelForget();
     invRoomPaint();
     return false;
+}
+
+/** [3.45.0] "= 1850" guarda con un toque: antes solo llenaba el campo y todavía faltaba Guardar. */
+function invRoomSaveSame(v) {
+    var inp = document.getElementById('rm-psi');
+    if (inp) { inp.value = v; invRoomSaveReading(); }
 }
 
 function invRoomSetStatus(id, st) {
@@ -43221,12 +43533,12 @@ function invRoomFocus(zoneId) {
         Object.keys(ex0).forEach(function(z) { if (z !== zoneId) ex[z] = ex0[z] * (1 - k); });
         ex[zoneId] = Math.max(ex0[zoneId] || 0, k);
         _invRoom.explode = ex;
-        _invRoom.offOpacity = off0 + (0.1 - off0) * k;
+        _invRoom.offOpacity = off0 * (1 - k);
     }, function() {
         _invRoom.flying = null;
         _invRoom.focus = zoneId;
         _invRoom.explode = {}; _invRoom.explode[zoneId] = 1;
-        _invRoom.offOpacity = 0.1;
+        _invRoom.offOpacity = 0;
         _invRoom.flFresh = true;                    // los datos grandes aparecen con un fundido, una vez
         invRoomPaint();
         var b = document.querySelector('#rm-focusbar .rm-focus-back');
@@ -43240,7 +43552,7 @@ function invRoomUnfocus() {
     var from = Object.assign({}, _invRoomCam());
     var to = _invRoom.prevCam || invRoomCamNormalize(null, _invRoomNarrow());
     var was = _invRoom.focus || _invRoom.flying;
-    var ex0 = Object.assign({}, _invRoom.explode || {}), off0 = _invRoom.offOpacity == null ? 0.1 : _invRoom.offOpacity;
+    var ex0 = Object.assign({}, _invRoom.explode || {}), off0 = _invRoom.offOpacity == null ? 0 : _invRoom.offOpacity;
     _invRoom.flying = was; _invRoom.focus = null; _invRoom.selSlot = null;
     _invRoomPaintFocusBar();
     _invRoomPlacePop();
@@ -43325,7 +43637,7 @@ function _invFuelRoomInfo(scene) {
         info[t.id] = {
             tone: tone, pct: empty ? 0 : (lv.pct || 0), short: ty ? ty.name : 'Sin tipo', typeId: ty ? ty.id : null, typeColor: ty ? ty.color : '#94a3b8',
             liters: empty ? 0 : lv.liters, capacity: lv.capacity, expired: false, reorder: !empty && !!buy[ty ? ty.id : 'none'],
-            counts: !empty, readToday: readToday, kind: kindOf[t.id] || null, pin: tone === 'low' ? 'alerta' : '', tag: null,
+            counts: !empty, daily: typeof invFuelReadsDaily === 'function' ? invFuelReadsDaily(t) : !empty, readToday: readToday, kind: kindOf[t.id] || null, pin: tone === 'low' ? 'alerta' : '', tag: null,
             name: t.name || '', ctrl: '', sub: lv.liters != null && !empty ? Math.round(lv.liters) + ' L' : '',
             aria: (t.pos || 'sin posición') + ': ' + (ty ? ty.name : 'sin tipo') + ', ' + (INV_ROOM_TONES[tone] || {}).label +
                   (lv.liters != null && !empty ? ' ' + Math.round(lv.liters) + ' de ' + (lv.capacity || '?') + ' L' : '') + (readToday ? ', leído hoy' : '')
@@ -43342,7 +43654,7 @@ function invFuelRoomKpis(scene, info) {
         var i = info[id];
         if (i.tone === 'low') k.critical++;
         if (i.tone === 'mid') k.low++;
-        if (i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
+        if (i.daily !== undefined ? i.daily : i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
     });
     return k;
 }
@@ -43507,8 +43819,8 @@ function _invFuelPaintList(scene, info) {
             '<span class="rm-row-tags"><span class="rm-tag rm-tag--info">' + reasons[u.reason] + '</span><button type="button" class="tp-btn tp-btn-ghost" onclick="invRoomToggleList(false);invRoomMoveStart(\'' + e(u.gasId) + '\')">↔ Acomodar</button></span></div>';
     }).join('');
     var fb = document.getElementById('rm-foot-btns');
-    if (fb) fb.innerHTML = '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()">⚠ Atención <b>' + rows.length + '</b></button>' +
-        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Tambos sin posición en el cuarto">No se ven en el plano <b>' + scene.unplaced.length + '</b></button>' : '');
+    if (fb) fb.innerHTML = _invRoomRoundBtn(info) + '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()" aria-label="Atención: ' + rows.length + '">⚠<span class="rm-wide"> Atención</span> <b>' + rows.length + '</b></button>' +
+        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Tambos sin posición en el cuarto"><span class="rm-wide">No se ven en el plano</span><span class="rm-slim">Sin lugar</span> <b>' + scene.unplaced.length + '</b></button>' : '');
     host.hidden = !_invRoom.listOpen;
     host.innerHTML = '<div class="rm-listpop-head"><b>Atención y pendientes</b><button type="button" class="rm-x" onclick="invRoomToggleList(false)" aria-label="Cerrar">✕</button></div>' +
         '<div class="rm-list-col"><h4>Atención <span class="rm-count">' + rows.length + '</span></h4>' +
@@ -44505,6 +44817,23 @@ function _sitePill(x, y, text, sub, cls, ls) {
 }
 
 /**
+ * [3.45.0] Una píldora que compite por su lugar (invRoomDeclutter). Las de los autos no se esconden si
+ * hay a dónde correrlas: arriba o abajo de su lugar. `pri` 0 = siempre se dibuja.
+ */
+function _siteLbl(d, x, y, text, sub, cls, ls, pri) {
+    var h = (sub ? 46 : 28) * ls, w = (Math.max(String(text).length * 11.5, String(sub || '').length * 9.4) + 22) * ls;
+    var o = { d: d, s: _sitePill(x, y, text, sub, cls, ls) };
+    if (!pri) return o;
+    o.pri = pri;
+    var boxAt = function(dy) { return [x - w / 2, y + dy - h + 6 * ls, x + w / 2, y + dy + 6 * ls]; };
+    o.box = boxAt(0);
+    if (pri >= 6) o.tries = [-0.6, 0.6, -1.1, 1.1, -1.7].map(function(k) {
+        var dy = k * h; return { box: boxAt(dy), s: function() { return _sitePill(x, y + dy, text, sub, cls, ls); } };
+    });
+    return o;
+}
+
+/**
  * [3.17.0] Lo de afuera: la base de la maqueta, jardineras, árboles y el estacionamiento de la
  * flota Master (con sus líneas, topes, números y los lugares que se tocan). PURA.
  */
@@ -44763,9 +45092,9 @@ function siteSceneSVG(scene, cam, opts) {
         solid.push(bx);
         var lp = P((it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2, H + 0.25);
         if (opts.labels !== false && (sel || h.tone === 'bad' || h.tone === 'warn' || opts.edit || opts.allLabels)) {
-            over.push({ d: bx.d, s: _sitePill(lp.x, lp.y, (h.tone === 'bad' ? '⚠ ' : '') + it.label, '', 'st-pill--eq st-pill--' + h.tone, ls) });
+            over.push(_siteLbl(bx.d, lp.x, lp.y, (h.tone === 'bad' ? '⚠ ' : '') + it.label, '', 'st-pill--eq st-pill--' + h.tone, ls, opts.edit ? 0 : sel ? 9 : h.tone === 'bad' ? 4 : 3));
         } else if (opts.labels !== false) {
-            over.push({ d: bx.d, s: '<g class="st-eq-lbl st-eq-lbl--' + h.tone + '" aria-hidden="true"><text x="' + lp.x.toFixed(1) + '" y="' + lp.y.toFixed(1) + '">' + esc(it.label) + '</text></g>' });
+            over.push({ d: bx.d, box: _invRoomTextBox(lp.x, lp.y, String(it.label).length * 10.5 * ls, 19 * ls), pri: 1, s: '<g class="st-eq-lbl st-eq-lbl--' + h.tone + '" aria-hidden="true"><text x="' + lp.x.toFixed(1) + '" y="' + lp.y.toFixed(1) + '">' + esc(it.label) + '</text></g>' });
         }
     });
     // Unidades del laboratorio (color = estado; la carrocería, la de su configuración)
@@ -44784,7 +45113,7 @@ function siteSceneSVG(scene, cam, opts) {
             solid.push(car);
             if (opts.labels !== false && L.short) {
                 var lp = P(cx, cy, siteBodyHeight(L.body) + 0.5);
-                over.push({ d: car.d, s: _sitePill(lp.x, lp.y, L.short, L.sub || '', 'st-pill--car st-pill--' + (L.tone || 'none') + (L.master ? ' st-pill--master' : ''), ls) });
+                over.push(_siteLbl(car.d, lp.x, lp.y, L.short, L.sub || '', 'st-pill--car st-pill--' + (L.tone || 'none') + (L.master ? ' st-pill--master' : ''), ls, sel ? 12 : 11));
             }
         });
     });
@@ -44797,7 +45126,7 @@ function siteSceneSVG(scene, cam, opts) {
             var sel = opts.sel && opts.sel.kind === 'master' && opts.sel.id === m.id;
             if (e.inLab) {
                 floorL.push(_siteCarGhostSVG(P, cx, cy, s.heading, 'st-ghost' + (sel ? ' st-ghost--sel' : '')));
-                if (opts.labels !== false) { var gp = P(cx, cy, 0.4); over.push({ d: gp.d, s: _sitePill(gp.x, gp.y, ML.short || m.vin, ML.sub || '', 'st-pill--ghost', ls) }); }
+                if (opts.labels !== false) { var gp = P(cx, cy, 0.4); over.push(_siteLbl(gp.d, gp.x, gp.y, ML.short || m.vin, ML.sub || '', 'st-pill--ghost', ls, 6)); }
                 return;
             }
             var mov = opts.moving && opts.moving.kind === 'master' && opts.moving.id === m.id;
@@ -44808,12 +45137,13 @@ function siteSceneSVG(scene, cam, opts) {
             solid.push(car);
             if (opts.labels !== false && ML.short) {
                 var mp = P(cx, cy, siteBodyHeight(m.body) + 0.5);
-                over.push({ d: car.d, s: _sitePill(mp.x, mp.y, ML.short, ML.sub || '', 'st-pill--car st-pill--master', ls) });
+                over.push(_siteLbl(car.d, mp.x, mp.y, ML.short, ML.sub || '', 'st-pill--car st-pill--master', ls, sel ? 12 : 7));
             }
         });
     });
     var byD = function(a, b) { return a.d - b.d; };
     solid.sort(byD); over.sort(byD);
+    if (!opts.edit) over = invRoomDeclutter(over);
     var box = _siteBox(layout, cam);
     var defs = '<defs>' +
         '<linearGradient id="st-g-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5b73"/><stop offset="0.5" stop-color="#25334a"/><stop offset="1" stop-color="#151d2c"/></linearGradient>' +
@@ -45004,6 +45334,12 @@ function siteUnitAddPrompt(spot) {
         if (vin == null) return;
         var k = siteVinKey(vin);
         if (k.length < 6) { if (typeof showToast === 'function') showToast('Escribe el VIN de la unidad (al menos 6 caracteres).', 'warning'); return; }
+        // [3.45.0] Si el lugar estaba ocupado (desde la lista de unidades), la que estaba sale del sitio.
+        var occ = ((_site.model && _site.model.bySpot[spot]) || [])[0];
+        if (occ && siteVinKey(occ.vin) !== k && !siteIsStall(spot)) {
+            if (!(occ.kind === 'veh' ? siteVehicleMove(occ.id, null) : siteUnitSave(occ.id, { deleted: true }, 'unidad_sin_alta'))) return;
+            if (typeof showToast === 'function') showToast('…' + String(occ.vin).slice(-6) + ' salió de ' + _siteSpotLabel(spot), 'info');
+        }
         var v = ((typeof db !== 'undefined' && db.vehicles) || []).find(function(x) { return _siteLive(x) && siteVinKey(x.vin) === k; });
         if (v) { if (siteVehicleMove(v.id, spot)) { _site.sel = { kind: 'veh', id: v.id }; sitePaint(); } return; }
         var id = 'su-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -45315,11 +45651,12 @@ function siteRender(el) {
                   return '<span><i class="st-lg st-lg--' + k[0] + '"></i>' + k[1] + '</span>'; }).join('') +
               '<span class="rm-legend-sep"></span><span><i class="st-lg st-lg--bad"></i>equipo con algo vencido</span>' +
               '<span class="rm-legend-sep"></span><span><i class="st-lg st-lg--master"></i>Master (con su color)</span>' +
-            '</div></div>' +
+            '</div><div class="rm-foot-btns"><button type="button" class="rm-foot-btn" onclick="invStartEquipmentRound()" title="Calibraciones y mantenimientos pendientes, uno por uno">🧭 <span class="rm-wide">Ronda de equipos</span><span class="rm-slim">Equipos</span></button><button type="button" class="rm-foot-btn rm-foot-btn--go" id="st-btn-where" onclick="siteWhereToggle()" title="Los cinco lugares en una sola lista">🚗 <span class="rm-wide">¿Dónde está cada unidad?</span><span class="rm-slim">Ubicar unidades</span></button></div></div>' +
+            '<div class="rm-listpop st-where" id="st-where" hidden></div>' +
           '</div>' +
           '<p class="rm-hintline" data-help="site-help">' + (SITE_LAYOUT.provisional ? 'Plano provisional, leído de las fotos del laboratorio. ' : '') +
-            (_siteNarrow() ? 'Pellizca para acercar · toca un cajón para poner una unidad · toca un lugar de afuera para agregar un vehículo Master'
-                           : 'Rueda = acercar · arrastra el piso para mover la vista · toca un cajón para poner una unidad · toca un lugar del estacionamiento para agregar un vehículo Master · toca un equipo para ver su estado') +
+            (_siteNarrow() ? 'Pellizca para acercar · mantén presionado un auto para moverlo · toca un cajón para poner una unidad · toca un lugar de afuera para agregar un vehículo Master'
+                           : 'Rueda = acercar · arrastra el piso para mover la vista · arrastra un auto a otro lugar · toca un cajón para poner una unidad · toca un lugar del estacionamiento para agregar un vehículo Master · toca un equipo para ver su estado') +
             (canEdit ? '' : ' · Acomodar equipos pide el permiso de Consumibles.') + '</p>' +
         '</div>';
     _siteFitStage();
@@ -45359,6 +45696,7 @@ function sitePaint() {
     _sitePaintKpis();
     _sitePaintMoving();
     sitePanelPaint();
+    _siteWherePaint();
     var eb = document.getElementById('st-edit-btn');
     if (eb) eb.setAttribute('aria-pressed', String(_site.edit));
 }
@@ -45395,12 +45733,17 @@ function _sitePaintKpis() {
     };
     var pk = _site.parking || { conflicts: [], unplaced: [], dupVins: [] };
     var nDup = (pk.dupVins || []).length;
+    var eqP = typeof invEquipmentRoundItems === 'function' && typeof invState !== 'undefined' ? invEquipmentRoundItems() : [];
+    var eqN = eqP.length, eqLate = eqP.filter(function(x) { return x.overdue; }).length;
     host.innerHTML =
         t('🚗', k.onSite, 'En sitio', 'info', k.withAlta + ' con alta · ' + k.noAlta + ' sin alta') +
         t('⏳', k.soaking, 'Reposando', k.soaking ? 'info' : 'ok', k.nextLeftH != null ? 'La próxima termina en ' + Math.ceil(k.nextLeftH) + ' h' : 'Nadie reposando') +
         t('✅', k.ready, 'Listas', k.ready ? 'warn' : 'ok', 'Terminaron su reposo y esperan prueba') +
         t('⚙', k.dino, 'En dino', 'info', 'Unidad sobre el dinamómetro') +
-        t('🔧', k.eqBad, 'Equipos', k.eqBad ? 'bad' : k.eqWarn ? 'warn' : 'ok', k.eqBad + ' con algo vencido · ' + k.eqWarn + ' por revisar · ' + k.eqNone + ' sin ligar al F11') +
+        // [3.45.0] Lo pendiente de TODOS los equipos (ligados o no al plano), y un toque lo atiende uno
+        // por uno. Contar solo los ligados decía "0" en verde con calibraciones vencidas.
+        '<button type="button" class="rm-kpi rm-kpi--' + (eqLate ? 'bad' : eqN ? 'warn' : 'ok') + ' st-kpi-eq" onclick="invStartEquipmentRound()" title="' + _invRoomEsc(eqN + ' calibraciones o mantenimientos pendientes (' + eqLate + ' vencidos) · en el plano: ' + k.eqBad + ' equipos con algo vencido, ' + k.eqNone + ' sin ligar al F11 · toca para atenderlos uno por uno') + '">' +
+          '<span class="rm-kpi-ico" aria-hidden="true">🔧</span><b class="rm-kpi-v">' + eqN + '</b><span class="rm-kpi-l">Equipos</span></button>' +
         // [3.17.0] La flota Master: un toque lleva la vista al estacionamiento.
         '<button type="button" class="rm-kpi rm-kpi--info st-kpi-lot" onclick="siteFocusLot()" title="' + _invRoomEsc(k.masters + ' en la flota · ' + k.mastersIn + ' adentro del laboratorio · toca para ver el estacionamiento') + '">' +
           '<span class="rm-kpi-ico" aria-hidden="true">🅿</span><b class="rm-kpi-v">' + k.masters + '</b><span class="rm-kpi-l">Master</span></button>' +
@@ -45530,6 +45873,23 @@ function _sitePanelHead(kicker, title) {
            '<button type="button" class="rm-x" onclick="siteClose()" aria-label="Cerrar">✕</button></div>';
 }
 
+/** Mantenimientos pendientes de un equipo del F11 (vencidos y de esta semana, una vez cada uno). */
+function _siteMaintFor(assetId) {
+    var out = [], seen = {};
+    var add = function(list, late) {
+        (list || []).forEach(function(r) {
+            var aid = r.asset && (r.asset.id || r.asset) || (r.act && r.act.assetId);
+            if (aid !== assetId || !r.act || seen[r.act.id]) return;
+            seen[r.act.id] = true; out.push({ act: r.act, late: late });
+        });
+    };
+    try {
+        add(typeof invMaintOverdue === 'function' ? invMaintOverdue() : [], true);
+        add(typeof invMaintDueThisWeek === 'function' ? invMaintDueThisWeek() : [], false);
+    } catch (e) {}
+    return out;
+}
+
 function _siteItemPanelHTML(id) {
     var it = _siteItem(id);
     if (!it || it.deleted) return '';
@@ -45540,12 +45900,22 @@ function _siteItemPanelHTML(id) {
     if (it.assetId) {
         var inst = ((typeof invState !== 'undefined' && invState.equipment) || []).filter(function(x) { return x && x.assetId === it.assetId; });
         if (inst.length) {
+            // [3.45.0] Lo pendiente primero: se atiende aquí mismo, sin ir a buscarlo a Equipos.
+            var rk = function(x) { var c = typeof invCalStatus === 'function' ? invCalStatus(x).code : ''; return c === 'vencido' ? 0 : c === 'porvencer' ? 1 : 2; };
+            inst.sort(function(a, b) { return rk(a) - rk(b); });
             html += '<ul class="st-inst">' + inst.slice(0, 8).map(function(x) {
                 var st = typeof invCalStatus === 'function' ? invCalStatus(x) : { label: '' };
-                return '<li><span>' + e(x.name || x.description || x.f11Id || 'Instrumento') + '</span><b style="color:' + (st.color || '#64748b') + '">' + e(st.label || '') + '</b></li>';
+                var due = (st.code === 'vencido' || st.code === 'porvencer') && typeof invShowCalRegisterModal === 'function';
+                return '<li><span>' + e(x.name || x.description || x.f11Id || 'Instrumento') + '</span><b style="color:' + (st.color || '#64748b') + '">' + e(st.label || '') + '</b>' +
+                    (due ? '<button type="button" class="st-do" onclick="invShowCalRegisterModal(\'' + e(x.id) + '\')">✅ Calibrado</button>' : '') + '</li>';
             }).join('') + (inst.length > 8 ? '<li>… y ' + (inst.length - 8) + ' más</li>' : '') + '</ul>';
         }
     }
+    var mtt = it.assetId ? _siteMaintFor(it.assetId) : [];
+    if (mtt.length) html += '<ul class="st-inst">' + mtt.slice(0, 5).map(function(x) {
+        return '<li><span>🛠️ ' + e(x.act.desc || 'Mantenimiento') + '</span><b style="color:' + (x.late ? 'var(--danger-text)' : 'var(--warn-text)') + '">' + (x.late ? 'vencido' : 'esta semana') + '</b>' +
+               '<button type="button" class="st-do" onclick="invMaintMarkDone(\'' + e(x.act.id) + '\');sitePaint()">✔ Hecho</button></li>';
+    }).join('') + '</ul>';
     if (_site.edit) {
         var assets = (typeof invState !== 'undefined' && invState.assets) || [];
         html += '<label class="st-field">Ligar a equipo del F11<select onchange="siteItemLink(' + q + ', this.value)"><option value="">— sin ligar —</option>' +
@@ -45611,8 +45981,85 @@ function _siteSpotPanelHTML(spot) {
                 '<ul class="st-inst">' + list.map(function(x) { return '<li><button type="button" class="tp-btn tp-btn-ghost" onclick="siteSelect(\'' + x.kind + '\',\'' + e(String(x.id)) + '\')">' + e(x.vin) + '</button></li>'; }).join('') + '</ul>';
         return html + '</div>';
     }
-    html += '<p class="st-hint">Libre.</p><div class="st-tools"><button type="button" class="tp-btn tp-btn-primary" onclick="siteUnitAddPrompt(\'' + spot + '\')">＋ Poner una unidad (VIN)</button></div>';
+    var cand = siteSpotCandidates((typeof db !== 'undefined' && db.vehicles) || [], _site.model, _siteMasters());
+    if (cand.length) html += '<p class="st-hint">Libre. ¿Cuál llegó?</p><div class="st-cands">' + cand.slice(0, 8).map(function(c) {
+        return '<button type="button" class="st-cand" onclick="siteSpotSet(\'' + spot + '\',\'' + e(c.key) + '\')"><b>' + e(c.label) + '</b><span>' + e(c.sub) + '</span></button>';
+    }).join('') + '</div>';
+    html += (cand.length ? '' : '<p class="st-hint">Libre.</p>') + '<div class="st-tools"><button type="button" class="tp-btn ' + (cand.length ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="siteUnitAddPrompt(\'' + spot + '\')">＋ ' + (cand.length ? 'Otro VIN' : 'Poner una unidad (VIN)') + '</button></div>';
     return html + '</div>';
+}
+
+// ── [3.45.0] Decir dónde está cada unidad sin teclear su VIN ─────────────────
+/**
+ * Las unidades que pueden llegar a un lugar, la más probable primero. PURA.
+ * Con alta y sin lugar → las que ya están en otro lugar → la flota Master que está afuera.
+ * → [{key:'veh:id'|'unit:id'|'master:id', label, sub, spot}]
+ */
+function siteSpotCandidates(vehicles, model, masters) {
+    var out = [], entries = (model && model.entries) || [], here = {};
+    entries.forEach(function(e) { here[siteVinKey(e.vin)] = true; });
+    var tail = function(v) { return '…' + String(v || '').slice(-6); };
+    (vehicles || []).filter(function(v) { return _siteLive(v) && !(v.site && v.site.spot) && !here[siteVinKey(v.vin)]; })
+        .sort(function(a, b) { return String(b.registeredAt || '').localeCompare(String(a.registeredAt || '')); })
+        .forEach(function(v) {
+            var c = v.config || {};
+            out.push({ key: 'veh:' + v.id, label: tail(v.vin), sub: [c.Modelo, c['MODEL YEAR (VIN)'], 'sin lugar'].filter(Boolean).join(' · '), spot: '' });
+        });
+    entries.forEach(function(e) { out.push({ key: e.kind + ':' + e.id, label: tail(e.vin), sub: 'ahora en ' + _siteSpotLabel(e.spot), spot: e.spot }); });
+    (masters || []).filter(function(m) { return m && !m.deleted && !here[siteVinKey(m.vin)]; })
+        .forEach(function(m) { out.push({ key: 'master:' + m.id, label: m.name || tail(m.vin), sub: '★ Master · ' + _siteSpotLabel(m.spot), spot: m.spot || '' }); });
+    return out;
+}
+
+/**
+ * Pone en `spot` lo que se eligió. Si el lugar estaba ocupado: cambian de lugar entre sí cuando la
+ * que llega venía de otro cajón; si venía de afuera, la que estaba sale del sitio. Se dice cuál.
+ */
+function siteSpotSet(spot, key) {
+    if (typeof authRequire === 'function' && !authRequire('test.register', 'ubicar una unidad')) { _siteWherePaint(); return; }
+    var bySpot = (_site.model && _site.model.bySpot) || {}, now = (bySpot[spot] || [])[0] || null;
+    if (key === 'otro') { _siteWherePaint(); siteUnitAddPrompt(spot); return; }
+    if (now && now.kind + ':' + now.id === key) return;
+    var put = function(e, s) { return e.kind === 'veh' ? siteVehicleMove(e.id, s) : siteUnitSave(e.id, s ? { spot: s, since: _siteNow() } : { deleted: true }, 'unidad_sin_alta'); };
+    var m = /^(veh|unit|master):(.+)$/.exec(key || '');
+    var from = '', msg = '';
+    if (m && m[1] !== 'master') { var en = ((_site.model && _site.model.entries) || []).find(function(e) { return e.kind === m[1] && String(e.id) === m[2]; }); from = en ? en.spot : ''; }
+    if (now) {
+        if (!put(now, from || null)) return;
+        msg = '…' + String(now.vin).slice(-6) + (from ? ' → ' + _siteSpotLabel(from) : ' salió de ' + _siteSpotLabel(spot));
+    }
+    if (m) {
+        _site.model = siteSpotsModel((typeof db !== 'undefined' && db.vehicles) || [], _siteUnits());
+        if (m[1] === 'master') { _site.moving = { kind: 'master', id: m[2] }; siteMoveTo(spot); }
+        else put({ kind: m[1], id: m[2] }, spot);
+    }
+    _site.sel = null;
+    sitePaint();
+    if (msg && typeof showToast === 'function') showToast(msg, 'info');
+}
+
+function siteWhereToggle(on) { _site.where = on === undefined ? !_site.where : !!on; if (_site.where) _site.sel = null; sitePaint(); }
+
+/** Los cinco lugares en una sola lista: se corrige lo que cambió y ya. */
+function _siteWherePaint() {
+    var host = document.getElementById('st-where'), btn = document.getElementById('st-btn-where');
+    if (btn) btn.setAttribute('aria-expanded', String(!!_site.where));
+    if (!host) return;
+    host.hidden = !_site.where;
+    if (!_site.where) { host.innerHTML = ''; return; }
+    var e = _invRoomEsc, model = _site.model || { bySpot: {} };
+    var cand = siteSpotCandidates((typeof db !== 'undefined' && db.vehicles) || [], model, _siteMasters());
+    host.innerHTML = '<div class="rm-listpop-head"><b>¿Dónde está cada unidad?</b><button type="button" class="rm-x" onclick="siteWhereToggle(false)" aria-label="Cerrar">✕</button></div>' +
+        '<div class="st-where-list">' + SITE_LAYOUT.spots.map(function(s) {
+            var now = (model.bySpot[s.id] || [])[0], key = now ? now.kind + ':' + now.id : '';
+            var L = now ? (_site.look || {})[key] || {} : {};
+            return '<div class="st-where-row"><label for="st-w-' + s.id + '">' + e(s.label) + '</label>' +
+                '<select id="st-w-' + s.id + '" class="tp-input" onchange="siteSpotSet(\'' + s.id + '\', this.value)">' +
+                '<option value="">— libre —</option>' +
+                cand.map(function(c) { return '<option value="' + e(c.key) + '"' + (c.key === key ? ' selected' : '') + '>' + e(c.label + ' · ' + (c.key === key ? 'aquí' : c.sub)) + '</option>'; }).join('') +
+                '<option value="otro">＋ Otro VIN…</option></select>' +
+                '<span class="st-where-sub">' + e(L.sub || '') + '</span></div>';
+        }).join('') + '</div><p class="st-hint">Elige en cada lugar la unidad que está ahí. Se guarda al elegir.</p>';
 }
 
 function siteSelect(kind, id) { _site.sel = { kind: kind, id: id }; sitePaint(); }
@@ -45706,6 +46153,10 @@ function _siteBindStage() {
         var h = hit(e.target);
         var p = { mode: 'pending', x0: e.clientX, y0: e.clientY, hit: h, pan0: { x: _siteCam().panX, y: _siteCam().panY }, type: e.pointerType };
         _sitePtr = p;
+        // [3.45.0] Un auto se arrastra a su lugar: con ratón, directo; con el dedo, dejándolo presionado.
+        var car = !_site.edit && !_site.moving && (h.veh ? { kind: 'veh', id: h.veh } : h.unit ? { kind: 'unit', id: h.unit } : h.master ? { kind: 'master', id: h.master } : null);
+        p.car = car;
+        if (car && e.pointerType !== 'mouse') p.timer = setTimeout(function() { if (_sitePtr === p && p.mode === 'pending') { _siteCarStart(p); _siteCarMove(p, e.clientX, e.clientY); } }, LONG_MS);
         if (_site.edit && h.item) p.timer = setTimeout(function() { if (_sitePtr === p && p.mode === 'pending') _siteDragStart(p, e.clientX, e.clientY); }, LONG_MS);
         try { svg.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -45725,6 +46176,7 @@ function _siteBindStage() {
         if (p.mode === 'pending' && Math.hypot(dx, dy) > MOVE_PX) {
             clearTimeout(p.timer);
             if (_site.edit && p.hit.item && p.type === 'mouse') _siteDragStart(p, p.x0, p.y0);
+            else if (p.car && p.type === 'mouse') _siteCarStart(p);
             else p.mode = 'pan';
         }
         if (p.mode === 'pan') {
@@ -45734,6 +46186,9 @@ function _siteBindStage() {
         } else if (p.mode === 'drag') {
             e.preventDefault();
             _siteDragMove(p, e.clientX, e.clientY);
+        } else if (p.mode === 'car') {
+            e.preventDefault();
+            _siteCarMove(p, e.clientX, e.clientY);
         }
     });
     var end = function(e) {
@@ -45743,10 +46198,11 @@ function _siteBindStage() {
         clearTimeout(p.timer);
         if (p.mode === 'pinch') { if (!Object.keys(pointers).length) { _sitePtr = null; _siteCamSave(); } return; }
         _sitePtr = null;
-        if (e.type === 'pointercancel') { if (p.mode === 'drag') sitePaint(); return; }
+        if (e.type === 'pointercancel') { if (p.mode === 'drag' || p.mode === 'car') sitePaint(); return; }
         if (p.mode === 'pending') { var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
         else if (p.mode === 'pan') _siteCamSave();
         else if (p.mode === 'drag') _siteDragEnd(p);
+        else if (p.mode === 'car') _siteCarEnd(p);
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
@@ -45772,6 +46228,44 @@ function _siteBindStage() {
         e.preventDefault();
         _siteTap(h);
     });
+}
+
+function _siteCarStart(p) {
+    p.mode = 'car'; p.over = null;
+    var svg = document.getElementById('st-svg');
+    if (svg) svg.classList.add('st-dragging');
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+}
+/** El auto sigue al dedo (una ficha con su etiqueta) y se ilumina el lugar donde caería. */
+function _siteCarMove(p, x, y) {
+    var svg = document.getElementById('st-svg'), g = document.getElementById('st-cam');
+    if (!svg || !g) return;
+    var f = _siteToFloor(x, y), spot = f ? siteSpotAt(f, _site.layout || SITE_LAYOUT) : null;
+    if (spot !== p.over) {
+        p.over = spot;
+        svg.querySelectorAll('.st-spot--over').forEach(function(n) { n.classList.remove('st-spot--over'); });
+        var n = spot && svg.querySelector('.st-spot[data-spot="' + spot + '"]');
+        if (n) n.classList.add('st-spot--over');
+    }
+    var m = g.getScreenCTM(); if (!m) return;
+    var pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+    var q = pt.matrixTransform(m.inverse()), k = 1 / m.a;
+    var old = document.getElementById('st-ghost'); if (old) old.remove();
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    c.setAttribute('id', 'st-ghost'); c.setAttribute('class', 'st-dragghost');
+    c.setAttribute('style', '--ls:' + (k * 0.75).toFixed(3));
+    var L = p.car.kind === 'master' ? (_site.masterLook || {})[p.car.id] || {} : (_site.look || {})[p.car.kind + ':' + p.car.id] || {};
+    c.innerHTML = _sitePill(q.x, q.y - 34 * k, L.short || 'Unidad', spot ? '→ ' + _siteSpotLabel(spot) : 'suelta en un lugar', 'st-pill--car', k * 0.75);
+    g.appendChild(c);
+}
+function _siteCarEnd(p) {
+    var svg = document.getElementById('st-svg');
+    if (svg) svg.classList.remove('st-dragging');
+    var cur = p.car.kind === 'master' ? (_siteMaster(p.car.id) || {}).spot : ((_site.model.entries || []).find(function(e) { return e.kind === p.car.kind && String(e.id) === String(p.car.id); }) || {}).spot;
+    if (!p.over || p.over === cur) { sitePaint(); return; }
+    _site.moving = p.car;
+    siteMoveTo(p.over);
+    if (_site.moving) { _site.moving = null; sitePaint(); }   // el lugar no la aceptó: ya se dijo por qué
 }
 
 function _siteDragStart(p, x, y) {
@@ -45815,6 +46309,297 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') {
         'site-help': { title: 'Laboratorio en el mapa', text: 'La celda de pruebas y el cuarto de acondicionamiento como se ven desde arriba. Toca un cajón para poner una unidad por su VIN (si tiene alta en la plataforma se liga sola; si no, queda como "sin alta"). Toca una unidad para ver su etapa, cuánto le falta de reposo y abrirla en Pruebas. Afuera está el estacionamiento de la flota Master (los vehículos que se quedan con el laboratorio): toca un lugar libre para agregar uno con su VIN, su carrocería y su color; cuando entra al laboratorio su lugar se ve vacío y dice dónde está. Los equipos se acomodan con ✏️ Editar plano y se ligan a su equipo del F11 para ver si su calibración o su mantenimiento están al día.' }
     });
 }
+
+
+// @@module js/ronda.js
+// ══════════════════════════════════════════════════════════════════════
+// [3.45.0] LA RONDA EN EL MAPA — leer los cilindros más rápido que con la hoja
+//
+// La hoja de papel gana por tres cosas: se ve todo, se anota sin abrir nada y se sigue
+// caminando. La ronda de antes pedía también lo del almacén, abría el teclado del teléfono
+// en cada cilindro y no enseñaba dónde estaba uno parado. Aquí:
+//   · el mapa va arriba, de frente a la pared, con el cilindro que toca marcado;
+//   · el teclado es propio (grande, siempre en el mismo lugar) y no tapa nada;
+//   · un toque basta cuando el manómetro marca lo de ayer o el renglón de abajo.
+//
+// Sigue corriendo sobre uiFlow (js/uiflow.js) y escribiendo por invAddReading /
+// invAddFuelReading: este archivo solo dibuja y decide lo que se ofrece. No guarda nada propio.
+// ══════════════════════════════════════════════════════════════════════
+
+var INV_ROUND_AUTO_MS = 650;                       // pausa antes de avanzar solo
+var INV_ROUND_STORAGE_DAYS = 21;                   // el almacén se pide releer a los 21 días (la Lista de consumibles lo suelta a los 30)
+var INV_ROUND_STEPS_PSI = [100, 50, 25, 20, 10];   // graduaciones de manómetro que se reconocen
+
+/** Zonas con tablero (paredes) del cuarto de gases: ahí todo cilindro está conectado. */
+function invWallZoneIds() {
+    var L = typeof INV_ROOM_LAYOUT !== 'undefined' ? INV_ROOM_LAYOUT : null;
+    return L ? Object.keys(L.zones).filter(function(k) { return L.zones[k].kind === 'wall'; }) : [];
+}
+
+/**
+ * LA definición de "este cilindro se lee a diario". PURA (las zonas llegan en `wall`).
+ * Conectado = marcado En uso, o en una pared con tablero (el mismo criterio de
+ * invInstalledCylinders). Uno guardado y cerrado no cambia de presión de un turno a otro.
+ */
+function invReadsDaily(g, wall) {
+    if (!g || g.status === 'Empty') return false;
+    if (!g.status || g.status === 'In use') return true;
+    var m = /^([A-Za-z]+)/.exec(String(g.zone || '').trim());
+    return !!m && (wall || invWallZoneIds()).indexOf(m[1].toUpperCase()) >= 0;
+}
+
+/** Un tambo se lee a diario si está abierto o ya no está lleno. Cerrado y lleno no cambia. PURA. */
+function invFuelReadsDaily(t) {
+    if (!t || t.fuelStatus === 'Vacío') return false;
+    if (t.fuelStatus !== 'Cerrado') return true;
+    var lv = invFuelTankLevel(t);
+    return typeof lv.pct === 'number' && lv.pct < 95;
+}
+
+/** Los cilindros de almacén que llevan mucho sin leerse (para ofrecerlos al final). PURA. */
+function invStorageToRead(gases, today, days, wall) {
+    var t = Date.parse(today + 'T00:00:00Z');
+    return (gases || []).filter(function(g) {
+        if (!g || g.status === 'Empty' || invReadsDaily(g, wall)) return false;
+        var last = '';
+        (g.readings || []).forEach(function(r) { if (r && !r.auto && r.date > last) last = r.date; });
+        return !last || (t - Date.parse(last + 'T00:00:00Z')) / 86400000 >= days;
+    });
+}
+
+/**
+ * Lo que se ofrece con un toque. PURA → [última, un escalón menos, dos escalones menos].
+ * El escalón es el del manómetro, deducido de cómo se ha leído ESE cilindro (al menos 4 lecturas
+ * y 8 de cada 10 múltiplos del escalón). Si se lee de uno en uno no hay escalón: solo la última,
+ * porque ofrecer números que el manómetro no marca sería invitar a inventar.
+ */
+function invRoundQuickValues(last, readings) {
+    last = Number(last);
+    if (!isFinite(last) || last <= 0) return [];
+    var hum = (readings || []).filter(function(r) { return r && !r.auto && r.psi > 0; }).slice(-12).map(function(r) { return Number(r.psi); });
+    var step = 0;
+    if (hum.length >= 4) step = INV_ROUND_STEPS_PSI.filter(function(s) {
+        return hum.filter(function(v) { return Math.abs(v / s - Math.round(v / s)) < 1e-9; }).length >= hum.length * 0.8;
+    })[0] || 0;
+    var out = [last];
+    if (step) { var a = (Math.ceil(last / step) - 1) * step; [a, a - step].forEach(function(v) { if (v > 0) out.push(v); }); }
+    return out;
+}
+
+/**
+ * ¿Se puede avanzar solo con lo tecleado? PURA. Solo lo que no deja duda: tantas cifras como la
+ * última lectura, igual o hasta 25 % abajo, y sin aviso. Una subida, una caída grande o un cilindro
+ * recién cambiado esperan el toque de Siguiente.
+ */
+function invRoundAutoReady(text, last, warning) {
+    text = String(text || '').trim();
+    last = Number(last);
+    if (warning || !/^\d+$/.test(text) || !(last >= 100)) return false;
+    var v = parseInt(text, 10);
+    return text.length === String(Math.trunc(last)).length && v <= last && v >= last * 0.75;
+}
+
+// ── La vista del mapa ────────────────────────────────────────────────────
+
+/**
+ * Dónde se para la cámara para ver un cilindro de frente. PURA.
+ * view = {w, h} en px. → {az, el, wx, wy (punto del piso), ox, oy (corrimiento en pantalla), ppu, zone}
+ * Encuadra a los que SÍ hay (una pared medio vacía no se ve medio vacía) y no se sale de ellos.
+ */
+function invRoundView(layout, scene, id, view) {
+    var slot = (scene.slots || []).find(function(s) { return s.gasId === id; });
+    if (!slot || !view || !(view.w > 0) || !(view.h > 0)) return null;
+    var def = layout.zones[slot.zone] || {}, C = invRoomCenter(layout);
+    var cam = { az: def.face || 0, el: def.kind === 'cart' ? 20 : def.kind === 'loose' || def.kind === 'tote' ? 16 : 12 };
+    var at = function(s, z) { var ex = invRoomExplodeOffset(def, s.n, 1); return invRoomProject(s.x + ex[0], s.y + ex[1], z, cam, C); };
+    var mine = scene.slots.filter(function(s) { return s.zone === slot.zone && s.gasId; });
+    var xs = mine.map(function(s) { return at(s, 0).x; }).sort(function(a, b) { return a - b; });
+    var gap = Infinity;
+    for (var i = 1; i < xs.length; i++) { var d = xs[i] - xs[i - 1]; if (d > 1 && d < gap) gap = d; }
+    var b = at(slot, 0), t = at(slot, def.kind === 'wall' ? 1.22 : 1.12);
+    var LBL = 58;   // px para la posición, el nombre y el nivel, debajo del cilindro
+    var fit = (view.h - LBL - 10) / (b.y - t.y);
+    var ppu = Math.max(0.35, Math.min(fit, isFinite(gap) ? 150 / gap : 9));
+    // En una pantalla chica se acerca un poco más (se recorta el tablero de arriba, no el número).
+    if (isFinite(gap)) ppu = Math.max(ppu, Math.min(46 / gap, fit * 1.4));
+    var half = view.w / ppu / 2, m = Math.min(half, Math.max(52 / ppu, (def.r || (layout.item === 'drum' ? 0.27 : 0.1)) * INV_ROOM_S * 1.35));
+    var lo = xs[0] - m + half, hi = xs[xs.length - 1] + m - half;
+    var cx = lo > hi ? (xs[0] + xs[xs.length - 1]) / 2 : Math.max(lo, Math.min(hi, b.x));
+    var cy = Math.max((t.y - 10 / ppu + b.y + LBL / ppu) / 2, b.y + (LBL - view.h / 2) / ppu);
+    var ex0 = invRoomExplodeOffset(def, slot.n, 1);
+    return { az: cam.az, el: cam.el, wx: slot.x + ex0[0], wy: slot.y + ex0[1], ox: cx - b.x, oy: cy - b.y, ppu: ppu, zone: slot.zone, code: slot.code };
+}
+
+/** Punto intermedio entre dos vistas (k de 0 a 1), girando por el camino corto. PURA. */
+function invRoundViewLerp(a, b, k) {
+    var out = {}, daz = ((b.az - a.az + 540) % 360) - 180;
+    ['el', 'wx', 'wy', 'ox', 'oy', 'ppu'].forEach(function(p) { out[p] = a[p] + (b[p] - a[p]) * k; });
+    out.az = a.az + daz * k; out.zone = b.zone; out.code = b.code;
+    return out;
+}
+
+var _rnd = null;   // {fuel, view, tok, wake}
+
+function invRoundStageHTML() {
+    return '<div class="rnd-map" id="rnd-map"><svg class="rnd-svg" id="rnd-svg" role="img" aria-label="Dónde está el cilindro que toca leer" preserveAspectRatio="xMidYMid meet"></svg>' +
+           '<p class="rnd-none" id="rnd-none" hidden></p></div>';
+}
+
+/** Teclado propio: siempre en el mismo lugar, sin abrir el del teléfono. */
+function invRoundPadHTML() {
+    var k = function(v, l, aria) { return '<button type="button" class="rnd-key" data-k="' + v + '" onclick="invRoundKey(\'' + v + '\')"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + (l || v) + '</button>'; };
+    return '<div class="rnd-pad" id="rnd-pad" onpointerdown="invRoundPadHold(event)" onmousedown="invRoundPadHold(event)">' +
+        k(1) + k(2) + k(3) + k('del', '⌫', 'Borrar') +
+        k(4) + k(5) + k(6) + '<button type="button" class="uf-later rnd-key rnd-key--txt" onclick="uiFlowLater()" title="Avanzar sin registrar este punto">Después</button>' +
+        k(7) + k(8) + k(9) + '<button type="button" class="uf-save rnd-next" onclick="uiFlowSave()"></button>' +
+        '<button type="button" class="uf-back rnd-key" onclick="uiFlowBack()" aria-label="El anterior">‹</button>' + k(0) + k('x', '00') +
+        '</div>';
+}
+
+/** Tocar el teclado no le quita el foco al campo (con teclado físico se puede seguir escribiendo). */
+function invRoundPadHold(e) { if (e && e.preventDefault) e.preventDefault(); }
+
+function invRoundKey(k) {
+    var inp = document.getElementById('round-reading-input');
+    if (!inp) return;
+    var v = String(inp.value || '');
+    // Lo que ya estaba guardado se reemplaza al teclear, no se le pegan cifras.
+    if (inp.dataset.fresh === '1') { v = ''; inp.dataset.fresh = ''; }
+    if (k === 'del') v = v.slice(0, -1);
+    else if (k === 'x') v += _rnd && _rnd.fuel ? (v.indexOf('.') >= 0 ? '' : v ? '.' : '0.') : (v ? '00' : '');
+    else v += k;
+    if (v.length > 7) return;
+    // Un <input type="number"> borra un "12." a medio escribir: por eso el de la ronda es de texto.
+    inp.value = v;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function invRoundAutoOn() { return typeof uiPref === 'function' ? uiPref('roundAuto') !== false : false; }
+function invRoundAutoToggle() {
+    if (typeof uiPref === 'function') uiPref('roundAuto', !invRoundAutoOn());
+    invRoundAutoCancel();
+    var b = document.getElementById('rnd-auto');
+    if (b) { b.setAttribute('aria-pressed', String(invRoundAutoOn())); b.textContent = _rndAutoLabel(); }
+}
+function _rndAutoLabel() { return '⏩ Avanza solo: ' + (invRoundAutoOn() ? 'sí' : 'no'); }
+
+var _rndAutoT = null;
+function invRoundAutoCancel() {
+    clearTimeout(_rndAutoT); _rndAutoT = null;
+    var b = document.querySelector('#ui-flow .rnd-next');
+    if (b) b.classList.remove('is-arming');
+}
+/** Tras cada tecla: si lo escrito no deja duda, avanza solo. Cualquier otra tecla lo detiene. */
+function invRoundAutoArm(text, last, warning) {
+    invRoundAutoCancel();
+    if (!invRoundAutoOn() || !invRoundAutoReady(text, last, warning)) return;
+    var b = document.querySelector('#ui-flow .rnd-next');
+    if (b) { void b.offsetWidth; b.classList.add('is-arming'); }
+    _rndAutoT = setTimeout(function() { invRoundAutoCancel(); if (typeof uiFlowSave === 'function') uiFlowSave(); }, INV_ROUND_AUTO_MS);
+}
+
+/** Un toque en "= 1850" o en el escalón de abajo: se escribe y se guarda. */
+function invRoundPick(v) {
+    invRoundAutoCancel();
+    var inp = document.getElementById('round-reading-input');
+    if (inp) inp.value = v;
+    uiFlowSave();
+}
+
+function invRoundStageOpen() {
+    _rnd = { fuel: null, view: null, tok: 0, wake: null };
+    // Que la pantalla no se apague a media caminata.
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w) { if (_rnd) _rnd.wake = w; else w.release(); }, function() {}); } catch (e) {}
+    var map = document.getElementById('rnd-map');
+    if (map) map.addEventListener('click', function(e) {
+        var c = e.target.closest && e.target.closest('[data-gas-id]');
+        if (c) _rndGoTo(c.getAttribute('data-gas-id'));
+    });
+}
+function invRoundStageClose() {
+    invRoundAutoCancel();
+    if (_rnd && _rnd.wake) { try { _rnd.wake.release(); } catch (e) {} }
+    _rnd = null;
+}
+
+/** Tocar otro cilindro en el mapa salta a él. */
+function _rndGoTo(id) {
+    if (!_readingRound) return;
+    var i = _readingRound.items.findIndex(function(x) { return x.id === id; });
+    if (i >= 0) { invRoundAutoCancel(); uiFlowGoTo(i, true); }
+    else if (typeof showToast === 'function') showToast('Ese no entra en la ronda del turno (está en almacén).', 'info');
+}
+
+/** Nombre de la pared o tarima de un punto (va junto a su posición). */
+function _rndZoneLabel(ref, fuel) {
+    var L = fuel ? INV_FUEL_ROOM_LAYOUT : INV_ROOM_LAYOUT;
+    var c = invRoomParseCode(fuel ? ref.pos : ref.zone, Object.keys(L.zones), fuel ? L.codeSep : undefined);
+    return c && L.zones[c.zone] ? L.zones[c.zone].label || '' : '';
+}
+
+/** Pinta el mapa del punto que toca: se desliza dentro de la pared y vuela al cambiar de zona. */
+function invRoundStagePaint(item) {
+    var svg = document.getElementById('rnd-svg'), map = document.getElementById('rnd-map');
+    if (!_rnd || !svg || !map || !item || !_readingRound) return;
+    invRoundAutoCancel();
+    var fuel = item.kind === 'fuel', layout = fuel ? INV_FUEL_ROOM_LAYOUT : INV_ROOM_LAYOUT;
+    var scene = fuel ? invRoomScene(layout, invFuelRoomZones(layout), invFuelRoomItems(invState.fuelTanks || []))
+                     : invRoomScene(layout, invState.zones || [], invState.gases || []);
+    var info = fuel ? _invFuelRoomInfo(scene) : _invGasRoomInfo(scene);
+    // La palomita es la de ESTA ronda (su fecha y su turno), no la de la hora del equipo.
+    var hecho = {};
+    _readingRound.results.forEach(function(x) { if (!x.skipped) hecho[x.id] = true; });
+    if (!fuel) invState.gases.forEach(function(g) { if (invFindReadingOn(g, _readingRound.date, _readingRound.shift)) hecho[g.id] = true; });
+    var look = {};
+    Object.keys(info).forEach(function(id) { var i = info[id]; look[id] = Object.assign({}, i, { check: !!hecho[id], pin: '', sub: '', ctrl: '' }); });
+    scene.slots = scene.slots.filter(function(s) { return s.gasId; });   // las posiciones libres no se leen
+    var view = { w: svg.clientWidth || map.clientWidth, h: svg.clientHeight || map.clientHeight };
+    var to = invRoundView(layout, scene, item.id, view), from = _rnd.view;
+    var none = document.getElementById('rnd-none');
+    var tok = ++_rnd.tok, otroCuarto = _rnd.fuel !== fuel;
+    _rnd.fuel = fuel; _rnd.view = to;
+    map.className = 'rnd-map rm-room--' + (fuel ? 'gasolina' : 'gases');
+    var kx = document.querySelector('#rnd-pad [data-k="x"]');
+    if (kx) kx.textContent = fuel ? '.' : '00';
+    if (none) { none.hidden = !!to; none.textContent = to ? '' : 'Este ' + (fuel ? 'tambo' : 'cilindro') + ' no tiene posición en el mapa.'; }
+    if (!to) { svg.innerHTML = ''; return; }
+
+    var C = invRoomCenter(layout);
+    var box = function(v) {
+        var p = invRoomProject(v.wx, v.wy, 0, v, C), w = view.w / v.ppu, h = view.h / v.ppu;
+        svg.setAttribute('viewBox', [p.x + v.ox - w / 2, p.y + v.oy - h / 2, w, h].map(function(n) { return n.toFixed(1); }).join(' '));
+    };
+    var draw = function(v, o) {
+        svg.innerHTML = invRoomSceneSVG(scene, v, look, Object.assign({ layout: layout, uid: '-rnd', sel: item.id, labels: false, pxPerUnit: v.ppu }, o)).svg;
+        box(v);
+    };
+    var final = function() {
+        var ex = {}; ex[to.zone] = 1;
+        svg.style.setProperty('--rm-off', '0');
+        draw(to, { focus: to.zone, only: to.zone, explode: ex, focusLabels: to.zone });
+    };
+    var quieto = _invRoomReduceMotion();
+    if (!from || otroCuarto || quieto) { final(); return; }
+    var mismo = from.zone === to.zone, DUR = mismo ? 260 : 460, t0 = null;
+    if (mismo) final();
+    var step = function(ts) {
+        if (!_rnd || tok !== _rnd.tok) return;
+        if (t0 === null) t0 = ts;
+        var t = Math.min(1, (ts - t0) / DUR), k = 1 - Math.pow(1 - t, 3), v = invRoundViewLerp(from, to, k);
+        if (mismo) { box(v); }
+        else {
+            var ex = {}; ex[from.zone] = 1 - k; ex[to.zone] = k;
+            svg.style.setProperty('--rm-off', (1 - Math.abs(2 * k - 1)).toFixed(2));
+            draw(v, { focus: k < 0.5 ? from.zone : to.zone, explode: ex, lite: true });
+        }
+        if (t < 1) requestAnimationFrame(step); else if (!mismo) final();
+    };
+    requestAnimationFrame(step);
+}
+
+if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
+    'inv-ronda': { title: 'La ronda', text: 'Pide solo lo que cambia de un turno a otro: los cilindros conectados y los tambos abiertos. El mapa enseña cuál toca y los ya leídos llevan palomita; toca otro cilindro para saltar a él. Teclea la presión, o toca "= última" o el escalón de abajo si eso marca el manómetro. Con "Avanza solo" no hace falta tocar Siguiente cuando el número no deja duda. "Después" no guarda nada: queda pendiente. Lo del almacén se ofrece al final cuando lleva tiempo sin leerse.' }
+});
 
 
 // @@module js/conslist.js
@@ -74536,7 +75321,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612261745' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612261835' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -99506,7 +100291,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10546,"mods":[[10549,"js/app.js",21290],[21294,"js/uiflow.js",21629],[21633,"js/cop15.js",33471],[33475,"js/inventory.js",41489],[41493,"js/cuarto.js",43623],[43627,"js/sitio.js",45817],[45821,"js/conslist.js",46429],[46433,"js/testplan.js",60051],[60055,"js/bloques.js",60683],[60687,"js/resumen.js",61096],[61100,"js/panel.js",66471],[66475,"js/projects.js",68764],[68768,"js/auth.js",69841],[69845,"js/signatures.js",70207],[70211,"js/firebase-sync.js",78342],[78346,"js/envivo.js",79416],[79420,"js/cop_validator.js",84581],[84585,"js/copreport.js",86752],[86756,"js/cophq.js",87567],[87571,"js/copeu.js",87987],[87991,"js/homolog.js",90116],[90120,"js/icmsfoto.js",90934],[90938,"js/vets.js",92777],[92781,"js/vetsqr.js",93186],[93190,"js/historico.js",94104],[94108,"js/review.js",94580],[94584,"js/opcards.js",95316],[95320,"js/pasos.js",95671],[95675,"js/handoff.js",95954],[95958,"js/ficha.js",96467],[96471,"js/relevo.js",96851],[96855,"js/momentos.js",96992],[96996,"js/diaria.js",97718],[97722,"js/normas.js",98146],[98150,"js/digest.js",99078],[99082,"js/xlsxw.js",99462],[99466,"js/bugreport.js",100669]]};
+var BUG_LINE_MAP = {"tag":10630,"mods":[[10633,"js/app.js",21399],[21403,"js/uiflow.js",21741],[21745,"js/cop15.js",33583],[33587,"js/inventory.js",41683],[41687,"js/cuarto.js",43935],[43939,"js/sitio.js",46311],[46315,"js/ronda.js",46602],[46606,"js/conslist.js",47214],[47218,"js/testplan.js",60836],[60840,"js/bloques.js",61468],[61472,"js/resumen.js",61881],[61885,"js/panel.js",67256],[67260,"js/projects.js",69549],[69553,"js/auth.js",70626],[70630,"js/signatures.js",70992],[70996,"js/firebase-sync.js",79127],[79131,"js/envivo.js",80201],[80205,"js/cop_validator.js",85366],[85370,"js/copreport.js",87537],[87541,"js/cophq.js",88352],[88356,"js/copeu.js",88772],[88776,"js/homolog.js",90901],[90905,"js/icmsfoto.js",91719],[91723,"js/vets.js",93562],[93566,"js/vetsqr.js",93971],[93975,"js/historico.js",94889],[94893,"js/review.js",95365],[95369,"js/opcards.js",96101],[96105,"js/pasos.js",96456],[96460,"js/handoff.js",96739],[96743,"js/ficha.js",97252],[97256,"js/relevo.js",97636],[97640,"js/momentos.js",97777],[97781,"js/diaria.js",98503],[98507,"js/normas.js",98931],[98935,"js/digest.js",99863],[99867,"js/xlsxw.js",100247],[100251,"js/bugreport.js",101454]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

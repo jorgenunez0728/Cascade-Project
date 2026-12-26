@@ -75,8 +75,8 @@ const prompt = async (page, value) => {
     await page.locator('#st-svg [data-spot="c2"]').dispatchEvent('pointerup', { button: 0, pointerId: 1, clientX: 0, clientY: 0, pointerType: 'mouse' });
     await page.waitForTimeout(250);
     const libre = await page.evaluate(() => document.getElementById('st-panel').innerText);
-    ok('tocar un cajón libre ofrece poner una unidad', /Cajón 2/.test(libre) && /Poner una unidad/.test(libre), libre.slice(0, 120));
-    await page.locator('#st-panel button', { hasText: 'Poner una unidad' }).click();
+    ok('tocar un cajón libre ofrece poner una unidad', /Cajón 2/.test(libre) && /Poner una unidad|Otro VIN/.test(libre), libre.slice(0, 120));
+    await page.locator('#st-panel button', { hasText: /Poner una unidad|Otro VIN/ }).click();
     await prompt(page, 'kna e2e0000000aaaa1');
     const puesta = await page.evaluate(() => { const v = db.vehicles[0]; return { site: v.site && v.site.spot, tl: (v.timeline || []).some(t => /Ubicada en Cajón 2/.test(t.action)),
         aud: auditGetView().some(e => e.action === 'unidad_ubicada'), car: !!document.querySelector('#st-svg [data-veh="e1"]'), panel: document.getElementById('st-panel').innerText }; });
@@ -85,7 +85,7 @@ const prompt = async (page, value) => {
 
     // Una unidad sin alta en el cajón 3
     await page.evaluate(() => { siteSelect('spot', 'c3'); });
-    await page.locator('#st-panel button', { hasText: 'Poner una unidad' }).click();
+    await page.locator('#st-panel button', { hasText: /Poner una unidad|Otro VIN/ }).click();
     await prompt(page, 'XYZ123456');
     const sinAlta = await page.evaluate(() => ({ u: (db.siteUnits || []).filter(u => !u.deleted).map(u => u.vin + '@' + u.spot), txt: document.getElementById('st-panel').innerText,
         kpi: document.getElementById('st-kpis').innerText }));

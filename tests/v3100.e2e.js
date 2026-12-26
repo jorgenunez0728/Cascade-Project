@@ -179,9 +179,10 @@ const centro = async (loc) => { const b = await loc.boundingBox(); return { x: b
     ok('tocar el recuadro de una zona arranca el vuelo de la cámara hacia ella (a medio camino, en el mismo 3D)', vuelo.f === 'C' && vuelo.az < 25 && vuelo.az > -90 && vuelo.off > 0.1 && vuelo.off < 1, JSON.stringify(vuelo));
     await page.waitForTimeout(900);
     const fr = await page.evaluate(() => ({ focus: _invRoom.focus, az: _invRoom.cam.az, flbl: document.querySelectorAll('#rm-svg .rm-flbl').length,
-        mismo: !!document.querySelector('#rm-svg .rm-cyl[data-code="C05"]'), off: !!document.querySelector('#rm-svg .rm-cyl.rm-off[data-code="B01"]'),
+        mismo: !!document.querySelector('#rm-svg .rm-cyl[data-code="C05"]'), off: !document.querySelector('#rm-svg .rm-cyl[data-code="B01"]'),   // [3.45.0] sin fantasmas: lo demás ya no se dibuja
+       
         head: document.getElementById('rm-focusbar').innerText, nav: document.querySelector('#rm-zonenav [data-zone="C"]').getAttribute('aria-pressed') }));
-    ok('al llegar, la pared C de frente en el MISMO 3D: el resto desvanecido y datos grandes en sus 12', fr.focus === 'C' && fr.az === -90 && fr.mismo && fr.off && fr.flbl === 12, JSON.stringify(fr).slice(0, 200));
+    ok('al llegar, la pared C de frente en el MISMO 3D: el resto fuera de la vista y datos grandes en sus 12', fr.focus === 'C' && fr.az === -90 && fr.mismo && fr.off && fr.flbl === 12, JSON.stringify(fr).slice(0, 200));
     ok('con "← Vista anterior", zona vecina y su botón marcado arriba', /Vista anterior/.test(fr.head) && /‹ B/.test(fr.head) && /D ›/.test(fr.head) && fr.nav === 'true');
     ok('los datos de cada cilindro no se enciman', await page.evaluate(() => { const r = Array.from(document.querySelectorAll('#rm-svg .rm-fl-val')).map(t => t.getBoundingClientRect()).sort((a, b) => a.left - b.left);
         return r.length === 12 && r.every((x, i) => i === 0 || x.left >= r[i - 1].right - 1); }));

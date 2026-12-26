@@ -6153,6 +6153,59 @@ body.uf-open { overflow: hidden; }
 body.uf-at-final .uf-save, body.uf-at-final .uf-later { display: none; }
 body.uf-at-final .uf-foot { grid-template-columns: 56px; }
 
+/* [3.45.0] La ronda sobre el mapa: mapa arriba, tarjeta corta y teclado propio abajo. En tableta
+   acostada, mapa a la izquierda y todo lo que se toca a la derecha, a la altura del pulgar. */
+.uf-stage { flex: 1 1 0; min-height: 170px; position: relative; overflow: hidden; background: linear-gradient(180deg, #f8fafc, #e8edf3); }
+.uf--ronda .uf-body { flex: 0 1 auto; }
+.uf--ronda .uf-card { margin: var(--space-sm) auto 0; padding: 0 var(--space-md); }
+.uf--ronda .uf-kicker { margin-bottom: 0; }
+.uf--ronda .uf-context, .uf--ronda .uf-q { margin-bottom: var(--space-xs); }
+.uf--ronda .uf-warn { min-height: 0; margin-top: var(--space-xs); }
+.uf--ronda .uf-warn:empty { margin: 0; }
+.uf--ronda .uf-big-input { min-height: 56px; caret-color: var(--kia-red); }
+.uf-qrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-sm); }
+.uf-q-conc { font-size: var(--fs-base); font-weight: var(--weight-bold); color: var(--muted); }
+.rnd-auto { margin-left: auto; min-height: 32px; padding: 0 var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-full);
+    background: var(--surface); font: inherit; font-size: var(--fs-sm); font-weight: var(--weight-semibold); color: var(--muted); cursor: pointer; }
+.rnd-auto[aria-pressed="true"] { color: var(--ok-text); border-color: currentColor; }
+.rnd-quick { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
+.uf--ronda .rnd-quick .uf-alt { flex: 1; margin: 0; min-height: 48px; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.uf--ronda .rnd-quick .uf-alt:first-child { flex: 1.5; border-color: var(--ok-text); color: var(--ok-text); }
+.rnd-map, .rnd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rnd-svg { display: block; user-select: none; -webkit-user-select: none; }
+.rnd-svg .rm-cyl--sel .rm-body { stroke: var(--kia-red); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.rnd-svg .rm-selring { fill: rgba(187, 22, 43, 0.16); stroke: var(--kia-red); }
+.rnd-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--space-lg); text-align: center; color: var(--muted); }
+.rnd-none[hidden] { display: none; }
+.uf--ronda .uf-foot { position: static; display: block; max-width: none; margin: 0; padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+    border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.rnd-pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 560px; margin: 0 auto; touch-action: manipulation; }
+.uf--ronda .rnd-key { min-width: 0; min-height: 52px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+    font: inherit; font-size: var(--fs-lg); font-weight: var(--weight-bold); color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.uf--ronda .rnd-key--txt { font-size: var(--fs-sm); }
+.uf--ronda .rnd-key:active { background: var(--surface-alt); }
+.uf--ronda .rnd-next { grid-column: 4; grid-row: 3 / span 2; padding: 0 var(--space-2xs); font-size: var(--fs-sm); white-space: normal; position: relative; overflow: hidden; }
+.rnd-next.is-arming::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(255, 255, 255, 0.28); transform-origin: bottom; animation: rndArm 650ms linear both; }
+@keyframes rndArm { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+body.uf-at-final .uf-stage, body.uf-at-final .rnd-key:not(.uf-back) { display: none; }
+body.uf-at-final .uf--ronda .uf-body { flex: 1; }
+body.uf-at-final .rnd-pad { grid-template-columns: 56px; }
+@media (min-width: 820px) and (orientation: landscape) {
+    .uf--ronda { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .uf--ronda .uf-head { grid-column: 1 / -1; }
+    .uf--ronda .uf-stage { grid-column: 1; grid-row: 2 / span 2; }
+    .uf--ronda .uf-body { grid-column: 2; grid-row: 2; align-self: end; max-height: 100%; }
+    .uf--ronda .uf-foot { grid-column: 2; grid-row: 3; padding-bottom: var(--space-xl); }
+    .uf--ronda .rnd-key { min-height: 64px; }
+    body.uf-at-final .uf--ronda .uf-body, body.uf-at-final .uf--ronda .uf-foot { grid-column: 1 / -1; align-self: stretch; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+    .uf--ronda .rnd-key { min-height: 44px; }
+    .uf--ronda .uf-stage { min-height: 150px; }
+    .uf--ronda .uf-big-input { min-height: 48px; }
+    .uf--ronda .rnd-quick .uf-alt { min-height: 44px; }
+}
+
 .uf-final-title { font-size: var(--fs-lg); font-weight: var(--weight-black); color: var(--text); margin-bottom: var(--space-md); }
 .uf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
 .uf-stat {
@@ -6827,10 +6880,18 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-floor-lbl { font-size: 13px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
 .rm-door { stroke: #f59e0b; stroke-width: 6; stroke-linecap: round; }
 .rm-door-lbl { font-size: 11px; font-weight: 700; fill: #b45309; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-.rm-wall { fill: #dfe6ef; stroke: #94a3b8; stroke-width: 1; }
-.rm-wall--front { fill: rgba(226, 232, 240, 0.16); stroke: rgba(148, 163, 184, 0.45); }
-.rm-wall-cap { stroke: #475569; stroke-width: 3; stroke-linecap: round; }
-.rm-wall-cap--front { stroke: rgba(71, 85, 105, 0.35); stroke-width: 2; }
+.rm-wall { stroke: #a9b6c6; stroke-width: 1; }
+.rm-wall--front { fill: #c9d3e0; stroke: #a9b6c6; }
+.rm-wall-cap { fill: #64748b; stroke: #64748b; stroke-width: 1; stroke-linejoin: round; }
+.rm-wall-cap--front { fill: #8a99ad; stroke: #8a99ad; }
+/* [3.45.0] Sombra al pie de los muros, brillo, superficie del nivel y la palomita de "leído". */
+.rm-ao { fill: rgba(15, 23, 42, 0.055); pointer-events: none; }
+.rm-gloss { stroke: rgba(255, 255, 255, 0.5); stroke-linecap: round; fill: none; pointer-events: none; }
+.rm-meniscus { opacity: 0.85; pointer-events: none; }
+.rm-lid-rim { fill: none; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.4; pointer-events: none; }
+.rm-check { pointer-events: none; }
+.rm-check circle { fill: #047857; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.rm-check path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .rm-rack-plate { fill: rgba(250, 204, 21, 0.14); stroke: #eab308; stroke-width: 2; }
 .rm-rack { stroke: #eab308; stroke-width: 4; stroke-linecap: round; }
 .rm-cart-plate { fill: rgba(22, 163, 74, 0.18); stroke: #16a34a; stroke-width: 2; }
@@ -6842,9 +6903,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 /* Lo decorativo nunca recibe el toque: el muro de frente se pinta ENCIMA de los cilindros. */
 .rm-floor-layer > :not(.rm-slot), .rm-wall, .rm-wall-cap, .rm-rack, .rm-cart, .rm-reg, .rm-hose, .rm-door-lbl { pointer-events: none; }
 .rm-cyl { cursor: pointer; outline: none; transition: opacity var(--dur-base); }
-.rm-body { fill: url(#rm-g-metal); stroke: #64748b; stroke-width: 1; }
+.rm-body { stroke: #7c8aa0; stroke-width: 1; }
 /* Conectados: el cuerpo es una barrita de nivel — lo vacío pálido, lo lleno de color. */
-.rm-cyl--gauge .rm-body { fill: #f1f5f9; stroke: #94a3b8; }
+.rm-cyl--gauge .rm-body { stroke: #94a3b8; }
 .rm-stag rect { fill: #475569; stroke: #fff; stroke-width: 1.5; }
 .rm-stag text { font-size: 9.5px; font-weight: 800; fill: #fff; text-anchor: middle; }
 .rm-stag--ok rect { fill: #059669; }
@@ -6887,9 +6948,9 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-chip { cursor: pointer; outline: none; }
 .rm-chip:hover rect, .rm-chip:focus-visible rect { stroke: #fff; stroke-width: 2; filter: brightness(1.15); }
 .rm-chip-sub { font-size: 9.5px !important; font-weight: 600 !important; fill: rgba(255, 255, 255, 0.88) !important; }
-.rm-off { opacity: var(--rm-off, 0.1); pointer-events: none; }
+.rm-off { opacity: var(--rm-off, 0); pointer-events: none; }
 /* Recuadros, marcadores y etiquetas de las otras zonas desaparecen del todo al llegar (0 con --rm-off = 0.1). */
-.rm-chip.rm-off, .rm-pin.rm-off, .rm-lbl.rm-off, .rm-door-lbl.rm-off, .rm-floor-lbl.rm-off, .rm-door.rm-off, .rm-wall--front.rm-off, .rm-wall-cap--front.rm-off { opacity: calc((var(--rm-off, 0.1) - 0.1) / 0.9); }
+.rm-chip.rm-off, .rm-pin.rm-off, .rm-lbl.rm-off, .rm-door-lbl.rm-off, .rm-floor-lbl.rm-off, .rm-door.rm-off, .rm-wall--front.rm-off, .rm-wall-cap--front.rm-off { opacity: var(--rm-off, 0); }
 .rm-flying .rm-svg { pointer-events: none; }
 .rm-chip rect { fill: rgba(15, 23, 42, 0.82); }
 .rm-chip--buffer rect { fill: rgba(161, 98, 7, 0.88); }
@@ -7096,6 +7157,29 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
   font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .rm-foot-btn--warn { border-color: #f59e0b; color: var(--warn-text); }
 .rm-foot-btn--info { color: var(--info-text); }
+.rm-foot-btn--go { min-height: 40px; background: var(--accent-inventory); border-color: transparent; color: #fff; }
+.rm-foot-btn--go.is-done { background: var(--ok-bg); color: var(--ok-text); }
+.rm-act--go { flex: none; width: 100%; min-height: 40px; color: var(--accent-inventory); border-color: var(--accent-inventory); }
+/* Textos del pie: completos con espacio, cortos en el teléfono. */
+.rm-slim { display: none; }
+@media (max-width: 700px) { .rm-wide { display: none; } .rm-slim { display: inline; } }
+/* Laboratorio: elegir la unidad que llegó, y los cinco lugares en una lista. */
+.st-cands { display: grid; gap: var(--space-xs); }
+.st-cand { display: flex; flex-direction: column; align-items: flex-start; min-height: var(--target-min); padding: var(--space-xs) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.st-cand:hover { border-color: var(--accent-inventory); }
+.st-cand span, .st-where-sub { font-size: var(--fs-sm); color: var(--muted); }
+.st-where-list { display: grid; gap: var(--space-sm); }
+.st-where.rm-listpop { max-height: calc(100% - 64px); }
+.st-where-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: 0 var(--space-sm); }
+.st-where-row label { font-size: var(--fs-sm); font-weight: 700; }
+.st-where-row select { min-width: 0; padding-inline: var(--space-sm); min-height: var(--target-min); font-size: var(--fs-base); }
+.st-where-sub { grid-column: 2; }
+.st-inst li > span { flex: 1; min-width: 7rem; }
+.st-do { min-height: 36px; padding: 0 var(--space-sm); border: 1px solid var(--accent-inventory); border-radius: var(--radius-full); background: var(--surface); font: inherit; font-size: var(--fs-sm); font-weight: 700;
+  color: var(--accent-inventory); cursor: pointer; white-space: nowrap; }
+.st-spot--over { fill: rgba(13, 148, 136, 0.45) !important; stroke: var(--accent-inventory) !important; stroke-width: 4 !important; }
+.st-dragghost, .st-dragging .rm-solid-layer { pointer-events: none; }
 .rm-listpop { position: absolute; left: var(--space-sm); bottom: 46px; z-index: 5; width: min(560px, calc(100% - 16px)); max-height: 58%; overflow-y: auto;
   padding: var(--space-md); background: rgba(255, 255, 255, 0.97); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
   display: grid; gap: var(--space-md); animation: rmPopIn var(--dur-base) var(--ease-out); }
@@ -7137,7 +7221,8 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 /* [3.10.0] Fluidez del vuelo: mientras la cámara se mueve, nada de desenfoque de vidrio (se
    recalcula sobre la escena en cada cuadro) ni degradados por cilindro. En movimiento no se nota. */
 .rm-flying .rm-bar, .rm-flying .rm-ctrl, .rm-flying .rm-focusbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.95); }
-.rm-flying .rm-body { fill: #d5dce6; }
+.rm-flying .rm-body { fill: #d5dce6 !important; }
+.rm-flying .rm-gloss, .rm-flying .rm-meniscus, .rm-flying .rm-check, .rm-flying .rm-ao { display: none; }
 .rm-flying .rm-level { fill: currentColor; }
 .rm-flying .rm-shadow, .rm-flying .rm-tiles { display: none; }
 
@@ -7158,8 +7243,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .rm-mark-grate { fill: none; stroke: rgba(113, 63, 18, 0.55); stroke-width: 1.4; pointer-events: none; }
 .rm-mark-lbl { fill: #713f12; font-size: 12px; }
 .rm-mark, .rm-pallet { pointer-events: none; }
-.rm-room--gasolina .rm-body { fill: url(#rm-g-drum); stroke: #334155; }
-.rm-room--gasolina .rm-cyl--gauge .rm-body { fill: url(#rm-g-drum); stroke: #334155; }
+.rm-room--gasolina .rm-cyl--gauge .rm-body { stroke: #334155; }
 .rm-hoop { fill: none; stroke: rgba(15, 23, 42, 0.45); stroke-width: 1.2; pointer-events: none; }
 .rm-lid { stroke: #1e293b; stroke-width: 1.2; }
 .rm-bung { fill: #475569; }
@@ -7377,7 +7461,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .st-health--warn { background: var(--warn-bg); color: var(--warn-text); }
 .st-health--ok { background: var(--ok-bg); color: var(--ok-text); }
 .st-inst { list-style: none; margin: var(--space-xs) 0; padding: 0; font-size: var(--fs-sm); }
-.st-inst li { display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; border-bottom: 1px solid var(--border); }
+.st-inst li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; border-bottom: 1px solid var(--border); }
 .st-row { display: flex; justify-content: space-between; gap: var(--space-sm); font-size: var(--fs-sm); padding: var(--space-2xs) 0; }
 .st-row span { color: var(--muted); }
 .st-unit-sub { font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--space-xs); }
