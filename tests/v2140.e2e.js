@@ -91,6 +91,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
             return R(400, {});
         };
         fbSync.enabled = true; fbSync.stationId = 'KIA-EMLAB';
+        fbSaveDelay = () => 2500;      // desde 3.19.0 lo puntual sube en 0.4 s: aquí se necesita ver el "por subir"
         fbSyncModules.cop15 = true;
     });
 

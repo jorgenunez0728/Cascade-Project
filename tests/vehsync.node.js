@@ -36,13 +36,13 @@ const bloque = (src, desde) => { const a = src.indexOf(desde); if (a < 0) throw 
 const APP_FNS = ['stableStringify', 'strHash', 'revContentHash', 'stampRevisions', 'revInitMissing',
     '_vehTombKey', 'vehicleIsTombstoned', 'vehicleTombstonesUnion', 'vehicleTombstone', 'vehicleTombstonesApply', 'vehicleCopyKey', 'vehicleCollapseCopies', '_vehicleIdRemapPlan', '_vehicleIdRepairRefs'];
 const FB_FNS = ['_fbTestedKey', '_fbPlanKey', '_fbPlanItemKey', '_fbMergePaStatus', '_fbUnionLog',
-    '_fbVehTime', '_fbMergeVehicle', '_fbModuleFingerprint', '_fbLocalHasExtras', '_fbPushBack',
+    '_fbVehTime', '_fbMergeVehicle', '_fbModuleFingerprint',
     '_fbLiveToast', '_fbAfterAutoMerge', 'fbAutoMerge', 'fbMergeAnalyze', 'fbMergeExecute', 'fbAssignInPlace',
     '_fbEquipKey', '_fbGasKey', '_fbGasIndex', '_fbMergeReadings', '_fbTombsNewTo', '_fbPullMergeModule', '_fbPullSeed', '_fbPullLocalScore',
     'fbToFirestoreValue', 'fbFromFirestoreValue', '_fbBugsRestDocToObj', '_fbBugsRestUrl', '_fbBugsRestSend',
     '_fbBkErrText', '_fbBkIsNotFound', '_fbAuditBase', '_fbAuditStation', '_fbStationDocName', '_fbAuditCommit',
     '_fbAuditAlreadyThere', '_fbUtf8Bytes', 'fbSizeBlockToast', 'fbModuleDocRetired', 'fbPullCollections'];
-const FB_VARS = ['FB_RETIRED_DOCS', 'FB_LIVE_TOAST_MS', 'FB_PUSHBACK_DELAY_MS', 'FB_PUSHBACK_WINDOW_MS', 'FB_PUSHBACK_MAX', '_fbLive'];
+const FB_VARS = ['FB_RETIRED_DOCS', 'FB_LIVE_TOAST_MS', '_fbLive'];
 
 // ── Firestore falso ──────────────────────────────────────────────────────
 function servidor() {

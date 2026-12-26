@@ -64,7 +64,8 @@ js/
   conslist.js           ← Lista de consumibles: histórico semanal importado + el Excel en el formato del laboratorio (~560 lines)
   panel.js              ← Dashboard, Lab Overview, Reports Center, Users, Alerts, Audit, Health (~3,840 lines)
   projects.js           ← Proyectos: importador Excel, 6 vistas, CPM/línea base (~1,900 lines)
-  firebase-sync.js      ← Shared-workspace cloud sync layer (~2,900 lines)
+  firebase-sync.js      ← Shared-workspace cloud sync layer (~8,100 lines)
+  envivo.js             ← En vivo: el ciclo y la fusión de Plan, Consumibles, Datos, CoP y Homologación (~1,080 líneas)
   auth.js               ← Operator identity + PIN wall (~490 lines)
   cop_validator.js      ← CoP Type 1: Panorama, validador, Control SPC, expediente + PDF (~2,830 lines)
   copreport.js          ← CoP por año calendario: regla de lotes, estatus semanal gerencial, envío del viernes (~960 lines)
@@ -115,7 +116,8 @@ CHANGELOG.md            ← Detailed changelog
 | Proyectos | `js/projects.js` | `pnProject*` | `pnState.projects` (vive en panel) | — (dentro de `kia_panel_v1`) |
 | Auth / Operator | `js/auth.js` | `auth` | `authState` (lightweight) | `kia_current_operator` |
 | Signatures | `js/signatures.js` | `sig` | overlay-based | — (in `vehicle.testData.signatures`) |
-| Firebase Sync | `js/firebase-sync.js` | `fb` | `fbSync`, queue | `kia_firebase_queue` |
+| Firebase Sync | `js/firebase-sync.js` | `fb` | `fbSync`, queue | `kia_fb_offline_queue` |
+| En vivo | `js/envivo.js` | `live` | `_lv` (en memoria) | — (IndexedDB `kia_emlab_live_base`; sello `_syncBase` en cada módulo) |
 | Homologación EU | `js/homolog.js` | `homo` | `homoState` (+ `homoState.ipFamilies`) | `kia_homolog_v1` |
 | Revisión dirigida | `js/review.js` | `review` | `_reviewMarks` (en memoria) | — (`pnState.reviewFlow`, `vehicle.reviewFlow`, `testData.review`) |
 | Importar VETS | `js/vets.js` | `vets` | `_vetsCtx` (solo la pantalla abierta) | — (`pnState.vetsChecks` + `vehicle.testData.vets`) |
@@ -208,7 +210,7 @@ en el cliente sumando metadatos antes de subir.
 ## Script Load Order (matters!)
 
 `app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
-`signatures.js` → `firebase-sync.js` → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
+`signatures.js` → `firebase-sync.js` → **`envivo.js`** → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
 justo después; panel.js llama de vuelta con guardas `typeof`. `initializeSystem()` in app.js runs on `DOMContentLoaded` and bootstraps everything.
@@ -4670,3 +4672,28 @@ La PC de VETS no se conecta a nada y a la tableta no le entra una USB: la pantal
 - **El lector es ZXing, no jsQR** (medido con una cámara simulada: 40 de 48 cuadros contra 1 de 48). Se precarga en su propia
   caché (`ZXING_CACHE`): junto al dinamómetro puede no haber red. Cambiar de versión = cambiar ese nombre.
 - Lo que llega tarde de la cámara o del lector se descarta con `run`/`live()`: cambiar de etapa siempre pasa por `_vqStop()`.
+
+## 3.44.0 — En vivo (`js/envivo.js`)
+
+Reemplaza lo que v23.2/v23.5 dicen del live-sync (`fbHandleRemoteChange`, `_fbLocalHasExtras`, `_fbPushBack`), lo que 3.18.0 dice
+de `fbRemoteDocKey`, y lo que 3.19.0 deja fuera ("escuchar en vivo Datos/CoP/Homologación"). Los vehículos siguen con su propio ciclo.
+
+- **`liveRun(col)` es LA forma de sincronizar un módulo** (`LIVE_COLS`): lee → junta contra la BASE → sube con precondición. Si otro
+  escribió en medio, relee y repite. **Nunca escribir `{col}/current` por fuera**, ni con `set` a secas. `fbPush(col)` es la entrada
+  de siempre y solo la pide: el `data` que reciba no se usa, se sube el estado de ese instante.
+- **`liveMerge3(col, base, local, remote, opts)` es LA fusión y es PURA.** Una lista nueva con identidad propia agrega su llave en
+  `liveItemKey`; sin llave, `id`/`planId`/`uid` y al final el contenido. **Un dato nuevo de un módulo ya viaja solo**: no hace falta tocar
+  `_fbPullSeed`, `hasWork` ni la huella. Lo que decide un choque es la hora del registro (`updatedAt` | `at` | `timestamp`): todo escritor la sella.
+- **Un borrado se toma como borrado solo con una base confiable** (mismo `chain` y sello `_syncBase` igual al guardado dentro del módulo).
+  Sin ella (equipo nuevo, almacenamiento perdido, o escribió un equipo anterior a 3.44.0) se SUMA con la fusión de siempre (`_liveJoin`). Las marcas de
+  borrado (`deletedPlans`, `removedItems`…) siguen haciendo falta por eso.
+- **Estado de pantalla o propio del equipo → `LIVE_LOCAL_KEYS`.** Si no, viaja y le mueve la pantalla a otro. Una clave nueva de `copState` además
+  va en `copPersist`/`copLoad`.
+- `_liveIntegrate` es síncrona a propósito: entre leer el estado y escribir el resultado no debe caber un guardado.
+- **Un repintado causado por la nube se marca con `liveMarkRemote('tp'|'inv'|'pn')` antes de `xxRender()`**: `tabCacheSwitch` espera a que se suelte
+  el campo y devuelve lo tecleado sin guardar. Un campo sin `id` ni `data-*` se empata por posición.
+- **«En vivo» = lo confirmó el servidor** (`metadata.fromCache` falso), nunca "la escucha está puesta". `fbIndicatorModel` es PURA. Sin escucha
+  pregunta `liveTick` (20 s lo que se ve, 60 s todo), solo con la app a la vista, y casi siempre por la versión (`mask`), no por el documento.
+- **Restaurar o deshacer = `liveForce(cols)`**, o la fusión juntaría lo restaurado con lo que se quiso reemplazar.
+- La cola guarda QUÉ módulo falta, nunca sus datos. **No volver a encender `enablePersistence`**: repetía escrituras viejas al volver la red.
+- Consumibles sembrado de fábrica (`invState._factory`) se reemplaza en la primera conexión, no se suma.

@@ -1588,11 +1588,11 @@ function pnRenderDashboard(el) {
         var syncClr = fbSync.status === 'connected' ? '#10b981' : fbSync.status === 'error' ? '#ef4444' : '#f59e0b';
         var queueLen = (typeof fbOfflineQueue !== 'undefined') ? fbOfflineQueue.length : 0;
         html += '<div class="tp-card" style="border-left:3px solid ' + syncClr + ';">';
-        html += '<div class="tp-card-title"><span>☁️ Firebase Sync</span>';
-        html += '<span style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);border-radius: var(--radius-md);background:' + syncClr + '20;color:' + syncClr + ';font-weight:700;">' + fbSync.status.toUpperCase() + '</span></div>';
-        html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);">Estacion: ' + (fbSync.stationId || '?') + '</div>';
-        if (queueLen > 0) html += '<div style="font-size: var(--fs-xs);color:var(--warn-text);margin-top: var(--space-xs);">' + queueLen + ' operaciones en cola offline</div>';
-        if (fbSync.lastSync) html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-2xs);">Ultimo sync: ' + new Date(fbSync.lastSync).toLocaleTimeString('es-MX') + '</div>';
+        var syncTxt = fbIndicatorModel({ status: fbSync.status, online: navigator.onLine !== false, live: fbSync._liveSync }).label;   // [3.44.0] mismas palabras que arriba
+        html += '<div class="tp-card-title"><span>☁️ Nube</span>';
+        html += '<span style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);border-radius: var(--radius-md);background:' + syncClr + '20;color:' + syncClr + ';font-weight:700;">' + syncTxt + '</span></div>';
+        if (queueLen > 0) html += '<div style="font-size: var(--fs-xs);color:var(--warn-text);margin-top: var(--space-xs);">' + queueLen + ' módulo(s) por subir</div>';
+        if (fbSync.lastSync) html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-2xs);">Última vez al día: ' + new Date(fbSync.lastSync).toLocaleTimeString('es-MX') + '</div>';
         html += '</div>';
     }
 
@@ -3037,7 +3037,7 @@ function _pnVehSyncLine() {
     if (st.lastError && st.pending) return base + '⚠ ' + st.pending + ' vehículo(s) de este equipo sin subir: ' + st.lastError + '.';
     if (st.pending) return base + st.pending + ' vehículo(s) por subir en el siguiente ciclo.';
     return base + (st.lastSync ? 'Al día desde ' + hora(st.lastSync) : 'Todavía no se ha sincronizado en esta sesión') +
-        (st.live ? ' · avisos en vivo.' : ' · se revisa cada 5 min.');
+        (st.live ? ' · avisos en vivo.' : ' · se revisa cada minuto.');
 }
 
 function _pnFormatBytes(bytes) {
@@ -3118,6 +3118,7 @@ var PN_STORAGE_REGISTRY = [
     { key: 'kia_handoff_log',       label: 'Avisos de relevo',               tier: 'cache',
       note: 'Los avisos "te toca a ti" que llegaron aquí. Borrarlo solo vacía la lista.' },
     // [2.14.0] Se reconstruye: el registro vive en la nube y los "vistos" se vuelven a anotar.
+    { key: 'kia_fb_sdk_cache_cleared', label: 'Limpieza de la copia de la nube (marca)', tier: 'cache' },
     { key: 'kia_fb_devices',        label: 'Equipos del laboratorio (caché)', tier: 'cache',
       note: 'Nombre y versión de cada equipo, para decir desde dónde llegó un cambio.' },
     { key: 'kia_fb_veh_known',      label: 'Vehículos ya subidos (huellas)', tier: 'cache',

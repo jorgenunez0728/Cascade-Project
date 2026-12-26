@@ -964,7 +964,8 @@ function copPersist() {
             families: copCleanFamilies(copState.families), copSchema: copState.copSchema,
             // [3.12.0] Producción real del año y cortes semanales del reporte CoP (compartidos)
             yearProd: copState.yearProd, yearCuts: copState.yearCuts, yearExclude: copState.yearExclude,
-            yearNotes: copState.yearNotes   // [3.23.0] nota del laboratorio por semana
+            yearNotes: copState.yearNotes,  // [3.23.0] nota del laboratorio por semana
+            _syncBase: copState._syncBase   // [3.44.0] sello de la última versión de la nube (envivo.js)
         }));
         _copBumpRev();
         return true;
@@ -978,7 +979,7 @@ function copLoad() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(COP_LS_KEY)); } catch (e) {}
     if (raw && typeof raw === 'object') {
-        ['view','regulation','fuelType','region','familyKey','familyLabel','activePolls','vehicles','saved','spc','scope','present','ovFilter','families','copSchema','yearProd','yearCuts','yearExclude','yearNotes'].forEach(function(k) {
+        ['view','regulation','fuelType','region','familyKey','familyLabel','activePolls','vehicles','saved','spc','scope','present','ovFilter','families','copSchema','yearProd','yearCuts','yearExclude','yearNotes','_syncBase'].forEach(function(k) {
             if (raw[k] !== undefined && raw[k] !== null) copState[k] = raw[k];
         });
         copCleanFamilies(copState.families);

@@ -6457,6 +6457,18 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .oc-head-row .presence-chip.is-empty { display: none; }
 .uf-card .presence-chip { margin: 0 0 var(--space-sm); }
 
+/* [3.44.0] El punto del indicador: late una vez cuando llega un cambio de otro equipo. */
+.topbar-sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; position: relative; }
+.topbar-sync-dot.is-busy { animation: syncBusy 1.4s infinite; }
+.topbar-sync.is-arriving { color: #fff; }
+.topbar-sync.is-arriving .topbar-sync-dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit;
+    animation: syncArrive 0.7s var(--ease-out) 2;
+}
+@media (max-width: 480px) { .topbar-sync-word { display: none; } }   /* en el teléfono basta ⏳ y el número */
+@keyframes syncBusy { 50% { opacity: 0.35; } }
+@keyframes syncArrive { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.6); opacity: 0; } }
+
 .topbar-sync-pending {
     background: var(--warn-fill); color: #fff; padding: var(--space-2xs) var(--space-xs);
     border-radius: var(--radius-xl); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap;

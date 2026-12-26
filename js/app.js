@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.43.0';
+var APP_VERSION = '3.44.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,12 @@ var APP_VERSION = '3.43.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
+      bullets: ['Lo que cambia una persona se ve en los demás equipos en segundos, en toda la plataforma. Antes solo pasaba en Pruebas, Plan y Consumibles; Datos, CoP y Homologación llegaban al volver a abrir la app.',
+                'Si dos personas guardan casi a la vez, queda lo de las dos. Antes el segundo guardado podía borrar el del primero.',
+                'Lo que se quita ya no regresa: una palomita, una prueba declarada, una regla o un instrumento. Y los ajustes del Plan por fin llegan a todos los equipos.',
+                'Si alguien cambia algo mientras escribes, lo que llevas tecleado se queda. Un aviso dice quién cambió qué.',
+                'Arriba dice «En vivo» solo cuando es cierto. Si la red no lo permite, dice «Al día» y se revisa cada minuto. Al volver la conexión o al regresar a la app, se pone al día solo.'] },
     { version: '3.43.0', date: '23 dic 2026', title: 'El reporte de VETS se lee con la cámara',
       bullets: ['La PC de VETS muestra el reporte en un código QR y la tableta lo lee con la cámara. No hace falta USB, adaptador ni conectar esa computadora.',
                 'La unidad se encuentra sola por su VIN: se abre desde HOY, Operación, Liberación, el Historial o ＋ Crear.',
@@ -4909,6 +4915,8 @@ function tabCacheInit(moduleId, tabIds) {
  */
 function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
     var cache = _tabCache[moduleId];
+    // [3.44.0] ¿Repinta porque llegó un cambio de otro equipo? (envivo.js, liveMarkRemote)
+    var remoto = typeof liveTakeRemote === 'function' && liveTakeRemote(moduleId);
     if (!cache) {
         var c = document.getElementById(moduleId + '-content');
         try { renderFn(c); } catch (err) { _tabRenderError(c, err); }
@@ -4926,8 +4934,10 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
         if (id === tabId) {
             el.style.display = '';
             el.classList.remove('tab-content-exit');
-            el.classList.add('tab-content-enter');
-            setTimeout(function() { el.classList.remove('tab-content-enter'); }, 200);
+            if (!remoto) {
+                el.classList.add('tab-content-enter');
+                setTimeout(function() { el.classList.remove('tab-content-enter'); }, 200);
+            }
         } else {
             el.style.display = 'none';
             el.classList.remove('tab-content-exit', 'tab-content-enter');
@@ -4941,7 +4951,7 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
         if (!cache.rendered[tabId]) target.innerHTML = _skeletonHTML();
         // Show skeleton one frame, then render. Wrap in try/catch so a failing
         // renderer shows a visible error instead of a silent blank ("dead") tab.
-        requestAnimationFrame(function() {
+        var pinta = function() {
             try {
                 renderFn(target);
                 cache.rendered[tabId] = true;
@@ -4950,6 +4960,12 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
                 _tabRenderError(target, err);
                 cache.rendered[tabId] = false; // allow retry on next switch
             }
+        };
+        requestAnimationFrame(function() {
+            // Un cambio de otro equipo no borra lo que alguien está tecleando aquí.
+            if (remoto) { liveRenderTab(target, pinta); return; }
+            target._livePaint = (target._livePaint || 0) + 1;
+            pinta();
         });
     }
 }

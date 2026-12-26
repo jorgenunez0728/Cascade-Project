@@ -20,6 +20,41 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.44.0 — Todos ven lo mismo, en vivo (2026-12-26)
+
+### Nuevo
+- **En vivo en toda la plataforma.** Lo que alguien cambia se ve en los demás equipos en segundos también en Datos
+  (operadores, tareas, proyectos), CoP, Homologación y límites. Antes eso llegaba solo al volver a abrir la app.
+- **La mesa del CoP se comparte mientras se captura**, no solo al guardar el juicio. Dos personas pueden llenar la misma.
+- **El aviso dice quién**: «Plan: cambió Ana». El indicador de arriba late cuando llega algo.
+- **Al regresar a la app o al volver el internet**, el equipo se pone al día solo y sube lo que tenía pendiente.
+
+### Cambió
+- El indicador de arriba dice «En vivo», «Al día», «Sin internet» o «Sin conexión con la nube». Dice «En vivo» solo si la
+  nube lo confirma.
+- Donde la red no deja recibir al momento, lo que se está viendo se revisa cada 20 segundos y lo demás cada minuto. Eran 5
+  minutos para Pruebas, y nunca para lo demás.
+- «Bajar todo y reemplazar» ahora sí reemplaza. Antes juntaba lo de este equipo con lo de la nube.
+- Restaurar un respaldo manda sobre la nube en Plan, Consumibles, Datos, CoP y Homologación.
+
+### Arreglado
+- **Dos personas guardando casi a la vez**: el segundo guardado reemplazaba el módulo entero y podía borrar lo del primero.
+  Ahora se junta campo por campo.
+- **Lo quitado regresaba**: despalomear, borrar una regla o eliminar un instrumento se deshacía con el siguiente cambio de otro equipo.
+- **Muchos ajustes no viajaban**: capacidad, reposo, propósitos que acreditan, familias críticas y otros quedaban solo en el
+  equipo donde se cambiaron.
+- **Lo pendiente sin internet** se guardaba como copia completa y, al volver la red, pisaba lo que otros habían hecho mientras tanto.
+- Si la primera conexión tardaba más de 12 segundos, ese equipo se quedaba sin recibir cambios hasta recargar.
+- Un cambio de otro equipo borraba lo que alguien estaba tecleando en Plan, Consumibles o Datos.
+- Un equipo recién estrenado agregaba sus cilindros e instrumentos de fábrica a los del laboratorio.
+
+### Para desarrollo
+- `js/envivo.js` (nuevo): `liveMerge3` (PURA) y el ciclo `liveRun(col)`, que lee, junta y sube con precondición. Se retiraron
+  `fbPushREST`, `fbPullREST`, `fbHandleRemoteChange`, `_fbLocalHasExtras`, `_fbPushBack` y la persistencia del SDK.
+- El documento de cada módulo suma `chain`, `seq`, `wid` y `by`. Un equipo con 3.43.0 o anterior los ignora y sigue
+  funcionando; mientras quede alguno, sus guardados todavía reemplazan el módulo entero y los demás lo vuelven a completar.
+- Pruebas: `tests/envivo.node.js` (varios equipos con la app completa contra un Firestore falso) y `tests/v3440.e2e.js`.
+
 ## 3.43.0 — El reporte de VETS se lee con la cámara (2026-12-23)
 
 ### Nuevo
