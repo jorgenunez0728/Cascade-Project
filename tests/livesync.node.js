@@ -43,12 +43,12 @@ const APP_FNS = ['stableStringify', 'strHash', 'revContentHash', 'stampRevisions
     '_vehTombKey', 'vehicleIsTombstoned', 'vehicleTombstonesUnion', 'vehicleTombstone', 'vehicleTombstonesApply', 'vehicleCopyKey'];
 const APP_VARS = ['VEHICLE_TOMBSTONE_MAX'];
 const FB_FNS = ['_fbTestedKey', '_fbPlanKey', '_fbPlanItemKey', '_fbMergePaStatus', '_fbUnionLog',
-    '_fbVehTime', '_fbMergeVehicle', '_fbModuleFingerprint', '_fbLocalHasExtras', '_fbPushBack',
+    '_fbVehTime', '_fbMergeVehicle', '_fbModuleFingerprint',
     '_fbLiveToast', '_fbAfterAutoMerge', 'fbAutoMerge', 'fbMergeAnalyze', 'fbMergeExecute',
     '_fbEquipKey', '_fbGasKey', '_fbGasIndex', '_fbMergeReadings', '_fbTombsNewTo', '_fbPlanTombsNewTo', 'fbAssignInPlace',
-    '_fbInvItemDiffers', '_fbMergeInvItem', 'fbRemoteDocKey', 'fbHandleRemoteChange',
-    'fbReadingConflictText', '_fbReadingConflictsNotify', 'fbPlanRowMarksUnion', 'fbPlanRowMarksNewTo', 'fbPlanRowRemoved'];
-const FB_VARS = ['FB_LIVE_TOAST_MS', 'FB_PUSHBACK_DELAY_MS', 'FB_PUSHBACK_WINDOW_MS', 'FB_PUSHBACK_MAX', '_fbLive'];
+    '_fbInvItemDiffers', '_fbMergeInvItem',
+    'fbReadingConflictText', '_fbReadingConflictsNotify', 'fbPlanRowMarksUnion', 'fbPlanRowRemoved'];
+const FB_VARS = ['FB_LIVE_TOAST_MS', '_fbLive'];
 const COP_FNS = ['_cascadeEmpty', '_cascadeSame', '_cascadePlain', 'cascadeThreeWay', 'cascadeVehicleAfterSign'];
 
 // ── Reloj y nube falsos ────────────────────────────────────────────────────
@@ -117,7 +117,11 @@ function equipo(nombre) {
 let A, B;
 function nube(emisor, col, data) {
     const destino = emisor === 'A' ? B : A;
-    destino.fbAutoMerge(col, data, emisor);
+    destino.fbAutoMerge(col, data);
+    // [3.44.0] Lo que aquí hay y la nube no, se sube (lo hace el ciclo de js/envivo.js).
+    const mio = col === 'cop15' ? destino.db : col === 'testplan' ? destino.tpState : destino.invState;
+    const visto = x => destino.stableStringify(Object.assign({}, x, { lastId: 0 }));
+    if (visto(mio) !== visto(data)) destino.fbPush(col, mio);
 }
 function guardar(dev) { dev.stampRevisions(dev.db.vehicles, new FakeDate().toISOString()); dev.fbPush('cop15', dev.db); }
 function guardarPlan(dev) { dev.stampRevisions(dev.tpState.weeklyPlans, new FakeDate().toISOString()); dev.fbPush('testplan', dev.tpState); }
@@ -385,15 +389,6 @@ console.log('\n== Plan semanal: mover y palomear ==');
     ok('el movimiento de A llega a B', fB.find(i => i.uid === 'u1').testDay === 'Vie');
 }
 
-// ── Disyuntor ──────────────────────────────────────────────────────────────
-console.log('\n== _fbPushBack: disyuntor ==');
-{
-    arrancar();
-    let n = 0;
-    for (let i = 0; i < 20; i++) { A._fbPushBack('cop15'); correr(1); reloj += 2000; n = A.pushes.length; }
-    ok('a lo más FB_PUSHBACK_MAX re-empujes por ventana', n <= 4, 'n=' + n);
-}
-
 // ── cascadeThreeWay: no pisar lo que no tocaste ────────────────────────────
 console.log('\n== cascadeThreeWay (Operación) ==');
 {
@@ -510,35 +505,6 @@ console.log('\n== 3.18.0: lecturas de gas — misma fecha y turno ==');
     ok('quien perdió su valor lo sabe', A.toasts.some(t => /3310/.test(t) && /3320/.test(t)), JSON.stringify(A.toasts));
     ok('quien ganó no recibe aviso de choque', !B.toasts.some(t => /3310/.test(t)), JSON.stringify(B.toasts));
     ok('la conversación termina', cola.length === 0);
-}
-
-// ── 3.18.0: dos cambios seguidos del mismo equipo llegan los dos ─────────
-console.log('\n== 3.18.0: dos cambios a 3 s ==');
-{
-    arrancar();
-    const enviar = (n) => {
-        B.tpState.weeklyPlans[0].items[n].completed = true;
-        B.stampRevisions(B.tpState.weeklyPlans, new FakeDate().toISOString());
-        A.fbHandleRemoteChange('testplan', { data: comoFirestore(JSON.parse(JSON.stringify(B.tpState))),
-            updatedAt: new FakeDate().toISOString(), writer: 'B' }, 'B');
-    };
-    reloj += 60000; enviar(0);
-    reloj += 3000;  enviar(1);
-    correr();
-    const it = A.tpState.weeklyPlans[0].items;
-    ok('la primera palomita llega', it.find(i => i.uid === 'u1').completed === true);
-    ok('la segunda (3 s después) también', it.find(i => i.uid === 'u2').completed === true);
-    // El MISMO documento entregado dos veces sí se ignora (aunque pase el tiempo).
-    let llamadas = 0;
-    const real = A.fbAutoMerge;
-    A.fbAutoMerge = function() { llamadas++; };
-    const doc = { data: comoFirestore(JSON.parse(JSON.stringify(B.tpState))), updatedAt: 'mismo', writer: 'B' };
-    reloj += 10000; A.fbHandleRemoteChange('testplan', doc, 'B');
-    A.fbHandleRemoteChange('testplan', doc, 'B');
-    reloj += 10000; A.fbHandleRemoteChange('testplan', doc, 'B');
-    A.fbHandleRemoteChange('inventory', { data: { gases: [] }, updatedAt: 'mismo', writer: 'B' }, 'B');
-    A.fbAutoMerge = real;
-    ok('el mismo documento repetido se procesa una vez (por módulo)', llamadas === 2, 'llamadas=' + llamadas);
 }
 
 // ── 3.18.0: una fila quitada de la semana no regresa ─────────────────────

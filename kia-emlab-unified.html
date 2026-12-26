@@ -6898,6 +6898,18 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 .oc-head-row .presence-chip.is-empty { display: none; }
 .uf-card .presence-chip { margin: 0 0 var(--space-sm); }
 
+/* [3.44.0] El punto del indicador: late una vez cuando llega un cambio de otro equipo. */
+.topbar-sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; position: relative; }
+.topbar-sync-dot.is-busy { animation: syncBusy 1.4s infinite; }
+.topbar-sync.is-arriving { color: #fff; }
+.topbar-sync.is-arriving .topbar-sync-dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit;
+    animation: syncArrive 0.7s var(--ease-out) 2;
+}
+@media (max-width: 480px) { .topbar-sync-word { display: none; } }   /* en el teléfono basta ⏳ y el número */
+@keyframes syncBusy { 50% { opacity: 0.35; } }
+@keyframes syncArrive { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.6); opacity: 0; } }
+
 .topbar-sync-pending {
     background: var(--warn-fill); color: #fff; padding: var(--space-2xs) var(--space-xs);
     border-radius: var(--radius-xl); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap;
@@ -11000,10 +11012,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612232212';
+var APP_BUILD = '202612261745';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'a0b0c6161f98b1e1522a983c90893fc900096d94';
+var APP_COMMIT = 'd335974cabfb78cc26f4100962104459811064ca';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11011,7 +11023,7 @@ var APP_COMMIT = 'a0b0c6161f98b1e1522a983c90893fc900096d94';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.43.0';
+var APP_VERSION = '3.44.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -11019,6 +11031,12 @@ var APP_VERSION = '3.43.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
+      bullets: ['Lo que cambia una persona se ve en los demás equipos en segundos, en toda la plataforma. Antes solo pasaba en Pruebas, Plan y Consumibles; Datos, CoP y Homologación llegaban al volver a abrir la app.',
+                'Si dos personas guardan casi a la vez, queda lo de las dos. Antes el segundo guardado podía borrar el del primero.',
+                'Lo que se quita ya no regresa: una palomita, una prueba declarada, una regla o un instrumento. Y los ajustes del Plan por fin llegan a todos los equipos.',
+                'Si alguien cambia algo mientras escribes, lo que llevas tecleado se queda. Un aviso dice quién cambió qué.',
+                'Arriba dice «En vivo» solo cuando es cierto. Si la red no lo permite, dice «Al día» y se revisa cada minuto. Al volver la conexión o al regresar a la app, se pone al día solo.'] },
     { version: '3.43.0', date: '23 dic 2026', title: 'El reporte de VETS se lee con la cámara',
       bullets: ['La PC de VETS muestra el reporte en un código QR y la tableta lo lee con la cámara. No hace falta USB, adaptador ni conectar esa computadora.',
                 'La unidad se encuentra sola por su VIN: se abre desde HOY, Operación, Liberación, el Historial o ＋ Crear.',
@@ -12392,14 +12410,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612232212' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612261745' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612232212' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612261745' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12415,7 +12433,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612232212' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612261745' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -15445,6 +15463,8 @@ function tabCacheInit(moduleId, tabIds) {
  */
 function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
     var cache = _tabCache[moduleId];
+    // [3.44.0] ¿Repinta porque llegó un cambio de otro equipo? (envivo.js, liveMarkRemote)
+    var remoto = typeof liveTakeRemote === 'function' && liveTakeRemote(moduleId);
     if (!cache) {
         var c = document.getElementById(moduleId + '-content');
         try { renderFn(c); } catch (err) { _tabRenderError(c, err); }
@@ -15462,8 +15482,10 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
         if (id === tabId) {
             el.style.display = '';
             el.classList.remove('tab-content-exit');
-            el.classList.add('tab-content-enter');
-            setTimeout(function() { el.classList.remove('tab-content-enter'); }, 200);
+            if (!remoto) {
+                el.classList.add('tab-content-enter');
+                setTimeout(function() { el.classList.remove('tab-content-enter'); }, 200);
+            }
         } else {
             el.style.display = 'none';
             el.classList.remove('tab-content-exit', 'tab-content-enter');
@@ -15477,7 +15499,7 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
         if (!cache.rendered[tabId]) target.innerHTML = _skeletonHTML();
         // Show skeleton one frame, then render. Wrap in try/catch so a failing
         // renderer shows a visible error instead of a silent blank ("dead") tab.
-        requestAnimationFrame(function() {
+        var pinta = function() {
             try {
                 renderFn(target);
                 cache.rendered[tabId] = true;
@@ -15486,6 +15508,12 @@ function tabCacheSwitch(moduleId, tabId, renderFn, opts) {
                 _tabRenderError(target, err);
                 cache.rendered[tabId] = false; // allow retry on next switch
             }
+        };
+        requestAnimationFrame(function() {
+            // Un cambio de otro equipo no borra lo que alguien está tecleando aquí.
+            if (remoto) { liveRenderTab(target, pinta); return; }
+            target._livePaint = (target._livePaint || 0) + 1;
+            pinta();
         });
     }
 }
@@ -33560,6 +33588,7 @@ function _invRevInit() {
 
 function invPreloadData() {
     _invRevInit();
+    var deFabrica = invState.gases.length === 0 && invState.equipment.length === 0 && !invState._syncBase;
     if (invState.gases.length === 0) {
         invState.gases = [{"id": "g_ch420", "controlNo": "CH4-20", "cylinderNo": "", "formula": "CH4/Air", "gasType": "Metano/Aire", "concNominal": "20 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "A01", "position": 1, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CH4-20*", "readings": [{"date": "2026-02-01", "psi": 1266}, {"date": "2026-02-06", "psi": 1250}, {"date": "2026-02-13", "psi": 1233}, {"date": "2026-02-20", "psi": 1216}, {"date": "2026-02-27", "psi": 1200}], "weeklyPsi": 16.7, "dailyPsi": 3.3, "reposDays": 44, "limitPsi": 190.67}, {"id": "g_ch410", "controlNo": "CH4-10", "cylinderNo": "", "formula": "CH4/Air", "gasType": "Metano/Aire", "concNominal": "10 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "A02", "position": 2, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CH4-10*", "readings": [{"date": "2026-02-01", "psi": 2505}, {"date": "2026-02-06", "psi": 2492}, {"date": "2026-02-13", "psi": 2478}, {"date": "2026-02-20", "psi": 2464}, {"date": "2026-02-27", "psi": 2450}], "weeklyPsi": 13.8, "dailyPsi": 2.8, "reposDays": 44, "limitPsi": 158.21}, {"id": "g_ch405", "controlNo": "CH4-05", "cylinderNo": "", "formula": "CH4/Air", "gasType": "Metano/Aire", "concNominal": "5 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "A03", "position": 3, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CH4-05*", "readings": [{"date": "2026-02-01", "psi": 1479}, {"date": "2026-02-06", "psi": 1472}, {"date": "2026-02-13", "psi": 1465}, {"date": "2026-02-20", "psi": 1457}, {"date": "2026-02-27", "psi": 1450}], "weeklyPsi": 7.4, "dailyPsi": 1.5, "reposDays": 44, "limitPsi": 85.19}, {"id": "g_ch402", "controlNo": "CH4-02", "cylinderNo": "", "formula": "CH4/Air", "gasType": "Metano/Aire", "concNominal": "2 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "A04", "position": 4, "status": "Spare", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CH4-02*", "readings": [{"date": "2026-02-01", "psi": 1400}, {"date": "2026-02-06", "psi": 1400}, {"date": "2026-02-13", "psi": 1400}, {"date": "2026-02-20", "psi": 1400}, {"date": "2026-02-27", "psi": 1400}], "weeklyPsi": 0, "dailyPsi": 0, "reposDays": 44, "limitPsi": 0}, {"id": "g_c3h81666", "controlNo": "C3H8-1666", "cylinderNo": "", "formula": "C3H8/Air", "gasType": "Propano/Aire", "concNominal": "16.66 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "B01", "position": 1, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*C3H8-1666*", "readings": [{"date": "2026-02-01", "psi": 2929}, {"date": "2026-02-06", "psi": 2922}, {"date": "2026-02-13", "psi": 2915}, {"date": "2026-02-20", "psi": 2907}, {"date": "2026-02-27", "psi": 2900}], "weeklyPsi": 7.4, "dailyPsi": 1.5, "reposDays": 44, "limitPsi": 85.19}, {"id": "g_c3h8333", "controlNo": "C3H8-333", "cylinderNo": "", "formula": "C3H8/Air", "gasType": "Propano/Aire", "concNominal": "3.33 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "B02", "position": 2, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*C3H8-333*", "readings": [{"date": "2026-02-01", "psi": 2429}, {"date": "2026-02-06", "psi": 2422}, {"date": "2026-02-13", "psi": 2415}, {"date": "2026-02-20", "psi": 2407}, {"date": "2026-02-27", "psi": 2400}], "weeklyPsi": 7.4, "dailyPsi": 1.5, "reposDays": 44, "limitPsi": 85.19}, {"id": "g_c3h8166", "controlNo": "C3H8-166", "cylinderNo": "", "formula": "C3H8/Air", "gasType": "Propano/Aire", "concNominal": "1.66 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "B03", "position": 3, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*C3H8-166*", "readings": [{"date": "2026-02-01", "psi": 1234}, {"date": "2026-02-06", "psi": 1226}, {"date": "2026-02-13", "psi": 1217}, {"date": "2026-02-20", "psi": 1209}, {"date": "2026-02-27", "psi": 1200}], "weeklyPsi": 8.5, "dailyPsi": 1.7, "reposDays": 44, "limitPsi": 97.36}, {"id": "g_c3h8066", "controlNo": "C3H8-066", "cylinderNo": "", "formula": "C3H8/Air", "gasType": "Propano/Aire", "concNominal": "0.66 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "B04", "position": 4, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*C3H8-066*", "readings": [{"date": "2026-02-01", "psi": 1462}, {"date": "2026-02-06", "psi": 1459}, {"date": "2026-02-13", "psi": 1456}, {"date": "2026-02-20", "psi": 1453}, {"date": "2026-02-27", "psi": 1450}], "weeklyPsi": 3.2, "dailyPsi": 0.6, "reposDays": 44, "limitPsi": 36.51}, {"id": "g_co100", "controlNo": "CO-100", "cylinderNo": "", "formula": "CO/N2", "gasType": "Monoxido de Carbono/Nitrogeno", "concNominal": "100 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C01", "position": 1, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO-100*", "readings": [{"date": "2026-02-01", "psi": 3321}, {"date": "2026-02-06", "psi": 3316}, {"date": "2026-02-13", "psi": 3311}, {"date": "2026-02-20", "psi": 3306}, {"date": "2026-02-27", "psi": 3300}], "weeklyPsi": 5.3, "dailyPsi": 1.1, "reposDays": 44, "limitPsi": 60.85}, {"id": "g_co50", "controlNo": "CO-50", "cylinderNo": "", "formula": "CO/N2", "gasType": "Monoxido de Carbono/Nitrogeno", "concNominal": "50 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C02", "position": 2, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO-50*", "readings": [{"date": "2026-02-01", "psi": 3146}, {"date": "2026-02-06", "psi": 3135}, {"date": "2026-02-13", "psi": 3123}, {"date": "2026-02-20", "psi": 3111}, {"date": "2026-02-27", "psi": 3100}], "weeklyPsi": 11.7, "dailyPsi": 2.3, "reposDays": 44, "limitPsi": 133.87}, {"id": "g_co20", "controlNo": "CO-20", "cylinderNo": "", "formula": "CO/N2", "gasType": "Monoxido de Carbono/Nitrogeno", "concNominal": "20 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C03", "position": 3, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO-20*", "readings": [{"date": "2026-02-01", "psi": 1105}, {"date": "2026-02-06", "psi": 1092}, {"date": "2026-02-13", "psi": 1078}, {"date": "2026-02-20", "psi": 1064}, {"date": "2026-02-27", "psi": 1050}], "weeklyPsi": 13.8, "dailyPsi": 2.8, "reposDays": 44, "limitPsi": 158.21}, {"id": "g_co10", "controlNo": "CO-10", "cylinderNo": "", "formula": "CO/N2", "gasType": "Monoxido de Carbono/Nitrogeno", "concNominal": "10 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C04", "position": 4, "status": "Spare", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO-10*", "readings": [{"date": "2026-02-01", "psi": 3500}, {"date": "2026-02-06", "psi": 3500}, {"date": "2026-02-13", "psi": 3500}, {"date": "2026-02-20", "psi": 3500}, {"date": "2026-02-27", "psi": 3500}], "weeklyPsi": 0, "dailyPsi": 0, "reposDays": 44, "limitPsi": 0}, {"id": "g_no02", "controlNo": "NO-02", "cylinderNo": "", "formula": "NO/N2", "gasType": "Oxido Nitrico/Nitrogeno", "concNominal": "2 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C05", "position": 5, "status": "Spare", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*NO-02*", "readings": [{"date": "2026-02-01", "psi": 2000}, {"date": "2026-02-06", "psi": 2000}, {"date": "2026-02-13", "psi": 2000}, {"date": "2026-02-20", "psi": 2000}, {"date": "2026-02-27", "psi": 2000}], "weeklyPsi": 0, "dailyPsi": 0, "reposDays": 44, "limitPsi": 0}, {"id": "g_no05", "controlNo": "NO-05", "cylinderNo": "", "formula": "NO/N2", "gasType": "Oxido Nitrico/Nitrogeno", "concNominal": "5 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C06", "position": 6, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*NO-05*", "readings": [{"date": "2026-02-01", "psi": 1388}, {"date": "2026-02-06", "psi": 1379}, {"date": "2026-02-13", "psi": 1369}, {"date": "2026-02-20", "psi": 1360}, {"date": "2026-02-27", "psi": 1350}], "weeklyPsi": 9.6, "dailyPsi": 1.9, "reposDays": 44, "limitPsi": 109.53}, {"id": "g_no10", "controlNo": "NO-10", "cylinderNo": "", "formula": "NO/N2", "gasType": "Oxido Nitrico/Nitrogeno", "concNominal": "10 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C07", "position": 7, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*NO-10*", "readings": [{"date": "2026-02-01", "psi": 2588}, {"date": "2026-02-06", "psi": 2579}, {"date": "2026-02-13", "psi": 2569}, {"date": "2026-02-20", "psi": 2560}, {"date": "2026-02-27", "psi": 2550}], "weeklyPsi": 9.6, "dailyPsi": 1.9, "reposDays": 44, "limitPsi": 109.53}, {"id": "g_no50", "controlNo": "NO-50", "cylinderNo": "", "formula": "NO/N2", "gasType": "Oxido Nitrico/Nitrogeno", "concNominal": "50 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C08", "position": 8, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*NO-50*", "readings": [{"date": "2026-02-01", "psi": 1612}, {"date": "2026-02-06", "psi": 1609}, {"date": "2026-02-13", "psi": 1606}, {"date": "2026-02-20", "psi": 1603}, {"date": "2026-02-27", "psi": 1600}], "weeklyPsi": 3.2, "dailyPsi": 0.6, "reposDays": 44, "limitPsi": 36.51}, {"id": "g_co205p", "controlNo": "CO2-05p", "cylinderNo": "", "formula": "CO2/N2", "gasType": "Bioxido de Carbono/Nitrogeno", "concNominal": "0.5 %v", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C09", "position": 9, "status": "Spare", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO2-05p*", "readings": [{"date": "2026-02-01", "psi": 1600}, {"date": "2026-02-06", "psi": 1600}, {"date": "2026-02-13", "psi": 1600}, {"date": "2026-02-20", "psi": 1600}, {"date": "2026-02-27", "psi": 1600}], "weeklyPsi": 0, "dailyPsi": 0, "reposDays": 44, "limitPsi": 0}, {"id": "g_co21p", "controlNo": "CO2-1p", "cylinderNo": "", "formula": "CO2/N2", "gasType": "Bioxido de Carbono/Nitrogeno", "concNominal": "1 %v", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C10", "position": 10, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO2-1p*", "readings": [{"date": "2026-02-01", "psi": 684}, {"date": "2026-02-06", "psi": 676}, {"date": "2026-02-13", "psi": 667}, {"date": "2026-02-20", "psi": 659}, {"date": "2026-02-27", "psi": 650}], "weeklyPsi": 8.5, "dailyPsi": 1.7, "reposDays": 44, "limitPsi": 97.36}, {"id": "g_co22p", "controlNo": "CO2-2p", "cylinderNo": "", "formula": "CO2/N2", "gasType": "Bioxido de Carbono/Nitrogeno", "concNominal": "2 %v", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C11", "position": 11, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*CO2-2p*", "readings": [{"date": "2026-02-01", "psi": 2888}, {"date": "2026-02-06", "psi": 2879}, {"date": "2026-02-13", "psi": 2869}, {"date": "2026-02-20", "psi": 2860}, {"date": "2026-02-27", "psi": 2850}], "weeklyPsi": 9.6, "dailyPsi": 1.9, "reposDays": 44, "limitPsi": 109.53}, {"id": "g_n2o05", "controlNo": "N2O-05", "cylinderNo": "", "formula": "N2O/N2", "gasType": "Oxido Nitroso/Nitrogeno", "concNominal": "0.5 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "C12", "position": 12, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*N2O-05*", "readings": [{"date": "2026-02-01", "psi": 1554}, {"date": "2026-02-06", "psi": 1553}, {"date": "2026-02-13", "psi": 1552}, {"date": "2026-02-20", "psi": 1551}, {"date": "2026-02-27", "psi": 1550}], "weeklyPsi": 1.1, "dailyPsi": 0.2, "reposDays": 44, "limitPsi": 12.17}, {"id": "g_n2o25", "controlNo": "N2O-25", "cylinderNo": "", "formula": "N2O/N2", "gasType": "Oxido Nitroso/Nitrogeno", "concNominal": "2.5 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "D01", "position": 1, "status": "Spare", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*N2O-25*", "readings": [{"date": "2026-02-01", "psi": 1750}, {"date": "2026-02-06", "psi": 1750}, {"date": "2026-02-13", "psi": 1750}, {"date": "2026-02-20", "psi": 1750}, {"date": "2026-02-27", "psi": 1750}], "weeklyPsi": 0, "dailyPsi": 0, "reposDays": 44, "limitPsi": 0}, {"id": "g_n2o5", "controlNo": "N2O-5", "cylinderNo": "", "formula": "N2O/N2", "gasType": "Oxido Nitroso/Nitrogeno", "concNominal": "5 ppm", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "D02", "position": 2, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Referencia", "barcode": "*N2O-5*", "readings": [{"date": "2026-02-01", "psi": 1554}, {"date": "2026-02-06", "psi": 1553}, {"date": "2026-02-13", "psi": 1552}, {"date": "2026-02-20", "psi": 1551}, {"date": "2026-02-27", "psi": 1550}], "weeklyPsi": 1.1, "dailyPsi": 0.2, "reposDays": 21, "limitPsi": 5.81}, {"id": "g_n255", "controlNo": "N2-55", "cylinderNo": "", "formula": "N2", "gasType": "Nitrogeno 5.5", "concNominal": "99.9995%", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E01", "position": 1, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*N2-55*", "readings": [{"date": "2026-02-01", "psi": 3987}, {"date": "2026-02-06", "psi": 3941}, {"date": "2026-02-13", "psi": 3894}, {"date": "2026-02-20", "psi": 3847}, {"date": "2026-02-27", "psi": 3800}], "weeklyPsi": 46.8, "dailyPsi": 9.4, "reposDays": 21, "limitPsi": 255.57}, {"id": "g_n248", "controlNo": "N2-48", "cylinderNo": "", "formula": "N2", "gasType": "Nitrogeno 4.8", "concNominal": "99.998%", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E02", "position": 2, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*N2-48*", "readings": [{"date": "2026-02-01", "psi": 3825}, {"date": "2026-02-06", "psi": 3819}, {"date": "2026-02-13", "psi": 3813}, {"date": "2026-02-20", "psi": 3806}, {"date": "2026-02-27", "psi": 3800}], "weeklyPsi": 6.4, "dailyPsi": 1.3, "reposDays": 21, "limitPsi": 34.85}, {"id": "g_zeroair", "controlNo": "ZERO-AIR", "cylinderNo": "", "formula": "ZERO", "gasType": "Aire Cero Emision Vehicular", "concNominal": "AIR O2 rojo", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E03", "position": 3, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*ZERO-AIR*", "readings": [{"date": "2026-02-01", "psi": 4219}, {"date": "2026-02-06", "psi": 4190}, {"date": "2026-02-13", "psi": 4160}, {"date": "2026-02-20", "psi": 4130}, {"date": "2026-02-27", "psi": 4100}], "weeklyPsi": 29.8, "dailyPsi": 6.0, "reposDays": 21, "limitPsi": 162.64}, {"id": "g_zeron219", "controlNo": "ZERO-N2-19", "cylinderNo": "", "formula": "ZERO", "gasType": "Balance Nitrogeno con Impurezas", "concNominal": "O 19-12%", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E04", "position": 4, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*ZERO-N2-19*", "readings": [{"date": "2026-02-01", "psi": 3998}, {"date": "2026-02-06", "psi": 3974}, {"date": "2026-02-13", "psi": 3949}, {"date": "2026-02-20", "psi": 3925}, {"date": "2026-02-27", "psi": 3900}], "weeklyPsi": 24.5, "dailyPsi": 4.9, "reposDays": 44, "limitPsi": 279.91}, {"id": "g_o243", "controlNo": "O2-43", "cylinderNo": "", "formula": "O2/N2", "gasType": "Oxigeno Ultra Alta Pureza", "concNominal": "4.3", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E05", "position": 5, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*O2-43*", "readings": [{"date": "2026-02-01", "psi": 2468}, {"date": "2026-02-06", "psi": 2451}, {"date": "2026-02-13", "psi": 2434}, {"date": "2026-02-20", "psi": 2417}, {"date": "2026-02-27", "psi": 2400}], "weeklyPsi": 17.0, "dailyPsi": 3.4, "reposDays": 21, "limitPsi": 92.94}, {"id": "g_h2he", "controlNo": "H2-He", "cylinderNo": "", "formula": "H2/He", "gasType": "Mezcla FID Hidrogeno/Helio", "concNominal": "40%v", "concReal": "", "traceability": "EPA", "validUntil": "2026-12-31", "zone": "E06", "position": 6, "status": "In use", "regDate": "2026-01-01", "gasCategory": "Trabajo", "barcode": "*H2-He*", "readings": [{"date": "2026-02-01", "psi": 3944}, {"date": "2026-02-06", "psi": 3908}, {"date": "2026-02-13", "psi": 3872}, {"date": "2026-02-20", "psi": 3836}, {"date": "2026-02-27", "psi": 3800}], "weeklyPsi": 36.2, "dailyPsi": 7.2, "reposDays": 21, "limitPsi": 197.49}];
         void 0;
@@ -33581,6 +33610,15 @@ function invPreloadData() {
     invGasRepair();
     invSave();
     _invMigrateF11();
+    // [3.44.0] Lo de fábrica no es del laboratorio: al conectarse por primera vez se reemplaza, no se suma
+    // (si se sumaba, un equipo nuevo revivía los cilindros e instrumentos que el laboratorio ya eliminó).
+    if (deFabrica) { invState._factory = invFactoryHash(); invSave(); }
+}
+
+/** Huella de lo sembrado: si alguien ya capturó algo, cambia. */
+function invFactoryHash() {
+    return strHash(JSON.stringify([invState.gases, invState.equipment, invState.fuelTanks, invState.usageLog || [], invState.maintLog || []],
+        function(k, v) { return k === 'updatedAt' || k === '_rev' ? undefined : v; }));
 }
 
 // ══════════════════════════════════════════════════
@@ -62649,11 +62687,11 @@ function pnRenderDashboard(el) {
         var syncClr = fbSync.status === 'connected' ? '#10b981' : fbSync.status === 'error' ? '#ef4444' : '#f59e0b';
         var queueLen = (typeof fbOfflineQueue !== 'undefined') ? fbOfflineQueue.length : 0;
         html += '<div class="tp-card" style="border-left:3px solid ' + syncClr + ';">';
-        html += '<div class="tp-card-title"><span>☁️ Firebase Sync</span>';
-        html += '<span style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);border-radius: var(--radius-md);background:' + syncClr + '20;color:' + syncClr + ';font-weight:700;">' + fbSync.status.toUpperCase() + '</span></div>';
-        html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);">Estacion: ' + (fbSync.stationId || '?') + '</div>';
-        if (queueLen > 0) html += '<div style="font-size: var(--fs-xs);color:var(--warn-text);margin-top: var(--space-xs);">' + queueLen + ' operaciones en cola offline</div>';
-        if (fbSync.lastSync) html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-2xs);">Ultimo sync: ' + new Date(fbSync.lastSync).toLocaleTimeString('es-MX') + '</div>';
+        var syncTxt = fbIndicatorModel({ status: fbSync.status, online: navigator.onLine !== false, live: fbSync._liveSync }).label;   // [3.44.0] mismas palabras que arriba
+        html += '<div class="tp-card-title"><span>☁️ Nube</span>';
+        html += '<span style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);border-radius: var(--radius-md);background:' + syncClr + '20;color:' + syncClr + ';font-weight:700;">' + syncTxt + '</span></div>';
+        if (queueLen > 0) html += '<div style="font-size: var(--fs-xs);color:var(--warn-text);margin-top: var(--space-xs);">' + queueLen + ' módulo(s) por subir</div>';
+        if (fbSync.lastSync) html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-2xs);">Última vez al día: ' + new Date(fbSync.lastSync).toLocaleTimeString('es-MX') + '</div>';
         html += '</div>';
     }
 
@@ -64098,7 +64136,7 @@ function _pnVehSyncLine() {
     if (st.lastError && st.pending) return base + '⚠ ' + st.pending + ' vehículo(s) de este equipo sin subir: ' + st.lastError + '.';
     if (st.pending) return base + st.pending + ' vehículo(s) por subir en el siguiente ciclo.';
     return base + (st.lastSync ? 'Al día desde ' + hora(st.lastSync) : 'Todavía no se ha sincronizado en esta sesión') +
-        (st.live ? ' · avisos en vivo.' : ' · se revisa cada 5 min.');
+        (st.live ? ' · avisos en vivo.' : ' · se revisa cada minuto.');
 }
 
 function _pnFormatBytes(bytes) {
@@ -64179,6 +64217,7 @@ var PN_STORAGE_REGISTRY = [
     { key: 'kia_handoff_log',       label: 'Avisos de relevo',               tier: 'cache',
       note: 'Los avisos "te toca a ti" que llegaron aquí. Borrarlo solo vacía la lista.' },
     // [2.14.0] Se reconstruye: el registro vive en la nube y los "vistos" se vuelven a anotar.
+    { key: 'kia_fb_sdk_cache_cleared', label: 'Limpieza de la copia de la nube (marca)', tier: 'cache' },
     { key: 'kia_fb_devices',        label: 'Equipos del laboratorio (caché)', tier: 'cache',
       note: 'Nombre y versión de cada equipo, para decir desde dónde llegó un cambio.' },
     { key: 'kia_fb_veh_known',      label: 'Vehículos ya subidos (huellas)', tier: 'cache',
@@ -70267,80 +70306,45 @@ function fbToggleSyncModule(key, enabled) {
 // ── Offline Queue ──
 var FB_QUEUE_LS_KEY = 'kia_fb_offline_queue';
 var fbOfflineQueue = [];
+// [3.44.0] Ya NO guarda copias de los datos: solo qué módulo quedó por subir. Antes cada
+// entrada llevaba el módulo completo como estaba al fallar, y al volver la red esa foto vieja
+// reemplazaba en la nube lo que los demás habían guardado mientras tanto (y podía ocupar
+// varios MB). Ahora se sube el estado ACTUAL, juntado con lo de la nube (js/envivo.js).
 function fbQueueLoad() {
-    try { fbOfflineQueue = JSON.parse(localStorage.getItem(FB_QUEUE_LS_KEY)) || []; }
-    catch(e) { fbOfflineQueue = []; }
+    var l = [];
+    try { l = JSON.parse(localStorage.getItem(FB_QUEUE_LS_KEY)) || []; } catch(e) { l = []; }
+    var pesaba = Array.isArray(l) && l.some(function(x) { return x && x.data; });
+    fbOfflineQueue = fbQueueClean(l);
+    if (pesaba || fbOfflineQueue.length !== l.length) fbQueueSave();
+}
+/** Una entrada por módulo, sin datos y sin módulos retirados. PURA. */
+function fbQueueClean(list) {
+    var seen = {};
+    return (Array.isArray(list) ? list : []).filter(function(x) {
+        if (!x || !x.collection || seen[x.collection] || fbModuleDocRetired(x.collection)) return false;
+        return (seen[x.collection] = true);
+    }).map(function(x) { return { collection: x.collection, timestamp: x.timestamp || '' }; });
 }
 function fbQueueSave() {
     try { localStorage.setItem(FB_QUEUE_LS_KEY, JSON.stringify(fbOfflineQueue)); }
     catch(e) { void 0; }
 }
-// Priority levels: 1=critical, 2=normal, 3=low
-var FB_PRIORITY_MAP = {
-    'cop15': 1, 'cop15-release': 1, 'readings-anomaly': 1,
-    'testplan': 2, 'inventory': 2, 'readings': 2, 'panel': 2,
-    'backups': 3, 'activity': 3, 'merge-history': 3
-};
-
-function fbQueueAdd(collection, data, priority) {
-    var prio = priority || FB_PRIORITY_MAP[collection] || 2;
-    fbOfflineQueue.push({
-        id: Date.now().toString(36),
-        collection: collection,
-        data: data,
-        timestamp: new Date().toISOString(),
-        retries: 0,
-        priority: prio
-    });
-    // Sort by priority (lower number = higher priority)
-    fbOfflineQueue.sort(function(a, b) { return (a.priority || 2) - (b.priority || 2); });
-    // slice(-50) conservaba los ÚLTIMOS 50 de una lista ordenada por prioridad
-    // ASCENDENTE, o sea que tiraba justo las operaciones MÁS importantes y se
-    // quedaba con las menos. Al revés de lo que se quería.
-    if (fbOfflineQueue.length > FB_QUEUE_MAX) fbOfflineQueue = fbOfflineQueue.slice(0, FB_QUEUE_MAX);
+function fbQueueAdd(collection) {
+    if (fbOfflineQueue.some(function(x) { return x.collection === collection; })) return;
+    fbOfflineQueue.push({ collection: collection, timestamp: new Date().toISOString() });
     fbQueueSave();
     fbUpdateIndicator();
 }
+/** El módulo ya está en la nube. */
+function fbQueueDone(collection) {
+    var n = fbOfflineQueue.length;
+    fbOfflineQueue = fbOfflineQueue.filter(function(x) { return x.collection !== collection; });
+    if (fbOfflineQueue.length !== n) { fbQueueSave(); fbUpdateIndicator(); }
+}
 function fbQueueRetry() {
-    if (fbOfflineQueue.length === 0) return;
-    if (!fbSync.enabled || !fbSync.db || !fbSync.stationId) return;
-
-    // Smart quota gating by priority
-    var quota = fbQuotaCheck('write');
-    if (!quota.allowed) {
-        // Even when quota blocked, allow priority 1 (critical) items if under 90% daily
-        var dailyUsed = fbQuota.writes.length;
-        var dailyLimit = FB_QUOTA_LIMITS.maxWritesPerDay;
-        var criticalItem = fbOfflineQueue.find(function(i) { return (i.priority || 2) === 1; });
-        if (!criticalItem || dailyUsed >= dailyLimit * 0.9) return;
-        // Move critical item to front
-        var idx = fbOfflineQueue.indexOf(criticalItem);
-        if (idx > 0) { fbOfflineQueue.splice(idx, 1); fbOfflineQueue.unshift(criticalItem); }
-    }
-
-    // [3.0.0] Una foto encolada de una copia retirada (de antes de actualizar) ya no se sube.
-    var _antes = fbOfflineQueue.length;
-    fbOfflineQueue = fbOfflineQueue.filter(function(i) { return i && !fbModuleDocRetired(i.collection); });
-    if (fbOfflineQueue.length !== _antes) { fbQueueSave(); fbUpdateIndicator(); }
-    if (!fbOfflineQueue.length) return;
-    var item = fbOfflineQueue[0];
-    // [2.35.0] Una foto encolada de un módulo en revisión espera (fbReviewFinish la descarta).
-    if (typeof fbReviewHolds === 'function' && fbReviewHolds(item.collection)) return;
-    var docRef = fbSync.db.collection('stations').doc(fbSync.stationId)
-        .collection(item.collection).doc('current');
-    docRef.set({
-        data: item.data,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        station: fbSync.stationId
-    }).then(function() {
-        fbQuotaRecord('write');
-        fbOfflineQueue.shift();
-        fbQueueSave();
-        fbUpdateIndicator();
-        if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 3000);
-    }).catch(function(err) {
-        item.retries = (item.retries || 0) + 1;
-        if (item.retries > 10) { fbOfflineQueue.shift(); fbQueueSave(); }
+    fbOfflineQueue.slice().forEach(function(x) {
+        if (liveEnabled(x.collection)) liveRun(x.collection, { check: true });
+        else if (!fbSyncModules[x.collection]) fbQueueDone(x.collection);
     });
 }
 
@@ -70352,15 +70356,11 @@ var fbSync = {
     lastSync: null,
     status: 'off',      // 'off' | 'connecting' | 'connected' | 'syncing' | 'error'
     lastError: '',
-    debounceTimers: {},
-    _persistenceAttempted: false,  // Track if enablePersistence was already called
     _initialized: false,           // Track if fbInit completed setup
     _onlineListenerAdded: false,   // Prevent duplicate event listeners
     _useREST: false,               // Fall back to REST API if SDK transport broken
-    _listeners: [],                // onSnapshot unsubscribe functions for live sync
-    _pendingMerge: {},             // Debounce timers: "stationId|col" → timerID
-    _recentRemote: {},             // [3.18.0] col → huella del último documento procesado (fbRemoteDocKey)
-    _liveSync: false               // true when onSnapshot listeners are active
+    _vehLive: false,               // la escucha de vehículos está confirmada por el servidor
+    _liveSync: false               // [3.44.0] la de los demás módulos también (js/envivo.js)
 };
 
 // Detect if we're on a non-standard origin (content://, file://)
@@ -70389,7 +70389,6 @@ var FB_QUOTA_LIMITS = {
     // [2.3.0] El tope de tamaño ya no vive aquí: ver FB_DOC_SAFE_BYTES / fbFirestoreDocSize.
     cooldownAfterBurstMs: 30000 // 30s cooldown after hitting hourly limit
 };
-var FB_QUEUE_MAX = 200;         // era 50 y se llenaba en un turno
 
 var fbQuota = {
     writes: [],       // timestamps de escrituras — PODADO a la última hora
@@ -70819,7 +70818,7 @@ function _fbAfterAuthConnected() {
         if (fbSync.stationId) {
             fbPullAll();
             fbBackupCheck();
-            fbStartListening();
+            liveListenStart();          // respeta si alguien la apagó en este equipo
             // Semilla: subir los datos locales una vez, SOLO después de que el
             // pull inicial terminó (antes corría a los 6s aunque el pull hubiera
             // fallado, y un dispositivo vacío podía pisar la nube)
@@ -70870,7 +70869,7 @@ function fbInit() {
                     fbUpdateIndicator();
                     if (fbSync.stationId) {
                         fbPullAll();
-                        fbStartListening();
+                        liveListenStart();
                     }
                     if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 3000);
                 }
@@ -70886,15 +70885,8 @@ function fbInit() {
     if (!fbSync._onlineListenerAdded) {
         fbSync._onlineListenerAdded = true;
         window.addEventListener('online', function() {
-            // [2.9.0] Lo que no se pudo subir sin red sale en cuanto vuelve.
+            // [3.44.0] Vuelve la red: subir lo pendiente y ponerse al día (js/envivo.js, liveWake).
             if (typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(3000);
-            if (fbSync.enabled && fbOfflineQueue.length > 0) {
-                setTimeout(function() {
-                    fbTestConnection(function(ok) {
-                        if (ok) { fbSync.status = 'connected'; fbUpdateIndicator(); fbQueueRetry(); }
-                    });
-                }, 2000);
-            }
         });
     }
 
@@ -70905,7 +70897,7 @@ function fbInit() {
         fbSync.db = firebase.firestore();
 
         // Configure Firestore settings BEFORE any other operations
-        // MUST be called before enablePersistence() or any get/set/onSnapshot
+        // MUST be called before any get/set/onSnapshot
         try {
             // [2.29.1] ignoreUndefinedProperties: un `undefined` se descarta, igual que al
             // guardar en localStorage (JSON). Sin esto, UN campo undefined en cualquier
@@ -70932,29 +70924,25 @@ function fbInit() {
         fbSync.stationId = FB_SHARED_WORKSPACE;
         try { localStorage.setItem('kia_fb_station', FB_SHARED_WORKSPACE); } catch(e) {}
         fbSync.enabled = true;
+        _liveTickArm();             // [3.44.0] reintenta la conexión y pregunta por novedades si no hay escucha
         fbSync.status = 'connecting';
         fbSync.lastError = '';
         fbUpdateIndicator();
 
         void 0;
 
-        // Chain: persistence → anonymous auth → connection test
-        // Skip persistence on non-http origins (content://, file://) where IndexedDB may not work
-        var persistencePromise;
-        if (!fbSync._persistenceAttempted && FB_IS_HTTP_ORIGIN) {
-            fbSync._persistenceAttempted = true;
-            persistencePromise = fbSync.db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
-                if (err.code === 'failed-precondition') {
-                    void 0;
-                } else if (err.code === 'unimplemented') {
-                    void 0;
-                } else {
-                    void 0;
-                }
-            });
-        } else {
-            fbSync._persistenceAttempted = true;
-            persistencePromise = Promise.resolve();
+        // [3.44.0] Sin copia propia del SDK. Guardaba en el equipo las escrituras hechas sin red
+        // y las repetía días después tal como estaban, encima de lo nuevo; y sus lecturas sin red
+        // devolvían datos viejos como si fueran de la nube. La app ya guarda todo en el equipo por
+        // su cuenta. Lo que hubiera pendiente de versiones anteriores se descarta UNA vez (son
+        // copias viejas de módulos que siguen completos en este equipo).
+        var persistencePromise = Promise.resolve();
+        if (FB_IS_HTTP_ORIGIN && !localStorage.getItem('kia_fb_sdk_cache_cleared') && typeof fbSync.db.clearPersistence === 'function') {
+            persistencePromise = Promise.race([
+                fbSync.db.clearPersistence().then(function() { try { localStorage.setItem('kia_fb_sdk_cache_cleared', '1'); } catch (e) {} },
+                    function(err) { void 0; }),
+                new Promise(function(r) { setTimeout(r, 3000); })
+            ]);
         }
 
         persistencePromise.then(function() {
@@ -71194,7 +71182,9 @@ function fbTestConnection(callback) {
     var done = false;
     var sdkTimedOut = false;
 
-    // Timeout: if Firestore SDK doesn't respond in 12s, try REST API fallback
+    // Si el SDK no responde en 4 s se prueba la conexión directa. [3.44.0] Eran 12 s, y además el
+    // equipo se quedaba SIN escucha en vivo toda la sesión; ahora la escucha se intenta siempre y
+    // en cuanto el servidor le contesta, este modo se apaga solo (liveListenStart).
     var timeout = setTimeout(function() {
         if (done) return;
         sdkTimedOut = true;
@@ -71209,12 +71199,12 @@ function fbTestConnection(callback) {
                 if (callback) callback(true);
             } else {
                 fbSync.status = 'error';
-                fbSync.lastError = 'No se puede conectar a Firestore.\nVerifica:\n1. Conexion a internet\n2. Que la base de datos Firestore exista en Firebase Console\n3. Que Firestore Rules permitan acceso';
+                fbSync.lastError = 'La nube no contesta. Revisa el internet de este equipo; se vuelve a intentar solo.';
                 fbUpdateIndicator();
                 if (callback) callback(false);
             }
         });
-    }, 12000);
+    }, 4000);
 
     fbQuotaRecord('read');
     fbSync.db.collection('_ping').doc('test').get({ source: 'server' }).then(function() {
@@ -71230,9 +71220,9 @@ function fbTestConnection(callback) {
         fbSync.status = 'error';
 
         if (err.code === 'permission-denied') {
-            fbSync.lastError = 'Acceso denegado. Revisa en Firebase Console:\n1. Authentication > Sign-in method > Anonymous (habilitar)\n2. Firestore > Rules > allow read, write: if true;';
+            fbSync.lastError = 'La nube no dejó entrar a este equipo. Vuelve a escribir la contraseña del laboratorio.';
         } else if (err.code === 'unavailable') {
-            fbSync.lastError = 'Firestore no disponible. Verifica:\n1. Conexion a internet\n2. Que la base de datos Firestore exista (Firebase Console > Firestore Database > Create Database)';
+            fbSync.lastError = 'La nube no está disponible en este momento. Revisa el internet; se vuelve a intentar solo.';
         } else if (err.code === 'not-found') {
             if (callback) { callback(true); return; }
         } else {
@@ -71269,14 +71259,6 @@ function fbTestConnectionREST(callback) {
     });
 }
 
-// ── REST API Base URL helper ──
-function fbRESTUrl(collection, docId) {
-    return 'https://firestore.googleapis.com/v1/projects/' +
-        FIREBASE_CONFIG.projectId + '/databases/(default)/documents/stations/' +
-        encodeURIComponent(fbSync.stationId) + '/' + collection + '/' + docId +
-        '?key=' + FIREBASE_CONFIG.apiKey;
-}
-
 // [v15.6] Token de la sesión de laboratorio para el camino REST — con las
 // Security Rules cerradas, las llamadas REST sin Authorization reciben 403.
 function _fbIdTokenPromise() {
@@ -71285,84 +71267,6 @@ function _fbIdTokenPromise() {
         if (!u) return Promise.resolve(null);
         return u.getIdToken().catch(function() { return null; });
     } catch(e) { return Promise.resolve(null); }
-}
-
-// ── REST API Push (fallback when SDK transport is broken) ──
-function fbPushREST(collection, data, onDone) {
-    if (typeof fetch === 'undefined') { if (onDone) onDone(false, 'fetch no disponible'); return; }
-
-    var url = fbRESTUrl(collection, 'current');
-    var body = {
-        fields: {
-            data: fbToFirestoreValue(data),
-            station: { stringValue: fbSync.stationId },
-            updatedAt: { timestampValue: new Date().toISOString() }
-        }
-    };
-
-    _fbIdTokenPromise().then(function(tok) {
-    var headers = { 'Content-Type': 'application/json' };
-    if (tok) headers['Authorization'] = 'Bearer ' + tok;
-    fetch(url, {
-        method: 'PATCH',
-        headers: headers,
-        body: JSON.stringify(body)
-    }).then(function(resp) {
-        if (resp.ok) {
-            fbQuotaRecord('write');
-            fbSync.lastSync = new Date();
-            fbSync.status = 'connected';
-            fbSync.lastError = '';
-            fbUpdateIndicator();
-            if (onDone) onDone(true);
-        } else {
-            return resp.text().then(function(t) {
-                var msg = 'Error REST push (' + resp.status + ')';
-                try { msg = JSON.parse(t).error.message || msg; } catch(e) {}
-                fbSync.status = 'error';
-                fbSync.lastError = msg;
-                fbUpdateIndicator();
-                if (onDone) onDone(false, msg);
-            });
-        }
-    }).catch(function(err) {
-        fbSync.status = 'error';
-        fbSync.lastError = 'Error de red al subir ' + collection;
-        fbUpdateIndicator();
-        fbQueueAdd(collection, data);
-        if (onDone) onDone(false, fbSync.lastError);
-    });
-    }); // _fbIdTokenPromise
-}
-
-// ── REST API Pull (fallback when SDK transport is broken) ──
-function fbPullREST(collection, onDone) {
-    if (typeof fetch === 'undefined') { if (onDone) onDone(null); return; }
-
-    var url = fbRESTUrl(collection, 'current');
-
-    _fbIdTokenPromise().then(function(tok) {
-    var headers = tok ? { 'Authorization': 'Bearer ' + tok } : {};
-    fetch(url, { headers: headers }).then(function(resp) {
-        if (resp.ok) {
-            return resp.json().then(function(doc) {
-                fbQuotaRecord('read');
-                if (doc && doc.fields && doc.fields.data) {
-                    var data = fbFromFirestoreValue(doc.fields.data);
-                    if (doc.fields.writer) _fbWriterSeen(fbFromFirestoreValue(doc.fields.writer), 'mod', doc.updateTime || '');
-                    if (onDone) onDone(data);
-                } else {
-                    if (onDone) onDone(null);
-                }
-            });
-        } else {
-            if (onDone) onDone(null);
-        }
-    }).catch(function(err) {
-        void 0;
-        if (onDone) onDone(null);
-    });
-    }); // _fbIdTokenPromise
 }
 
 // ── Convert JS value → Firestore REST API value format ──
@@ -71551,7 +71455,7 @@ function fbPullCollections(enabled) {
     });
 }
 
-// ── Push data to Firestore (rate-limited, with REST fallback) ──
+// ── Pedir que un módulo se suba ──
 function fbPush(collection, data, onDone, opts) {
     // [3.0.0] Quien pide subir un módulo retirado obtiene su camino actual: los vehículos
     // por su ciclo y el historial por su bandeja. Así ningún llamador viejo escribe la copia.
@@ -71570,107 +71474,11 @@ function fbPush(collection, data, onDone, opts) {
         return;
     }
 
-    // [v15.6] Cinturón anti-vaciado: nunca subir un módulo núcleo vacío
-    // (segunda línea de defensa; fbPushAll ya filtra, esto cubre los hooks de save)
-    if ((collection === 'cop15' || collection === 'testplan' || collection === 'inventory')
-        && typeof _fbPushDataScore === 'function' && _fbPushDataScore(collection) === 0) {
-        void 0;
-        if (onDone) onDone(false, 'Módulo vacío omitido');
-        return;
-    }
-
-    // Rate limit check
-    var quota = fbQuotaCheck('write');
-    if (!quota.allowed) {
-        void 0;
-        fbQueueAdd(collection, data);
-        if (onDone) onDone(false, quota.reason);
-        return;
-    }
-
-    // Payload size check
-    var sizeCheck = fbQuotaCheckSize(data, collection);
-    if (!sizeCheck.allowed) {
-        void 0;
-        // [2.3.0] Se registra para Datos → Sistema y Alertas, y el aviso sale a lo más
-        // cada 10 min por módulo: antes salía en CADA guardado y se volvía ruido.
-        fbSync.sizeBlocked = fbSync.sizeBlocked || {};
-        var _prevBlk = fbSync.sizeBlocked[collection];
-        fbSync.sizeBlocked[collection] = { bytes: sizeCheck.bytes, at: Date.now() };
-        var _vehActive = typeof fbVehActive === 'function' && fbVehActive();
-        if (fbSizeBlockToast(collection, _vehActive, _prevBlk, Date.now())) showToast(sizeCheck.reason, 'error', 12000);
-        if (onDone) onDone(false, sizeCheck.reason);
-        return;
-    }
-    if (fbSync.sizeBlocked && fbSync.sizeBlocked[collection]) delete fbSync.sizeBlocked[collection];
-
-    if (fbSync.debounceTimers[collection]) clearTimeout(fbSync.debounceTimers[collection]);
-
-    // opts.immediate flushes without the usual 2s debounce (e.g. after CSV import so the upload
-    // isn't lost if the user closes the tab right after).
-    // [3.19.0] opts.delay: lo que decidió fbSaveDelay (acción puntual = pronto).
-    var _fbPushDelay = (opts && opts.immediate) ? 0 : ((opts && typeof opts.delay === 'number') ? opts.delay : 2000);
-
-    fbSync.debounceTimers[collection] = setTimeout(function() {
-        // Re-check quota after debounce (another op may have consumed it)
-        var q2 = fbQuotaCheck('write');
-        if (!q2.allowed) { if (onDone) onDone(false, q2.reason); return; }
-
-        fbSync.status = 'syncing';
-        fbUpdateIndicator();
-
-        // Use REST API if SDK transport is broken
-        if (fbSync._useREST) {
-            fbPushREST(collection, data, function(ok, err) {
-                if (ok) fbUpdateStationMeta();
-                if (onDone) onDone(ok, err);
-            });
-            return;
-        }
-
-        if (!fbSync.db) { if (onDone) onDone(false, 'Firestore no inicializado'); return; }
-
-        var docRef = fbSync.db.collection('stations').doc(fbSync.stationId)
-            .collection(collection).doc('current');
-
-        // [2.29.1] El SDK valida los datos y LANZA de forma síncrona (campo vacío,
-        // valor no soportado). Dentro de este setTimeout eso era un "Uncaught" con
-        // aviso de Reportar (#175). Se trata como cualquier otro fallo de subida, pero
-        // sin encolar: el mismo dato volvería a fallar en cada reintento.
-        var _setP;
-        try {
-            _setP = docRef.set({
-                data: data,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                station: fbSync.stationId,
-                writer: FB_DEVICE_ID
-            });
-        } catch (setErr) {
-            void 0;
-            fbSync.status = 'error';
-            fbSync.lastError = 'No se pudo subir ' + collection + ': dato no válido para la nube (' + String(setErr && setErr.message || setErr).slice(0, 160) + ')';
-            fbUpdateIndicator();
-            if (typeof _bugRecordError === 'function') _bugRecordError('fbPush', 'No se pudo subir ' + collection + ': ' + String(setErr && setErr.message || setErr), 'firebase-sync.js', 0, 0, setErr && setErr.stack);
-            if (onDone) onDone(false, fbSync.lastError);
-            return;
-        }
-        _setP.then(function() {
-            fbQuotaRecord('write');
-            fbSync.lastSync = new Date();
-            fbSync.status = 'connected';
-            fbSync.lastError = '';
-            fbUpdateIndicator();
-            fbUpdateStationMeta();
-            if (onDone) onDone(true);
-        }).catch(function(err) {
-            void 0;
-            fbSync.status = 'error';
-            fbSync.lastError = 'Error al subir ' + collection + ': ' + (err.code === 'permission-denied' ? 'Acceso denegado (Security Rules)' : err.message);
-            fbUpdateIndicator();
-            fbQueueAdd(collection, data);
-            if (onDone) onDone(false, fbSync.lastError);
-        });
-    }, _fbPushDelay);
+    // [3.44.0] Ya no se manda la foto `data` a reemplazar el documento: js/envivo.js toma el
+    // estado actual, lo junta con lo que haya en la nube y sube solo si nadie escribió en medio.
+    // (Ahí viven también el candado de equipo vacío, el tope de tamaño y la cuota.)
+    // opts.immediate = sin espera (p. ej. tras importar el CSV); opts.delay = lo que decidió fbSaveDelay.
+    liveSoon(collection, (opts && opts.immediate) ? 0 : ((opts && typeof opts.delay === 'number') ? opts.delay : 2000), onDone);
 }
 
 // ── Push all modules ──
@@ -71685,38 +71493,31 @@ function fbPushAll(showFeedback) {
     var skippedEmpty = [];
     // [3.0.0] Los vehículos no viajan en un documento: subir todo = un ciclo de vehículos.
     if (fbSyncModules.cop15 && typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(0);
-    if (fbSyncModules.testplan) { if (_fbPushDataScore('testplan') > 0) modules.push({col:'testplan', data:tpState}); else skippedEmpty.push('testplan'); }
-    if (fbSyncModules.inventory) { if (_fbPushDataScore('inventory') > 0) modules.push({col:'inventory', data:invState}); else skippedEmpty.push('inventory'); }
+    if (fbSyncModules.testplan) { if (_fbPushDataScore('testplan') > 0) modules.push('testplan'); else skippedEmpty.push('testplan'); }
+    if (fbSyncModules.inventory) { if (_fbPushDataScore('inventory') > 0) modules.push('inventory'); else skippedEmpty.push('inventory'); }
     if (fbSyncModules.panel) {
         var _pnHasData = (typeof pnState !== 'undefined' && pnState && (pnState.operators || []).length > 0);
-        if (_pnHasData) modules.push({col:'panel', data:pnState}); else skippedEmpty.push('panel');
+        if (_pnHasData) modules.push('panel'); else skippedEmpty.push('panel');
     }
     if (skippedEmpty.length && showFeedback) {
         showToast('Módulos vacíos omitidos del envío (protección de datos): ' + skippedEmpty.join(', '), 'info');
     }
-    if (fbSyncModules.cop) {
-        var copRaw = null; try { copRaw = JSON.parse(localStorage.getItem('kia_cop_v1')); } catch(e) {}
-        if (copRaw && typeof copCleanFamilies === 'function') copCleanFamilies(copRaw.families);
-        if (copRaw) modules.push({col:'cop', data: copRaw});
-    }
-    if (fbSyncModules.homolog) {
-        var homoRaw = null; try { homoRaw = JSON.parse(localStorage.getItem('kia_homolog_v1')); } catch(e) {}
-        if (homoRaw && (homoRaw.catalog || []).length) modules.push({col:'homolog', data: homoRaw});
-    }
+    if (fbSyncModules.cop && localStorage.getItem('kia_cop_v1')) modules.push('cop');
+    if (fbSyncModules.homolog && localStorage.getItem('kia_homolog_v1')) modules.push('homolog');
     // [3.0.0] El historial sube evento por evento (bandeja → auditlog).
     if (fbSyncModules.audit && typeof fbAuditFlushSoon === 'function') fbAuditFlushSoon();
-    if (modules.length === 0) { if (showFeedback) showToast('No hay modulos seleccionados para sync', 'info'); return; }
+    if (modules.length === 0) { if (showFeedback) showToast('No hay módulos encendidos para subir', 'info'); return; }
 
     var pending = modules.length, errors = [];
     function onPushDone(ok, errMsg) {
         if (!ok && errMsg) errors.push(errMsg);
         pending--;
         if (pending === 0 && showFeedback) {
-            if (errors.length === 0) { showToast('Datos enviados a Firebase correctamente', 'success'); fbPostSyncPush(); }
+            if (errors.length === 0) { showToast('Listo: todo lo de este equipo está en la nube', 'success'); fbPostSyncPush(); }
             else showToast('Error al subir: ' + errors[0], 'error');
         }
     }
-    modules.forEach(function(m) { fbPush(m.col, m.data, onPushDone); });
+    modules.forEach(function(c) { fbPush(c, null, onPushDone, { immediate: true }); });
 }
 
 // [v15.6.1] Refrescar la UI del Test Plan tras aplicar tpState desde el sync.
@@ -71754,15 +71555,6 @@ function fbPlanRowMarksUnion(a, b) {
     return out;
 }
 
-/** ¿`mine` trae alguna marca que `theirs` no tiene (o más nueva)? PURA. */
-function fbPlanRowMarksNewTo(theirs, mine) {
-    theirs = theirs || {};
-    return Object.keys(mine || {}).some(function(uid) {
-        var m = mine[uid], t = theirs[uid];
-        return m && (!t || String(m.at || '') > String(t.at || ''));
-    });
-}
-
 /** ¿Esta fila del plan está quitada según las marcas? PURA. */
 function fbPlanRowRemoved(marks, item) {
     var m = item && item.uid && marks ? marks[item.uid] : null;
@@ -71782,6 +71574,7 @@ function _fbTpUISync() {
         // obsoleto tras un pull remoto de reglas o volúmenes.
         if (typeof tpInvalidateCache === 'function') tpInvalidateCache();
         if (typeof tabCacheInvalidate === 'function') tabCacheInvalidate('tp');
+        if (typeof liveMarkRemote === 'function') liveMarkRemote('tp');   // [3.44.0] no borrar lo que alguien teclea
         if (typeof tpRender === 'function') tpRender();
         if (typeof tpRefreshFamilies === 'function') tpRefreshFamilies();
         if (typeof tpUpdateBadges === 'function') tpUpdateBadges();
@@ -71833,57 +71626,33 @@ function fbPullAll(showFeedback) {
         }
     }
 
-    fbSync.status = 'syncing';
+    fbSync.status = fbSync._pullCompleted ? 'syncing' : 'connecting';
     fbUpdateIndicator();
 
     var collections = fbPullCollections(fbSyncModules);
     if (collections.length === 0) {
         // [3.0.0] Solo Pruebas/Historial encendidos: no hay documento que leer, pero el cierre
         // del pull (ciclo de vehículos, historial, _pullCompleted) sí tiene que correr.
-        if (!fbSyncModules.cop15 && !fbSyncModules.audit) { if (showFeedback) showToast('No hay modulos seleccionados para sync', 'info'); return; }
-        fbPullApply([], {}, false);
+        if (!fbSyncModules.cop15 && !fbSyncModules.audit) { if (showFeedback) showToast('No hay módulos encendidos para bajar', 'info'); return; }
+        fbPullClose([], showFeedback);
         return;
     }
 
-    // Use REST API if SDK transport is broken
-    if (fbSync._useREST) {
-        var restPending = collections.length;
-        var restResults = {};
-        var restAnyData = false;
-        collections.forEach(function(col) {
-            fbPullREST(col, function(data) {
-                restResults[col] = data;
-                if (data) restAnyData = true;
-                restPending--;
-                if (restPending === 0) {
-                    fbPullApply(collections, restResults, showFeedback);
-                    if (!restAnyData) _fbScheduleSeedRetry('REST sin datos');
-                }
-            });
-        });
-        return;
-    }
-
-    if (!fbSync.db) { if (showFeedback) showToast('Firestore no inicializado', 'error'); return; }
-
-    var stationRef = fbSync.db.collection('stations').doc(fbSync.stationId);
-    var promises = collections.map(function(col) { return stationRef.collection(col).doc('current').get(); });
-
-    Promise.all(promises).then(function(snapshots) {
-        var results = {};
-        collections.forEach(function(col, i) {
-            var snap = snapshots[i];
-            results[col] = (snap && snap.exists && snap.data().data) ? snap.data().data : null;
-            if (snap && snap.exists && snap.data().writer) _fbWriterSeen(snap.data().writer, 'mod', _fbTsIso(snap.data().updatedAt));
-        });
-        fbPullApply(collections, results, showFeedback);
-    }).catch(function(err) {
-        void 0;
-        fbSync.status = 'error';
-        fbSync.lastError = err.code === 'permission-denied' ? 'Acceso denegado. Revisa las Security Rules.' : 'Error al descargar: ' + (err.message || err.code);
-        fbUpdateIndicator();
-        if (showFeedback) showToast(fbSync.lastError, 'error');
-        _fbScheduleSeedRetry(err.code || 'error de red');
+    // [3.44.0] Cada módulo hace su ciclo (leer → juntar → subir lo que falte, js/envivo.js).
+    Promise.all(collections.map(function(col) {
+        return liveRun(col, { check: true }).then(function(r) { return { col: col, r: r }; });
+    })).then(function(list) {
+        var malos = list.filter(function(x) { return !x.r.ok && !x.r.skipped; });
+        if (malos.length === list.length) {
+            fbSync.status = 'error';
+            fbSync.lastError = 'No se pudo leer la nube: ' + (malos[0].r.error || 'sin respuesta');
+            fbUpdateIndicator();
+            if (showFeedback) showToast(fbSync.lastError, 'error');
+            _fbScheduleSeedRetry(malos[0].r.error || 'error de red');
+            return;
+        }
+        fbPullClose(list.filter(function(x) { return x.r.changed; }).map(function(x) { return LIVE_LABELS[x.col]; }), showFeedback);
+        if (_fbLocalIsEmpty()) _fbScheduleSeedRetry('la nube respondió sin datos');
     });
 }
 
@@ -72097,8 +71866,6 @@ function _fbPullSeed(col, remoteData, pulled) {
     }
 }
 
-// opts.noPushBack [2.9.0]: el remoto es PARCIAL (solo los vehículos que cambiaron), así
-// que "aquí hay algo que el remoto no tiene" es siempre cierto y no dice nada.
 function _fbPullMergeModule(col, remoteData, pulled, opts) {
     if (_fbPullLocalScore(col) === 0) { _fbPullSeed(col, remoteData, pulled); return; }
 
@@ -72156,7 +71923,6 @@ function _fbPullMergeModule(col, remoteData, pulled, opts) {
     if (col === 'cop15' && typeof cascadeOnRemoteVehicleChange === 'function') {
         try { cascadeOnRemoteVehicleChange(); } catch (e) {}
     }
-    if (!(opts && opts.noPushBack) && _fbLocalHasExtras(col, remoteData)) _fbPushBack(col);
     pulled.push({ cop15: 'COP15', testplan: 'Test Plan', inventory: 'Inventory' }[col]);
 }
 
@@ -72442,18 +72208,15 @@ function _fbMergeProjects(localProjects, remoteProjects) {
     return Object.keys(byId).map(function(k) { return byId[k]; });
 }
 
-function fbPullApply(collections, results, showFeedback) {
-    var pulled = [];
-
-    collections.forEach(function(col) {
-        var remoteData = results[col];
+/**
+ * Junta la copia de la nube de UN módulo sin borrar nada (fusión aditiva). Desde 3.44.0 solo se usa
+ * cuando no hay una versión anterior con qué comparar: la primera vez, un equipo vacío, o un
+ * documento escrito por un equipo sin actualizar (js/envivo.js, _liveJoin).
+ */
+function _fbPullApplyCol(col, remoteData, pulled) {
         if (!remoteData) return;
 
-        if (col === 'cop15' || col === 'testplan' || col === 'inventory') {
-            // [2.35.0] La revisión compara las lecturas locales con las de la nube.
-            if (col === 'inventory' && fbSync.review && fbSync.review.state === 'checking') {
-                try { fbSync.review.remoteInv = JSON.parse(JSON.stringify(remoteData)); } catch (eR) {}
-            }
+        if (col === 'testplan' || col === 'inventory') {
             try {
                 _fbPullMergeModule(col, remoteData, pulled);
             } catch(e) {
@@ -72612,27 +72375,12 @@ function fbPullApply(collections, results, showFeedback) {
             localStorage.setItem('kia_homolog_v1', JSON.stringify(_mergedHomo));
             if (typeof homoSyncReload === 'function') homoSyncReload();
             pulled.push('Homologación');
-        } else if (col === 'audit') {
-            // Merge del historial de cambios por id (no perder registros), orden cronológico.
-            // Cap unificado con el local (AUDIT_MAX) — antes el pull truncaba a 1000 y encogía la historia.
-            var _localAudit = []; try { _localAudit = JSON.parse(localStorage.getItem('kia_audit_trail')) || []; } catch(e) {}
-            var _remoteAudit = Array.isArray(remoteData) ? remoteData : [];
-            var _seenA = {}, _mergedA = [];
-            _localAudit.concat(_remoteAudit).forEach(function(e) { if (e && e.id && !_seenA[e.id]) { _seenA[e.id] = true; _mergedA.push(e); } });
-            _mergedA.sort(function(a, b) { return (a.ts || '') < (b.ts || '') ? -1 : (a.ts || '') > (b.ts || '') ? 1 : 0; });
-            var _auditCap = (typeof AUDIT_MAX !== 'undefined') ? AUDIT_MAX : 2000;
-            if (_mergedA.length > _auditCap) _mergedA = _mergedA.slice(-_auditCap);
-            localStorage.setItem('kia_audit_trail', JSON.stringify(_mergedA));
-            if (typeof auditReloadFromStorage === 'function') auditReloadFromStorage();
-            pulled.push('Historial');
         }
-    });
+}
 
-    for (var ri = 0; ri < collections.length; ri++) fbQuotaRecord('read');
-
-    // v15.6: lastSync solo cuando de verdad se aplicó algo — antes se ponía
-    // siempre y el indicador decía "Sync HH:MM" con 0 datos descargados
-    if (pulled.length > 0) fbSync.lastSync = new Date();
+/** Lo que corre una vez leídos los módulos: vehículos, historial, límites y revisión. */
+function fbPullClose(pulled, showFeedback) {
+    fbSync.lastSync = new Date();
     fbSync._pullCompleted = true; // el pull terminó sin error (gobierna el seed push)
     // [2.6.0] Historial permanente: subir la bandeja y traer lo de los demás equipos.
     if (typeof fbAuditAfterPull === 'function') setTimeout(fbAuditAfterPull, 1500);
@@ -72641,23 +72389,18 @@ function fbPullApply(collections, results, showFeedback) {
     // [2.35.0] Sin vehículos por pieza, la revisión se decide aquí (solo Consumibles).
     if (fbSync.review && fbSync.review.state === 'checking' && !fbVehActive()) fbReviewEvaluate(null);
     else if (!fbVehActive()) _fbReviewStampOk();
+    _lv.reconnects = 0;
     // [2.9.0] Vehículos uno por uno: después de fusionar la copia completa (si la hay).
     if (typeof fbVehiclesSync === 'function') {
         setTimeout(function() { fbVehiclesSync({ initial: true }); }, 1000);
-        if (typeof _fbVehPollArm === 'function') _fbVehPollArm();
     }
     fbSync._seedRetries = 0;
     fbSync.status = 'connected';
     fbSync.lastError = '';
     fbUpdateIndicator();
 
-    if (pulled.length > 0) {
-        if (showFeedback) showToast('Descargado: ' + pulled.join(', '), 'success');
-        if (typeof fbPostSyncPull === 'function') fbPostSyncPull();
-        if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 2000);
-    } else {
-        if (showFeedback) showToast('No hay datos en la nube para esta estación', 'info');
-    }
+    if (showFeedback) showToast(pulled.length ? 'Llegaron cambios de: ' + pulled.join(', ') : 'Listo: este equipo ya tenía todo', 'success');
+    if (pulled.length && typeof fbPostSyncPull === 'function') fbPostSyncPull();
 }
 
 // ── Hook into existing save functions ──
@@ -72680,6 +72423,9 @@ function fbHookSaves() {
     if (_origInvSave) { window.invSave = function() { var ok = _origInvSave(); if (ok !== false && fbSyncModules.inventory) fbPush('inventory', invState, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
     var _origPnSave = window.pnSave;
     if (_origPnSave) { window.pnSave = function() { var ok = _origPnSave(); if (ok !== false && fbSyncModules.panel) fbPush('panel', pnState, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
+    // [3.44.0] El CoP solo se subía al guardar un juicio: lo capturado en la mesa no lo veía nadie más.
+    var _origCopPersist = window.copPersist;
+    if (_origCopPersist) { window.copPersist = function() { var ok = _origCopPersist(); if (ok !== false && fbSyncModules.cop) fbPush('cop', null, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
 }
 
 // ── [3.19.0] ¿Tecleo o acción puntual? ──
@@ -72723,146 +72469,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('input', function(e) { if (_fbIsTypingTarget(e.target)) _fbSaveLastTypeAt = Date.now(); }, true);
 }
 
-// ╔══════════════════════════════════════════════════════════════════════╗
-// ║  LIVE SYNC — Real-time onSnapshot listeners                         ║
-// ║  Auto-merges additive changes from other stations silently.         ║
-// ║  Conflicts are notified via toast but never auto-applied.           ║
-// ╚══════════════════════════════════════════════════════════════════════╝
-
-function fbStartListening() {
-    if (!fbSync.db || fbSync._useREST || !fbSync.stationId) return;
-    if (!FB_IS_HTTP_ORIGIN) return; // onSnapshot unreliable on file:// / content://
-    if (fbSync._liveSync) return;  // Already active
-
-    var _startedAt = Date.now();
-    // [3.0.0] Pruebas ya no se escucha aquí: cop15/current está retirado y los vehículos
-    // llegan por la escucha de cop15meta (fbVehiclesSync).
-    var cols = ['testplan', 'inventory'];
-
-    cols.forEach(function(col) {
-        if (!fbSyncModules[col]) return; // Respect module enable/disable config
-        try {
-            var unsub = fbSync.db.collectionGroup(col).onSnapshot(function(snap) {
-                // 5-second grace period at startup to skip initial delivery of existing docs
-                if (Date.now() - _startedAt < 5000) return;
-                snap.docChanges().forEach(function(change) {
-                    if (change.type === 'removed') return;
-                    var _d = change.doc.data() || {};
-                    // Con espacio compartido todos escriben al mismo stationId; distinguir el eco propio por writer (device id)
-                    var writer = _d.writer || change.doc.ref.parent.parent.id; // fallback a stationId para docs viejos
-                    if (writer === FB_DEVICE_ID) return; // eco propio (mismo dispositivo)
-                    if (_d.writer) _fbWriterSeen(_d.writer, 'mod');
-                    // Debounce 300ms para coalescer cambios rápidos del mismo emisor+colección
-                    var key = writer + '|' + col;
-                    clearTimeout(fbSync._pendingMerge[key]);
-                    fbSync._pendingMerge[key] = setTimeout(function() {
-                        fbHandleRemoteChange(col, change.doc.data(), writer);
-                    }, 300);
-                });
-            }, function(err) {
-                void 0;
-            });
-            fbSync._listeners.push(unsub);
-        } catch(e) {
-            void 0;
-        }
-    });
-
-    // [2.9.0] cop15meta/current se escribe en el mismo commit que cada tanda de
-    // vehículos: es el timbre que avisa a los demás equipos que hay algo que traer.
-    if (fbSyncModules.cop15) {
-        try {
-            var unsubVeh = fbSync.db.collection('stations').doc(fbSync.stationId)
-                .collection('cop15meta').doc('current').onSnapshot(function(snap) {
-                    if (Date.now() - _startedAt < 5000) return;
-                    var d = (snap && snap.exists) ? (snap.data() || {}) : null;
-                    if (!d || d.writer === FB_DEVICE_ID) return;
-                    fbVehiclesSyncSoon(250);   // [3.19.0] antes 800 ms
-                }, function(err) {
-                    fbSync._vehLive = false;
-                    void 0;
-                });
-            fbSync._listeners.push(unsubVeh);
-            fbSync._vehLive = true;
-        } catch (e) {
-            void 0;
-        }
-    }
-
-    fbSync._liveSync = fbSync._listeners.length > 0;
-    fbUpdateIndicator();
-    if (fbSync._liveSync) {
-        void 0;
-    }
-}
-
-function fbStopListening() {
-    fbSync._listeners.forEach(function(unsub) { try { unsub(); } catch(e) {} });
-    fbSync._listeners = [];
-    fbSync._liveSync = false;
-    fbSync._vehLive = false;
-    fbUpdateIndicator();
-    void 0;
-}
-
-/**
- * [3.18.0] Huella de UN documento recibido: hora del servidor (`updatedAt`) + quién lo
- * escribió; sin hora, su contenido. PURA. Dos entregas del mismo documento dan la misma.
- */
-function fbRemoteDocKey(docData, remoteSt) {
-    var ts = docData && docData.updatedAt;
-    if (ts && typeof ts.toMillis === 'function') ts = ts.toMillis();
-    if (ts !== undefined && ts !== null && ts !== '') return String(remoteSt) + '|' + String(ts);
-    var raw = docData && docData.data;
-    return String(remoteSt) + '|h' + ((typeof strHash === 'function' && typeof stableStringify === 'function')
-        ? strHash(stableStringify(raw === undefined ? null : raw)) : JSON.stringify(raw));
-}
-
-function fbHandleRemoteChange(col, docData, remoteSt) {
-    // [3.18.0] Se descarta solo el MISMO documento entregado otra vez. Antes se descartaba
-    // todo lo que llegara del mismo equipo dentro de 5 s: dos palomitas a 3 s de distancia
-    // y la segunda no llegaba a los demás hasta el siguiente cambio o recargar.
-    var key = fbRemoteDocKey(docData, remoteSt);
-    if (fbSync._recentRemote[col] === key) return;
-    fbSync._recentRemote[col] = key;
-
-    // ══════════════════════════════════════════════════════════════════
-    // [v23.2] EL LIVE-SYNC AUTOMÁTICO NUNCA HABÍA FUNCIONADO.
-    //
-    // Aquí se llamaba a `fbFromFirestoreValue(docData.data)`. Esa función
-    // (definida más arriba) sólo entiende el FORMATO DE CABLE REST
-    // (`stringValue`, `mapValue`, `arrayValue`…), y lo que llega por este camino
-    // NO viene en ese formato: `fbPush` escribe `data: data` —un objeto JS
-    // plano— y el listener recibe `change.doc.data()`, que el SDK compat ya
-    // devuelve DECODIFICADO. Un objeto plano no coincide con ninguna de las 8
-    // comprobaciones de esa función y caía a su `return null` final.
-    //
-    // Resultado: `parsedData` era SIEMPRE null, este `return` se tomaba siempre,
-    // y `fbAutoMerge` —cuyo único llamador es la línea de abajo— no se ejecutó
-    // jamás. Los tres listeners de collectionGroup se disparaban, gastaban cuota
-    // y descartaban en silencio cada cambio remoto. Como tampoco hay ningún pull
-    // periódico (sólo al conectar, al reconectar y el botón manual), dos
-    // técnicos con la app abierta NO se veían entre sí hasta recargar — mientras
-    // el indicador del topbar decía "Live sync active".
-    //
-    // Se acepta el objeto plano del SDK y se conserva la decodificación REST
-    // como respaldo por si alguna vez llega un documento en ese formato.
-    var parsedData = null;
-    try {
-        var _raw = docData && docData.data;
-        if (_raw && typeof _raw === 'object') {
-            // El formato REST siempre envuelve en una de estas llaves.
-            var _esREST = ('mapValue' in _raw) || ('arrayValue' in _raw) || ('stringValue' in _raw);
-            parsedData = _esREST ? fbFromFirestoreValue(_raw) : _raw;
-        }
-    } catch(e) {
-        void 0;
-        return;
-    }
-    if (!parsedData || typeof parsedData !== 'object') return;
-    fbQuotaRecord('read');
-    fbAutoMerge(col, parsedData, remoteSt);
-}
+// ── Encender o apagar la escucha en vivo (la escucha vive en js/envivo.js) ──
+function fbStartListening() { _lv.off = false; liveListenStart(); }
+function fbStopListening() { liveListenStop(); }
 
 // ══════════════════════════════════════════════════════════════════════
 // [v23.5] LIVE-SYNC QUE CONVERGE (issues #131 y #132)
@@ -72889,16 +72498,12 @@ function fbHandleRemoteChange(col, docData, remoteSt) {
 //  2. Un vehículo en los dos lados: gana la edición más reciente (`updatedAt`,
 //     sellado por `stampRevisions` en saveDB). El desempate es DETERMINISTA
 //     — los dos equipos eligen el mismo — o nunca convergerían.
-//  3. Se re-empuja SOLO el módulo, y SOLO si aquí hay algo que la nube no tiene
-//     (`_fbLocalHasExtras`). Tras un re-empuje el otro lado ya no tiene extras, así
-//     que la conversación termina. Además hay un disyuntor por si acaso.
+//  3. [3.44.0] Lo que aquí hay y la nube no, lo sube el ciclo de js/envivo.js (_livePush),
+//     que compara contra la base y tiene su propio disyuntor (LIVE_ECHO_MAX).
 // ══════════════════════════════════════════════════════════════════════
 
 var FB_LIVE_TOAST_MS = 60000;      // un aviso por módulo por minuto
-var FB_PUSHBACK_DELAY_MS = 1500;
-var FB_PUSHBACK_WINDOW_MS = 120000;
-var FB_PUSHBACK_MAX = 4;           // re-empujes por módulo por ventana: más es un bucle
-var _fbLive = { toastAt: {}, pushBack: {} };
+var _fbLive = { toastAt: {} };
 
 /** Identidad de una fila de `testedList` (compartida por el análisis y los extras). */
 function _fbTestedKey(t) {
@@ -73037,131 +72642,12 @@ function _fbTombsNewTo(base, incoming) {
     return incoming.some(function(t) { return t && !have[_vehTombKey(t)]; });
 }
 
-/**
- * ¿Hay aquí algo que la copia remota NO tiene? Es la ÚNICA condición para
- * re-empujar tras una fusión automática. Se evalúa DESPUÉS de fusionar.
- */
-function _fbLocalHasExtras(col, remote) {
-    remote = remote || {};
-    if (col === 'cop15') {
-        // [v24.2] Una marca de borrado que la nube no tiene también hay que subirla: si
-        // no, un equipo con código viejo que re-empuje el documento la borra y el
-        // vehículo resucita en los demás.
-        if (_fbTombsNewTo(remote.deletedVehicles || [], (db && db.deletedVehicles) || [])) return true;
-        // 2.0.0: una config manual (o su marca de borrado) que la nube no tiene.
-        if (typeof manualConfigsNewTo === 'function' && manualConfigsNewTo(remote.manualConfigs || [], (db && db.manualConfigs) || [])) return true;
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteUnits || [], (db && db.siteUnits) || [])) return true;
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteMasters || [], (db && db.siteMasters) || [])) return true;
-        var rByKey = {};
-        (remote.vehicles || []).forEach(function(v) { if (v) rByKey[vehicleCopyKey(v)] = v; });
-        return ((db && db.vehicles) || []).some(function(v) {
-            var r = rByKey[vehicleCopyKey(v)];
-            return !r || stableStringify(r) !== stableStringify(v);
-        });
-    }
-    if (col === 'testplan') {
-        // [2.33.0] Una marca de plan borrado que la nube no tiene se sube (si no, el
-        // otro equipo seguiría trayendo el plan de vuelta).
-        if (_fbPlanTombsNewTo(remote.deletedPlans || [], tpState.deletedPlans || [])) return true;
-        // [2.36.0] Una familia sacada/regresada al conteo aquí que la nube no tiene se sube.
-        if (typeof tpReqFamiliesNewTo === 'function' && tpReqFamiliesNewTo(remote.reqFamilies || {}, tpState.reqFamilies || {})) return true;
-        // [3.24.0] Un motivo de bloque puesto aquí que la nube no tiene.
-        if (typeof tpBlockNotesNewTo === 'function' && tpBlockNotesNewTo(remote.blockNotes || {}, tpState.blockNotes || {})) return true;
-        // [3.13.0] El interruptor del REQ de corporativo cambiado aquí y no en la nube.
-        if (typeof tpCopReqModeNewTo === 'function' && tpCopReqModeNewTo(remote.copReqMode || null, tpState.copReqMode || null)) return true;
-        // [3.26.0] La tabla de prioridad editada aquí y no en la nube.
-        if (typeof tpScoreTableNewTo === 'function' && tpScoreTableNewTo(remote.scoreTable || null, tpState.scoreTable || null)) return true;
-        // [3.28.0] Una semana definida aquí y no en la nube.
-        if (typeof tpWeekAvNewTo === 'function' && tpWeekAvNewTo(remote.weekAvailability || {}, tpState.weekAvailability || {})) return true;
-        var rt = {};
-        (remote.testedList || []).forEach(function(t) { rt[_fbTestedKey(t)] = true; });
-        if ((tpState.testedList || []).some(function(t) { return !rt[_fbTestedKey(t)]; })) return true;
-        var lImp = tpState.planImportDate ? new Date(tpState.planImportDate).getTime() : 0;
-        var rImp = remote.planImportDate ? new Date(remote.planImportDate).getTime() : 0;
-        if (lImp > rImp) return true;
-        var rp = {};
-        (remote.weeklyPlans || []).forEach(function(w) { rp[_fbPlanKey(w)] = w; });
-        return (tpState.weeklyPlans || []).some(function(lw) {
-            var rw = rp[_fbPlanKey(lw)];
-            if (!rw) return true;
-            if (lw.updatedAt && (!rw.updatedAt || lw.updatedAt > rw.updatedAt)) return true;
-            // [3.18.0] Una fila quitada (o devuelta) aquí que la nube no sabe.
-            if (fbPlanRowMarksNewTo(rw.removedItems, lw.removedItems)) return true;
-            var ri = {};
-            (rw.items || []).forEach(function(it) { ri[_fbPlanItemKey(it)] = it; });
-            return (lw.items || []).some(function(it) {
-                var r = ri[_fbPlanItemKey(it)];
-                return !r || (it.completed && !r.completed);
-            });
-        });
-    }
-    if (col === 'inventory') {
-        var _rk = function(r) { return r.date + '|' + (r.auto ? 'a' : 'h' + (r.shift === 'pm' ? 'pm' : 'am')); };
-        var fechas = function(list) { var m = {}; (list || []).forEach(function(r) { if (r && r.date) m[_rk(r)] = r; }); return m; };
-        // [3.18.0] También cuenta una lectura HUMANA de la misma fecha y turno con otro
-        // contenido (una corrección): si no, la nube se quedaba con el valor viejo.
-        var faltaLectura = function(loc, rem) {
-            var rf = fechas(rem && rem.readings);
-            return (loc.readings || []).some(function(r) {
-                if (!r || !r.date) return false;
-                var o = rf[_rk(r)];
-                return !o || (!r.auto && stableStringify(o) !== stableStringify(r));
-            });
-        };
-        var rg = _fbGasIndex(remote.gases);
-        if ((invState.gases || []).some(function(g) { var r = rg.find(g); return !r || faltaLectura(g, r); })) return true;
-        var re = {};
-        (remote.equipment || []).forEach(function(e) { re[_fbEquipKey(e)] = e; });
-        if ((invState.equipment || []).some(function(e) {
-            var r = re[_fbEquipKey(e)];
-            if (!r) return true;
-            var rc = {};
-            (r.calHistory || []).forEach(function(h) { rc[h.date + '|' + h.certNo] = true; });
-            return (e.calHistory || []).some(function(h) { return !rc[h.date + '|' + h.certNo]; });
-        })) return true;
-        // [3.11.0] Un tipo de gasolina creado o editado aquí que la nube no tiene.
-        if (typeof invFuelTypesNewTo === 'function' && invFuelTypesNewTo(remote.fuelTypes || [], invState.fuelTypes || [])) return true;
-        // [3.14.0] Un equipo del plano acomodado aquí que la nube no tiene.
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteItems || [], invState.siteItems || [])) return true;
-        // [3.16.0] Histórico de consumibles importado aquí que la nube no tiene.
-        if (typeof invConsHistoryNewTo === 'function' && invConsHistoryNewTo(remote.consHistory || [], invState.consHistory || [])) return true;
-        var rtk = {};
-        (remote.fuelTanks || []).forEach(function(t) { rtk[t.id || t.name] = t; });
-        return (invState.fuelTanks || []).some(function(t) { var r = rtk[t.id || t.name]; return !r || faltaLectura(t, r); });
-    }
-    return false;
-}
-
-/** Re-empuje de UN módulo, diferido y con disyuntor anti-bucle. */
-function _fbPushBack(col) {
-    var st = _fbLive.pushBack[col] || (_fbLive.pushBack[col] = { times: [], timer: null, tripped: false });
-    var now = Date.now();
-    st.times = st.times.filter(function(t) { return now - t < FB_PUSHBACK_WINDOW_MS; });
-    if (st.times.length >= FB_PUSHBACK_MAX) {
-        if (!st.tripped) {
-            st.tripped = true;
-            void 0;
-
-        }
-        return false;
-    }
-    st.tripped = false;
-    if (st.timer) return true;
-    st.timer = setTimeout(function() {
-        st.timer = null;
-        st.times.push(Date.now());
-        var state = col === 'cop15' ? db : col === 'testplan' ? tpState : col === 'inventory' ? invState : null;
-        if (state && fbSyncModules[col]) fbPush(col, state);
-    }, FB_PUSHBACK_DELAY_MS);
-    return true;
-}
-
-function _fbLiveToast(col) {
+function _fbLiveToast(col, who) {
     var now = Date.now();
     if (_fbLive.toastAt[col] && now - _fbLive.toastAt[col] < FB_LIVE_TOAST_MS) return;
     _fbLive.toastAt[col] = now;
-    var label = { cop15: 'Pruebas', testplan: 'Plan', inventory: 'Consumibles' }[col] || col;
-    if (typeof showToast === 'function') showToast('↻ ' + label + ': actualizado desde otro dispositivo', 'info', 3000);
+    var label = { cop15: 'Pruebas', testplan: 'Plan', inventory: 'Consumibles', panel: 'Datos', cop: 'CoP', homolog: 'Homologación' }[col] || col;
+    if (typeof showToast === 'function') showToast('↻ ' + label + ': ' + (who ? 'cambió ' + who : 'llegó un cambio de otro equipo'), 'info', 3000);
 }
 
 function _fbAfterAutoMerge(col) {
@@ -73171,11 +72657,11 @@ function _fbAfterAutoMerge(col) {
             if (typeof cascadeOnRemoteVehicleChange === 'function') cascadeOnRemoteVehicleChange();
         }
         if (col === 'testplan')  { _fbTpUISync(); }
-        if (col === 'inventory') { if (typeof invRender === 'function') invRender(); }
+        if (col === 'inventory') { if (typeof liveMarkRemote === 'function') liveMarkRemote('inv'); if (typeof invRender === 'function') invRender(); }
     } catch (uiErr) { /* UI refresh is best-effort */ }
 }
 
-function fbAutoMerge(col, parsedData, remoteSt) {
+function fbAutoMerge(col, parsedData, opts) {
     // Build synthetic envelope so we can reuse fbMergeAnalyze
     var synth = { cop15: null, testplan: null, inventory: null };
     synth[col] = parsedData;
@@ -73195,10 +72681,9 @@ function fbAutoMerge(col, parsedData, remoteSt) {
     }
 
     if (_fbModuleFingerprint(col) !== before) {
-        _fbLiveToast(col);
+        if (!(opts && opts.quiet)) _fbLiveToast(col);
         _fbAfterAutoMerge(col);
     }
-    if (_fbLocalHasExtras(col, parsedData)) _fbPushBack(col);
 }
 
 // ── UI Indicator ──
@@ -73240,22 +72725,34 @@ function fbUpdateIndicator() {
     el.onclick = function() { fbSyncSheetOpen(); };
     el.title = 'Qué falta por subir y qué equipos ven lo mismo';
 
-    var colors = { off: '#475569', connecting: '#f59e0b', connected: '#10b981', syncing: '#3b82f6', error: '#ef4444' };
-    var labels = { off: 'Offline', connecting: 'Conectando...', connected: fbSync._useREST ? 'REST Sync' : 'Sync', syncing: 'Syncing...', error: 'Error' };
-    var color = colors[fbSync.status] || '#475569';
-    var label = labels[fbSync.status] || 'Off';
-    el.style.color = color;
-    el.innerHTML = '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right: var(--space-xs);' +
-        (fbSync.status === 'syncing' || fbSync.status === 'connecting' ? 'animation:pulse 1s infinite;' : '') +
-        '"></span>' + label +
-        (fbSync.stationId ? ' <span class="topbar-sync-station">(' + fbSync.stationId + ')</span>' : '') +
-        (fbSync.lastSync ? ' ' + fbSync.lastSync.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}) : '') +
-        (fbSync._liveSync ? ' <span style="color:#22d3ee;font-size: var(--fs-sm);font-weight:700;">● vivo</span>' : '') +
-        (function() {
-            var n = (typeof fbVehStatus === 'function' && fbVehActive()) ? fbVehStatus().pending : 0;
-            return n > 0 ? ' <span class="topbar-sync-pending">⏳ ' + n + ' por subir</span>' : '';
-        })() +
-        (fbOfflineQueue.length > 0 ? ' <span style="background:#f59e0b;color:#000;padding: var(--space-2xs) var(--space-xs);border-radius: var(--radius-xl);font-size: var(--fs-sm);font-weight:700;">' + fbOfflineQueue.length + ' pendiente' + (fbOfflineQueue.length > 1 ? 's' : '') + '</span>' : '');
+    // [3.44.0] Dice una sola cosa, y en claro: si lo de los demás llega al momento o no.
+    var ind = fbIndicatorModel({
+        status: fbSync.status, online: !(typeof navigator !== 'undefined' && navigator.onLine === false),
+        live: !!((fbSync._liveSync || !LIVE_COLS.some(liveEnabled)) && (fbSync._vehLive || !fbSyncModules.cop15)),
+        pendingVeh: (typeof fbVehStatus === 'function' && fbVehActive()) ? fbVehStatus().pending : 0,
+        pendingMods: fbOfflineQueue.length, lastSync: fbSync.lastSync
+    });
+    el.style.color = ind.color;
+    el.title = ind.title;
+    el.innerHTML = '<span class="topbar-sync-dot' + (ind.busy ? ' is-busy' : '') + '" style="background:' + ind.color + ';"></span>' + ind.label +
+        (ind.when ? ' ' + ind.when : '') +
+        (ind.pending ? ' <span class="topbar-sync-pending">⏳ ' + ind.pending + '<span class="topbar-sync-word"> por subir</span></span>' : '');
+}
+
+/** Qué dice el indicador de arriba. PURA. */
+function fbIndicatorModel(s) {
+    var pend = (s.pendingVeh || 0) + (s.pendingMods || 0);
+    var m = { color: '#475569', label: 'Sin nube', busy: false, when: '', pending: pend,
+              title: 'Qué falta por subir y qué equipos ven lo mismo' };
+    if (s.status === 'off') return m;
+    if (s.online === false) { m.color = '#f59e0b'; m.label = 'Sin internet'; m.title = 'Todo se guarda en este equipo y se sube solo al volver la red. Toca para ver qué falta.'; return m; }
+    if (s.status === 'connecting') { m.color = '#f59e0b'; m.label = 'Conectando…'; m.busy = true; return m; }
+    if (s.status === 'error') { m.color = '#ef4444'; m.label = 'Sin conexión con la nube'; m.title = 'Lo capturado está seguro aquí, pero los demás no lo ven. Toca para ver por qué.'; return m; }
+    m.color = '#10b981';
+    if (s.live) { m.label = 'En vivo'; m.title = 'Lo que cambian otros equipos se ve aquí en segundos. Toca para ver qué equipos hay.'; }
+    else { m.label = 'Al día'; m.title = 'En esta red los cambios de otros equipos llegan cada minuto. Toca para ver más.';
+           if (s.lastSync) m.when = s.lastSync.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); }
+    return m;
 }
 
 // ╔══════════════════════════════════════════════════════════════════════╗
@@ -73312,7 +72809,7 @@ function fbCloudStatus(src) {
     if (pend) return { level: 'warn', title: 'Hay ' + pendTxt,
         detail: 'Están guardados en este equipo. Se suben solos; si llevan rato así, toca Subir ahora.', action: { id: 'retry-queue', label: 'Subir ahora' } };
     return { level: 'ok', title: 'Este equipo está al día',
-        detail: src.live ? 'Lo que cambian otros equipos se ve aquí en segundos.' : 'Lo que cambian otros equipos llega en unos minutos (cada 5).', action: null };
+        detail: src.live ? 'Lo que cambian otros equipos se ve aquí en segundos.' : 'Lo que cambian otros equipos llega en menos de un minuto. En esta red no se puede recibir al momento; se sigue intentando.', action: null };
 }
 
 /** Junta lo que fbCloudStatus necesita. No escribe nada. */
@@ -73331,7 +72828,7 @@ function _fbCloudSrc() {
         online: !(typeof navigator !== 'undefined' && navigator.onLine === false),
         review: !!(fbSync.review && fbSync.review.state === 'asking'),
         empty: fbSync.status === 'connected' && typeof _fbLocalIsEmpty === 'function' && _fbLocalIsEmpty(),
-        queue: fbOfflineQueue.length, pendingVeh: pendingVeh, live: !!fbSync._liveSync, blocked: blocked, cap: cap };
+        queue: fbOfflineQueue.length, pendingVeh: pendingVeh, live: !!(fbSync._liveSync && (fbSync._vehLive || !fbSyncModules.cop15)), blocked: blocked, cap: cap };
 }
 
 function fbCloudClose() { var m = document.getElementById('fbModal'); if (m) m.style.display = 'none'; }
@@ -73363,8 +72860,8 @@ function fbCloudSaveName() {
 function fbCloudPullAllConfirm() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'reemplazar los datos de este equipo con los de la nube')) return;
     showConfirmDialog({ title: '⚠️ Bajar todo de la nube', type: 'danger', confirmText: 'Sí, reemplazar', cancelText: 'Cancelar',
-        message: 'Los datos de este equipo se reemplazan con los de la nube. Lo que este equipo tenga sin subir se pierde.' })
-        .then(function(ok) { if (ok) { fbPullAll(true); setTimeout(fbShowSettings, 2500); } });
+        message: 'Los datos de este equipo se reemplazan con los de la nube. Lo que este equipo tenga sin subir de Plan, Consumibles, Datos, CoP y Homologación se pierde.' })
+        .then(function(ok) { if (ok) { liveReplaceAll().then(function() { fbPullAll(true); }); setTimeout(fbShowSettings, 2500); } });
 }
 function fbCloudPushAll() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'subir todo a la nube')) return;
@@ -73373,7 +72870,7 @@ function fbCloudPushAll() {
 function fbCloudClearQueue() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'descartar los cambios pendientes')) return;
     showConfirmDialog({ title: '⚠️ Descartar lo pendiente', type: 'warning', confirmText: 'Descartar', cancelText: 'Cancelar',
-        message: 'Se descartan ' + fbOfflineQueue.length + ' cambios que no se pudieron subir. Los datos siguen en este equipo y se vuelven a subir con el siguiente guardado.' })
+        message: 'Se quita el aviso de ' + fbOfflineQueue.length + ' módulo(s) por subir. Los datos siguen en este equipo y se vuelven a subir con el siguiente guardado.' })
         .then(function(ok) { if (ok) { fbOfflineQueue = []; fbQueueSave(); fbUpdateIndicator(); fbShowSettings(); } });
 }
 
@@ -73418,7 +72915,7 @@ function fbShowSettings() {
         h += '<div class="fb-card"><div class="fb-card-title">Por subir</div>';
         if (!src.queue && !src.pendingVeh) h += '<div class="fb-row"><span>Nada pendiente</span><span class="fb-ok">✓</span></div>';
         if (src.pendingVeh) h += '<div class="fb-row"><span>Vehículos que los demás aún no ven</span><b>' + src.pendingVeh + '</b></div>';
-        if (src.queue) h += '<div class="fb-row"><span>Cambios de Plan, Consumibles o Datos que no se pudieron subir</span><b>' + src.queue + '</b></div>';
+        if (src.queue) h += '<div class="fb-row"><span>Módulos con cambios que no se pudieron subir (Plan, Consumibles, Datos…)</span><b>' + src.queue + '</b></div>';
         h += '</div>';
     }
 
@@ -73482,9 +72979,9 @@ function fbShowSettings() {
 
         if (fbSync.enabled && fbSync.status === 'connected' && FB_IS_HTTP_ORIGIN) {
             h += '<div class="fb-sec">Recibir cambios al momento</div>';
-            h += '<div class="fb-row"><span>' + (fbSync._liveSync ? 'Encendido: los cambios de otros equipos llegan en segundos.' : 'Apagado: los cambios llegan cada 5 minutos.') + '</span></div>';
-            h += '<div class="fb-actions"><button type="button" class="tp-btn tp-btn-ghost" onclick="fbSync._liveSync ? fbStopListening() : fbStartListening(); setTimeout(fbShowSettings, 200);">' +
-                 (fbSync._liveSync ? 'Apagar' : 'Encender') + '</button></div>';
+            h += '<div class="fb-row"><span>' + (fbSync._liveSync ? 'Encendido: los cambios de otros equipos llegan en segundos.' : _lv.off ? 'Apagado: los cambios llegan cada minuto.' : 'Intentando conectar. Mientras, los cambios llegan cada minuto.') + '</span></div>';
+            h += '<div class="fb-actions"><button type="button" class="tp-btn tp-btn-ghost" onclick="_lv.off ? fbStartListening() : fbStopListening(); setTimeout(fbShowSettings, 1500);">' +
+                 (_lv.off ? 'Encender' : 'Apagar') + '</button></div>';
         }
 
         if (fbSync.enabled && fbSync.status === 'connected') {
@@ -74423,6 +73920,7 @@ function fbMergeExecute(remoteData, analysis, choices, opts) {
         }
         if (typeof _invRevInit === 'function') _invRevInit();
         localStorage.setItem('kia_lab_inventory', JSON.stringify(invState));
+        if (opts.quiet && typeof liveMarkRemote === 'function') liveMarkRemote('inv');
         if (typeof invRender === 'function') invRender();
     }
 
@@ -74709,7 +74207,8 @@ function _fbMergeUndoWith(last, snap) {
         _fbMergeHistoryWrite(hist);
         _fbMergeSnapDelete();
 
-        showToast('Fusion deshecha. Datos restaurados.', 'success');
+        showToast('Se deshizo. Los datos de antes están de vuelta.', 'success');
+        liveForce(['testplan', 'inventory'].filter(function(c) { return snap[c]; }));   // [3.44.0] lo restaurado manda
         fbPushAll();
         fbShowSettings();
     });
@@ -75037,7 +74536,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612232212' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612261745' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -75630,6 +75129,8 @@ function fbBackupRestore(backupId, modules) {
                 restored.push('Homologación');
             } else faltan.push('Homologación');
         }
+        // [3.44.0] Lo restaurado manda sobre la nube; sin esto se juntaría con lo que se quiso reemplazar.
+        liveForce(LIVE_COLS.filter(function(c) { return pide(c) && d[c]; }));
         if (typeof auditLog === 'function') auditLog('sistema', 'respaldo_restaurado', { type: 'sistema', id: backupId, label: 'Respaldo ' + backupId },
             'Restaurado: ' + (restored.join(', ') || 'nada') + (faltan.length ? ' · no estaban en el respaldo: ' + faltan.join(', ') : ''));
         showToast('Restaurado: ' + (restored.join(', ') || 'nada') + (faltan.length ? ' · No estaban en ese respaldo: ' + faltan.join(', ') : ''),
@@ -75698,6 +75199,7 @@ function _fbBackupUndoRestoreWith(snapshot) {
         if (snapshot.cop) { localStorage.setItem('kia_cop_v1', JSON.stringify(snapshot.cop)); if (typeof copSyncReload === 'function') copSyncReload(); }
         if (snapshot.homolog) { localStorage.setItem('kia_homolog_v1', JSON.stringify(snapshot.homolog)); if (typeof homoSyncReload === 'function') homoSyncReload(); }
 
+        liveForce(LIVE_COLS.filter(function(c) { return snapshot[c]; }));
         _fbPrerestoreDelete();
         showToast('Restauración deshecha — datos anteriores restaurados', 'success');
     });
@@ -76939,8 +76441,7 @@ var FB_VEH_KNOWN_KEY = 'kia_fb_veh_known';
 var FB_VEH_BATCH = 20;                    // documentos por commit
 var FB_VEH_MARGIN_MS = 5 * 60 * 1000;     // relectura hacia atrás: un commit en vuelo no se pierde
 var FB_VEH_DEBOUNCE_MS = 2500;
-var FB_VEH_POLL_MS = 5 * 60 * 1000;       // solo sin listener en vivo (modo REST, file://)
-var _fbVehBusy = false, _fbVehAgain = false, _fbVehTimer = null, _fbVehPollTimer = null;
+var _fbVehBusy = false, _fbVehAgain = false, _fbVehTimer = null;
 
 /** Id del documento de un vehículo. PURA. Se ancla al id (no al VIN: corregir el VIN no mueve el documento). */
 function fbVehDocId(v) {
@@ -77604,7 +77105,7 @@ function _fbVehPull(known) {
             if (!remote.deletedVehicles) remote.deletedVehicles = [];
             var before = _fbModuleFingerprint('cop15');
             var pulled = [];
-            _fbPullMergeModule('cop15', remote, pulled, { noPushBack: true, noHistory: true });
+            _fbPullMergeModule('cop15', remote, pulled, { noHistory: true });
             if (_fbModuleFingerprint('cop15') !== before) cambios = 1;
         }
         // [3.18.0] Lo que se trajo ya está incorporado: es la base de la próxima fusión.
@@ -78122,38 +77623,12 @@ function fbReviewFinish() {
     r.state = 'done';
     r.model = null; r.lastSnap = null; r.remoteInv = null; r.deferred = {};
     _fbReviewStampOk();
-    // Una subida que quedó encolada ANTES de decidir trae la foto vieja: se descarta y se
-    // sube el estado actual.
-    if (typeof fbOfflineQueue !== 'undefined' && fbOfflineQueue.length) {
-        for (var i = fbOfflineQueue.length - 1; i >= 0; i--) {
-            if (FB_REVIEW_MODULES.indexOf(fbOfflineQueue[i].collection) >= 0) fbOfflineQueue.splice(i, 1);
-        }
-        if (typeof fbQueueSave === 'function') { try { fbQueueSave(); } catch (e) {} }
-    }
-    var states = { cop15: function() { return db; }, testplan: function() { return tpState; }, inventory: function() { return invState; },
-                   cop: function() { var c = null; try { c = JSON.parse(localStorage.getItem('kia_cop_v1')); } catch (e) {} return c; } };
-    deferred.forEach(function(col) {
-        var data = states[col] ? states[col]() : null;
-        if (data && fbSyncModules[col]) fbPush(col, data);
-    });
+    deferred.forEach(function(col) { if (fbSyncModules[col]) fbPush(col); });
     if (typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(500);
     fbUpdateIndicator();
 }
 
 fbSync.review = _fbReviewInit();
-
-/**
- * Sin listener en vivo (modo REST o file://) no hay quién avise: un ciclo cada 5 min
- * mientras la app está a la vista. Con listener no hace falta y no corre.
- */
-function _fbVehPollArm() {
-    if (_fbVehPollTimer) return;
-    _fbVehPollTimer = setInterval(function() {
-        if (!fbVehActive() || fbSync._vehLive) return;
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-        fbVehiclesSync();
-    }, FB_VEH_POLL_MS);
-}
 
 /** Vehículos que este equipo tiene y la nube todavía no (lo lee Datos → Sistema). */
 function fbVehStatus() {
@@ -78359,16 +77834,6 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 
 // ── Equipos del laboratorio ──────────────────────────────────────────────
 
-/** Firestore Timestamp | Date | cadena → ISO. */
-function _fbTsIso(x) {
-    if (!x) return '';
-    try {
-        if (typeof x.toDate === 'function') return x.toDate().toISOString();
-        if (x instanceof Date) return x.toISOString();
-    } catch (e) { return ''; }
-    return String(x);
-}
-
 function fbDevicesCache() {
     var c = null;
     try { c = JSON.parse(localStorage.getItem(FB_DEVICES_KEY) || 'null'); } catch (e) { c = null; }
@@ -78549,7 +78014,7 @@ function fbSyncSheetModel(input) {
     else if (m.pending.length) { m.tone = 'pend'; m.head = '⏳ Subiendo lo de este equipo…'; }
     else { m.head = '☁ Todo lo de este equipo está en la nube'; }
     if (i.lastSync) m.lines.push('Última revisión con la nube: ' + fbShortWhen(i.lastSync, i.now) + '.');
-    m.lines.push(i.live ? 'Los cambios de otros equipos llegan al momento.' : 'Los cambios de otros equipos se revisan cada 5 minutos.');
+    m.lines.push(i.live ? 'Los cambios de otros equipos llegan al momento.' : 'Los cambios de otros equipos se revisan cada minuto.');
     if (i.queue > 0) m.lines.push(i.queue + ' cambio' + (i.queue > 1 ? 's' : '') + ' de otros módulos (plan, consumibles…) en espera.');
     return m;
 }
@@ -78560,7 +78025,7 @@ function _fbSyncSheetInput() {
     var plan = fbVehPushPlan(d.vehicles, d.deletedVehicles, known.docs);
     return {
         active: fbVehActive(), online: (typeof navigator !== 'undefined' && navigator.onLine === false) ? false : true,
-        lastError: fbSync.vehLastError || '', lastSync: fbSync.vehLastSync || '', live: !!fbSync._vehLive,
+        lastError: fbSync.vehLastError || '', lastSync: fbSync.vehLastSync || '', live: !!(fbSync._vehLive && fbSync._liveSync),
         pending: plan.upserts, queue: (typeof fbOfflineQueue !== 'undefined') ? fbOfflineQueue.length : 0, now: Date.now()
     };
 }
@@ -78874,6 +78339,1080 @@ if (typeof window !== 'undefined' && window.addEventListener && typeof document 
         if (_fbPres.sentEntity && _fbPresenceActive()) { try { _fbPresenceSend(null, false); } catch (e) {} }
     });
     if (typeof setInterval === 'function') _fbPres.timer = setInterval(fbPresenceTick, FB_PRESENCE_TICK_MS);
+}
+
+
+// @@module js/envivo.js
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  [3.44.0] EN VIVO — Plan, Consumibles, Datos, CoP y Homologación     ║
+// ║                                                                      ║
+// ║  Estos cinco módulos viajan como UN documento cada uno               ║
+// ║  (stations/{ws}/{módulo}/current). Hasta 3.43.0 cada guardado lo     ║
+// ║  reemplazaba entero: si dos equipos guardaban casi a la vez, el      ║
+// ║  segundo borraba lo del primero, y solo Plan y Consumibles se        ║
+// ║  escuchaban.                                                         ║
+// ║                                                                      ║
+// ║  Ahora hay UN ciclo por módulo: leer la versión de la nube → juntar  ║
+// ║  campo por campo contra la última versión que este equipo tuvo (la   ║
+// ║  BASE) → subir solo si nadie escribió en medio. Es la misma idea que ║
+// ║  ya usaban los vehículos (fbVehMerge3, 3.18.0).                      ║
+// ║                                                                      ║
+// ║  liveMerge3 es PURA. Nada de aquí decide sobre vehículos.            ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+
+var LIVE_COLS = ['testplan', 'inventory', 'panel', 'cop', 'homolog'];
+var LIVE_LABELS = { cop15: 'Pruebas', testplan: 'Plan', inventory: 'Consumibles', panel: 'Datos', cop: 'CoP', homolog: 'Homologación' };
+
+/** Claves que son de CADA equipo (pantalla, guardas, cachés): viajan, pero nunca se comparan ni se aplican. */
+var LIVE_LOCAL_KEYS = {
+    testplan: ['activeTab', '_migr', '_lastSave', '_syncBase'],
+    inventory: ['activeTab', 'consumption', 'f11Seed', '_factory', '_syncBase'],
+    panel: ['activeTab', 'matrixCols', 'opsSchema', '_syncBase'],
+    cop: ['view', 'region', 'familyKey', 'familyLabel', 'vehicles', 'present', 'ovFilter', 'ovHidden', 'spc',
+          'showTable', 'showFormula', 'regulation', 'fuelType', 'activePolls', 'copSchema', '_syncBase'],
+    homolog: ['updatedAt', '_syncBase']
+};
+
+// ══════════════════════════════════════════════════════════════════════
+// 1. La fusión a tres bandas (PURA)
+// ══════════════════════════════════════════════════════════════════════
+
+function _liveIsMap(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+/** La hora de un registro: la que lo hace comparable con su otra copia. PURA. */
+function _liveStampOf(v) {
+    if (!_liveIsMap(v)) return '';
+    return String(v.updatedAt || v.at || v.timestamp || '');
+}
+
+/** La identidad de un elemento de una lista. PURA. `name` = la clave donde vive la lista. */
+function liveItemKey(col, name, item) {
+    if (!_liveIsMap(item)) return 'v:' + stableStringify(item);
+    var k = '';
+    if (col === 'testplan') {
+        if (name === 'testedList') k = _fbTestedKey(item);
+        else if (name === 'weeklyPlans') k = _fbPlanKey(item);
+        else if (name === 'items') k = _fbPlanItemKey(item);
+        else if (name === 'planData') k = item.desc || '';
+    } else if (col === 'inventory') {
+        if (name === 'gases') k = _fbGasKey(item);
+        else if (name === 'equipment') k = _fbEquipKey(item);
+        else if (name === 'fuelTanks') k = String(item.id || item.name || '');
+        else if (name === 'readings') k = item.date ? item.date + '|' + (item.auto ? 'auto' : (item.shift === 'pm' ? 'pm' : 'am')) : '';
+        else if (name === 'calHistory') k = item.date ? item.date + '|' + (item.certNo || '') : '';
+        else if (name === 'gasTypes') k = item.name || '';
+    } else if (col === 'cop') {
+        if (name === 'vehicles') k = String(item.vin || '').trim().toUpperCase() || '(vacía)';
+    } else if (col === 'homolog') {
+        if (name === 'catalog') k = String(item.workOrder || item.mcCode || '').trim().toUpperCase().replace(/[\s\-_/]+/g, '');
+        else if (name === 'ipFamilies') k = String(item.code || '').trim().toUpperCase().replace(/[\s\-_/]+/g, '');
+    } else if (col === 'panel') {
+        if (name === 'operators') k = item.id != null ? 'id:' + item.id : 'nm:' + (item.name || '');
+    }
+    if (k) return 'k:' + k;
+    if (item.id != null && item.id !== '') return 'id:' + item.id;
+    if (item.planId) return 'p:' + item.planId;
+    if (item.uid) return 'u:' + item.uid;
+    return 'c:' + stableStringify(item);      // sin identidad: vale por su contenido
+}
+
+/** Lista → {keys, map}. Dos elementos con la misma identidad se numeran, no se pisan. PURA. */
+function _liveIndex(col, name, list) {
+    var keys = [], map = {}, seen = {};
+    (list || []).forEach(function(x) {
+        var k = liveItemKey(col, name, x);
+        var n = (seen[k] = (seen[k] || 0) + 1);
+        if (n > 1) k += '#' + n;
+        keys.push(k); map[k] = x;
+    });
+    return { keys: keys, map: map };
+}
+
+/** Orden final: el de la nube, salvo que solo este equipo haya reordenado. PURA. */
+function _liveOrder(bk, lk, rk, keep) {
+    var reord = function(a, b) {
+        var inB = {}, inA = {};
+        b.forEach(function(k) { inB[k] = true; });
+        a.forEach(function(k) { inA[k] = true; });
+        return a.filter(function(k) { return inB[k]; }).join('\u0001') !== b.filter(function(k) { return inA[k]; }).join('\u0001');
+    };
+    var mine = bk && reord(bk, lk) && !reord(bk, rk);
+    var first = mine ? lk : rk, second = mine ? rk : lk;
+    var out = first.filter(function(k) { return keep[k]; });
+    var at = {};
+    out.forEach(function(k) { at[k] = true; });
+    second.forEach(function(k, i) {
+        if (!keep[k] || at[k]) return;
+        // Después de su vecino anterior: lo agregado aquí queda donde se agregó.
+        var pos = 0;
+        for (var j = i - 1; j >= 0; j--) if (at[second[j]]) { pos = out.indexOf(second[j]) + 1; break; }
+        out.splice(pos, 0, k);
+        at[k] = true;
+    });
+    return out;
+}
+
+/** ¿Este registro se queda entero de un lado (una marca, una lectura) en vez de mezclarse por campo? PURA. */
+function _liveAtomic(name, inMap, l, r) {
+    if (name === 'readings' || name === 'saved') return true;         // una lectura o un juicio nunca se mezcla
+    if (!inMap) return false;
+    return !!(_liveStampOf(l) || _liveStampOf(r));                    // marcas por clave: motivo, semana, tabla…
+}
+
+function _liveM3(ctx, name, inMap, b, l, r) {
+    if (l === r) return l;
+    var sl = stableStringify(l), sr = stableStringify(r);
+    if (sl === sr) return l;
+    var sb = b === undefined ? undefined : stableStringify(b);
+    if (sb !== undefined) {
+        if (sb === sl) return (r === undefined && ctx.noDel) ? l : r;     // aquí no se tocó
+        if (sb === sr) return l;                                          // allá no se tocó
+    }
+    // Los dos lo cambiaron (o no hay con qué comparar).
+    if (l === undefined) return r;                                        // editar gana a borrar
+    if (r === undefined) return l;
+    var stl = _liveStampOf(l), str = _liveStampOf(r);
+    var prefer = (stl || str) && stl !== str ? (stl > str ? 'l' : 'r') : ctx.prefer;
+
+    if (Array.isArray(l) && Array.isArray(r)) {
+        var deObjetos = l.concat(r).every(_liveIsMap);
+        if (!deObjetos) return prefer === 'l' ? l : r;                    // lista de textos o números: entera
+        return _liveMergeList(ctx, name, Array.isArray(b) ? b : null, l, r);
+    }
+    if (_liveIsMap(l) && _liveIsMap(r)) {
+        if (_liveAtomic(name, inMap, l, r)) {
+            if (name === 'readings') return _liveMergeReading(ctx, l, r);
+            return prefer === 'l' ? l : r;
+        }
+        return _liveMergeMap(ctx, name, _liveIsMap(b) ? b : null, l, r, prefer);
+    }
+    return prefer === 'l' ? l : r;
+}
+
+function _liveMergeMap(ctx, name, b, l, r, prefer) {
+    var out = {}, keys = {}, prev = ctx.prefer;
+    ctx.prefer = prefer;
+    Object.keys(r).forEach(function(k) { keys[k] = true; });
+    Object.keys(l).forEach(function(k) { keys[k] = true; });
+    Object.keys(keys).forEach(function(k) {
+        if (k === '_rev' || k === 'updatedAt') return;
+        // La mesa de cada familia del CoP sí se junta por renglón y por celda.
+        var v = _liveM3(ctx, k, name !== 'families', b ? b[k] : undefined, l[k], r[k]);
+        if (v !== undefined) out[k] = v;
+    });
+    ctx.prefer = prev;
+    if (l.updatedAt || r.updatedAt) out.updatedAt = String(l.updatedAt || '') > String(r.updatedAt || '') ? l.updatedAt : r.updatedAt;
+    // La fusión no es una edición de este equipo: huella nueva sin mover updatedAt (regla de 23.5).
+    if (('_rev' in l) || ('_rev' in r)) out._rev = revContentHash(out);
+    return out;
+}
+
+function _liveMergeReading(ctx, l, r) {
+    var la = String(l.at || ''), ra = String(r.at || '');
+    return (la !== ra ? la > ra : ctx.prefer === 'l') ? l : r;
+}
+
+/** Lecturas que tomó `who` aquí y que ya no están: otra persona midió lo mismo y quedó la suya. PURA. */
+function liveReadingsLost(antes, despues, who) {
+    var out = [], val = function(x) { return x.psi !== undefined ? x.psi : x.level; };
+    if (!who) return out;
+    [['gases', 'gas'], ['fuelTanks', 'fuel']].forEach(function(par) {
+        var N = _liveIndex('inventory', par[0], despues[par[0]]).map;
+        (antes[par[0]] || []).forEach(function(g) {
+            var n = N[liveItemKey('inventory', par[0], g)];
+            if (!n) return;
+            var R = _liveIndex('inventory', 'readings', n.readings).map;
+            (g.readings || []).forEach(function(l) {
+                var r = R[liveItemKey('inventory', 'readings', l)];
+                if (!r || l.auto || r.auto || l.by !== who || val(l) === val(r)) return;
+                out.push({ kind: par[1], id: g.id || '', label: g.controlNo || g.name || '', date: l.date, shift: l.shift === 'pm' ? 'pm' : 'am', kept: r, lost: l, lostSide: 'local' });
+            });
+        });
+    });
+    return out;
+}
+
+function _liveMergeList(ctx, name, b, l, r) {
+    var B = b ? _liveIndex(ctx.col, name, b) : null, L = _liveIndex(ctx.col, name, l), R = _liveIndex(ctx.col, name, r);
+    var res = {}, keep = {}, all = {};
+    R.keys.concat(L.keys).forEach(function(k) { all[k] = true; });
+    var extra = [];
+    Object.keys(all).forEach(function(k) {
+        var bv = B ? B.map[k] : undefined, lv = L.map[k], rv = R.map[k];
+        // Dos reglas nuevas con el mismo número (cada equipo cuenta 1, 2, 3…) son dos reglas.
+        if (name === 'rules' && bv === undefined && lv && rv && stableStringify(lv) !== stableStringify(rv) && B) {
+            res[k] = rv; keep[k] = true; extra.push(lv); return;
+        }
+        var v = _liveM3(ctx, name, false, bv, lv, rv);
+        if (v === undefined) return;
+        res[k] = v; keep[k] = true;
+    });
+    var out = _liveOrder(B ? B.keys : null, L.keys, R.keys, keep).map(function(k) { return res[k]; });
+    if (name === 'readings') out = _fbMergeReadings(out, []);             // en orden, y sin la estimada del día ya medido
+    else if (name === 'timeline' || name === 'calHistory') {
+        out = out.map(function(x, i) { return { x: x, i: i }; }).sort(function(p, q) {
+            var a = String(p.x.date || p.x.timestamp || ''), c = String(q.x.date || q.x.timestamp || '');
+            return a < c ? -1 : a > c ? 1 : p.i - q.i;
+        }).map(function(o) { return o.x; });
+    }
+    extra.forEach(function(x) {
+        var id = out.reduce(function(m, y) { return Math.max(m, Number(y.id) || 0); }, 0) + 1;
+        out.push(Object.assign({}, x, { id: id }));
+    });
+    return out;
+}
+
+/** Lo que un campo suelto no puede saber: coherencia dentro de un registro ya mezclado. PURA (escribe en `m`). */
+function _liveSettle(col, m) {
+    if (col === 'testplan') {
+        (m.weeklyPlans || []).forEach(function(p) {
+            if (!p || !p.removedItems || !(p.items || []).some(function(it) { return fbPlanRowRemoved(p.removedItems, it); })) return;
+            p.items = p.items.filter(function(it) { return !fbPlanRowRemoved(p.removedItems, it); });
+            if (p._rev) p._rev = revContentHash(p);
+        });
+    } else if (col === 'inventory') {
+        (m.fuelTanks || []).forEach(function(t) {
+            var u = t && t.readings && t.readings.length ? t.readings[t.readings.length - 1] : null;
+            if (u && typeof u.level === 'number' && t.currentLevel !== u.level) {
+                t.currentLevel = u.level;
+                if (t._rev) t._rev = revContentHash(t);
+            }
+        });
+        // Una calibración registrada el día del envío o después termina el "enviado a calibrar".
+        (m.equipment || []).forEach(function(e) {
+            if (e && e.calOut && e.calOut.at && e.lastCalDate && e.lastCalDate >= String(e.calOut.at).slice(0, 10)) delete e.calOut;
+        });
+    }
+    return m;
+}
+
+/**
+ * LA fusión de un módulo entre equipos. PURA: no toca sus argumentos.
+ * `base` = la última versión de la nube que este equipo incorporó. Lo que solo cambió un
+ * lado, se toma; lo que cambiaron los dos se decide por campo (gana el registro editado más
+ * tarde; sin hora, `opts.prefer`). Borrar en un lado y no tocar en el otro borra; borrar en
+ * uno y editar en el otro conserva lo editado.
+ * opts: {prefer: 'l'|'r', noDel: true si no se puede confiar en que "falta allá" sea un borrado}
+ */
+function liveMerge3(col, base, local, remote, opts) {
+    opts = opts || {};
+    var copia = function(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); };
+    var ctx = { col: col, prefer: opts.prefer === 'l' ? 'l' : 'r', noDel: !!opts.noDel };
+    var l = copia(local) || {}, r = copia(remote) || {};
+    var v = _liveMergeMap(ctx, '', copia(base) || null, l, r, ctx.prefer);
+    return copia(_liveSettle(col, v));
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 2. El dato de cada módulo en este equipo
+// ══════════════════════════════════════════════════════════════════════
+
+/** El estado del módulo en este equipo, como copia plana (o null). */
+function liveRaw(col) {
+    var s = null;
+    if (col === 'testplan') s = typeof tpState !== 'undefined' ? tpState : null;
+    else if (col === 'inventory') s = typeof invState !== 'undefined' ? invState : null;
+    else if (col === 'panel') s = typeof pnState !== 'undefined' ? pnState : null;
+    else { try { return JSON.parse(localStorage.getItem(col === 'cop' ? 'kia_cop_v1' : 'kia_homolog_v1')); } catch (e) { return null; } }
+    return s ? JSON.parse(JSON.stringify(s)) : null;
+}
+
+/** Solo lo que comparten todos los equipos. PURA (devuelve otro objeto). */
+function liveShared(col, raw) {
+    var out = {}, no = LIVE_LOCAL_KEYS[col] || [];
+    Object.keys(raw || {}).forEach(function(k) { if (no.indexOf(k) < 0 && raw[k] !== undefined && raw[k] !== null) out[k] = raw[k]; });
+    if (col === 'cop' && out.families) {
+        // El número de renglón de la mesa es de cada pantalla: la identidad de un renglón es su VIN.
+        var f = {};
+        Object.keys(out.families).forEach(function(k) {
+            if (!k || !out.families[k]) return;
+            f[k] = Object.assign({}, out.families[k]);
+            if (Array.isArray(f[k].vehicles)) f[k].vehicles = f[k].vehicles.map(function(v) { var c = Object.assign({}, v); delete c.id; return c; });
+        });
+        out.families = f;
+    }
+    return out;
+}
+
+/** Guarda en este equipo sin volver a pedir una subida. */
+function _liveStore(col) {
+    try {
+        if (col === 'testplan') localStorage.setItem('kia_testplan_v1', JSON.stringify(tpState));
+        else if (col === 'inventory') localStorage.setItem('kia_lab_inventory', JSON.stringify(invState));
+        else if (col === 'panel') localStorage.setItem('kia_panel_v1', JSON.stringify(pnState));
+        return true;
+    } catch (e) { void 0; return false; }
+}
+
+function _liveAssign(state, shared, col) {
+    var no = LIVE_LOCAL_KEYS[col];
+    Object.keys(state).forEach(function(k) { if (no.indexOf(k) < 0 && state[k] !== null && !(k in shared)) delete state[k]; });
+    Object.keys(shared).forEach(function(k) {
+        // Lo que no cambió conserva su objeto: un arrastre o un modal abierto siguen apuntando a él.
+        if (stableStringify(state[k]) !== stableStringify(shared[k])) state[k] = shared[k];
+    });
+}
+
+/** Deja en este equipo el resultado de una fusión y repinta. */
+function _liveApply(col, shared) {
+    if (col === 'testplan') {
+        _liveAssign(tpState, shared, col);
+        if (typeof _tpNormalizePlans === 'function') _tpNormalizePlans();
+        _liveStore(col);
+        if (typeof _fbTpUISync === 'function') _fbTpUISync();
+    } else if (col === 'inventory') {
+        _liveAssign(invState, shared, col);
+        if (typeof invGasRepair === 'function') { try { invGasRepair(); } catch (e) {} }
+        if (typeof _invRevInit === 'function') _invRevInit();
+        if (typeof invUpdateConsumptionModel === 'function') { try { invUpdateConsumptionModel(); } catch (e) {} }
+        _liveStore(col);
+        liveMarkRemote('inv');
+        if (typeof invRender === 'function') invRender();
+        if (typeof invUpdateBadges === 'function') invUpdateBadges();
+    } else if (col === 'panel') {
+        _liveAssign(pnState, shared, col);
+        _liveStore(col);
+        if (typeof pnSyncOperators === 'function') pnSyncOperators();
+        if (typeof authRefreshCurrentRole === 'function') authRefreshCurrentRole();
+        liveMarkRemote('pn');
+        if (typeof tabCacheInvalidate === 'function') tabCacheInvalidate('pn');
+        if (typeof pnRender === 'function') pnRender();
+    } else if (col === 'cop') {
+        var antes = liveRaw('cop') || {}, sale = {};
+        LIVE_LOCAL_KEYS.cop.forEach(function(k) { if (antes[k] !== undefined) sale[k] = antes[k]; });
+        Object.keys(shared).forEach(function(k) { sale[k] = shared[k]; });
+        Object.keys(sale.families || {}).forEach(function(k) {
+            _liveRowIds((sale.families[k] || {}).vehicles, ((antes.families || {})[k] || {}).vehicles);
+        });
+        localStorage.setItem('kia_cop_v1', JSON.stringify(sale));
+        if (typeof copSyncReload === 'function') copSyncReload();
+    } else if (col === 'homolog') {
+        localStorage.setItem('kia_homolog_v1', JSON.stringify(Object.assign({}, shared, { updatedAt: new Date().toISOString() })));
+        if (typeof homoSyncReload === 'function') homoSyncReload();
+        if (typeof pnState !== 'undefined' && pnState && pnState.activeTab === 'pn-homolog' && typeof pnRender === 'function') {
+            liveMarkRemote('pn'); pnRender();
+        }
+    }
+}
+
+/** Renglones de una mesa: el que ya estaba conserva su número (alguien puede estar tecleando en él). PURA (escribe en rows). */
+function _liveRowIds(rows, prev) {
+    if (!Array.isArray(rows)) return;
+    var P = _liveIndex('cop', 'vehicles', prev || []), N = _liveIndex('cop', 'vehicles', rows), used = {}, max = 0;
+    N.keys.forEach(function(k) { var p = P.map[k]; if (p && p.id) { N.map[k].id = p.id; used[p.id] = true; } else delete N.map[k].id; });
+    rows.forEach(function(v) { max = Math.max(max, Number(v.id) || 0); });
+    rows.forEach(function(v) { if (!v.id) v.id = ++max; });
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 3. La base: la última versión de la nube que este equipo incorporó
+// ══════════════════════════════════════════════════════════════════════
+//
+// Vive en IndexedDB y lleva un sello que TAMBIÉN se guarda dentro del módulo (_syncBase). Si
+// al abrir no coinciden (se llenó el almacenamiento, se cerró a medias, se restauró un
+// respaldo), la base no sirve y se junta como siempre, sin borrar nada: una copia vieja de
+// este equipo nunca debe leerse como "aquí se borró todo".
+
+var LIVE_IDB = 'kia_emlab_live_base', LIVE_IDB_STORE = 'mods';
+var _lv = { mods: {}, readyP: null, src: {}, off: false, lastAll: 0, lastHere: 0, lastReconnect: 0, reconnects: 0, hiddenAt: 0,
+            lastAudit: 0, lastMeta: 0, defer: [], timer: null, remoteRender: {}, arriveTimer: null };
+
+function _lvMod(col) {
+    return _lv.mods[col] || (_lv.mods[col] = { col: col, base: null, ut: '', absent: false, wid: '', inbox: null, running: null, queued: null,
+        check: false, timer: null, firstAt: 0, dirtyAt: 0, cbs: [], fail: 0, retryAt: 0, echo: [], force: false });
+}
+
+function _liveIdb(cb) {
+    var done = false, fin = function(x) { if (!done) { done = true; cb(x); } };
+    try {
+        if (typeof indexedDB === 'undefined' || !indexedDB) return fin(null);
+        var rq = indexedDB.open(LIVE_IDB, 1);
+        rq.onupgradeneeded = function(e) { var d = e.target.result; if (!d.objectStoreNames.contains(LIVE_IDB_STORE)) d.createObjectStore(LIVE_IDB_STORE); };
+        rq.onsuccess = function(e) { fin(e.target.result); };
+        rq.onerror = rq.onblocked = function() { fin(null); };
+        setTimeout(function() { fin(null); }, 4000);
+    } catch (e) { fin(null); }
+}
+
+function liveBaseReady() {
+    if (_lv.readyP) return _lv.readyP;
+    _lv.readyP = new Promise(function(res) {
+        _liveIdb(function(idb) {
+            if (!idb) return res();
+            var fin = function() { try { idb.close(); } catch (e) {} res(); };
+            try {
+                var st = idb.transaction(LIVE_IDB_STORE, 'readonly').objectStore(LIVE_IDB_STORE), n = LIVE_COLS.length;
+                LIVE_COLS.forEach(function(col) {
+                    var rq = st.get(col);
+                    rq.onsuccess = rq.onerror = function() {
+                        var b = rq.result, m = _lvMod(col);
+                        if (b && b.stamp && !m.base) {
+                            var raw = liveRaw(col);
+                            if (raw && raw._syncBase === b.stamp) { m.base = b; m.base.sjs = stableStringify(JSON.parse(b.json)); }
+                        }
+                        if (--n === 0) fin();
+                    };
+                });
+            } catch (e) { fin(); }
+        });
+    });
+    return _lv.readyP;
+}
+
+function _liveSetBase(col, R, shared) {
+    var m = _lvMod(col);
+    var stamp = (R.chain ? R.chain + ':' + R.seq : 'x:' + R.at) + ':' + strHash(R.ut || '');
+    m.base = { chain: R.chain || '', seq: R.seq || 0, at: R.at || 0, ut: R.ut || '', stamp: stamp, json: JSON.stringify(shared), sjs: stableStringify(shared) };
+    m.absent = false;
+    if (col === 'testplan') tpState._syncBase = stamp;
+    else if (col === 'inventory') invState._syncBase = stamp;
+    else if (col === 'panel') pnState._syncBase = stamp;
+    else {
+        if (col === 'cop' && typeof copState !== 'undefined') copState._syncBase = stamp;
+        if (col === 'homolog' && typeof homoState !== 'undefined') homoState._syncBase = stamp;
+    }
+    // El módulo ya con su sello, y después la base: si algo se corta en medio, no coinciden y no se usa.
+    clearTimeout(m.storeTimer);
+    m.storeTimer = setTimeout(function() {
+        var b = m.base;
+        if (!b) return;
+        var ok = false;
+        if (col === 'cop' || col === 'homolog') {
+            var raw = liveRaw(col);
+            if (raw) { raw._syncBase = b.stamp; try { localStorage.setItem(col === 'cop' ? 'kia_cop_v1' : 'kia_homolog_v1', JSON.stringify(raw)); ok = true; } catch (e) {} }
+        } else ok = _liveStore(col);
+        if (!ok) return;
+        _liveIdb(function(idb) {
+            if (!idb) return;
+            try {
+                var tx = idb.transaction(LIVE_IDB_STORE, 'readwrite');
+                tx.objectStore(LIVE_IDB_STORE).put({ chain: b.chain, seq: b.seq, at: b.at, ut: b.ut, stamp: b.stamp, json: b.json }, col);
+                tx.oncomplete = tx.onerror = tx.onabort = function() { try { idb.close(); } catch (e) {} };
+            } catch (e) { try { idb.close(); } catch (e2) {} }
+        });
+    }, 300);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 4. El ciclo de un módulo
+// ══════════════════════════════════════════════════════════════════════
+
+var LIVE_MAX_TRIES = 6;
+var LIVE_ECHO_MAX = 6, LIVE_ECHO_MS = 120000;     // subidas sin que nadie haya guardado aquí: más es un bucle
+var LIVE_PREFER_MS = 120000;                      // lo guardado hace menos de 2 min gana un empate sin hora
+
+function liveEnabled(col) {
+    return LIVE_COLS.indexOf(col) >= 0 && fbSync.enabled && !!fbSync.stationId && !!fbSyncModules[col] && typeof fetch !== 'undefined';
+}
+
+/** ¿Lo de este equipo se puede subir? Un equipo vacío nunca pisa la nube (cinturón de 15.6). */
+function _liveCanPush(col, raw) {
+    if (!raw) return false;
+    if (col === 'testplan' || col === 'inventory') return _fbPushDataScore(col) > 0;
+    if (col === 'panel') return (raw.operators || []).length > 0;
+    if (col === 'homolog') return (raw.catalog || []).length > 0 || (raw.ipFamilies || []).length > 0;
+    return true;
+}
+
+/** Firestore rechaza el documento entero por un solo campo sin nombre (2.29.2). PURA. */
+function _liveNoEmptyKeys(v) {
+    if (Array.isArray(v)) return v.map(_liveNoEmptyKeys);
+    if (!_liveIsMap(v)) return v;
+    var o = {};
+    Object.keys(v).forEach(function(k) { if (k !== '') o[k] = _liveNoEmptyKeys(v[k]); });
+    return o;
+}
+
+/** Quién tiene la sesión aquí ('' si nadie). */
+function _liveMe() {
+    var u = typeof authGetCurrentUser === 'function' ? authGetCurrentUser() : null;
+    return (u && u.name) || '';
+}
+
+function _liveQuotaErr(q) { var e = new Error(q.reason || 'Límite de uso alcanzado'); e.quota = true; return e; }
+
+/** Documento REST → {data, chain, seq, wid, by, writer, at, ut}. */
+function _liveDocFromRest(doc) {
+    var o = _fbBugsRestDocToObj(doc);
+    return { data: o.data || null, chain: o.chain || '', seq: Number(o.seq) || 0, wid: o.wid || '', by: o.by || '', writer: o.writer || '',
+             at: Date.parse(o.updatedAt || doc.updateTime || '') || 0, ut: doc.updateTime || '' };
+}
+
+/** ¿Hay algo nuevo en la nube? Con base, primero se pregunta solo por la versión (una lectura chica). */
+function _liveReadCloud(col, res) {
+    var m = _lvMod(col);
+    if (!_fbLocalIsEmpty()) {
+        var q = fbQuotaCheck('read');
+        if (!q.allowed) return Promise.reject(_liveQuotaErr(q));
+    }
+    var noHay = function(err) { if (_fbBkIsNotFound(err)) { m.absent = true; m.ut = ''; return null; } throw err; };
+    var completo = function() {
+        return _fbBugsRestSend('GET', col + '/current', null).then(function(doc) {
+            fbQuotaRecord('read');
+            var R = _liveDocFromRest(doc);
+            if (_liveIntegrate(col, R)) res.changed = true;
+            m.ut = R.ut; m.absent = false;
+        }, noHay);
+    };
+    if (!m.base) return completo();
+    return _fbBugsRestSend('GET', col + '/current', null, ['chain', 'seq', 'wid'].map(function(f) { return 'mask.fieldPaths=' + f; }).join('&')).then(function(doc) {
+        fbQuotaRecord('read');
+        var h = _liveDocFromRest(doc);
+        if ((h.ut && h.ut === m.base.ut) || (h.chain && h.chain === m.base.chain && h.seq === m.base.seq)) { m.ut = h.ut; m.base.ut = h.ut; m.absent = false; return; }
+        return completo();
+    }, noHay);
+}
+
+/**
+ * Junta una versión de la nube con lo de este equipo. Devuelve true si aquí cambió algo.
+ * Síncrona a propósito: entre leer el estado local y escribir el resultado no cabe un guardado.
+ */
+function _liveIntegrate(col, R) {
+    var m = _lvMod(col), base = m.base;
+    if (!R || !R.data || typeof R.data !== 'object') return false;
+    if (R.writer && typeof _fbWriterSeen === 'function') _fbWriterSeen(R.writer, 'mod', R.at ? new Date(R.at).toISOString() : '');
+    if (base) {
+        if (R.chain && R.chain === base.chain) { if (R.seq <= base.seq) return false; }
+        else if (R.at && base.at && R.at <= base.at) return false;        // una entrega atrasada de algo ya incorporado
+    }
+    var RS = liveShared(col, R.data);
+    // Lo subió este equipo y no alcanzó a llegar la respuesta: es la base, no un cambio ajeno.
+    if (m.wid && R.wid === m.wid) { _liveSetBase(col, R, RS); return false; }
+    if (col === 'inventory' && fbSync.review && fbSync.review.state === 'checking') {
+        try { fbSync.review.remoteInv = JSON.parse(JSON.stringify(R.data)); } catch (e) {}
+    }
+    if (m.force) { m.force = false; _liveSetBase(col, R, RS); return false; }
+
+    var L = liveShared(col, liveRaw(col)), antes = stableStringify(L);
+    var vacio = (col === 'testplan' || col === 'inventory') && (_fbPullLocalScore(col) === 0 ||
+        (col === 'inventory' && !base && !!invState._factory && invState._factory === invFactoryHash()));
+    if (!vacio && base && R.chain && R.chain === base.chain) {
+        var M = liveMerge3(col, JSON.parse(base.json), L, RS, { prefer: m.dirtyAt && Date.now() - m.dirtyAt < LIVE_PREFER_MS ? 'l' : 'r' });
+        if (stableStringify(M) !== antes) _liveApply(col, M);
+        if (col === 'inventory') _fbReadingConflictsNotify(liveReadingsLost(L, M, _liveMe()));
+    } else {
+        _liveJoin(col, R, RS, L, vacio);
+    }
+    _liveSetBase(col, R, RS);
+    var cambio = stableStringify(liveShared(col, liveRaw(col))) !== antes;
+    if (cambio) _liveArrived(col, R);
+    return cambio;
+}
+
+// Lo que la fusión aditiva de siempre (fbMergeExecute) no toca: hasta 3.43.0 estos ajustes no
+// llegaban nunca a un equipo que ya tuviera datos.
+var LIVE_JOIN_SKIP = {
+    testplan: ['testedList', 'weeklyPlans', 'planData', 'planImportDate', 'planFirstMonth', 'lastDiff', 'lastDiffDate', 'months', 'planHistory',
+               'deletedPlans', 'reqFamilies', 'blockNotes', 'copReqMode', 'scoreTable', 'weekAvailability'],
+    inventory: ['gases', 'equipment', 'fuelTanks', 'assets', 'maintActivities', 'maintLog', 'fuelTypes', 'siteItems', 'consHistory']
+};
+
+/** Sin base confiable (primera vez, o lo escribió un equipo sin actualizar): se suma, nunca se borra. */
+function _liveJoin(col, R, RS, L, vacio) {
+    var m = _lvMod(col), pulled = [];
+    var data = JSON.parse(JSON.stringify(R.data));
+    delete data._syncBase;
+    if (vacio) {
+        // La pestaña abierta es de este equipo, no del que subió los datos.
+        var act = col === 'testplan' ? tpState.activeTab : invState.activeTab;
+        if (act) data.activeTab = act;
+        delete data._factory;
+        _fbPullSeed(col, data, pulled);
+        if (col === 'inventory') { try { invUpdateConsumptionModel(); invGasRepair(); } catch (e) {} _liveStore(col); }
+        return;
+    }
+    if (col === 'testplan' || col === 'inventory') {
+        fbAutoMerge(col, data, { quiet: true });      // el aviso, con el nombre, lo da _liveArrived
+        var B = m.base ? JSON.parse(m.base.json) : null, st = col === 'testplan' ? tpState : invState, toco = false;
+        Object.keys(RS).forEach(function(k) {
+            if (LIVE_JOIN_SKIP[col].indexOf(k) >= 0) return;
+            var bl = {}, br = {}, bb = null;
+            bl[k] = L[k]; br[k] = RS[k];
+            if (B) { bb = {}; if (B[k] !== undefined) bb[k] = B[k]; }
+            var v = (k === 'rules' && !B) ? RS[k] : liveMerge3(col, bb, bl, br, { prefer: 'r', noDel: true })[k];
+            if (v !== undefined && stableStringify(st[k]) !== stableStringify(v)) { st[k] = v; toco = true; }
+        });
+        if (toco) { _liveStore(col); if (col === 'testplan' && typeof _fbTpUISync === 'function') _fbTpUISync(); }
+        if (col === 'inventory' && typeof invGasRepair === 'function') { try { if (invGasRepair()) _liveStore(col); } catch (e) {} }
+        return;
+    }
+    liveMarkRemote('pn');
+    _fbPullApplyCol(col, data, pulled);
+}
+
+/** Sube lo de este equipo si difiere de la base. Resuelve true si hay que volver a leer. */
+function _livePush(col, res) {
+    var m = _lvMod(col);
+    if (typeof fbReviewHolds === 'function' && fbReviewHolds(col)) { fbSync.review.deferred[col] = true; res.held = true; return Promise.resolve(false); }
+    var raw = liveRaw(col);
+    if (!_liveCanPush(col, raw)) { res.empty = true; return Promise.resolve(false); }
+    var shared = liveShared(col, raw), sjs = stableStringify(shared);
+    if (m.base && sjs === m.base.sjs) { m.dirtyAt = 0; return Promise.resolve(false); }
+    if (!m.ut && !m.absent) return Promise.resolve(true);                 // falta saber sobre qué versión se escribe
+    var now = Date.now();
+    if (!m.dirtyAt) {
+        m.echo = m.echo.filter(function(t) { return now - t < LIVE_ECHO_MS; });
+        if (m.echo.length >= LIVE_ECHO_MAX) { void 0; return Promise.resolve(false); }
+        m.echo.push(now);
+    }
+    var q = fbQuotaCheck('write');
+    if (!q.allowed) return Promise.reject(_liveQuotaErr(q));
+    delete raw._syncBase; delete raw._lastSave; delete raw._factory;
+    var size = fbQuotaCheckSize(raw, col);
+    fbSync.sizeBlocked = fbSync.sizeBlocked || {};
+    if (!size.allowed) {
+        var prev = fbSync.sizeBlocked[col];
+        fbSync.sizeBlocked[col] = { bytes: size.bytes, at: now };
+        if (fbSizeBlockToast(col, true, prev, now)) showToast(size.reason, 'error', 12000);
+        res.error = size.reason;
+        return Promise.resolve(false);
+    }
+    delete fbSync.sizeBlocked[col];
+
+    var sigue = !!(m.base && m.base.chain && !m.absent);
+    var chain = sigue ? m.base.chain : 'c' + now.toString(36) + Math.random().toString(36).slice(2, 8);
+    var seq = sigue ? m.base.seq + 1 : 1;
+    var wid = FB_DEVICE_ID + '_' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+    m.wid = wid;
+    var campos = { data: raw, station: fbSync.stationId, writer: FB_DEVICE_ID, chain: chain, seq: seq, wid: wid, by: _liveMe() };
+    var fields = {};
+    Object.keys(campos).forEach(function(k) { fields[k] = fbToFirestoreValue(_liveNoEmptyKeys(campos[k])); });
+    var dirtyAt = m.dirtyAt;
+    return _fbAuditCommit([{ update: { name: _fbStationDocName(col + '/current'), fields: fields },
+        currentDocument: m.absent ? { exists: false } : { updateTime: m.ut },
+        updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }] }]).then(function(resp) {
+        var wr = ((resp && resp.writeResults) || [])[0] || {};
+        var ut = wr.updateTime || (resp && resp.commitTime) || '';
+        m.ut = ut;
+        _liveSetBase(col, { chain: chain, seq: seq, at: Date.parse(ut) || Date.now(), ut: ut }, shared);
+        if (m.dirtyAt === dirtyAt) m.dirtyAt = 0;
+        res.sent = true;
+        return false;
+    }, function(err) {
+        // Otro equipo escribió en medio: no se pisa. Se lee, se junta y se vuelve a intentar.
+        if (_fbAuditAlreadyThere(err) || _fbBkIsNotFound(err)) { m.ut = ''; m.absent = false; res.crossed = (res.crossed || 0) + 1; return true; }
+        throw err;
+    });
+}
+
+function _liveCycle(col, check) {
+    var m = _lvMod(col), res = { ok: true, changed: false, sent: false }, tries = 0;
+    if (!liveEnabled(col)) return Promise.resolve({ ok: false, skipped: true });
+    function paso(leer) {
+        if (m.inbox) { var R = m.inbox; m.inbox = null; if (_liveIntegrate(col, R)) res.changed = true; m.ut = ''; }
+        return ((leer || !m.base) ? _liveReadCloud(col, res) : Promise.resolve()).then(function() { return _livePush(col, res); }).then(function(otra) {
+            if (!otra) return;
+            if (++tries >= LIVE_MAX_TRIES) { var e = new Error('Muchos equipos guardando a la vez'); e.busy = true; throw e; }
+            if (!res.crossed) return paso(true);
+            return new Promise(function(r) { setTimeout(r, Math.min(2000, 120 * tries + Math.random() * 250 * tries)); }).then(function() { return paso(true); });
+        });
+    }
+    return liveBaseReady().then(function() { return paso(check); }).then(function() {
+        m.fail = 0; m.retryAt = 0;
+        if (res.error) { res.ok = false; return res; }
+        _liveOkNow(col, res);
+        return res;
+    }, function(err) {
+        m.fail++;
+        m.retryAt = Date.now() + Math.min(300000, 5000 * Math.pow(2, Math.min(6, m.fail)));
+        res.ok = false;
+        res.error = err && err.quota ? err.message : _fbBkErrText(err);
+        res.status = (err && err.status) || 0;
+        if (typeof fbQueueAdd === 'function' && _liveDirty(col)) fbQueueAdd(col);
+        // Un tropiezo de red se reintenta solo; se dice cuando la nube lo rechaza o insiste en fallar.
+        if (!err.quota && !err.busy && (res.status >= 400 || m.fail >= 3) && !(typeof navigator !== 'undefined' && navigator.onLine === false)) {
+            fbSync.status = 'error';
+            fbSync.lastError = LIVE_LABELS[col] + ': ' + res.error;
+        }
+        void 0;
+        fbUpdateIndicator();
+        return res;
+    });
+}
+
+function _liveOkNow(col, res) {
+    if (typeof fbQueueDone === 'function') fbQueueDone(col);
+    if (res.changed || res.sent) fbSync.lastSync = new Date();
+    if (fbSync.status === 'error' && !LIVE_COLS.some(function(c) { return _lvMod(c).fail > 0; })) { fbSync.status = 'connected'; fbSync.lastError = ''; }
+    if (res.sent && Date.now() - _lv.lastMeta > 600000) { _lv.lastMeta = Date.now(); fbUpdateStationMeta(); }
+    fbUpdateIndicator();
+}
+
+/** ¿Hay algo de este módulo que la nube no tiene? (sin red) */
+function _liveDirty(col) {
+    var m = _lvMod(col), raw = liveRaw(col);
+    if (!raw || !_liveCanPush(col, raw)) return false;
+    return !m.base || stableStringify(liveShared(col, raw)) !== m.base.sjs;
+}
+
+/** Un ciclo, nunca dos a la vez: si ya corre uno, este se junta con el siguiente. opts.check = preguntar por novedades. */
+function liveRun(col, opts) {
+    var m = _lvMod(col);
+    if (opts && opts.check) m.check = true;
+    if (m.queued) return m.queued;
+    var arranca = function() {
+        m.queued = null;
+        if (m.timer) { clearTimeout(m.timer); m.timer = null; }
+        m.firstAt = 0;
+        var chk = m.check, cbs = m.cbs;
+        m.check = false; m.cbs = [];
+        m.running = _liveCycle(col, chk).then(function(r) {
+            m.running = null;
+            cbs.forEach(function(cb) { try { cb(!!r.ok && !r.held, r.held ? 'Este equipo llegó atrasado: revisa lo que trae antes de subirlo.' : r.error); } catch (e) {} });
+            return r;
+        });
+        return m.running;
+    };
+    if (m.running) { m.queued = m.running.then(arranca); return m.queued; }
+    return arranca();
+}
+
+/** Algo se guardó aquí: subirlo en `ms` (se juntan varios guardados, sin pasar de 6 s). */
+function liveSoon(col, ms, onDone) {
+    var m = _lvMod(col), now = Date.now();
+    if (onDone) m.cbs.push(onDone);
+    m.dirtyAt = now;
+    if (!m.firstAt) m.firstAt = now;
+    if (m.timer) clearTimeout(m.timer);
+    m.timer = setTimeout(function() { m.timer = null; liveRun(col); }, Math.max(0, Math.min(ms === undefined ? 2000 : ms, m.firstAt + 6000 - now)));
+}
+
+/** Un respaldo restaurado o una fusión deshecha: lo de este equipo manda sobre la nube. */
+function liveForce(cols) {
+    cols.forEach(function(col) {
+        if (!liveEnabled(col)) return;
+        var m = _lvMod(col);
+        m.base = null; m.force = true; m.dirtyAt = Date.now();
+        liveRun(col, { check: true });
+    });
+}
+
+/**
+ * "Bajar todo y reemplazar": deja este equipo exactamente como la nube, módulo por módulo. Solo
+ * reemplaza lo que sí pudo leer. (Hasta 3.43.0 el botón decía reemplazar y en realidad juntaba.)
+ */
+function liveReplaceAll() {
+    return liveBaseReady().then(function() {
+        return Promise.all(LIVE_COLS.filter(liveEnabled).map(function(col) {
+            return _fbBugsRestSend('GET', col + '/current', null).then(function(doc) {
+                fbQuotaRecord('read');
+                var R = _liveDocFromRest(doc), RS = liveShared(col, R.data);
+                if (!R.data || stableStringify(RS) === '{}') return;
+                _liveApply(col, RS);
+                var m = _lvMod(col);
+                m.dirtyAt = 0; m.inbox = null; m.ut = R.ut;
+                _liveSetBase(col, R, RS);
+            }, function(err) { void 0; });
+        }));
+    });
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 5. Quién avisa: escucha directa y, cuando no se puede, preguntar seguido
+// ══════════════════════════════════════════════════════════════════════
+
+var LIVE_TICK_MS = 5000;
+var LIVE_POLL_HERE_MS = 20000;       // sin escucha: el módulo que se está viendo
+var LIVE_POLL_ALL_MS = 60000;        // sin escucha: todos
+var LIVE_SAFETY_MS = 10 * 60000;     // con escucha: por si se quedó muda
+
+function _liveSources() {
+    var s = LIVE_COLS.filter(liveEnabled).map(function(c) { return { id: c, col: c, doc: 'current' }; });
+    if (fbSyncModules.cop15) s.push({ id: 'cop15meta', col: 'cop15meta', doc: 'current' });
+    s.push({ id: 'regulations', col: 'settings', doc: 'regulations' });
+    return s;
+}
+
+/** Pone a escuchar lo que falte. Una escucha caída se vuelve a poner sola (liveTick). */
+function liveListenStart() {
+    _liveTickArm();
+    if (_lv.off || !fbSync.enabled || !fbSync.db || !fbSync.stationId || !FB_IS_HTTP_ORIGIN) return;
+    var now = Date.now();
+    _liveSources().forEach(function(s) {
+        var rec = _lv.src[s.id];
+        // Lleva 2 min puesta y el servidor no la confirma: se quita y se pone de nuevo.
+        if (rec && rec.unsub && !rec.ok && now - rec.since > 120000) { try { rec.unsub(); } catch (e) {} rec.unsub = null; }
+        if (rec && (rec.unsub || rec.retryAt > now)) return;
+        rec = _lv.src[s.id] = { unsub: null, ok: false, tries: rec ? rec.tries : 0, retryAt: 0, key: rec ? rec.key : '', since: now, gen: (rec ? rec.gen : 0) + 1 };
+        var gen = rec.gen;
+        var cae = function(err) {
+            if (_lv.src[s.id] !== rec || rec.gen !== gen) return;
+            void 0;
+            rec.unsub = null; rec.ok = false;
+            rec.retryAt = Date.now() + Math.min(300000, 5000 * Math.pow(2, rec.tries++));
+            _liveFlags();
+        };
+        try {
+            rec.unsub = fbSync.db.collection('stations').doc(fbSync.stationId).collection(s.col).doc(s.doc)
+                .onSnapshot({ includeMetadataChanges: true }, function(snap) {
+                    if (_lv.src[s.id] !== rec || rec.gen !== gen) return;
+                    // Solo es "en vivo" si lo confirmó el servidor: sin red el SDK entrega su copia guardada.
+                    var servidor = !(snap.metadata && snap.metadata.fromCache);
+                    if (rec.ok !== servidor) { rec.ok = servidor; rec.since = Date.now(); if (servidor) { rec.tries = 0; fbSync._useREST = false; } _liveFlags(); }
+                    if (!servidor || !snap.exists || (snap.metadata && snap.metadata.hasPendingWrites)) return;
+                    var d = snap.data() || {}, key = _liveSnapKey(d);
+                    if (key === rec.key) return;
+                    rec.key = key;
+                    fbQuotaRecord('read');
+                    _liveOnSnap(s.id, d);
+                }, cae);
+        } catch (e) { cae(e); }
+    });
+    _liveFlags();
+}
+
+function _liveMillis(ts) {
+    if (!ts) return 0;
+    if (typeof ts.toMillis === 'function') return ts.toMillis();
+    return Date.parse(ts) || 0;
+}
+function _liveSnapKey(d) { return [d.chain || '', d.seq || '', d.writer || '', _liveMillis(d.updatedAt || d.serverTs), d.version || ''].join('|'); }
+
+function _liveOnSnap(id, d) {
+    if (id === 'cop15meta') {
+        if (d.writer === FB_DEVICE_ID || !fbSync._pullCompleted) return;   // el cierre del primer pull ya corre un ciclo
+        fbVehiclesSyncSoon(150);
+        return;
+    }
+    if (id === 'regulations') {
+        var c = typeof fbRegCachedShared === 'function' ? fbRegCachedShared() : null;
+        if (fbSync._pullCompleted && Number(d.version) !== Number(c && c.shared && c.shared.version)) fbRegCheck().catch(function() {});
+        return;
+    }
+    var m = _lvMod(id);
+    if (d.wid && d.wid === m.wid) return;                                  // eco de lo que acaba de subir este equipo
+    if (m.base && d.chain && d.chain === m.base.chain && Number(d.seq) <= m.base.seq) return;
+    m.inbox = { data: d.data, chain: d.chain || '', seq: Number(d.seq) || 0, wid: d.wid || '', by: d.by || '', writer: d.writer || '', at: _liveMillis(d.updatedAt), ut: '' };
+    liveRun(id);
+}
+
+/** Lo que el resto de la app pregunta: ¿los cambios llegan al momento? */
+function _liveFlags() {
+    var antes = fbSync._liveSync + '|' + fbSync._vehLive;
+    var cols = LIVE_COLS.filter(liveEnabled);
+    fbSync._liveSync = cols.length > 0 && cols.every(function(c) { return _lv.src[c] && _lv.src[c].ok; });
+    fbSync._vehLive = !!(_lv.src.cop15meta && _lv.src.cop15meta.ok);
+    if (!cols.length) fbSync._liveSync = fbSync._vehLive;
+    if (antes !== fbSync._liveSync + '|' + fbSync._vehLive) fbUpdateIndicator();
+}
+
+function liveListenStop(keepOn) {
+    Object.keys(_lv.src).forEach(function(id) { var r = _lv.src[id]; if (r.unsub) { try { r.unsub(); } catch (e) {} } r.unsub = null; r.ok = false; r.gen++; r.retryAt = 0; });
+    if (!keepOn) _lv.off = true;
+    _liveFlags();
+}
+
+/** El módulo que se está viendo (el que más urge). */
+function _liveHere() {
+    var s = typeof document !== 'undefined' && document.querySelector ? document.querySelector('.platform-section.active') : null;
+    var id = s ? s.id : '';
+    if (id === 'platform-testplan') return ['testplan'];
+    if (id === 'platform-inventory') return ['inventory'];
+    if (id === 'platform-cop') return ['cop'];
+    if (id === 'platform-panel') return [typeof pnState !== 'undefined' && pnState && pnState.activeTab === 'pn-homolog' ? 'homolog' : 'panel'];
+    if (id === 'platform-today') return ['testplan'];
+    return [];
+}
+
+/** Preguntar por novedades de todo: al volver a la pantalla, al regresar la red, o por si la escucha se quedó muda. */
+function liveCatchUp() {
+    _lv.lastAll = _lv.lastHere = Date.now();
+    LIVE_COLS.forEach(function(c) { if (liveEnabled(c)) liveRun(c, { check: true }); });
+    if (fbSyncModules.cop15) fbVehiclesSyncSoon(200);
+    if (Date.now() - _lv.lastAudit > 5 * 60000 && fbSyncModules.audit) { _lv.lastAudit = Date.now(); _liveAuditCatchUp(); }
+}
+
+function _liveAuditCatchUp() {
+    fbAuditFlushSoon();
+    var desde = new Date(Date.now() - 12 * 3600000).toISOString();
+    try {
+        var g = auditGetView().filter(function(e) { return e && e.ts; });
+        var u = g.reduce(function(a, e) { return e.ts > a ? e.ts : a; }, '');
+        if (u > desde) desde = new Date(Date.parse(u) - 10 * 60000).toISOString();
+    } catch (e) {}
+    fbAuditQuery(desde, '', 300).then(function(r) { if (typeof auditMergeIntoCache === 'function') auditMergeIntoCache(r.events); }, function() {});
+}
+
+/** ¿Hay que volver a conectar? (un módulo que falló se reintenta por su cuenta, no por aquí). */
+function _liveLost() {
+    return !fbSync._pullCompleted || (fbSync.status === 'error' && !LIVE_COLS.some(function(c) { return _lvMod(c).fail > 0; }));
+}
+
+function _liveReconnect() {
+    _lv.lastReconnect = Date.now(); _lv.reconnects++;
+    fbInit();
+}
+
+/** Volvió a la pantalla (o la red): ponerse al día ya, sin esperar a que alguien guarde algo. */
+function liveWake(awayMs) {
+    if (!fbSync.enabled || fbSync.status === 'auth') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { fbUpdateIndicator(); return; }
+    if (_liveLost()) { if (Date.now() - _lv.lastReconnect > 5000) _liveReconnect(); return; }
+    // Tras una pausa larga la conexión de la escucha pudo morir sin avisar: se pone de nuevo.
+    if (awayMs > 60000 && !_lv.off) liveListenStop(true);
+    liveListenStart();
+    liveCatchUp();
+}
+
+/** Antes de irse a segundo plano: lo guardado que esperaba su turno sale ya. */
+function liveFlush() {
+    if (!fbSync.enabled) return;
+    LIVE_COLS.forEach(function(c) { if (_lvMod(c).timer) liveRun(c); });
+    if (typeof _fbVehTimer !== 'undefined' && _fbVehTimer) fbVehiclesSyncSoon(0);
+}
+
+function _liveTickArm() {
+    if (_lv.timer || typeof setInterval !== 'function') return;
+    _lv.lastAll = _lv.lastHere = Date.now();
+    _lv.timer = setInterval(liveTick, LIVE_TICK_MS);
+}
+
+function liveTick() {
+    _liveDeferRun();
+    if (!fbSync.enabled || fbSync.status === 'auth' || fbSync.status === 'connecting') return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    var now = Date.now();
+    if (_liveLost()) {
+        if (now - _lv.lastReconnect > Math.min(300000, 30000 * Math.pow(2, Math.min(4, _lv.reconnects)))) _liveReconnect();
+        return;
+    }
+    _lv.reconnects = 0;
+    liveListenStart();
+    // Lo que no se pudo subir.
+    LIVE_COLS.forEach(function(c) { var m = _lvMod(c); if (m.retryAt && now >= m.retryAt && !m.running) { m.retryAt = 0; liveRun(c, { check: true }); } });
+    var todo = LIVE_COLS.filter(liveEnabled).filter(function(c) { return !(_lv.src[c] && _lv.src[c].ok); });
+    if (now - _lv.lastAll >= (todo.length || (fbSyncModules.cop15 && !fbSync._vehLive) ? LIVE_POLL_ALL_MS : LIVE_SAFETY_MS)) { liveCatchUp(); return; }
+    if (now - _lv.lastHere >= LIVE_POLL_HERE_MS) {
+        _lv.lastHere = now;
+        _liveHere().forEach(function(c) { if (todo.indexOf(c) >= 0) liveRun(c, { check: true }); });
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 6. Que se note, sin estorbar
+// ══════════════════════════════════════════════════════════════════════
+
+/** Quién hizo un cambio que llegó. */
+function _liveWho(R) {
+    if (R.by) return R.by;
+    var c = null; try { c = fbDevicesCache(); } catch (e) {}
+    var d = c && R.writer ? c.devices[R.writer] : null;
+    return (d && d.name) || '';
+}
+
+function _liveArrived(col, R) {
+    try { window.dispatchEvent(new CustomEvent('data:saved', { detail: { module: col, remote: true } })); } catch (e) {}
+    if (!fbSync._pullCompleted) return;
+    livePulse();
+    // En Plan y Consumibles se avisa siempre; lo demás, solo si se está viendo.
+    if (col === 'testplan' || col === 'inventory' || _liveHere().indexOf(col) >= 0) _fbLiveToast(col, _liveWho(R));
+}
+
+/** El indicador de la nube late una vez cuando llega algo. */
+function livePulse() {
+    var el = typeof document !== 'undefined' ? document.getElementById('fb-sync-indicator') : null;
+    if (!el || !el.classList) return;
+    el.classList.remove('is-arriving');
+    void el.offsetWidth;
+    el.classList.add('is-arriving');
+    clearTimeout(_lv.arriveTimer);
+    _lv.arriveTimer = setTimeout(function() { el.classList.remove('is-arriving'); }, 1500);
+}
+
+// ── Repintar sin borrar lo que alguien está tecleando ──
+// tabCacheSwitch (app.js) pregunta si el repintado viene de la nube. Si lo es y hay alguien
+// escribiendo en esa pestaña, espera a que suelte el campo; y lo tecleado que aún no se
+// guarda (la captura de lecturas, un formulario) se devuelve a su lugar.
+
+function liveMarkRemote(mod) { _lv.remoteRender[mod] = Date.now(); }
+function liveTakeRemote(mod) {
+    var t = _lv.remoteRender[mod];
+    delete _lv.remoteRender[mod];
+    return !!t && Date.now() - t < 3000;
+}
+
+function _liveTypingIn(root) {
+    var a = document.activeElement;
+    return !!(a && root && root.contains(a) && (_fbIsTypingTarget(a) || a.tagName === 'SELECT'));
+}
+
+function _liveFieldKey(el) {
+    if (el.id) return '#' + el.id;
+    var d = Array.prototype.filter.call(el.attributes, function(a) { return a.name.indexOf('data-') === 0; }).map(function(a) { return a.name + '=' + a.value; }).join('&');
+    return el.tagName + '|' + (el.name || '') + '|' + d + '|' + (el.getAttribute('oninput') || '');
+}
+function _liveFields(root) {
+    var seen = {}, out = [];
+    root.querySelectorAll('input, textarea, select').forEach(function(el) {
+        if (/^(button|submit|reset|file|hidden)$/.test(el.type)) return;
+        var k = _liveFieldKey(el);
+        seen[k] = (seen[k] || 0) + 1;
+        out.push({ key: k + '~' + seen[k], el: el });
+    });
+    return out;
+}
+function _liveTouched(el) {
+    if (!el._liveInput) return false;                      // solo lo que una persona tecleó, no lo que puso el código
+    // Un control que guarda al cambiar ya está en el dato: devolver su valor taparía lo que llegó.
+    if (el.getAttribute('onchange')) return false;
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+    if (el.tagName === 'SELECT') return Array.prototype.some.call(el.options, function(o) { return o.selected !== o.defaultSelected; }) && Array.prototype.some.call(el.options, function(o) { return o.defaultSelected; });
+    return el.value !== el.defaultValue;
+}
+
+/** Pinta con `go` y devuelve lo tecleado sin guardar, los bloques abiertos y el desplazamiento. */
+function liveRenderKeeping(root, go) {
+    var campos = {}, abiertos = {}, y = window.scrollY || 0;
+    _liveFields(root).forEach(function(f) {
+        if (_liveTouched(f.el)) campos[f.key] = /^(checkbox|radio)$/.test(f.el.type) ? { c: f.el.checked } : { v: f.el.value };
+    });
+    var resumen = function(d, i) { var s = d.querySelector('summary'); return d.id || (s ? s.textContent.replace(/[\d\s]+/g, ' ').trim() : '') || 'd' + i; };
+    root.querySelectorAll('details').forEach(function(d, i) { abiertos[resumen(d, i)] = d.open; });
+    var desplazados = [];
+    root.querySelectorAll('.u-xscroll, [data-keep-scroll]').forEach(function(x, i) { if (x.scrollLeft || x.scrollTop) desplazados.push([i, x.scrollLeft, x.scrollTop]); });
+    go();
+    _liveFields(root).forEach(function(f) {
+        var c = campos[f.key];
+        if (!c) return;
+        if ('c' in c) f.el.checked = c.c; else f.el.value = c.v;
+        f.el._liveInput = true;
+    });
+    root.querySelectorAll('details').forEach(function(d, i) { var a = abiertos[resumen(d, i)]; if (a !== undefined && d.open !== a) d.open = a; });
+    var xs = root.querySelectorAll('.u-xscroll, [data-keep-scroll]');
+    desplazados.forEach(function(p) { if (xs[p[0]]) { xs[p[0]].scrollLeft = p[1]; xs[p[0]].scrollTop = p[2]; } });
+    if (Math.abs((window.scrollY || 0) - y) > 2) window.scrollTo({ top: y, behavior: 'instant' });
+}
+
+/** El repintado de una pestaña por un cambio de la nube. */
+function liveRenderTab(target, go) {
+    target._livePaint = (target._livePaint || 0) + 1;
+    if (!_liveTypingIn(target)) { liveRenderKeeping(target, go); return; }
+    _lv.defer = _lv.defer.filter(function(d) { return d.target !== target; });
+    _lv.defer.push({ target: target, go: go, paint: target._livePaint });
+}
+function _liveDeferRun() {
+    if (!_lv.defer.length) return;
+    _lv.defer = _lv.defer.filter(function(d) {
+        if (d.target._livePaint !== d.paint || !d.target.isConnected) return false;   // ya se repintó por otra cosa
+        if (_liveTypingIn(d.target)) return true;
+        liveRenderKeeping(d.target, d.go);
+        return false;
+    });
+}
+
+if (typeof window !== 'undefined' && window.addEventListener && typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') { _lv.hiddenAt = Date.now(); liveFlush(); return; }
+        var fuera = _lv.hiddenAt ? Date.now() - _lv.hiddenAt : 0;
+        _lv.hiddenAt = 0;
+        if (fuera > 10000) liveWake(fuera);
+    });
+    window.addEventListener('pagehide', liveFlush);
+    window.addEventListener('online', function() { setTimeout(function() { liveWake(120000); }, 800); });
+    window.addEventListener('offline', function() { fbUpdateIndicator(); });
+    ['input', 'change'].forEach(function(ev) { document.addEventListener(ev, function(e) { if (e.target) e.target._liveInput = true; }, true); });
+    document.addEventListener('focusout', function() { if (_lv.defer.length) setTimeout(_liveDeferRun, 250); });
 }
 
 
@@ -79844,7 +80383,8 @@ function copPersist() {
             families: copCleanFamilies(copState.families), copSchema: copState.copSchema,
             // [3.12.0] Producción real del año y cortes semanales del reporte CoP (compartidos)
             yearProd: copState.yearProd, yearCuts: copState.yearCuts, yearExclude: copState.yearExclude,
-            yearNotes: copState.yearNotes   // [3.23.0] nota del laboratorio por semana
+            yearNotes: copState.yearNotes,  // [3.23.0] nota del laboratorio por semana
+            _syncBase: copState._syncBase   // [3.44.0] sello de la última versión de la nube (envivo.js)
         }));
         _copBumpRev();
         return true;
@@ -79858,7 +80398,7 @@ function copLoad() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(COP_LS_KEY)); } catch (e) {}
     if (raw && typeof raw === 'object') {
-        ['view','regulation','fuelType','region','familyKey','familyLabel','activePolls','vehicles','saved','spc','scope','present','ovFilter','families','copSchema','yearProd','yearCuts','yearExclude','yearNotes'].forEach(function(k) {
+        ['view','regulation','fuelType','region','familyKey','familyLabel','activePolls','vehicles','saved','spc','scope','present','ovFilter','families','copSchema','yearProd','yearCuts','yearExclude','yearNotes','_syncBase'].forEach(function(k) {
             if (raw[k] !== undefined && raw[k] !== null) copState[k] = raw[k];
         });
         copCleanFamilies(copState.families);
@@ -87480,6 +88020,7 @@ function homoLoad() {
             if (raw.links && typeof raw.links === 'object') homoState.links = raw.links;
             if (Array.isArray(raw.ipFamilies)) homoState.ipFamilies = raw.ipFamilies;
             homoState.updatedAt = raw.updatedAt || '';
+            homoState._syncBase = raw._syncBase || '';   // [3.44.0] sello de la nube (envivo.js)
         }
     } catch (e) {}
 }
@@ -98965,7 +99506,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10534,"mods":[[10537,"js/app.js",21262],[21266,"js/uiflow.js",21601],[21605,"js/cop15.js",33443],[33447,"js/inventory.js",41451],[41455,"js/cuarto.js",43585],[43589,"js/sitio.js",45779],[45783,"js/conslist.js",46391],[46395,"js/testplan.js",60013],[60017,"js/bloques.js",60645],[60649,"js/resumen.js",61058],[61062,"js/panel.js",66432],[66436,"js/projects.js",68725],[68729,"js/auth.js",69802],[69806,"js/signatures.js",70168],[70172,"js/firebase-sync.js",78877],[78881,"js/cop_validator.js",84041],[84045,"js/copreport.js",86212],[86216,"js/cophq.js",87027],[87031,"js/copeu.js",87447],[87451,"js/homolog.js",89575],[89579,"js/icmsfoto.js",90393],[90397,"js/vets.js",92236],[92240,"js/vetsqr.js",92645],[92649,"js/historico.js",93563],[93567,"js/review.js",94039],[94043,"js/opcards.js",94775],[94779,"js/pasos.js",95130],[95134,"js/handoff.js",95413],[95417,"js/ficha.js",95926],[95930,"js/relevo.js",96310],[96314,"js/momentos.js",96451],[96455,"js/diaria.js",97177],[97181,"js/normas.js",97605],[97609,"js/digest.js",98537],[98541,"js/xlsxw.js",98921],[98925,"js/bugreport.js",100128]]};
+var BUG_LINE_MAP = {"tag":10546,"mods":[[10549,"js/app.js",21290],[21294,"js/uiflow.js",21629],[21633,"js/cop15.js",33471],[33475,"js/inventory.js",41489],[41493,"js/cuarto.js",43623],[43627,"js/sitio.js",45817],[45821,"js/conslist.js",46429],[46433,"js/testplan.js",60051],[60055,"js/bloques.js",60683],[60687,"js/resumen.js",61096],[61100,"js/panel.js",66471],[66475,"js/projects.js",68764],[68768,"js/auth.js",69841],[69845,"js/signatures.js",70207],[70211,"js/firebase-sync.js",78342],[78346,"js/envivo.js",79416],[79420,"js/cop_validator.js",84581],[84585,"js/copreport.js",86752],[86756,"js/cophq.js",87567],[87571,"js/copeu.js",87987],[87991,"js/homolog.js",90116],[90120,"js/icmsfoto.js",90934],[90938,"js/vets.js",92777],[92781,"js/vetsqr.js",93186],[93190,"js/historico.js",94104],[94108,"js/review.js",94580],[94584,"js/opcards.js",95316],[95320,"js/pasos.js",95671],[95675,"js/handoff.js",95954],[95958,"js/ficha.js",96467],[96471,"js/relevo.js",96851],[96855,"js/momentos.js",96992],[96996,"js/diaria.js",97718],[97722,"js/normas.js",98146],[98150,"js/digest.js",99078],[99082,"js/xlsxw.js",99462],[99466,"js/bugreport.js",100669]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

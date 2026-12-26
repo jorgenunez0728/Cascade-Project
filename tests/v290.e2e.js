@@ -109,11 +109,11 @@ const SEED = () => {
         const r = await fbVehiclesSync();
         await dbStoreFlush();   // [3.20.0] la base vive en IndexedDB
         const _g = JSON.parse(await dbStoreReadRaw());
-        return { r, esta: db.vehicles.some(x => x.vin === v.vin), toast: window.__toasts.some(t => /actualizado desde otro dispositivo/.test(t)),
+        return { r, esta: db.vehicles.some(x => x.vin === v.vin), toast: window.__toasts.some(t => /llegó un cambio de otro equipo/.test(t)),
                  guardado: _g.vehicles.some(x => x.vin === v.vin) };
     });
     chk('el vehículo del otro equipo aparece en este', otro.esta && otro.guardado, JSON.stringify(otro));
-    chk('con el aviso de "actualizado desde otro dispositivo"', otro.toast);
+    chk('con el aviso de que llegó de otro equipo', otro.toast);
 
     console.log('\n== [3.0.0] La copia completa está retirada ==');
     const lleno = await page.evaluate(async () => {

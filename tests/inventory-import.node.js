@@ -9,6 +9,7 @@ const vm = require('vm');
 const noop = () => {};
 const store = {};
 const ctx = {
+    strHash: s => String(s).length,   // vive en app.js
     console, Date, JSON, Object, Array, String, Number, Math, RegExp, Error, isNaN, isFinite, parseInt, parseFloat,
     setTimeout, clearTimeout, Uint8Array,
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },

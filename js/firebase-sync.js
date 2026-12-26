@@ -96,80 +96,45 @@ function fbToggleSyncModule(key, enabled) {
 // ── Offline Queue ──
 var FB_QUEUE_LS_KEY = 'kia_fb_offline_queue';
 var fbOfflineQueue = [];
+// [3.44.0] Ya NO guarda copias de los datos: solo qué módulo quedó por subir. Antes cada
+// entrada llevaba el módulo completo como estaba al fallar, y al volver la red esa foto vieja
+// reemplazaba en la nube lo que los demás habían guardado mientras tanto (y podía ocupar
+// varios MB). Ahora se sube el estado ACTUAL, juntado con lo de la nube (js/envivo.js).
 function fbQueueLoad() {
-    try { fbOfflineQueue = JSON.parse(localStorage.getItem(FB_QUEUE_LS_KEY)) || []; }
-    catch(e) { fbOfflineQueue = []; }
+    var l = [];
+    try { l = JSON.parse(localStorage.getItem(FB_QUEUE_LS_KEY)) || []; } catch(e) { l = []; }
+    var pesaba = Array.isArray(l) && l.some(function(x) { return x && x.data; });
+    fbOfflineQueue = fbQueueClean(l);
+    if (pesaba || fbOfflineQueue.length !== l.length) fbQueueSave();
+}
+/** Una entrada por módulo, sin datos y sin módulos retirados. PURA. */
+function fbQueueClean(list) {
+    var seen = {};
+    return (Array.isArray(list) ? list : []).filter(function(x) {
+        if (!x || !x.collection || seen[x.collection] || fbModuleDocRetired(x.collection)) return false;
+        return (seen[x.collection] = true);
+    }).map(function(x) { return { collection: x.collection, timestamp: x.timestamp || '' }; });
 }
 function fbQueueSave() {
     try { localStorage.setItem(FB_QUEUE_LS_KEY, JSON.stringify(fbOfflineQueue)); }
     catch(e) { console.warn('FB Queue: localStorage full'); }
 }
-// Priority levels: 1=critical, 2=normal, 3=low
-var FB_PRIORITY_MAP = {
-    'cop15': 1, 'cop15-release': 1, 'readings-anomaly': 1,
-    'testplan': 2, 'inventory': 2, 'readings': 2, 'panel': 2,
-    'backups': 3, 'activity': 3, 'merge-history': 3
-};
-
-function fbQueueAdd(collection, data, priority) {
-    var prio = priority || FB_PRIORITY_MAP[collection] || 2;
-    fbOfflineQueue.push({
-        id: Date.now().toString(36),
-        collection: collection,
-        data: data,
-        timestamp: new Date().toISOString(),
-        retries: 0,
-        priority: prio
-    });
-    // Sort by priority (lower number = higher priority)
-    fbOfflineQueue.sort(function(a, b) { return (a.priority || 2) - (b.priority || 2); });
-    // slice(-50) conservaba los ÚLTIMOS 50 de una lista ordenada por prioridad
-    // ASCENDENTE, o sea que tiraba justo las operaciones MÁS importantes y se
-    // quedaba con las menos. Al revés de lo que se quería.
-    if (fbOfflineQueue.length > FB_QUEUE_MAX) fbOfflineQueue = fbOfflineQueue.slice(0, FB_QUEUE_MAX);
+function fbQueueAdd(collection) {
+    if (fbOfflineQueue.some(function(x) { return x.collection === collection; })) return;
+    fbOfflineQueue.push({ collection: collection, timestamp: new Date().toISOString() });
     fbQueueSave();
     fbUpdateIndicator();
 }
+/** El módulo ya está en la nube. */
+function fbQueueDone(collection) {
+    var n = fbOfflineQueue.length;
+    fbOfflineQueue = fbOfflineQueue.filter(function(x) { return x.collection !== collection; });
+    if (fbOfflineQueue.length !== n) { fbQueueSave(); fbUpdateIndicator(); }
+}
 function fbQueueRetry() {
-    if (fbOfflineQueue.length === 0) return;
-    if (!fbSync.enabled || !fbSync.db || !fbSync.stationId) return;
-
-    // Smart quota gating by priority
-    var quota = fbQuotaCheck('write');
-    if (!quota.allowed) {
-        // Even when quota blocked, allow priority 1 (critical) items if under 90% daily
-        var dailyUsed = fbQuota.writes.length;
-        var dailyLimit = FB_QUOTA_LIMITS.maxWritesPerDay;
-        var criticalItem = fbOfflineQueue.find(function(i) { return (i.priority || 2) === 1; });
-        if (!criticalItem || dailyUsed >= dailyLimit * 0.9) return;
-        // Move critical item to front
-        var idx = fbOfflineQueue.indexOf(criticalItem);
-        if (idx > 0) { fbOfflineQueue.splice(idx, 1); fbOfflineQueue.unshift(criticalItem); }
-    }
-
-    // [3.0.0] Una foto encolada de una copia retirada (de antes de actualizar) ya no se sube.
-    var _antes = fbOfflineQueue.length;
-    fbOfflineQueue = fbOfflineQueue.filter(function(i) { return i && !fbModuleDocRetired(i.collection); });
-    if (fbOfflineQueue.length !== _antes) { fbQueueSave(); fbUpdateIndicator(); }
-    if (!fbOfflineQueue.length) return;
-    var item = fbOfflineQueue[0];
-    // [2.35.0] Una foto encolada de un módulo en revisión espera (fbReviewFinish la descarta).
-    if (typeof fbReviewHolds === 'function' && fbReviewHolds(item.collection)) return;
-    var docRef = fbSync.db.collection('stations').doc(fbSync.stationId)
-        .collection(item.collection).doc('current');
-    docRef.set({
-        data: item.data,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        station: fbSync.stationId
-    }).then(function() {
-        fbQuotaRecord('write');
-        fbOfflineQueue.shift();
-        fbQueueSave();
-        fbUpdateIndicator();
-        if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 3000);
-    }).catch(function(err) {
-        item.retries = (item.retries || 0) + 1;
-        if (item.retries > 10) { fbOfflineQueue.shift(); fbQueueSave(); }
+    fbOfflineQueue.slice().forEach(function(x) {
+        if (liveEnabled(x.collection)) liveRun(x.collection, { check: true });
+        else if (!fbSyncModules[x.collection]) fbQueueDone(x.collection);
     });
 }
 
@@ -181,15 +146,11 @@ var fbSync = {
     lastSync: null,
     status: 'off',      // 'off' | 'connecting' | 'connected' | 'syncing' | 'error'
     lastError: '',
-    debounceTimers: {},
-    _persistenceAttempted: false,  // Track if enablePersistence was already called
     _initialized: false,           // Track if fbInit completed setup
     _onlineListenerAdded: false,   // Prevent duplicate event listeners
     _useREST: false,               // Fall back to REST API if SDK transport broken
-    _listeners: [],                // onSnapshot unsubscribe functions for live sync
-    _pendingMerge: {},             // Debounce timers: "stationId|col" → timerID
-    _recentRemote: {},             // [3.18.0] col → huella del último documento procesado (fbRemoteDocKey)
-    _liveSync: false               // true when onSnapshot listeners are active
+    _vehLive: false,               // la escucha de vehículos está confirmada por el servidor
+    _liveSync: false               // [3.44.0] la de los demás módulos también (js/envivo.js)
 };
 
 // Detect if we're on a non-standard origin (content://, file://)
@@ -218,7 +179,6 @@ var FB_QUOTA_LIMITS = {
     // [2.3.0] El tope de tamaño ya no vive aquí: ver FB_DOC_SAFE_BYTES / fbFirestoreDocSize.
     cooldownAfterBurstMs: 30000 // 30s cooldown after hitting hourly limit
 };
-var FB_QUEUE_MAX = 200;         // era 50 y se llenaba en un turno
 
 var fbQuota = {
     writes: [],       // timestamps de escrituras — PODADO a la última hora
@@ -648,7 +608,7 @@ function _fbAfterAuthConnected() {
         if (fbSync.stationId) {
             fbPullAll();
             fbBackupCheck();
-            fbStartListening();
+            liveListenStart();          // respeta si alguien la apagó en este equipo
             // Semilla: subir los datos locales una vez, SOLO después de que el
             // pull inicial terminó (antes corría a los 6s aunque el pull hubiera
             // fallado, y un dispositivo vacío podía pisar la nube)
@@ -699,7 +659,7 @@ function fbInit() {
                     fbUpdateIndicator();
                     if (fbSync.stationId) {
                         fbPullAll();
-                        fbStartListening();
+                        liveListenStart();
                     }
                     if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 3000);
                 }
@@ -715,15 +675,8 @@ function fbInit() {
     if (!fbSync._onlineListenerAdded) {
         fbSync._onlineListenerAdded = true;
         window.addEventListener('online', function() {
-            // [2.9.0] Lo que no se pudo subir sin red sale en cuanto vuelve.
+            // [3.44.0] Vuelve la red: subir lo pendiente y ponerse al día (js/envivo.js, liveWake).
             if (typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(3000);
-            if (fbSync.enabled && fbOfflineQueue.length > 0) {
-                setTimeout(function() {
-                    fbTestConnection(function(ok) {
-                        if (ok) { fbSync.status = 'connected'; fbUpdateIndicator(); fbQueueRetry(); }
-                    });
-                }, 2000);
-            }
         });
     }
 
@@ -734,7 +687,7 @@ function fbInit() {
         fbSync.db = firebase.firestore();
 
         // Configure Firestore settings BEFORE any other operations
-        // MUST be called before enablePersistence() or any get/set/onSnapshot
+        // MUST be called before any get/set/onSnapshot
         try {
             // [2.29.1] ignoreUndefinedProperties: un `undefined` se descarta, igual que al
             // guardar en localStorage (JSON). Sin esto, UN campo undefined en cualquier
@@ -761,29 +714,25 @@ function fbInit() {
         fbSync.stationId = FB_SHARED_WORKSPACE;
         try { localStorage.setItem('kia_fb_station', FB_SHARED_WORKSPACE); } catch(e) {}
         fbSync.enabled = true;
+        _liveTickArm();             // [3.44.0] reintenta la conexión y pregunta por novedades si no hay escucha
         fbSync.status = 'connecting';
         fbSync.lastError = '';
         fbUpdateIndicator();
 
         console.log('Firebase Sync: SDK initialized for project ' + FIREBASE_CONFIG.projectId);
 
-        // Chain: persistence → anonymous auth → connection test
-        // Skip persistence on non-http origins (content://, file://) where IndexedDB may not work
-        var persistencePromise;
-        if (!fbSync._persistenceAttempted && FB_IS_HTTP_ORIGIN) {
-            fbSync._persistenceAttempted = true;
-            persistencePromise = fbSync.db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
-                if (err.code === 'failed-precondition') {
-                    console.warn('Firebase: Multiple tabs open, persistence only in one.');
-                } else if (err.code === 'unimplemented') {
-                    console.warn('Firebase: Persistence not supported in this browser.');
-                } else {
-                    console.warn('Firebase: Persistence error (non-blocking):', err.message);
-                }
-            });
-        } else {
-            fbSync._persistenceAttempted = true;
-            persistencePromise = Promise.resolve();
+        // [3.44.0] Sin copia propia del SDK. Guardaba en el equipo las escrituras hechas sin red
+        // y las repetía días después tal como estaban, encima de lo nuevo; y sus lecturas sin red
+        // devolvían datos viejos como si fueran de la nube. La app ya guarda todo en el equipo por
+        // su cuenta. Lo que hubiera pendiente de versiones anteriores se descarta UNA vez (son
+        // copias viejas de módulos que siguen completos en este equipo).
+        var persistencePromise = Promise.resolve();
+        if (FB_IS_HTTP_ORIGIN && !localStorage.getItem('kia_fb_sdk_cache_cleared') && typeof fbSync.db.clearPersistence === 'function') {
+            persistencePromise = Promise.race([
+                fbSync.db.clearPersistence().then(function() { try { localStorage.setItem('kia_fb_sdk_cache_cleared', '1'); } catch (e) {} },
+                    function(err) { console.warn('Firebase: no se pudo limpiar la copia del SDK:', err && err.message); }),
+                new Promise(function(r) { setTimeout(r, 3000); })
+            ]);
         }
 
         persistencePromise.then(function() {
@@ -1023,7 +972,9 @@ function fbTestConnection(callback) {
     var done = false;
     var sdkTimedOut = false;
 
-    // Timeout: if Firestore SDK doesn't respond in 12s, try REST API fallback
+    // Si el SDK no responde en 4 s se prueba la conexión directa. [3.44.0] Eran 12 s, y además el
+    // equipo se quedaba SIN escucha en vivo toda la sesión; ahora la escucha se intenta siempre y
+    // en cuanto el servidor le contesta, este modo se apaga solo (liveListenStart).
     var timeout = setTimeout(function() {
         if (done) return;
         sdkTimedOut = true;
@@ -1038,12 +989,12 @@ function fbTestConnection(callback) {
                 if (callback) callback(true);
             } else {
                 fbSync.status = 'error';
-                fbSync.lastError = 'No se puede conectar a Firestore.\nVerifica:\n1. Conexion a internet\n2. Que la base de datos Firestore exista en Firebase Console\n3. Que Firestore Rules permitan acceso';
+                fbSync.lastError = 'La nube no contesta. Revisa el internet de este equipo; se vuelve a intentar solo.';
                 fbUpdateIndicator();
                 if (callback) callback(false);
             }
         });
-    }, 12000);
+    }, 4000);
 
     fbQuotaRecord('read');
     fbSync.db.collection('_ping').doc('test').get({ source: 'server' }).then(function() {
@@ -1059,9 +1010,9 @@ function fbTestConnection(callback) {
         fbSync.status = 'error';
 
         if (err.code === 'permission-denied') {
-            fbSync.lastError = 'Acceso denegado. Revisa en Firebase Console:\n1. Authentication > Sign-in method > Anonymous (habilitar)\n2. Firestore > Rules > allow read, write: if true;';
+            fbSync.lastError = 'La nube no dejó entrar a este equipo. Vuelve a escribir la contraseña del laboratorio.';
         } else if (err.code === 'unavailable') {
-            fbSync.lastError = 'Firestore no disponible. Verifica:\n1. Conexion a internet\n2. Que la base de datos Firestore exista (Firebase Console > Firestore Database > Create Database)';
+            fbSync.lastError = 'La nube no está disponible en este momento. Revisa el internet; se vuelve a intentar solo.';
         } else if (err.code === 'not-found') {
             if (callback) { callback(true); return; }
         } else {
@@ -1098,14 +1049,6 @@ function fbTestConnectionREST(callback) {
     });
 }
 
-// ── REST API Base URL helper ──
-function fbRESTUrl(collection, docId) {
-    return 'https://firestore.googleapis.com/v1/projects/' +
-        FIREBASE_CONFIG.projectId + '/databases/(default)/documents/stations/' +
-        encodeURIComponent(fbSync.stationId) + '/' + collection + '/' + docId +
-        '?key=' + FIREBASE_CONFIG.apiKey;
-}
-
 // [v15.6] Token de la sesión de laboratorio para el camino REST — con las
 // Security Rules cerradas, las llamadas REST sin Authorization reciben 403.
 function _fbIdTokenPromise() {
@@ -1114,84 +1057,6 @@ function _fbIdTokenPromise() {
         if (!u) return Promise.resolve(null);
         return u.getIdToken().catch(function() { return null; });
     } catch(e) { return Promise.resolve(null); }
-}
-
-// ── REST API Push (fallback when SDK transport is broken) ──
-function fbPushREST(collection, data, onDone) {
-    if (typeof fetch === 'undefined') { if (onDone) onDone(false, 'fetch no disponible'); return; }
-
-    var url = fbRESTUrl(collection, 'current');
-    var body = {
-        fields: {
-            data: fbToFirestoreValue(data),
-            station: { stringValue: fbSync.stationId },
-            updatedAt: { timestampValue: new Date().toISOString() }
-        }
-    };
-
-    _fbIdTokenPromise().then(function(tok) {
-    var headers = { 'Content-Type': 'application/json' };
-    if (tok) headers['Authorization'] = 'Bearer ' + tok;
-    fetch(url, {
-        method: 'PATCH',
-        headers: headers,
-        body: JSON.stringify(body)
-    }).then(function(resp) {
-        if (resp.ok) {
-            fbQuotaRecord('write');
-            fbSync.lastSync = new Date();
-            fbSync.status = 'connected';
-            fbSync.lastError = '';
-            fbUpdateIndicator();
-            if (onDone) onDone(true);
-        } else {
-            return resp.text().then(function(t) {
-                var msg = 'Error REST push (' + resp.status + ')';
-                try { msg = JSON.parse(t).error.message || msg; } catch(e) {}
-                fbSync.status = 'error';
-                fbSync.lastError = msg;
-                fbUpdateIndicator();
-                if (onDone) onDone(false, msg);
-            });
-        }
-    }).catch(function(err) {
-        fbSync.status = 'error';
-        fbSync.lastError = 'Error de red al subir ' + collection;
-        fbUpdateIndicator();
-        fbQueueAdd(collection, data);
-        if (onDone) onDone(false, fbSync.lastError);
-    });
-    }); // _fbIdTokenPromise
-}
-
-// ── REST API Pull (fallback when SDK transport is broken) ──
-function fbPullREST(collection, onDone) {
-    if (typeof fetch === 'undefined') { if (onDone) onDone(null); return; }
-
-    var url = fbRESTUrl(collection, 'current');
-
-    _fbIdTokenPromise().then(function(tok) {
-    var headers = tok ? { 'Authorization': 'Bearer ' + tok } : {};
-    fetch(url, { headers: headers }).then(function(resp) {
-        if (resp.ok) {
-            return resp.json().then(function(doc) {
-                fbQuotaRecord('read');
-                if (doc && doc.fields && doc.fields.data) {
-                    var data = fbFromFirestoreValue(doc.fields.data);
-                    if (doc.fields.writer) _fbWriterSeen(fbFromFirestoreValue(doc.fields.writer), 'mod', doc.updateTime || '');
-                    if (onDone) onDone(data);
-                } else {
-                    if (onDone) onDone(null);
-                }
-            });
-        } else {
-            if (onDone) onDone(null);
-        }
-    }).catch(function(err) {
-        console.error('REST pull error (' + collection + '):', err);
-        if (onDone) onDone(null);
-    });
-    }); // _fbIdTokenPromise
 }
 
 // ── Convert JS value → Firestore REST API value format ──
@@ -1380,7 +1245,7 @@ function fbPullCollections(enabled) {
     });
 }
 
-// ── Push data to Firestore (rate-limited, with REST fallback) ──
+// ── Pedir que un módulo se suba ──
 function fbPush(collection, data, onDone, opts) {
     // [3.0.0] Quien pide subir un módulo retirado obtiene su camino actual: los vehículos
     // por su ciclo y el historial por su bandeja. Así ningún llamador viejo escribe la copia.
@@ -1399,107 +1264,11 @@ function fbPush(collection, data, onDone, opts) {
         return;
     }
 
-    // [v15.6] Cinturón anti-vaciado: nunca subir un módulo núcleo vacío
-    // (segunda línea de defensa; fbPushAll ya filtra, esto cubre los hooks de save)
-    if ((collection === 'cop15' || collection === 'testplan' || collection === 'inventory')
-        && typeof _fbPushDataScore === 'function' && _fbPushDataScore(collection) === 0) {
-        console.warn('fbPush: omitido ' + collection + ' vacío (protección de datos)');
-        if (onDone) onDone(false, 'Módulo vacío omitido');
-        return;
-    }
-
-    // Rate limit check
-    var quota = fbQuotaCheck('write');
-    if (!quota.allowed) {
-        console.warn('Firebase rate limit: ' + quota.reason);
-        fbQueueAdd(collection, data);
-        if (onDone) onDone(false, quota.reason);
-        return;
-    }
-
-    // Payload size check
-    var sizeCheck = fbQuotaCheckSize(data, collection);
-    if (!sizeCheck.allowed) {
-        console.warn('Firebase size limit: ' + sizeCheck.reason);
-        // [2.3.0] Se registra para Datos → Sistema y Alertas, y el aviso sale a lo más
-        // cada 10 min por módulo: antes salía en CADA guardado y se volvía ruido.
-        fbSync.sizeBlocked = fbSync.sizeBlocked || {};
-        var _prevBlk = fbSync.sizeBlocked[collection];
-        fbSync.sizeBlocked[collection] = { bytes: sizeCheck.bytes, at: Date.now() };
-        var _vehActive = typeof fbVehActive === 'function' && fbVehActive();
-        if (fbSizeBlockToast(collection, _vehActive, _prevBlk, Date.now())) showToast(sizeCheck.reason, 'error', 12000);
-        if (onDone) onDone(false, sizeCheck.reason);
-        return;
-    }
-    if (fbSync.sizeBlocked && fbSync.sizeBlocked[collection]) delete fbSync.sizeBlocked[collection];
-
-    if (fbSync.debounceTimers[collection]) clearTimeout(fbSync.debounceTimers[collection]);
-
-    // opts.immediate flushes without the usual 2s debounce (e.g. after CSV import so the upload
-    // isn't lost if the user closes the tab right after).
-    // [3.19.0] opts.delay: lo que decidió fbSaveDelay (acción puntual = pronto).
-    var _fbPushDelay = (opts && opts.immediate) ? 0 : ((opts && typeof opts.delay === 'number') ? opts.delay : 2000);
-
-    fbSync.debounceTimers[collection] = setTimeout(function() {
-        // Re-check quota after debounce (another op may have consumed it)
-        var q2 = fbQuotaCheck('write');
-        if (!q2.allowed) { if (onDone) onDone(false, q2.reason); return; }
-
-        fbSync.status = 'syncing';
-        fbUpdateIndicator();
-
-        // Use REST API if SDK transport is broken
-        if (fbSync._useREST) {
-            fbPushREST(collection, data, function(ok, err) {
-                if (ok) fbUpdateStationMeta();
-                if (onDone) onDone(ok, err);
-            });
-            return;
-        }
-
-        if (!fbSync.db) { if (onDone) onDone(false, 'Firestore no inicializado'); return; }
-
-        var docRef = fbSync.db.collection('stations').doc(fbSync.stationId)
-            .collection(collection).doc('current');
-
-        // [2.29.1] El SDK valida los datos y LANZA de forma síncrona (campo vacío,
-        // valor no soportado). Dentro de este setTimeout eso era un "Uncaught" con
-        // aviso de Reportar (#175). Se trata como cualquier otro fallo de subida, pero
-        // sin encolar: el mismo dato volvería a fallar en cada reintento.
-        var _setP;
-        try {
-            _setP = docRef.set({
-                data: data,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                station: fbSync.stationId,
-                writer: FB_DEVICE_ID
-            });
-        } catch (setErr) {
-            console.error('Firebase push rechazado (' + collection + '):', setErr);
-            fbSync.status = 'error';
-            fbSync.lastError = 'No se pudo subir ' + collection + ': dato no válido para la nube (' + String(setErr && setErr.message || setErr).slice(0, 160) + ')';
-            fbUpdateIndicator();
-            if (typeof _bugRecordError === 'function') _bugRecordError('fbPush', 'No se pudo subir ' + collection + ': ' + String(setErr && setErr.message || setErr), 'firebase-sync.js', 0, 0, setErr && setErr.stack);
-            if (onDone) onDone(false, fbSync.lastError);
-            return;
-        }
-        _setP.then(function() {
-            fbQuotaRecord('write');
-            fbSync.lastSync = new Date();
-            fbSync.status = 'connected';
-            fbSync.lastError = '';
-            fbUpdateIndicator();
-            fbUpdateStationMeta();
-            if (onDone) onDone(true);
-        }).catch(function(err) {
-            console.error('Firebase push error (' + collection + '):', err);
-            fbSync.status = 'error';
-            fbSync.lastError = 'Error al subir ' + collection + ': ' + (err.code === 'permission-denied' ? 'Acceso denegado (Security Rules)' : err.message);
-            fbUpdateIndicator();
-            fbQueueAdd(collection, data);
-            if (onDone) onDone(false, fbSync.lastError);
-        });
-    }, _fbPushDelay);
+    // [3.44.0] Ya no se manda la foto `data` a reemplazar el documento: js/envivo.js toma el
+    // estado actual, lo junta con lo que haya en la nube y sube solo si nadie escribió en medio.
+    // (Ahí viven también el candado de equipo vacío, el tope de tamaño y la cuota.)
+    // opts.immediate = sin espera (p. ej. tras importar el CSV); opts.delay = lo que decidió fbSaveDelay.
+    liveSoon(collection, (opts && opts.immediate) ? 0 : ((opts && typeof opts.delay === 'number') ? opts.delay : 2000), onDone);
 }
 
 // ── Push all modules ──
@@ -1514,38 +1283,31 @@ function fbPushAll(showFeedback) {
     var skippedEmpty = [];
     // [3.0.0] Los vehículos no viajan en un documento: subir todo = un ciclo de vehículos.
     if (fbSyncModules.cop15 && typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(0);
-    if (fbSyncModules.testplan) { if (_fbPushDataScore('testplan') > 0) modules.push({col:'testplan', data:tpState}); else skippedEmpty.push('testplan'); }
-    if (fbSyncModules.inventory) { if (_fbPushDataScore('inventory') > 0) modules.push({col:'inventory', data:invState}); else skippedEmpty.push('inventory'); }
+    if (fbSyncModules.testplan) { if (_fbPushDataScore('testplan') > 0) modules.push('testplan'); else skippedEmpty.push('testplan'); }
+    if (fbSyncModules.inventory) { if (_fbPushDataScore('inventory') > 0) modules.push('inventory'); else skippedEmpty.push('inventory'); }
     if (fbSyncModules.panel) {
         var _pnHasData = (typeof pnState !== 'undefined' && pnState && (pnState.operators || []).length > 0);
-        if (_pnHasData) modules.push({col:'panel', data:pnState}); else skippedEmpty.push('panel');
+        if (_pnHasData) modules.push('panel'); else skippedEmpty.push('panel');
     }
     if (skippedEmpty.length && showFeedback) {
         showToast('Módulos vacíos omitidos del envío (protección de datos): ' + skippedEmpty.join(', '), 'info');
     }
-    if (fbSyncModules.cop) {
-        var copRaw = null; try { copRaw = JSON.parse(localStorage.getItem('kia_cop_v1')); } catch(e) {}
-        if (copRaw && typeof copCleanFamilies === 'function') copCleanFamilies(copRaw.families);
-        if (copRaw) modules.push({col:'cop', data: copRaw});
-    }
-    if (fbSyncModules.homolog) {
-        var homoRaw = null; try { homoRaw = JSON.parse(localStorage.getItem('kia_homolog_v1')); } catch(e) {}
-        if (homoRaw && (homoRaw.catalog || []).length) modules.push({col:'homolog', data: homoRaw});
-    }
+    if (fbSyncModules.cop && localStorage.getItem('kia_cop_v1')) modules.push('cop');
+    if (fbSyncModules.homolog && localStorage.getItem('kia_homolog_v1')) modules.push('homolog');
     // [3.0.0] El historial sube evento por evento (bandeja → auditlog).
     if (fbSyncModules.audit && typeof fbAuditFlushSoon === 'function') fbAuditFlushSoon();
-    if (modules.length === 0) { if (showFeedback) showToast('No hay modulos seleccionados para sync', 'info'); return; }
+    if (modules.length === 0) { if (showFeedback) showToast('No hay módulos encendidos para subir', 'info'); return; }
 
     var pending = modules.length, errors = [];
     function onPushDone(ok, errMsg) {
         if (!ok && errMsg) errors.push(errMsg);
         pending--;
         if (pending === 0 && showFeedback) {
-            if (errors.length === 0) { showToast('Datos enviados a Firebase correctamente', 'success'); fbPostSyncPush(); }
+            if (errors.length === 0) { showToast('Listo: todo lo de este equipo está en la nube', 'success'); fbPostSyncPush(); }
             else showToast('Error al subir: ' + errors[0], 'error');
         }
     }
-    modules.forEach(function(m) { fbPush(m.col, m.data, onPushDone); });
+    modules.forEach(function(c) { fbPush(c, null, onPushDone, { immediate: true }); });
 }
 
 // [v15.6.1] Refrescar la UI del Test Plan tras aplicar tpState desde el sync.
@@ -1583,15 +1345,6 @@ function fbPlanRowMarksUnion(a, b) {
     return out;
 }
 
-/** ¿`mine` trae alguna marca que `theirs` no tiene (o más nueva)? PURA. */
-function fbPlanRowMarksNewTo(theirs, mine) {
-    theirs = theirs || {};
-    return Object.keys(mine || {}).some(function(uid) {
-        var m = mine[uid], t = theirs[uid];
-        return m && (!t || String(m.at || '') > String(t.at || ''));
-    });
-}
-
 /** ¿Esta fila del plan está quitada según las marcas? PURA. */
 function fbPlanRowRemoved(marks, item) {
     var m = item && item.uid && marks ? marks[item.uid] : null;
@@ -1611,6 +1364,7 @@ function _fbTpUISync() {
         // obsoleto tras un pull remoto de reglas o volúmenes.
         if (typeof tpInvalidateCache === 'function') tpInvalidateCache();
         if (typeof tabCacheInvalidate === 'function') tabCacheInvalidate('tp');
+        if (typeof liveMarkRemote === 'function') liveMarkRemote('tp');   // [3.44.0] no borrar lo que alguien teclea
         if (typeof tpRender === 'function') tpRender();
         if (typeof tpRefreshFamilies === 'function') tpRefreshFamilies();
         if (typeof tpUpdateBadges === 'function') tpUpdateBadges();
@@ -1662,57 +1416,33 @@ function fbPullAll(showFeedback) {
         }
     }
 
-    fbSync.status = 'syncing';
+    fbSync.status = fbSync._pullCompleted ? 'syncing' : 'connecting';
     fbUpdateIndicator();
 
     var collections = fbPullCollections(fbSyncModules);
     if (collections.length === 0) {
         // [3.0.0] Solo Pruebas/Historial encendidos: no hay documento que leer, pero el cierre
         // del pull (ciclo de vehículos, historial, _pullCompleted) sí tiene que correr.
-        if (!fbSyncModules.cop15 && !fbSyncModules.audit) { if (showFeedback) showToast('No hay modulos seleccionados para sync', 'info'); return; }
-        fbPullApply([], {}, false);
+        if (!fbSyncModules.cop15 && !fbSyncModules.audit) { if (showFeedback) showToast('No hay módulos encendidos para bajar', 'info'); return; }
+        fbPullClose([], showFeedback);
         return;
     }
 
-    // Use REST API if SDK transport is broken
-    if (fbSync._useREST) {
-        var restPending = collections.length;
-        var restResults = {};
-        var restAnyData = false;
-        collections.forEach(function(col) {
-            fbPullREST(col, function(data) {
-                restResults[col] = data;
-                if (data) restAnyData = true;
-                restPending--;
-                if (restPending === 0) {
-                    fbPullApply(collections, restResults, showFeedback);
-                    if (!restAnyData) _fbScheduleSeedRetry('REST sin datos');
-                }
-            });
-        });
-        return;
-    }
-
-    if (!fbSync.db) { if (showFeedback) showToast('Firestore no inicializado', 'error'); return; }
-
-    var stationRef = fbSync.db.collection('stations').doc(fbSync.stationId);
-    var promises = collections.map(function(col) { return stationRef.collection(col).doc('current').get(); });
-
-    Promise.all(promises).then(function(snapshots) {
-        var results = {};
-        collections.forEach(function(col, i) {
-            var snap = snapshots[i];
-            results[col] = (snap && snap.exists && snap.data().data) ? snap.data().data : null;
-            if (snap && snap.exists && snap.data().writer) _fbWriterSeen(snap.data().writer, 'mod', _fbTsIso(snap.data().updatedAt));
-        });
-        fbPullApply(collections, results, showFeedback);
-    }).catch(function(err) {
-        console.error('Firebase pull error:', err);
-        fbSync.status = 'error';
-        fbSync.lastError = err.code === 'permission-denied' ? 'Acceso denegado. Revisa las Security Rules.' : 'Error al descargar: ' + (err.message || err.code);
-        fbUpdateIndicator();
-        if (showFeedback) showToast(fbSync.lastError, 'error');
-        _fbScheduleSeedRetry(err.code || 'error de red');
+    // [3.44.0] Cada módulo hace su ciclo (leer → juntar → subir lo que falte, js/envivo.js).
+    Promise.all(collections.map(function(col) {
+        return liveRun(col, { check: true }).then(function(r) { return { col: col, r: r }; });
+    })).then(function(list) {
+        var malos = list.filter(function(x) { return !x.r.ok && !x.r.skipped; });
+        if (malos.length === list.length) {
+            fbSync.status = 'error';
+            fbSync.lastError = 'No se pudo leer la nube: ' + (malos[0].r.error || 'sin respuesta');
+            fbUpdateIndicator();
+            if (showFeedback) showToast(fbSync.lastError, 'error');
+            _fbScheduleSeedRetry(malos[0].r.error || 'error de red');
+            return;
+        }
+        fbPullClose(list.filter(function(x) { return x.r.changed; }).map(function(x) { return LIVE_LABELS[x.col]; }), showFeedback);
+        if (_fbLocalIsEmpty()) _fbScheduleSeedRetry('la nube respondió sin datos');
     });
 }
 
@@ -1926,8 +1656,6 @@ function _fbPullSeed(col, remoteData, pulled) {
     }
 }
 
-// opts.noPushBack [2.9.0]: el remoto es PARCIAL (solo los vehículos que cambiaron), así
-// que "aquí hay algo que el remoto no tiene" es siempre cierto y no dice nada.
 function _fbPullMergeModule(col, remoteData, pulled, opts) {
     if (_fbPullLocalScore(col) === 0) { _fbPullSeed(col, remoteData, pulled); return; }
 
@@ -1985,7 +1713,6 @@ function _fbPullMergeModule(col, remoteData, pulled, opts) {
     if (col === 'cop15' && typeof cascadeOnRemoteVehicleChange === 'function') {
         try { cascadeOnRemoteVehicleChange(); } catch (e) {}
     }
-    if (!(opts && opts.noPushBack) && _fbLocalHasExtras(col, remoteData)) _fbPushBack(col);
     pulled.push({ cop15: 'COP15', testplan: 'Test Plan', inventory: 'Inventory' }[col]);
 }
 
@@ -2271,18 +1998,15 @@ function _fbMergeProjects(localProjects, remoteProjects) {
     return Object.keys(byId).map(function(k) { return byId[k]; });
 }
 
-function fbPullApply(collections, results, showFeedback) {
-    var pulled = [];
-
-    collections.forEach(function(col) {
-        var remoteData = results[col];
+/**
+ * Junta la copia de la nube de UN módulo sin borrar nada (fusión aditiva). Desde 3.44.0 solo se usa
+ * cuando no hay una versión anterior con qué comparar: la primera vez, un equipo vacío, o un
+ * documento escrito por un equipo sin actualizar (js/envivo.js, _liveJoin).
+ */
+function _fbPullApplyCol(col, remoteData, pulled) {
         if (!remoteData) return;
 
-        if (col === 'cop15' || col === 'testplan' || col === 'inventory') {
-            // [2.35.0] La revisión compara las lecturas locales con las de la nube.
-            if (col === 'inventory' && fbSync.review && fbSync.review.state === 'checking') {
-                try { fbSync.review.remoteInv = JSON.parse(JSON.stringify(remoteData)); } catch (eR) {}
-            }
+        if (col === 'testplan' || col === 'inventory') {
             try {
                 _fbPullMergeModule(col, remoteData, pulled);
             } catch(e) {
@@ -2441,27 +2165,12 @@ function fbPullApply(collections, results, showFeedback) {
             localStorage.setItem('kia_homolog_v1', JSON.stringify(_mergedHomo));
             if (typeof homoSyncReload === 'function') homoSyncReload();
             pulled.push('Homologación');
-        } else if (col === 'audit') {
-            // Merge del historial de cambios por id (no perder registros), orden cronológico.
-            // Cap unificado con el local (AUDIT_MAX) — antes el pull truncaba a 1000 y encogía la historia.
-            var _localAudit = []; try { _localAudit = JSON.parse(localStorage.getItem('kia_audit_trail')) || []; } catch(e) {}
-            var _remoteAudit = Array.isArray(remoteData) ? remoteData : [];
-            var _seenA = {}, _mergedA = [];
-            _localAudit.concat(_remoteAudit).forEach(function(e) { if (e && e.id && !_seenA[e.id]) { _seenA[e.id] = true; _mergedA.push(e); } });
-            _mergedA.sort(function(a, b) { return (a.ts || '') < (b.ts || '') ? -1 : (a.ts || '') > (b.ts || '') ? 1 : 0; });
-            var _auditCap = (typeof AUDIT_MAX !== 'undefined') ? AUDIT_MAX : 2000;
-            if (_mergedA.length > _auditCap) _mergedA = _mergedA.slice(-_auditCap);
-            localStorage.setItem('kia_audit_trail', JSON.stringify(_mergedA));
-            if (typeof auditReloadFromStorage === 'function') auditReloadFromStorage();
-            pulled.push('Historial');
         }
-    });
+}
 
-    for (var ri = 0; ri < collections.length; ri++) fbQuotaRecord('read');
-
-    // v15.6: lastSync solo cuando de verdad se aplicó algo — antes se ponía
-    // siempre y el indicador decía "Sync HH:MM" con 0 datos descargados
-    if (pulled.length > 0) fbSync.lastSync = new Date();
+/** Lo que corre una vez leídos los módulos: vehículos, historial, límites y revisión. */
+function fbPullClose(pulled, showFeedback) {
+    fbSync.lastSync = new Date();
     fbSync._pullCompleted = true; // el pull terminó sin error (gobierna el seed push)
     // [2.6.0] Historial permanente: subir la bandeja y traer lo de los demás equipos.
     if (typeof fbAuditAfterPull === 'function') setTimeout(fbAuditAfterPull, 1500);
@@ -2470,23 +2179,18 @@ function fbPullApply(collections, results, showFeedback) {
     // [2.35.0] Sin vehículos por pieza, la revisión se decide aquí (solo Consumibles).
     if (fbSync.review && fbSync.review.state === 'checking' && !fbVehActive()) fbReviewEvaluate(null);
     else if (!fbVehActive()) _fbReviewStampOk();
+    _lv.reconnects = 0;
     // [2.9.0] Vehículos uno por uno: después de fusionar la copia completa (si la hay).
     if (typeof fbVehiclesSync === 'function') {
         setTimeout(function() { fbVehiclesSync({ initial: true }); }, 1000);
-        if (typeof _fbVehPollArm === 'function') _fbVehPollArm();
     }
     fbSync._seedRetries = 0;
     fbSync.status = 'connected';
     fbSync.lastError = '';
     fbUpdateIndicator();
 
-    if (pulled.length > 0) {
-        if (showFeedback) showToast('Descargado: ' + pulled.join(', '), 'success');
-        if (typeof fbPostSyncPull === 'function') fbPostSyncPull();
-        if (fbOfflineQueue.length > 0) setTimeout(fbQueueRetry, 2000);
-    } else {
-        if (showFeedback) showToast('No hay datos en la nube para esta estación', 'info');
-    }
+    if (showFeedback) showToast(pulled.length ? 'Llegaron cambios de: ' + pulled.join(', ') : 'Listo: este equipo ya tenía todo', 'success');
+    if (pulled.length && typeof fbPostSyncPull === 'function') fbPostSyncPull();
 }
 
 // ── Hook into existing save functions ──
@@ -2509,6 +2213,9 @@ function fbHookSaves() {
     if (_origInvSave) { window.invSave = function() { var ok = _origInvSave(); if (ok !== false && fbSyncModules.inventory) fbPush('inventory', invState, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
     var _origPnSave = window.pnSave;
     if (_origPnSave) { window.pnSave = function() { var ok = _origPnSave(); if (ok !== false && fbSyncModules.panel) fbPush('panel', pnState, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
+    // [3.44.0] El CoP solo se subía al guardar un juicio: lo capturado en la mesa no lo veía nadie más.
+    var _origCopPersist = window.copPersist;
+    if (_origCopPersist) { window.copPersist = function() { var ok = _origCopPersist(); if (ok !== false && fbSyncModules.cop) fbPush('cop', null, null, { delay: fbSaveUrgency('mod') }); return ok; }; }
 }
 
 // ── [3.19.0] ¿Tecleo o acción puntual? ──
@@ -2552,146 +2259,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('input', function(e) { if (_fbIsTypingTarget(e.target)) _fbSaveLastTypeAt = Date.now(); }, true);
 }
 
-// ╔══════════════════════════════════════════════════════════════════════╗
-// ║  LIVE SYNC — Real-time onSnapshot listeners                         ║
-// ║  Auto-merges additive changes from other stations silently.         ║
-// ║  Conflicts are notified via toast but never auto-applied.           ║
-// ╚══════════════════════════════════════════════════════════════════════╝
-
-function fbStartListening() {
-    if (!fbSync.db || fbSync._useREST || !fbSync.stationId) return;
-    if (!FB_IS_HTTP_ORIGIN) return; // onSnapshot unreliable on file:// / content://
-    if (fbSync._liveSync) return;  // Already active
-
-    var _startedAt = Date.now();
-    // [3.0.0] Pruebas ya no se escucha aquí: cop15/current está retirado y los vehículos
-    // llegan por la escucha de cop15meta (fbVehiclesSync).
-    var cols = ['testplan', 'inventory'];
-
-    cols.forEach(function(col) {
-        if (!fbSyncModules[col]) return; // Respect module enable/disable config
-        try {
-            var unsub = fbSync.db.collectionGroup(col).onSnapshot(function(snap) {
-                // 5-second grace period at startup to skip initial delivery of existing docs
-                if (Date.now() - _startedAt < 5000) return;
-                snap.docChanges().forEach(function(change) {
-                    if (change.type === 'removed') return;
-                    var _d = change.doc.data() || {};
-                    // Con espacio compartido todos escriben al mismo stationId; distinguir el eco propio por writer (device id)
-                    var writer = _d.writer || change.doc.ref.parent.parent.id; // fallback a stationId para docs viejos
-                    if (writer === FB_DEVICE_ID) return; // eco propio (mismo dispositivo)
-                    if (_d.writer) _fbWriterSeen(_d.writer, 'mod');
-                    // Debounce 300ms para coalescer cambios rápidos del mismo emisor+colección
-                    var key = writer + '|' + col;
-                    clearTimeout(fbSync._pendingMerge[key]);
-                    fbSync._pendingMerge[key] = setTimeout(function() {
-                        fbHandleRemoteChange(col, change.doc.data(), writer);
-                    }, 300);
-                });
-            }, function(err) {
-                console.warn('fbStartListening error (' + col + '):', err.message);
-            });
-            fbSync._listeners.push(unsub);
-        } catch(e) {
-            console.warn('fbStartListening: collectionGroup(' + col + ') failed:', e);
-        }
-    });
-
-    // [2.9.0] cop15meta/current se escribe en el mismo commit que cada tanda de
-    // vehículos: es el timbre que avisa a los demás equipos que hay algo que traer.
-    if (fbSyncModules.cop15) {
-        try {
-            var unsubVeh = fbSync.db.collection('stations').doc(fbSync.stationId)
-                .collection('cop15meta').doc('current').onSnapshot(function(snap) {
-                    if (Date.now() - _startedAt < 5000) return;
-                    var d = (snap && snap.exists) ? (snap.data() || {}) : null;
-                    if (!d || d.writer === FB_DEVICE_ID) return;
-                    fbVehiclesSyncSoon(250);   // [3.19.0] antes 800 ms
-                }, function(err) {
-                    fbSync._vehLive = false;
-                    console.warn('fbStartListening error (cop15meta):', err.message);
-                });
-            fbSync._listeners.push(unsubVeh);
-            fbSync._vehLive = true;
-        } catch (e) {
-            console.warn('fbStartListening: cop15meta failed:', e);
-        }
-    }
-
-    fbSync._liveSync = fbSync._listeners.length > 0;
-    fbUpdateIndicator();
-    if (fbSync._liveSync) {
-        console.log('Firebase: Live sync active (' + fbSync._listeners.length + ' listeners)');
-    }
-}
-
-function fbStopListening() {
-    fbSync._listeners.forEach(function(unsub) { try { unsub(); } catch(e) {} });
-    fbSync._listeners = [];
-    fbSync._liveSync = false;
-    fbSync._vehLive = false;
-    fbUpdateIndicator();
-    console.log('Firebase: Live sync stopped');
-}
-
-/**
- * [3.18.0] Huella de UN documento recibido: hora del servidor (`updatedAt`) + quién lo
- * escribió; sin hora, su contenido. PURA. Dos entregas del mismo documento dan la misma.
- */
-function fbRemoteDocKey(docData, remoteSt) {
-    var ts = docData && docData.updatedAt;
-    if (ts && typeof ts.toMillis === 'function') ts = ts.toMillis();
-    if (ts !== undefined && ts !== null && ts !== '') return String(remoteSt) + '|' + String(ts);
-    var raw = docData && docData.data;
-    return String(remoteSt) + '|h' + ((typeof strHash === 'function' && typeof stableStringify === 'function')
-        ? strHash(stableStringify(raw === undefined ? null : raw)) : JSON.stringify(raw));
-}
-
-function fbHandleRemoteChange(col, docData, remoteSt) {
-    // [3.18.0] Se descarta solo el MISMO documento entregado otra vez. Antes se descartaba
-    // todo lo que llegara del mismo equipo dentro de 5 s: dos palomitas a 3 s de distancia
-    // y la segunda no llegaba a los demás hasta el siguiente cambio o recargar.
-    var key = fbRemoteDocKey(docData, remoteSt);
-    if (fbSync._recentRemote[col] === key) return;
-    fbSync._recentRemote[col] = key;
-
-    // ══════════════════════════════════════════════════════════════════
-    // [v23.2] EL LIVE-SYNC AUTOMÁTICO NUNCA HABÍA FUNCIONADO.
-    //
-    // Aquí se llamaba a `fbFromFirestoreValue(docData.data)`. Esa función
-    // (definida más arriba) sólo entiende el FORMATO DE CABLE REST
-    // (`stringValue`, `mapValue`, `arrayValue`…), y lo que llega por este camino
-    // NO viene en ese formato: `fbPush` escribe `data: data` —un objeto JS
-    // plano— y el listener recibe `change.doc.data()`, que el SDK compat ya
-    // devuelve DECODIFICADO. Un objeto plano no coincide con ninguna de las 8
-    // comprobaciones de esa función y caía a su `return null` final.
-    //
-    // Resultado: `parsedData` era SIEMPRE null, este `return` se tomaba siempre,
-    // y `fbAutoMerge` —cuyo único llamador es la línea de abajo— no se ejecutó
-    // jamás. Los tres listeners de collectionGroup se disparaban, gastaban cuota
-    // y descartaban en silencio cada cambio remoto. Como tampoco hay ningún pull
-    // periódico (sólo al conectar, al reconectar y el botón manual), dos
-    // técnicos con la app abierta NO se veían entre sí hasta recargar — mientras
-    // el indicador del topbar decía "Live sync active".
-    //
-    // Se acepta el objeto plano del SDK y se conserva la decodificación REST
-    // como respaldo por si alguna vez llega un documento en ese formato.
-    var parsedData = null;
-    try {
-        var _raw = docData && docData.data;
-        if (_raw && typeof _raw === 'object') {
-            // El formato REST siempre envuelve en una de estas llaves.
-            var _esREST = ('mapValue' in _raw) || ('arrayValue' in _raw) || ('stringValue' in _raw);
-            parsedData = _esREST ? fbFromFirestoreValue(_raw) : _raw;
-        }
-    } catch(e) {
-        console.warn('fbHandleRemoteChange: parse error for ' + col, e);
-        return;
-    }
-    if (!parsedData || typeof parsedData !== 'object') return;
-    fbQuotaRecord('read');
-    fbAutoMerge(col, parsedData, remoteSt);
-}
+// ── Encender o apagar la escucha en vivo (la escucha vive en js/envivo.js) ──
+function fbStartListening() { _lv.off = false; liveListenStart(); }
+function fbStopListening() { liveListenStop(); }
 
 // ══════════════════════════════════════════════════════════════════════
 // [v23.5] LIVE-SYNC QUE CONVERGE (issues #131 y #132)
@@ -2718,16 +2288,12 @@ function fbHandleRemoteChange(col, docData, remoteSt) {
 //  2. Un vehículo en los dos lados: gana la edición más reciente (`updatedAt`,
 //     sellado por `stampRevisions` en saveDB). El desempate es DETERMINISTA
 //     — los dos equipos eligen el mismo — o nunca convergerían.
-//  3. Se re-empuja SOLO el módulo, y SOLO si aquí hay algo que la nube no tiene
-//     (`_fbLocalHasExtras`). Tras un re-empuje el otro lado ya no tiene extras, así
-//     que la conversación termina. Además hay un disyuntor por si acaso.
+//  3. [3.44.0] Lo que aquí hay y la nube no, lo sube el ciclo de js/envivo.js (_livePush),
+//     que compara contra la base y tiene su propio disyuntor (LIVE_ECHO_MAX).
 // ══════════════════════════════════════════════════════════════════════
 
 var FB_LIVE_TOAST_MS = 60000;      // un aviso por módulo por minuto
-var FB_PUSHBACK_DELAY_MS = 1500;
-var FB_PUSHBACK_WINDOW_MS = 120000;
-var FB_PUSHBACK_MAX = 4;           // re-empujes por módulo por ventana: más es un bucle
-var _fbLive = { toastAt: {}, pushBack: {} };
+var _fbLive = { toastAt: {} };
 
 /** Identidad de una fila de `testedList` (compartida por el análisis y los extras). */
 function _fbTestedKey(t) {
@@ -2866,131 +2432,12 @@ function _fbTombsNewTo(base, incoming) {
     return incoming.some(function(t) { return t && !have[_vehTombKey(t)]; });
 }
 
-/**
- * ¿Hay aquí algo que la copia remota NO tiene? Es la ÚNICA condición para
- * re-empujar tras una fusión automática. Se evalúa DESPUÉS de fusionar.
- */
-function _fbLocalHasExtras(col, remote) {
-    remote = remote || {};
-    if (col === 'cop15') {
-        // [v24.2] Una marca de borrado que la nube no tiene también hay que subirla: si
-        // no, un equipo con código viejo que re-empuje el documento la borra y el
-        // vehículo resucita en los demás.
-        if (_fbTombsNewTo(remote.deletedVehicles || [], (db && db.deletedVehicles) || [])) return true;
-        // 2.0.0: una config manual (o su marca de borrado) que la nube no tiene.
-        if (typeof manualConfigsNewTo === 'function' && manualConfigsNewTo(remote.manualConfigs || [], (db && db.manualConfigs) || [])) return true;
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteUnits || [], (db && db.siteUnits) || [])) return true;
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteMasters || [], (db && db.siteMasters) || [])) return true;
-        var rByKey = {};
-        (remote.vehicles || []).forEach(function(v) { if (v) rByKey[vehicleCopyKey(v)] = v; });
-        return ((db && db.vehicles) || []).some(function(v) {
-            var r = rByKey[vehicleCopyKey(v)];
-            return !r || stableStringify(r) !== stableStringify(v);
-        });
-    }
-    if (col === 'testplan') {
-        // [2.33.0] Una marca de plan borrado que la nube no tiene se sube (si no, el
-        // otro equipo seguiría trayendo el plan de vuelta).
-        if (_fbPlanTombsNewTo(remote.deletedPlans || [], tpState.deletedPlans || [])) return true;
-        // [2.36.0] Una familia sacada/regresada al conteo aquí que la nube no tiene se sube.
-        if (typeof tpReqFamiliesNewTo === 'function' && tpReqFamiliesNewTo(remote.reqFamilies || {}, tpState.reqFamilies || {})) return true;
-        // [3.24.0] Un motivo de bloque puesto aquí que la nube no tiene.
-        if (typeof tpBlockNotesNewTo === 'function' && tpBlockNotesNewTo(remote.blockNotes || {}, tpState.blockNotes || {})) return true;
-        // [3.13.0] El interruptor del REQ de corporativo cambiado aquí y no en la nube.
-        if (typeof tpCopReqModeNewTo === 'function' && tpCopReqModeNewTo(remote.copReqMode || null, tpState.copReqMode || null)) return true;
-        // [3.26.0] La tabla de prioridad editada aquí y no en la nube.
-        if (typeof tpScoreTableNewTo === 'function' && tpScoreTableNewTo(remote.scoreTable || null, tpState.scoreTable || null)) return true;
-        // [3.28.0] Una semana definida aquí y no en la nube.
-        if (typeof tpWeekAvNewTo === 'function' && tpWeekAvNewTo(remote.weekAvailability || {}, tpState.weekAvailability || {})) return true;
-        var rt = {};
-        (remote.testedList || []).forEach(function(t) { rt[_fbTestedKey(t)] = true; });
-        if ((tpState.testedList || []).some(function(t) { return !rt[_fbTestedKey(t)]; })) return true;
-        var lImp = tpState.planImportDate ? new Date(tpState.planImportDate).getTime() : 0;
-        var rImp = remote.planImportDate ? new Date(remote.planImportDate).getTime() : 0;
-        if (lImp > rImp) return true;
-        var rp = {};
-        (remote.weeklyPlans || []).forEach(function(w) { rp[_fbPlanKey(w)] = w; });
-        return (tpState.weeklyPlans || []).some(function(lw) {
-            var rw = rp[_fbPlanKey(lw)];
-            if (!rw) return true;
-            if (lw.updatedAt && (!rw.updatedAt || lw.updatedAt > rw.updatedAt)) return true;
-            // [3.18.0] Una fila quitada (o devuelta) aquí que la nube no sabe.
-            if (fbPlanRowMarksNewTo(rw.removedItems, lw.removedItems)) return true;
-            var ri = {};
-            (rw.items || []).forEach(function(it) { ri[_fbPlanItemKey(it)] = it; });
-            return (lw.items || []).some(function(it) {
-                var r = ri[_fbPlanItemKey(it)];
-                return !r || (it.completed && !r.completed);
-            });
-        });
-    }
-    if (col === 'inventory') {
-        var _rk = function(r) { return r.date + '|' + (r.auto ? 'a' : 'h' + (r.shift === 'pm' ? 'pm' : 'am')); };
-        var fechas = function(list) { var m = {}; (list || []).forEach(function(r) { if (r && r.date) m[_rk(r)] = r; }); return m; };
-        // [3.18.0] También cuenta una lectura HUMANA de la misma fecha y turno con otro
-        // contenido (una corrección): si no, la nube se quedaba con el valor viejo.
-        var faltaLectura = function(loc, rem) {
-            var rf = fechas(rem && rem.readings);
-            return (loc.readings || []).some(function(r) {
-                if (!r || !r.date) return false;
-                var o = rf[_rk(r)];
-                return !o || (!r.auto && stableStringify(o) !== stableStringify(r));
-            });
-        };
-        var rg = _fbGasIndex(remote.gases);
-        if ((invState.gases || []).some(function(g) { var r = rg.find(g); return !r || faltaLectura(g, r); })) return true;
-        var re = {};
-        (remote.equipment || []).forEach(function(e) { re[_fbEquipKey(e)] = e; });
-        if ((invState.equipment || []).some(function(e) {
-            var r = re[_fbEquipKey(e)];
-            if (!r) return true;
-            var rc = {};
-            (r.calHistory || []).forEach(function(h) { rc[h.date + '|' + h.certNo] = true; });
-            return (e.calHistory || []).some(function(h) { return !rc[h.date + '|' + h.certNo]; });
-        })) return true;
-        // [3.11.0] Un tipo de gasolina creado o editado aquí que la nube no tiene.
-        if (typeof invFuelTypesNewTo === 'function' && invFuelTypesNewTo(remote.fuelTypes || [], invState.fuelTypes || [])) return true;
-        // [3.14.0] Un equipo del plano acomodado aquí que la nube no tiene.
-        if (typeof siteListNewTo === 'function' && siteListNewTo(remote.siteItems || [], invState.siteItems || [])) return true;
-        // [3.16.0] Histórico de consumibles importado aquí que la nube no tiene.
-        if (typeof invConsHistoryNewTo === 'function' && invConsHistoryNewTo(remote.consHistory || [], invState.consHistory || [])) return true;
-        var rtk = {};
-        (remote.fuelTanks || []).forEach(function(t) { rtk[t.id || t.name] = t; });
-        return (invState.fuelTanks || []).some(function(t) { var r = rtk[t.id || t.name]; return !r || faltaLectura(t, r); });
-    }
-    return false;
-}
-
-/** Re-empuje de UN módulo, diferido y con disyuntor anti-bucle. */
-function _fbPushBack(col) {
-    var st = _fbLive.pushBack[col] || (_fbLive.pushBack[col] = { times: [], timer: null, tripped: false });
-    var now = Date.now();
-    st.times = st.times.filter(function(t) { return now - t < FB_PUSHBACK_WINDOW_MS; });
-    if (st.times.length >= FB_PUSHBACK_MAX) {
-        if (!st.tripped) {
-            st.tripped = true;
-            console.warn('Firebase: re-empuje de ' + col + ' suspendido — ' + FB_PUSHBACK_MAX +
-                ' en ' + (FB_PUSHBACK_WINDOW_MS / 1000) + ' s parece un bucle. Se reanuda solo.');
-        }
-        return false;
-    }
-    st.tripped = false;
-    if (st.timer) return true;
-    st.timer = setTimeout(function() {
-        st.timer = null;
-        st.times.push(Date.now());
-        var state = col === 'cop15' ? db : col === 'testplan' ? tpState : col === 'inventory' ? invState : null;
-        if (state && fbSyncModules[col]) fbPush(col, state);
-    }, FB_PUSHBACK_DELAY_MS);
-    return true;
-}
-
-function _fbLiveToast(col) {
+function _fbLiveToast(col, who) {
     var now = Date.now();
     if (_fbLive.toastAt[col] && now - _fbLive.toastAt[col] < FB_LIVE_TOAST_MS) return;
     _fbLive.toastAt[col] = now;
-    var label = { cop15: 'Pruebas', testplan: 'Plan', inventory: 'Consumibles' }[col] || col;
-    if (typeof showToast === 'function') showToast('↻ ' + label + ': actualizado desde otro dispositivo', 'info', 3000);
+    var label = { cop15: 'Pruebas', testplan: 'Plan', inventory: 'Consumibles', panel: 'Datos', cop: 'CoP', homolog: 'Homologación' }[col] || col;
+    if (typeof showToast === 'function') showToast('↻ ' + label + ': ' + (who ? 'cambió ' + who : 'llegó un cambio de otro equipo'), 'info', 3000);
 }
 
 function _fbAfterAutoMerge(col) {
@@ -3000,11 +2447,11 @@ function _fbAfterAutoMerge(col) {
             if (typeof cascadeOnRemoteVehicleChange === 'function') cascadeOnRemoteVehicleChange();
         }
         if (col === 'testplan')  { _fbTpUISync(); }
-        if (col === 'inventory') { if (typeof invRender === 'function') invRender(); }
+        if (col === 'inventory') { if (typeof liveMarkRemote === 'function') liveMarkRemote('inv'); if (typeof invRender === 'function') invRender(); }
     } catch (uiErr) { /* UI refresh is best-effort */ }
 }
 
-function fbAutoMerge(col, parsedData, remoteSt) {
+function fbAutoMerge(col, parsedData, opts) {
     // Build synthetic envelope so we can reuse fbMergeAnalyze
     var synth = { cop15: null, testplan: null, inventory: null };
     synth[col] = parsedData;
@@ -3024,10 +2471,9 @@ function fbAutoMerge(col, parsedData, remoteSt) {
     }
 
     if (_fbModuleFingerprint(col) !== before) {
-        _fbLiveToast(col);
+        if (!(opts && opts.quiet)) _fbLiveToast(col);
         _fbAfterAutoMerge(col);
     }
-    if (_fbLocalHasExtras(col, parsedData)) _fbPushBack(col);
 }
 
 // ── UI Indicator ──
@@ -3069,22 +2515,34 @@ function fbUpdateIndicator() {
     el.onclick = function() { fbSyncSheetOpen(); };
     el.title = 'Qué falta por subir y qué equipos ven lo mismo';
 
-    var colors = { off: '#475569', connecting: '#f59e0b', connected: '#10b981', syncing: '#3b82f6', error: '#ef4444' };
-    var labels = { off: 'Offline', connecting: 'Conectando...', connected: fbSync._useREST ? 'REST Sync' : 'Sync', syncing: 'Syncing...', error: 'Error' };
-    var color = colors[fbSync.status] || '#475569';
-    var label = labels[fbSync.status] || 'Off';
-    el.style.color = color;
-    el.innerHTML = '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right: var(--space-xs);' +
-        (fbSync.status === 'syncing' || fbSync.status === 'connecting' ? 'animation:pulse 1s infinite;' : '') +
-        '"></span>' + label +
-        (fbSync.stationId ? ' <span class="topbar-sync-station">(' + fbSync.stationId + ')</span>' : '') +
-        (fbSync.lastSync ? ' ' + fbSync.lastSync.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}) : '') +
-        (fbSync._liveSync ? ' <span style="color:#22d3ee;font-size: var(--fs-sm);font-weight:700;">● vivo</span>' : '') +
-        (function() {
-            var n = (typeof fbVehStatus === 'function' && fbVehActive()) ? fbVehStatus().pending : 0;
-            return n > 0 ? ' <span class="topbar-sync-pending">⏳ ' + n + ' por subir</span>' : '';
-        })() +
-        (fbOfflineQueue.length > 0 ? ' <span style="background:#f59e0b;color:#000;padding: var(--space-2xs) var(--space-xs);border-radius: var(--radius-xl);font-size: var(--fs-sm);font-weight:700;">' + fbOfflineQueue.length + ' pendiente' + (fbOfflineQueue.length > 1 ? 's' : '') + '</span>' : '');
+    // [3.44.0] Dice una sola cosa, y en claro: si lo de los demás llega al momento o no.
+    var ind = fbIndicatorModel({
+        status: fbSync.status, online: !(typeof navigator !== 'undefined' && navigator.onLine === false),
+        live: !!((fbSync._liveSync || !LIVE_COLS.some(liveEnabled)) && (fbSync._vehLive || !fbSyncModules.cop15)),
+        pendingVeh: (typeof fbVehStatus === 'function' && fbVehActive()) ? fbVehStatus().pending : 0,
+        pendingMods: fbOfflineQueue.length, lastSync: fbSync.lastSync
+    });
+    el.style.color = ind.color;
+    el.title = ind.title;
+    el.innerHTML = '<span class="topbar-sync-dot' + (ind.busy ? ' is-busy' : '') + '" style="background:' + ind.color + ';"></span>' + ind.label +
+        (ind.when ? ' ' + ind.when : '') +
+        (ind.pending ? ' <span class="topbar-sync-pending">⏳ ' + ind.pending + '<span class="topbar-sync-word"> por subir</span></span>' : '');
+}
+
+/** Qué dice el indicador de arriba. PURA. */
+function fbIndicatorModel(s) {
+    var pend = (s.pendingVeh || 0) + (s.pendingMods || 0);
+    var m = { color: '#475569', label: 'Sin nube', busy: false, when: '', pending: pend,
+              title: 'Qué falta por subir y qué equipos ven lo mismo' };
+    if (s.status === 'off') return m;
+    if (s.online === false) { m.color = '#f59e0b'; m.label = 'Sin internet'; m.title = 'Todo se guarda en este equipo y se sube solo al volver la red. Toca para ver qué falta.'; return m; }
+    if (s.status === 'connecting') { m.color = '#f59e0b'; m.label = 'Conectando…'; m.busy = true; return m; }
+    if (s.status === 'error') { m.color = '#ef4444'; m.label = 'Sin conexión con la nube'; m.title = 'Lo capturado está seguro aquí, pero los demás no lo ven. Toca para ver por qué.'; return m; }
+    m.color = '#10b981';
+    if (s.live) { m.label = 'En vivo'; m.title = 'Lo que cambian otros equipos se ve aquí en segundos. Toca para ver qué equipos hay.'; }
+    else { m.label = 'Al día'; m.title = 'En esta red los cambios de otros equipos llegan cada minuto. Toca para ver más.';
+           if (s.lastSync) m.when = s.lastSync.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); }
+    return m;
 }
 
 // ╔══════════════════════════════════════════════════════════════════════╗
@@ -3141,7 +2599,7 @@ function fbCloudStatus(src) {
     if (pend) return { level: 'warn', title: 'Hay ' + pendTxt,
         detail: 'Están guardados en este equipo. Se suben solos; si llevan rato así, toca Subir ahora.', action: { id: 'retry-queue', label: 'Subir ahora' } };
     return { level: 'ok', title: 'Este equipo está al día',
-        detail: src.live ? 'Lo que cambian otros equipos se ve aquí en segundos.' : 'Lo que cambian otros equipos llega en unos minutos (cada 5).', action: null };
+        detail: src.live ? 'Lo que cambian otros equipos se ve aquí en segundos.' : 'Lo que cambian otros equipos llega en menos de un minuto. En esta red no se puede recibir al momento; se sigue intentando.', action: null };
 }
 
 /** Junta lo que fbCloudStatus necesita. No escribe nada. */
@@ -3160,7 +2618,7 @@ function _fbCloudSrc() {
         online: !(typeof navigator !== 'undefined' && navigator.onLine === false),
         review: !!(fbSync.review && fbSync.review.state === 'asking'),
         empty: fbSync.status === 'connected' && typeof _fbLocalIsEmpty === 'function' && _fbLocalIsEmpty(),
-        queue: fbOfflineQueue.length, pendingVeh: pendingVeh, live: !!fbSync._liveSync, blocked: blocked, cap: cap };
+        queue: fbOfflineQueue.length, pendingVeh: pendingVeh, live: !!(fbSync._liveSync && (fbSync._vehLive || !fbSyncModules.cop15)), blocked: blocked, cap: cap };
 }
 
 function fbCloudClose() { var m = document.getElementById('fbModal'); if (m) m.style.display = 'none'; }
@@ -3192,8 +2650,8 @@ function fbCloudSaveName() {
 function fbCloudPullAllConfirm() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'reemplazar los datos de este equipo con los de la nube')) return;
     showConfirmDialog({ title: '⚠️ Bajar todo de la nube', type: 'danger', confirmText: 'Sí, reemplazar', cancelText: 'Cancelar',
-        message: 'Los datos de este equipo se reemplazan con los de la nube. Lo que este equipo tenga sin subir se pierde.' })
-        .then(function(ok) { if (ok) { fbPullAll(true); setTimeout(fbShowSettings, 2500); } });
+        message: 'Los datos de este equipo se reemplazan con los de la nube. Lo que este equipo tenga sin subir de Plan, Consumibles, Datos, CoP y Homologación se pierde.' })
+        .then(function(ok) { if (ok) { liveReplaceAll().then(function() { fbPullAll(true); }); setTimeout(fbShowSettings, 2500); } });
 }
 function fbCloudPushAll() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'subir todo a la nube')) return;
@@ -3202,7 +2660,7 @@ function fbCloudPushAll() {
 function fbCloudClearQueue() {
     if (typeof authRequire === 'function' && !authRequire('data.sync_admin', 'descartar los cambios pendientes')) return;
     showConfirmDialog({ title: '⚠️ Descartar lo pendiente', type: 'warning', confirmText: 'Descartar', cancelText: 'Cancelar',
-        message: 'Se descartan ' + fbOfflineQueue.length + ' cambios que no se pudieron subir. Los datos siguen en este equipo y se vuelven a subir con el siguiente guardado.' })
+        message: 'Se quita el aviso de ' + fbOfflineQueue.length + ' módulo(s) por subir. Los datos siguen en este equipo y se vuelven a subir con el siguiente guardado.' })
         .then(function(ok) { if (ok) { fbOfflineQueue = []; fbQueueSave(); fbUpdateIndicator(); fbShowSettings(); } });
 }
 
@@ -3247,7 +2705,7 @@ function fbShowSettings() {
         h += '<div class="fb-card"><div class="fb-card-title">Por subir</div>';
         if (!src.queue && !src.pendingVeh) h += '<div class="fb-row"><span>Nada pendiente</span><span class="fb-ok">✓</span></div>';
         if (src.pendingVeh) h += '<div class="fb-row"><span>Vehículos que los demás aún no ven</span><b>' + src.pendingVeh + '</b></div>';
-        if (src.queue) h += '<div class="fb-row"><span>Cambios de Plan, Consumibles o Datos que no se pudieron subir</span><b>' + src.queue + '</b></div>';
+        if (src.queue) h += '<div class="fb-row"><span>Módulos con cambios que no se pudieron subir (Plan, Consumibles, Datos…)</span><b>' + src.queue + '</b></div>';
         h += '</div>';
     }
 
@@ -3311,9 +2769,9 @@ function fbShowSettings() {
 
         if (fbSync.enabled && fbSync.status === 'connected' && FB_IS_HTTP_ORIGIN) {
             h += '<div class="fb-sec">Recibir cambios al momento</div>';
-            h += '<div class="fb-row"><span>' + (fbSync._liveSync ? 'Encendido: los cambios de otros equipos llegan en segundos.' : 'Apagado: los cambios llegan cada 5 minutos.') + '</span></div>';
-            h += '<div class="fb-actions"><button type="button" class="tp-btn tp-btn-ghost" onclick="fbSync._liveSync ? fbStopListening() : fbStartListening(); setTimeout(fbShowSettings, 200);">' +
-                 (fbSync._liveSync ? 'Apagar' : 'Encender') + '</button></div>';
+            h += '<div class="fb-row"><span>' + (fbSync._liveSync ? 'Encendido: los cambios de otros equipos llegan en segundos.' : _lv.off ? 'Apagado: los cambios llegan cada minuto.' : 'Intentando conectar. Mientras, los cambios llegan cada minuto.') + '</span></div>';
+            h += '<div class="fb-actions"><button type="button" class="tp-btn tp-btn-ghost" onclick="_lv.off ? fbStartListening() : fbStopListening(); setTimeout(fbShowSettings, 1500);">' +
+                 (_lv.off ? 'Encender' : 'Apagar') + '</button></div>';
         }
 
         if (fbSync.enabled && fbSync.status === 'connected') {
@@ -4252,6 +3710,7 @@ function fbMergeExecute(remoteData, analysis, choices, opts) {
         }
         if (typeof _invRevInit === 'function') _invRevInit();
         localStorage.setItem('kia_lab_inventory', JSON.stringify(invState));
+        if (opts.quiet && typeof liveMarkRemote === 'function') liveMarkRemote('inv');
         if (typeof invRender === 'function') invRender();
     }
 
@@ -4538,7 +3997,8 @@ function _fbMergeUndoWith(last, snap) {
         _fbMergeHistoryWrite(hist);
         _fbMergeSnapDelete();
 
-        showToast('Fusion deshecha. Datos restaurados.', 'success');
+        showToast('Se deshizo. Los datos de antes están de vuelta.', 'success');
+        liveForce(['testplan', 'inventory'].filter(function(c) { return snap[c]; }));   // [3.44.0] lo restaurado manda
         fbPushAll();
         fbShowSettings();
     });
@@ -5459,6 +4919,8 @@ function fbBackupRestore(backupId, modules) {
                 restored.push('Homologación');
             } else faltan.push('Homologación');
         }
+        // [3.44.0] Lo restaurado manda sobre la nube; sin esto se juntaría con lo que se quiso reemplazar.
+        liveForce(LIVE_COLS.filter(function(c) { return pide(c) && d[c]; }));
         if (typeof auditLog === 'function') auditLog('sistema', 'respaldo_restaurado', { type: 'sistema', id: backupId, label: 'Respaldo ' + backupId },
             'Restaurado: ' + (restored.join(', ') || 'nada') + (faltan.length ? ' · no estaban en el respaldo: ' + faltan.join(', ') : ''));
         showToast('Restaurado: ' + (restored.join(', ') || 'nada') + (faltan.length ? ' · No estaban en ese respaldo: ' + faltan.join(', ') : ''),
@@ -5527,6 +4989,7 @@ function _fbBackupUndoRestoreWith(snapshot) {
         if (snapshot.cop) { localStorage.setItem('kia_cop_v1', JSON.stringify(snapshot.cop)); if (typeof copSyncReload === 'function') copSyncReload(); }
         if (snapshot.homolog) { localStorage.setItem('kia_homolog_v1', JSON.stringify(snapshot.homolog)); if (typeof homoSyncReload === 'function') homoSyncReload(); }
 
+        liveForce(LIVE_COLS.filter(function(c) { return snapshot[c]; }));
         _fbPrerestoreDelete();
         showToast('Restauración deshecha — datos anteriores restaurados', 'success');
     });
@@ -6768,8 +6231,7 @@ var FB_VEH_KNOWN_KEY = 'kia_fb_veh_known';
 var FB_VEH_BATCH = 20;                    // documentos por commit
 var FB_VEH_MARGIN_MS = 5 * 60 * 1000;     // relectura hacia atrás: un commit en vuelo no se pierde
 var FB_VEH_DEBOUNCE_MS = 2500;
-var FB_VEH_POLL_MS = 5 * 60 * 1000;       // solo sin listener en vivo (modo REST, file://)
-var _fbVehBusy = false, _fbVehAgain = false, _fbVehTimer = null, _fbVehPollTimer = null;
+var _fbVehBusy = false, _fbVehAgain = false, _fbVehTimer = null;
 
 /** Id del documento de un vehículo. PURA. Se ancla al id (no al VIN: corregir el VIN no mueve el documento). */
 function fbVehDocId(v) {
@@ -7433,7 +6895,7 @@ function _fbVehPull(known) {
             if (!remote.deletedVehicles) remote.deletedVehicles = [];
             var before = _fbModuleFingerprint('cop15');
             var pulled = [];
-            _fbPullMergeModule('cop15', remote, pulled, { noPushBack: true, noHistory: true });
+            _fbPullMergeModule('cop15', remote, pulled, { noHistory: true });
             if (_fbModuleFingerprint('cop15') !== before) cambios = 1;
         }
         // [3.18.0] Lo que se trajo ya está incorporado: es la base de la próxima fusión.
@@ -7951,38 +7413,12 @@ function fbReviewFinish() {
     r.state = 'done';
     r.model = null; r.lastSnap = null; r.remoteInv = null; r.deferred = {};
     _fbReviewStampOk();
-    // Una subida que quedó encolada ANTES de decidir trae la foto vieja: se descarta y se
-    // sube el estado actual.
-    if (typeof fbOfflineQueue !== 'undefined' && fbOfflineQueue.length) {
-        for (var i = fbOfflineQueue.length - 1; i >= 0; i--) {
-            if (FB_REVIEW_MODULES.indexOf(fbOfflineQueue[i].collection) >= 0) fbOfflineQueue.splice(i, 1);
-        }
-        if (typeof fbQueueSave === 'function') { try { fbQueueSave(); } catch (e) {} }
-    }
-    var states = { cop15: function() { return db; }, testplan: function() { return tpState; }, inventory: function() { return invState; },
-                   cop: function() { var c = null; try { c = JSON.parse(localStorage.getItem('kia_cop_v1')); } catch (e) {} return c; } };
-    deferred.forEach(function(col) {
-        var data = states[col] ? states[col]() : null;
-        if (data && fbSyncModules[col]) fbPush(col, data);
-    });
+    deferred.forEach(function(col) { if (fbSyncModules[col]) fbPush(col); });
     if (typeof fbVehiclesSyncSoon === 'function') fbVehiclesSyncSoon(500);
     fbUpdateIndicator();
 }
 
 fbSync.review = _fbReviewInit();
-
-/**
- * Sin listener en vivo (modo REST o file://) no hay quién avise: un ciclo cada 5 min
- * mientras la app está a la vista. Con listener no hace falta y no corre.
- */
-function _fbVehPollArm() {
-    if (_fbVehPollTimer) return;
-    _fbVehPollTimer = setInterval(function() {
-        if (!fbVehActive() || fbSync._vehLive) return;
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-        fbVehiclesSync();
-    }, FB_VEH_POLL_MS);
-}
 
 /** Vehículos que este equipo tiene y la nube todavía no (lo lee Datos → Sistema). */
 function fbVehStatus() {
@@ -8188,16 +7624,6 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 
 // ── Equipos del laboratorio ──────────────────────────────────────────────
 
-/** Firestore Timestamp | Date | cadena → ISO. */
-function _fbTsIso(x) {
-    if (!x) return '';
-    try {
-        if (typeof x.toDate === 'function') return x.toDate().toISOString();
-        if (x instanceof Date) return x.toISOString();
-    } catch (e) { return ''; }
-    return String(x);
-}
-
 function fbDevicesCache() {
     var c = null;
     try { c = JSON.parse(localStorage.getItem(FB_DEVICES_KEY) || 'null'); } catch (e) { c = null; }
@@ -8378,7 +7804,7 @@ function fbSyncSheetModel(input) {
     else if (m.pending.length) { m.tone = 'pend'; m.head = '⏳ Subiendo lo de este equipo…'; }
     else { m.head = '☁ Todo lo de este equipo está en la nube'; }
     if (i.lastSync) m.lines.push('Última revisión con la nube: ' + fbShortWhen(i.lastSync, i.now) + '.');
-    m.lines.push(i.live ? 'Los cambios de otros equipos llegan al momento.' : 'Los cambios de otros equipos se revisan cada 5 minutos.');
+    m.lines.push(i.live ? 'Los cambios de otros equipos llegan al momento.' : 'Los cambios de otros equipos se revisan cada minuto.');
     if (i.queue > 0) m.lines.push(i.queue + ' cambio' + (i.queue > 1 ? 's' : '') + ' de otros módulos (plan, consumibles…) en espera.');
     return m;
 }
@@ -8389,7 +7815,7 @@ function _fbSyncSheetInput() {
     var plan = fbVehPushPlan(d.vehicles, d.deletedVehicles, known.docs);
     return {
         active: fbVehActive(), online: (typeof navigator !== 'undefined' && navigator.onLine === false) ? false : true,
-        lastError: fbSync.vehLastError || '', lastSync: fbSync.vehLastSync || '', live: !!fbSync._vehLive,
+        lastError: fbSync.vehLastError || '', lastSync: fbSync.vehLastSync || '', live: !!(fbSync._vehLive && fbSync._liveSync),
         pending: plan.upserts, queue: (typeof fbOfflineQueue !== 'undefined') ? fbOfflineQueue.length : 0, now: Date.now()
     };
 }

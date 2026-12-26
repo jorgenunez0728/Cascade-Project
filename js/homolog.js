@@ -30,6 +30,7 @@ function homoLoad() {
             if (raw.links && typeof raw.links === 'object') homoState.links = raw.links;
             if (Array.isArray(raw.ipFamilies)) homoState.ipFamilies = raw.ipFamilies;
             homoState.updatedAt = raw.updatedAt || '';
+            homoState._syncBase = raw._syncBase || '';   // [3.44.0] sello de la nube (envivo.js)
         }
     } catch (e) {}
 }

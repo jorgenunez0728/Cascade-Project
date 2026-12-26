@@ -67,7 +67,7 @@ const revisar = (page) => page.evaluate(() => {
                 };
             });
             chk('al día y en vivo: verde, sin acción', st.ok.level === 'ok' && !st.ok.action && /segundos/.test(st.ok.detail), JSON.stringify(st.ok));
-            chk('al día sin escucha: dice cada cuánto llega', st.okLento.level === 'ok' && /minutos/.test(st.okLento.detail));
+            chk('al día sin escucha: dice cada cuánto llega', st.okLento.level === 'ok' && /menos de un minuto/.test(st.okLento.detail));
             chk('pendientes: cuenta cola + vehículos y ofrece subir', st.cola.level === 'warn' && /3 cambios/.test(st.cola.title) && st.cola.action.id === 'retry-queue', JSON.stringify(st.cola));
             chk('uno solo: singular', /1 cambio por subir/.test(st.uno.title), st.uno.title);
             chk('sin internet: no pide nada, dice que se sube solo', st.sinRed.level === 'warn' && !st.sinRed.action && /3 cambios/.test(st.sinRed.detail));
