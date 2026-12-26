@@ -377,17 +377,21 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     var el = Math.max(10, Math.min(90, cam.el)) * Math.PI / 180;
     var sinE = Math.sin(el), cosE = Math.cos(el), S = INV_ROOM_S;
     var top = cam.el >= 80;
-    var floorL = [], solid = [], over = [];
+    var floorL = [], solid = [], over = [], cylBoxes = [], chipBoxes = [], roomBox = null;
+    // [3.45.0] Ids propios por dibujo (la ronda pinta la misma escena encima del mapa: con ids
+    // repetidos el recorte del piso de una usaría la cámara de la otra) y `only`: pintar una sola
+    // zona, para no dejar fantasmas de las demás detrás de lo que se está leyendo.
+    var U = opts.uid || '', ONLY = opts.only || null;
 
     // Piso + loseta
     var fl = layout.floor.map(function(p) { return P(p[0], p[1], 0); });
-    floorL.push('<clipPath id="rm-floor-clip"><polygon points="' + _invRoomPts(fl) + '"/></clipPath>');
+    floorL.push('<clipPath id="rm-floor-clip' + U + '"><polygon points="' + _invRoomPts(fl) + '"/></clipPath>');
     floorL.push('<polygon class="rm-floor" points="' + _invRoomPts(fl) + '"/>');
     var tiles = [], fxs = layout.floor.map(function(p) { return p[0]; }), fys = layout.floor.map(function(p) { return p[1]; });
     var X1 = Math.max.apply(null, fxs) + 0.2, Y1 = Math.max.apply(null, fys) + 0.2;
     for (var tx = 0; tx <= X1; tx += 0.6) { var a = P(tx, -0.2, 0), b = P(tx, Y1, 0); tiles.push('M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1)); }
     for (var ty = 0; ty <= Y1; ty += 0.6) { var c1 = P(-0.2, ty, 0), c2 = P(X1, ty, 0); tiles.push('M' + c1.x.toFixed(1) + ' ' + c1.y.toFixed(1) + 'L' + c2.x.toFixed(1) + ' ' + c2.y.toFixed(1)); }
-    if (!opts.lite) floorL.push('<path class="rm-tiles" clip-path="url(#rm-floor-clip)" d="' + tiles.join('') + '"/>');
+    if (!opts.lite) floorL.push('<path class="rm-tiles" clip-path="url(#rm-floor-clip' + U + ')" d="' + tiles.join('') + '"/>');
     var foff = opts.focus ? ' rm-off' : '';
     (layout.rooms || []).forEach(function(r) {
         var rp = r.floor.map(function(p) { return P(p[0], p[1], 0); });
@@ -416,21 +420,30 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         }
     });
 
-    // Muros: de fondo sólidos y altos; de frente translúcidos (no tapan nada).
-    var WH = 1.25;
+    // Muros. [3.45.0] Los del fondo completos y con su grosor; los de enfrente se cortan bajos, como en
+    // la maqueta del laboratorio (3.17.0): se ve adentro sin un muro transparente encima.
+    var WH = 1.25, WT = 0.09, CUT = 0.16;
     var zoff = opts.focus ? ' rm-off' : '';   // dentro de una zona: lo que cruza la vista se desvanece
     layout.walls.forEach(function(w) {
-        var back = invRoomWallIsBack(w[4], w[5], cam);
-        var p1 = P(w[0], w[1], 0), p2 = P(w[2], w[3], 0), p3 = P(w[2], w[3], WH), p4 = P(w[0], w[1], WH);
+        var back = invRoomWallIsBack(w[4], w[5], cam), H = back ? WH : CUT;
+        if (!back && ONLY) return;
+        var nx = w[4] * WT, ny = w[5] * WT;
+        var p1 = P(w[0], w[1], 0), p2 = P(w[2], w[3], 0), p3 = P(w[2], w[3], H), p4 = P(w[0], w[1], H);
+        var o1 = P(w[0] + nx, w[1] + ny, 0), o2 = P(w[2] + nx, w[3] + ny, 0), o3 = P(w[2] + nx, w[3] + ny, H), o4 = P(w[0] + nx, w[1] + ny, H);
         var dmid = (p1.d + p2.d) / 2;
         solid.push({ d: back ? dmid - 2 : dmid + 0.05,
-            s: '<polygon class="rm-wall' + (back ? '' : ' rm-wall--front' + zoff) + '" points="' + _invRoomPts([p1, p2, p3, p4]) + '"/>' +
-               '<line class="rm-wall-cap' + (back ? '' : ' rm-wall-cap--front' + zoff) + '" x1="' + p4.x.toFixed(1) + '" y1="' + p4.y.toFixed(1) + '" x2="' + p3.x.toFixed(1) + '" y2="' + p3.y.toFixed(1) + '"/>' });
+            s: '<polygon class="rm-wall' + (back ? '" fill="url(#rm-g-wall' + U + ')' : ' rm-wall--front' + zoff) + '" points="' + _invRoomPts(back ? [p1, p2, p3, p4] : [o1, o2, o3, o4]) + '"/>' +
+               '<polygon class="rm-wall-cap' + (back ? '' : ' rm-wall-cap--front' + zoff) + '" points="' + _invRoomPts([p4, p3, o3, o4]) + '"/>' });
+        // Sombra al pie del muro: asienta el cuarto en el piso.
+        if (!opts.lite) [0.34, 0.14].forEach(function(o) {
+            floorL.push('<polygon class="rm-ao' + (back ? '' : zoff) + '" points="' + _invRoomPts([p1, p2, P(w[2] - w[4] * o, w[3] - w[5] * o, 0), P(w[0] - w[4] * o, w[1] - w[5] * o, 0)]) + '"/>');
+        });
     });
 
     // Racks de los buffers y diablito
     Object.keys(layout.zones).forEach(function(zid) {
         var def = layout.zones[zid];
+        if (ONLY && zid !== ONLY) return;
         if (def.rack && !(opts.lite && opts.focus && opts.focus !== zid && !(opts.explode || {})[zid])) {
             var r = def.rack, H = 0.5;
             var ram = (opts.explode || {})[zid] || 0;
@@ -490,6 +503,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     }
     scene.slots.forEach(function(s) {
         var def = layout.zones[s.zone] || {};
+        if (ONLY && s.zone !== ONLY) return;
         var drum = layout.item === 'drum';   // [3.11.0] tambos de gasolina en vez de cilindros
         var r = drum ? (def.r || 0.27) : s.big ? 0.14 : (s.kind === 'wall' ? 0.1 : 0.095);
         var h = drum ? (def.h || 0.88) : s.big ? 1.0 : 0.85;
@@ -519,7 +533,9 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         var L = look[s.gasId] || { tone: 'none', pct: 0, short: '', pin: '', aria: s.code };
         var tone = INV_ROOM_TONES[L.tone] || INV_ROOM_TONES.none;
         var pct = Math.max(0, Math.min(1, (L.pct || 0) / 100));
-        var lv = P(sx, sy, z0 + h * 0.92 * pct);
+        // [3.45.0] Un cilindro de gas tiene hombro y cuello; un tambo es recto. `ts` = donde acaba lo recto.
+        var hs = drum ? h : h * 0.86, ts = drum ? t : P(sx, sy, z0 + hs);
+        var lv = P(sx, sy, z0 + hs * (drum ? 0.92 : 0.97) * pct);
         var sel = opts.sel === s.gasId, mov = opts.moving === s.gasId;
         var g = '';
         if (lite) {
@@ -544,11 +560,15 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         }
         var gauge = s.kind === 'wall' || drum;   // los conectados y todos los tambos muestran el nivel
         g += '<g class="rm-cyl rm-cyl--' + L.tone + (gauge ? ' rm-cyl--gauge' : ' rm-cyl--stock') + (L.dim ? ' rm-dim' : '') + (sel ? ' rm-cyl--sel' : '') + off + '" data-gas-id="' + _invRoomEsc(s.gasId) + '" data-code="' + s.code + '" tabindex="0" role="button" aria-label="' + _invRoomEsc(L.aria || s.code) + '"><title>' + _invRoomEsc(L.aria || s.code) + '</title>';
-        // cuerpo (metal) + nivel (color del estado) + domo + válvula
-        g += '<path class="rm-body" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (t.x - rx).toFixed(1) + ' ' + t.y.toFixed(1) + 'L' + (t.x + rx).toFixed(1) + ' ' + t.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+        // cuerpo (metal) + nivel (color del estado) + hombro + válvula o capuchón
+        g += '<path class="rm-body" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'L' + (ts.x + rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z" style="fill:url(#rm-g-' + (drum ? 'drum' : gauge ? 'glass' : 'metal') + U + ')"/>';
         if (gauge && !top && pct > 0) {
-            g += '<path class="rm-level" fill="url(#rm-g-' + L.tone + ')" color="' + tone.fill + '" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (lv.x - rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (lv.x + rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+            g += '<path class="rm-level" fill="url(#rm-g-' + L.tone + U + ')" color="' + tone.fill + '" d="M' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + (lv.x - rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (lv.x + rx).toFixed(1) + ' ' + lv.y.toFixed(1) + 'L' + (b.x + rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + (b.x - rx).toFixed(1) + ' ' + b.y.toFixed(1) + 'Z"/>';
+            // La superficie del nivel: una línea clara que se lee de lejos.
+            if (pct < 0.98) g += '<ellipse class="rm-meniscus" cx="' + lv.x.toFixed(1) + '" cy="' + lv.y.toFixed(1) + '" rx="' + (rx - 0.6).toFixed(1) + '" ry="' + Math.max(0.6, ry - 0.4).toFixed(1) + '" fill="' + tone.light + '"/>';
         }
+        // Brillo a lo largo: es lo que lo hace ver redondo.
+        if (!top) g += '<path class="rm-gloss" d="M' + (b.x - rx * 0.42).toFixed(1) + ' ' + (b.y + ry * 0.55).toFixed(1) + 'L' + (ts.x - rx * 0.42).toFixed(1) + ' ' + (ts.y + ry * 0.7).toFixed(1) + '" stroke-width="' + (rx * 0.26).toFixed(1) + '"/>';
         if (drum) {
             // Aros del tambo (a un tercio y dos tercios), la mitad de enfrente.
             [0.33, 0.66].forEach(function(f) {
@@ -556,16 +576,37 @@ function invRoomSceneSVG(scene, cam, look, opts) {
                 g += '<path class="rm-hoop" d="M' + (hp.x - rx).toFixed(1) + ' ' + hp.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (hp.x + rx).toFixed(1) + ' ' + hp.y.toFixed(1) + '"/>';
             });
         }
-        g += '<ellipse class="rm-dome' + (drum ? ' rm-lid' : '') + '" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + (ry + 0.3).toFixed(1) + '"' + (drum ? _invRoomLidFill(L) : _invRoomDomeFill(gauge, tone, L.tag)) + '/>';
+        var domeFill = drum ? _invRoomLidFill(L) : _invRoomDomeFill(gauge, tone, L.tag);
+        if (drum || top) {
+            g += '<ellipse class="rm-dome' + (drum ? ' rm-lid' : '') + '" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + (ry + 0.3).toFixed(1) + '"' + domeFill + '/>';
+            if (drum && !top) g += '<ellipse class="rm-lid-rim" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" rx="' + (rx * 0.84).toFixed(1) + '" ry="' + (ry * 0.84).toFixed(1) + '"/>';
+        } else {
+            // El hombro: arco de enfrente abajo y la curva hacia el cuello arriba (nunca por debajo
+            // del canto de atrás, para que visto desde muy arriba siga cerrando).
+            var rn = rx * 0.34, ay = Math.min(t.y, ts.y - ry * 0.95);
+            g += '<path class="rm-dome"' + domeFill + ' d="M' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'A' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ' + (ts.x + rx).toFixed(1) + ' ' + ts.y.toFixed(1) +
+                 'C' + (ts.x + rx).toFixed(1) + ' ' + ((ts.y + ay * 2) / 3).toFixed(1) + ' ' + (t.x + rn * 1.7).toFixed(1) + ' ' + ay.toFixed(1) + ' ' + (t.x + rn).toFixed(1) + ' ' + ay.toFixed(1) + 'L' + (t.x - rn).toFixed(1) + ' ' + ay.toFixed(1) +
+                 'C' + (t.x - rn * 1.7).toFixed(1) + ' ' + ay.toFixed(1) + ' ' + (ts.x - rx).toFixed(1) + ' ' + ((ts.y + ay * 2) / 3).toFixed(1) + ' ' + (ts.x - rx).toFixed(1) + ' ' + ts.y.toFixed(1) + 'Z"/>';
+        }
         if (top && gauge) {
             var circ = 2 * Math.PI * rx * 0.78;
             g += '<circle class="rm-ring" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" r="' + (rx * 0.78).toFixed(1) + '" stroke="' + tone.fill + '" stroke-dasharray="' + (circ * pct).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 ' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')"/>';
         }
         var vh = Math.max(2, (drum ? 0.03 : 0.08) * S * cosE);
         if (drum) g += '<rect class="rm-valve rm-bung" x="' + (t.x + rx * 0.35).toFixed(1) + '" y="' + (t.y - vh - ry * 0.2).toFixed(1) + '" width="' + (rx * 0.22).toFixed(1) + '" height="' + vh.toFixed(1) + '" rx="1"/>';
-        else g += '<rect class="rm-valve" x="' + (t.x - rx * 0.28).toFixed(1) + '" y="' + (t.y - vh - 1).toFixed(1) + '" width="' + (rx * 0.56).toFixed(1) + '" height="' + vh.toFixed(1) + '" rx="1.5"/>';
+        else {
+            // Conectado: válvula con su volante. Guardado: el capuchón que lleva puesto.
+            g += '<rect class="rm-valve" x="' + (t.x - rx * (gauge ? 0.2 : 0.36)).toFixed(1) + '" y="' + (t.y - vh - 1).toFixed(1) + '" width="' + (rx * (gauge ? 0.4 : 0.72)).toFixed(1) + '" height="' + (vh + 1.5).toFixed(1) + '" rx="' + (gauge ? 1 : Math.min(rx * 0.3, vh * 0.5)).toFixed(1) + '"/>';
+            if (gauge && !top) g += '<rect class="rm-valve" x="' + (t.x - rx * 0.42).toFixed(1) + '" y="' + (t.y - vh - 2.4).toFixed(1) + '" width="' + (rx * 0.84).toFixed(1) + '" height="2.4" rx="1.2"/>';
+        }
+        // [3.45.0] Leído en este turno: la palomita que en la hoja sería el renglón lleno.
+        if (L.check && !L.dim) {
+            var ck = 1 / Math.max(0.55, FZ ? ppu : 1), cr = 7 * ck, cyy = top ? t.y : t.y - vh - (FZ ? 14 : 9) * ck;
+            g += '<g class="rm-check"><circle cx="' + t.x.toFixed(1) + '" cy="' + cyy.toFixed(1) + '" r="' + cr.toFixed(1) + '"/><path d="M' + (t.x - cr * 0.45).toFixed(1) + ' ' + cyy.toFixed(1) + 'l' + (cr * 0.32).toFixed(1) + ' ' + (cr * 0.34).toFixed(1) + 'l' + (cr * 0.6).toFixed(1) + ' ' + (-cr * 0.68).toFixed(1) + '" stroke-width="' + (cr * 0.28).toFixed(1) + '"/></g>';
+        }
         g += '</g>';
         solid.push({ d: b.d, s: g });
+        if (!opts.focus && !def.pallet) cylBoxes.push([b.x - rx, t.y - vh - 4, b.x + rx, b.y + ry]);
 
         // Fuera de pared NO hay etiqueta suelta en la vista general: en un buffer visto en 3D se
         // enciman. La tapa lleva el color, el recuadro de la zona los resume y la vista de frente
@@ -581,7 +622,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         // desde cualquier ángulo: ahí el nombre sale al pasar el ratón (<title>) y en el panel.
         if (opts.labels !== false && L.short && gauge && !drum && opts.focusLabels !== s.zone) {
             var lt = L.short + (L.tone !== 'none' && L.tone !== 'empty' ? ' · ' + Math.round(L.pct || 0) + '%' : '');
-            over.push({ d: b.d, s: '<text class="rm-lbl' + (L.dim ? ' rm-dim' : '') + off + '" x="' + b.x.toFixed(1) + '" y="' + (b.y + ry + 13).toFixed(1) + '">' + _invRoomEsc(lt) + '</text>' });
+            over.push({ d: b.d, box: _invRoomTextBox(b.x, b.y + ry + 13, lt.length * 5.6, 11), pri: sel ? 9 : L.dim ? 0 : L.tone === 'low' ? 5 : L.tone === 'mid' ? 4 : 1, s: '<text class="rm-lbl' + (L.dim ? ' rm-dim' : '') + off + '" x="' + b.x.toFixed(1) + '" y="' + (b.y + ry + 13).toFixed(1) + '">' + _invRoomEsc(lt) + '</text>' });
         }
         if (FZ === s.zone) over.push({ d: 97, s: _invRoomFocusLabel(s, L, gauge, b, ry, ppu, fdet) });
     });
@@ -589,7 +630,7 @@ function invRoomSceneSVG(scene, cam, look, opts) {
     // Recuadro de cada zona: ocupación + resumen (se toca para entrar a la zona)
     scene.zones.forEach(function(z) {
         var ss = chips[z.id];
-        if (!ss || !ss.length || opts.lite) return;
+        if (!ss || !ss.length || opts.lite || ONLY) return;
         var def = layout.zones[z.id] || {};
         var cx = 0, cy = 0;
         ss.forEach(function(s) { cx += s.x; cy += s.y; });
@@ -610,9 +651,33 @@ function invRoomSceneSVG(scene, cam, look, opts) {
         var sub = invRoomZoneSummary(ss, look, def.kind);
         var w = Math.max(txt.length * 7.4, sub.length * 5.6) + 22, hh = sub ? 34 : 22;
         var off = opts.focus ? ' rm-off' : '';
+        // [3.45.0] El recuadro se pone donde MENOS cilindros tapa (arriba, abajo o a un lado de su
+        // zona) desde el ángulo que se esté viendo: encima de ellos no dejaba verlos ni tocarlos.
+        if (!def.pallet && !opts.focus) {
+            var q0 = [Infinity, Infinity, -Infinity, -Infinity];
+            ss.forEach(function(s) {
+                var lo = P(s.x, s.y, 0), hi = P(s.x, s.y, s.gasId ? (def.kind === 'wall' ? 1.2 : 0.95) : 0);
+                q0 = [Math.min(q0[0], lo.x - 12), Math.min(q0[1], hi.y), Math.max(q0[2], lo.x + 12), Math.max(q0[3], lo.y + 12)];
+            });
+            roomBox = roomBox || invRoomBox(layout, cam);
+            var mx = (q0[0] + q0[2]) / 2, my = (q0[1] + q0[3]) / 2, gp = 5;
+            var best = null;
+            [[p.x, p.y], [mx, q0[1] - hh / 2 - gp], [mx, q0[3] + hh / 2 + gp], [q0[0] - w / 2 - gp, my], [q0[2] + w / 2 + gp, my],
+             [q0[0] - w / 2 - gp, q0[1] + hh / 2], [q0[2] + w / 2 + gp, q0[1] + hh / 2], [q0[0] - w / 2 - gp, q0[3] - hh / 2], [q0[2] + w / 2 + gp, q0[3] - hh / 2]].forEach(function(c, k) {
+                var r = [c[0] - w / 2, c[1] - hh / 2, c[0] + w / 2, c[1] + hh / 2];
+                var hit = function(o) { return Math.max(0, Math.min(r[2], o[2]) - Math.max(r[0], o[0])) * Math.max(0, Math.min(r[3], o[3]) - Math.max(r[1], o[1])); };
+                var cost = k * 3 + Math.sqrt((c[0] - mx) * (c[0] - mx) + (c[1] - my) * (c[1] - my)) * 0.6;
+                cylBoxes.forEach(function(o) { cost += hit(o); });
+                chipBoxes.forEach(function(o) { cost += hit(o) * 4; });
+                if (r[0] < roomBox.x || r[2] > roomBox.x + roomBox.w || r[1] < roomBox.y || r[3] > roomBox.y + roomBox.h) cost += 4000;
+                if (!best || cost < best.cost) best = { cost: cost, c: c, r: r };
+            });
+            p = { x: best.c[0], y: best.c[1], d: p.d };
+            chipBoxes.push(best.r);
+        }
         // [3.11.0] El de una tarima va en el piso y se pinta por profundidad: lo que está delante
         // (los tambos de la tarima de enfrente) lo tapa, como en el cuarto real, y él no los tapa.
-        (def.pallet ? solid : over).push({ d: def.pallet ? p.d : 98, s: '<g class="rm-chip rm-chip--' + (def.kind || 'x') + off + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="Ver de frente la zona ' + z.id + ' (' + _invRoomEsc(z.label) + '): ' + z.used + ' de ' + z.total + (sub ? ', ' + _invRoomEsc(sub) : '') + '">' +
+        (def.pallet ? solid : over).push({ d: def.pallet ? p.d : 98, box: def.pallet || opts.focus ? null : [p.x - w / 2, p.y - hh / 2, p.x + w / 2, p.y + hh / 2], pri: 10, s: '<g class="rm-chip rm-chip--' + (def.kind || 'x') + off + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="Ver de frente la zona ' + z.id + ' (' + _invRoomEsc(z.label) + '): ' + z.used + ' de ' + z.total + (sub ? ', ' + _invRoomEsc(sub) : '') + '">' +
             '<rect x="' + (p.x - w / 2).toFixed(1) + '" y="' + (p.y - hh / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh + '" rx="11"/>' +
             '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + (sub ? -2 : 4)).toFixed(1) + '">' + _invRoomEsc(txt) + '</text>' +
             (sub ? '<text class="rm-chip-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11).toFixed(1) + '">' + _invRoomEsc(sub) + '</text>' : '') + '</g>' });
@@ -620,22 +685,49 @@ function invRoomSceneSVG(scene, cam, look, opts) {
 
     var byD = function(a, b) { return a.d - b.d; };
     solid.sort(byD); over.sort(byD);
+    over = invRoomDeclutter(over);
 
     var box = invRoomBox(layout, cam);
 
     var grads = Object.keys(INV_ROOM_TONES).map(function(k) {
         var t = INV_ROOM_TONES[k];
-        return '<linearGradient id="rm-g-' + k + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + t.dark + '"/><stop offset="0.45" stop-color="' + t.light + '"/><stop offset="1" stop-color="' + t.fill + '"/></linearGradient>';
+        return '<linearGradient id="rm-g-' + k + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + t.dark + '"/><stop offset="0.45" stop-color="' + t.light + '"/><stop offset="1" stop-color="' + t.fill + '"/></linearGradient>';
     }).join('');
     var defs = '<defs>' + grads +
-        '<linearGradient id="rm-g-metal" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset="0.4" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a8b3c4"/></linearGradient>' +
-        (layout.item === 'drum' ? '<linearGradient id="rm-g-drum" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="0.42" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>' : '') + '</defs>';
+        '<linearGradient id="rm-g-wall' + U + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset="1" stop-color="#d3dce8"/></linearGradient>' +
+        '<linearGradient id="rm-g-glass' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#cbd5e1"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="1" stop-color="#c3cedb"/></linearGradient>' +
+        '<linearGradient id="rm-g-metal' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset="0.4" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a8b3c4"/></linearGradient>' +
+        (layout.item === 'drum' ? '<linearGradient id="rm-g-drum' + U + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="0.42" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>' : '') + '</defs>';
     return {
         box: box,
         svg: defs + '<g class="rm-floor-layer">' + floorL.join('') + '</g>' +
              '<g class="rm-solid-layer">' + solid.map(function(x) { return x.s; }).join('') + '</g>' +
              '<g class="rm-over-layer">' + over.map(function(x) { return x.s; }).join('') + '</g>'
     };
+}
+
+/** Caja de un texto centrado en (x, y = línea base). PURA. */
+function _invRoomTextBox(x, y, w, h) { return [x - w / 2, y - h, x + w / 2, y + 3]; }
+
+/**
+ * [3.45.0] Etiquetas que no se enciman. PURA. Cada entrada con `box` compite por su lugar: gana la de
+ * mayor `pri` (lo elegido, lo crítico) y la que quedaría encima de otra no se dibuja — un montón de
+ * nombres encimados no se lee y tapa el dibujo. Lo que no trae `box` se queda siempre. El dato no se
+ * pierde: al tocar, al acercarse o al entrar a la zona se ve.
+ */
+function invRoomDeclutter(list) {
+    var kept = [], hide = {}, moved = {};
+    var free = function(q) { return !kept.some(function(k) { return q[0] < k[2] && q[2] > k[0] && q[1] < k[3] && q[3] > k[1]; }); };
+    list.map(function(x, i) { return { x: x, i: i }; }).filter(function(e) { return e.x.box; })
+        .sort(function(a, b) { return (b.x.pri || 0) - (a.x.pri || 0) || (b.x.d || 0) - (a.x.d || 0) || a.i - b.i; })
+        .forEach(function(e) {
+            if (free(e.x.box)) { kept.push(e.x.box); return; }
+            // `tries` = otros lugares donde también se entiende (la etiqueta de un auto, más arriba).
+            var alt = (e.x.tries || []).filter(function(t) { return free(t.box); })[0];
+            if (alt) { kept.push(alt.box); moved[e.i] = alt; return; }
+            hide[e.i] = true;
+        });
+    return list.map(function(x, i) { return moved[i] ? Object.assign({}, x, { s: moved[i].s() }) : x; }).filter(function(x, i) { return !hide[i]; });
 }
 
 var INV_ROOM_OPEN_SP = 0.36;    // separación entre cilindros con el rack abierto (unidades)
@@ -771,7 +863,7 @@ function invRoomKpis(scene, info) {
         if (i.tone === 'mid') k.low++;
         if (i.expired) k.expired++;
         if (i.reorder) k.reorder++;
-        if (i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
+        if (i.daily !== undefined ? i.daily : i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
     });
     return k;
 }
@@ -783,7 +875,7 @@ function invRoomFilterMatch(filter, i) {
     if (filter === 'critico') return i.tone === 'low' || i.tone === 'mid';
     if (filter === 'vencido') return !!i.expired;
     if (filter === 'pedir') return !!i.reorder;
-    if (filter === 'sinleer') return i.counts && !i.readToday;
+    if (filter === 'sinleer') return (i.daily !== undefined ? i.daily : i.counts) && !i.readToday;
     if (filter === 'recepcion') return INV_ROOM_RECEPTION_KINDS.indexOf(i.kind) >= 0;
     return true;
 }
@@ -903,9 +995,11 @@ function _invRoomGas(id) {
 
 /** Estado resuelto de cada cilindro, de las definiciones únicas de Consumibles. */
 function _invRoomInfo(scene) {
-    if (_invRoomIsFuel()) return _invFuelRoomInfo(scene);
+    return _invRoomIsFuel() ? _invFuelRoomInfo(scene) : _invGasRoomInfo(scene);
+}
+function _invGasRoomInfo(scene) {
     var info = {}, today = typeof localToday === 'function' ? localToday() : '';
-    var kindOf = {};
+    var kindOf = {}, wall = typeof invWallZoneIds === 'function' ? invWallZoneIds() : [];
     scene.slots.forEach(function(s) { if (s.gasId) kindOf[s.gasId] = s.kind; });
     ((typeof invState !== 'undefined' && invState.gases) || []).forEach(function(g) {
         if (!g || !g.id) return;
@@ -917,10 +1011,14 @@ function _invRoomInfo(scene) {
         var counts = g.status !== 'Empty';
         var readToday = counts && typeof invFindReadingOn === 'function' && !!invFindReadingOn(g, today, typeof invShiftNow === 'function' ? invShiftNow() : undefined);
         var reorder = counts && ro.status === 'comprar';
+        // [3.45.0] Lo que se lee cada turno: los conectados (invReadsDaily), no lo guardado.
+        var daily = typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : counts;
         var short = String(g.formula || g.gasType || '?').split('/')[0] + (g.concNominal ? ' ' + String(g.concNominal).replace(/\s*ppm/i, '') : '');
+        var hoja = typeof invSheetRow === 'function' ? invSheetRow(g) : null;
+        if (hoja) short = (/ /.test(hoja.gas) ? hoja.gas : hoja.gas.split('/')[0]) + ' ' + hoja.ppm;   // [3.45.0] como la hoja
         info[g.id] = {
             tone: tone, pct: g.status === 'Empty' ? 0 : (lvl.pct || 0), short: short.slice(0, 14),
-            expired: ex.status === 'expired', reorder: reorder, counts: counts, readToday: readToday, kind: kindOf[g.id] || null,
+            expired: ex.status === 'expired', reorder: reorder, counts: counts, daily: daily, readToday: readToday, kind: kindOf[g.id] || null,
             pin: tone === 'low' || ex.status === 'expired' ? 'alerta' : reorder ? 'pedir' : '',
             tag: invRoomStockTag(lx),
             name: ((g.formula || g.gasType || '') + ' ' + (g.concNominal || '')).trim().slice(0, 18), ctrl: g.controlNo || '', psi: lvl.psi != null ? lvl.psi : null,
@@ -937,6 +1035,21 @@ function _invRoomSceneNow() {
         return invRoomScene(INV_FUEL_ROOM_LAYOUT, invFuelRoomZones(INV_FUEL_ROOM_LAYOUT), invFuelRoomItems((typeof invState !== 'undefined' && invState.fuelTanks) || []));
     }
     return invRoomScene(_invRoomL(), (typeof invState !== 'undefined' && invState.zones) || [], (typeof invState !== 'undefined' && invState.gases) || []);
+}
+
+/** [3.45.0] La ronda sale de aquí, con lo que falta a la vista. */
+function _invRoomRoundBtn(info) {
+    if (typeof invStartReadingRound !== 'function') return '';
+    var t = 0, d = 0;
+    Object.keys(info || {}).forEach(function(id) { if (info[id].daily) { t++; if (info[id].readToday) d++; } });
+    if (!t) return '';
+    return '<button type="button" class="rm-foot-btn rm-foot-btn--go' + (d >= t ? ' is-done' : '') + '" onclick="invStartReadingRound(' + (_invRoomIsFuel() ? '{startId:_invRoomFirstUnread()}' : '') + ')" title="Leer uno tras otro, sobre el mapa">' +
+           (d >= t ? '✓ Leídos' : '▶ Ronda') + ' <b>' + d + '/' + t + '</b></button>';
+}
+/** Desde el cuarto de gasolina la ronda empieza por los tambos. */
+function _invRoomFirstUnread() {
+    var info = _invRoom.info || {}, ids = Object.keys(info).filter(function(id) { return info[id].daily; });
+    return ids.filter(function(id) { return !info[id].readToday; })[0] || ids[0] || '';
 }
 
 /** Punto de entrada: pinta la pestaña 🗺️ Cuarto dentro de `el`. */
@@ -1094,7 +1207,7 @@ function _invRoomLook(info) {
     Object.keys(info).forEach(function(id) {
         var i = info[id];
         look[id] = { tone: i.tone, pct: i.pct, short: i.short, pin: i.pin, tag: i.tag, aria: i.aria, name: i.name, ctrl: i.ctrl, psi: i.psi, sub: i.sub,
-                     typeColor: i.typeColor, liters: i.liters,
+                     typeColor: i.typeColor, liters: i.liters, check: i.readToday,
                      dim: !!_invRoom.filter && !invRoomFilterMatch(_invRoom.filter, i) };
     });
     return look;
@@ -1113,12 +1226,12 @@ function _invRoomPaintScene() {
     var ppu = (ctm && ctm.a ? ctm.a : 1) * cam.zoom;   // px de pantalla por unidad de escena
     var zone = _invRoom.focus || _invRoom.flying || null;
     var out = invRoomSceneSVG(_invRoom.scene, cam, _invRoom.look || {}, { layout: _invRoomL(), sel: _invRoom.sel, selSlot: _invRoom.selSlot, moving: _invRoom.moving,
-        labels: !flying, lite: flying, focus: zone, explode: _invRoom.explode || null, focusLabels: _invRoom.focus && !flying ? _invRoom.focus : null, pxPerUnit: ppu });
+        labels: !flying, lite: flying, focus: zone, explode: _invRoom.explode || null, focusLabels: _invRoom.focus && !flying ? _invRoom.focus : null, only: _invRoom.focus && !flying ? _invRoom.focus : null, pxPerUnit: ppu });
     _invRoom.box = out.box;
     g.innerHTML = out.svg;
     // Lo que no es la zona se desvanece de a poco durante el vuelo (variable, no transición:
     // la escena se repinta en cada cuadro y una transición CSS no alcanzaría a correr).
-    svg.style.setProperty('--rm-off', String(_invRoom.offOpacity == null ? 0.1 : _invRoom.offOpacity));
+    svg.style.setProperty('--rm-off', String(_invRoom.offOpacity == null ? 1 : _invRoom.offOpacity));
     if (_invRoom.flFresh) { g.classList.add('rm-fl-in'); _invRoom.flFresh = false; } else g.classList.remove('rm-fl-in');
     _invRoomApplyCam(true);
 }
@@ -1290,7 +1403,7 @@ function _invRoomGasPanelHTML(id) {
         h += '<form class="rm-read" onsubmit="return invRoomSaveReading(event)">' +
              '<label for="rm-psi" class="rm-read-l">' + (todayR ? '✓ Leído (' + shTxt + '): <b>' + todayR.psi + ' psi</b> — corregir' : 'Lectura de la ' + shTxt + ' (psi)') + '</label>' +
              '<div class="rm-read-row"><input id="rm-psi" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej.: 1250" value="' + (todayR ? todayR.psi : '') + '">' +
-             (last && !todayR ? '<button type="button" class="rm-same" onclick="document.getElementById(\'rm-psi\').value=\'' + last.psi + '\';document.getElementById(\'rm-psi\').focus()" title="Repetir la última lectura (' + e(last.date) + ')">= ' + last.psi + '</button>' : '') +
+             (last && !todayR ? '<button type="button" class="rm-same" onclick="invRoomSaveSame(' + Number(last.psi) + ')" title="Marca lo mismo que el ' + e(last.date) + ': se guarda con este toque">= ' + last.psi + '</button>' : '') +
              '<button type="submit" class="btn btn-primary rm-read-btn">Guardar</button></div></form>';
     }
     // Estatus
@@ -1300,6 +1413,7 @@ function _invRoomGasPanelHTML(id) {
     h += '<div class="rm-status"><label for="rm-status" class="rm-read-l">Estatus</label><select id="rm-status" data-chips onchange="invRoomSetStatus(\'' + e(id) + '\', this.value)">' + stOpts + '</select></div>';
     if (slot && slot.kind === 'wall' && g.status !== 'In use' && g.status !== 'Empty') h += '<p class="rm-hint">Está en una pared con tablero. Si ya quedó conectado, márcalo <b>En uso</b>.</p>';
     if (slot && slot.kind !== 'wall' && g.status === 'In use') h += '<p class="rm-hint">Dice <b>En uso</b> pero está en ' + e(zoneDef.label || 'recepción') + ', sin tablero. ¿Ya se desconectó?</p>';
+    if (g.status !== 'Empty') h += '<button type="button" class="rm-act rm-act--go" onclick="invRoomClose();invStartReadingRound({startId:\'' + e(id) + '\'})">▶ Seguir la ronda desde aquí</button>';
     h += '<div class="rm-actions">' +
          '<button type="button" class="rm-act" onclick="invRoomMoveStart(\'' + e(id) + '\')">↔ Mover</button>' +
          (typeof fichaOpen === 'function' ? '<button type="button" class="rm-act" onclick="fichaOpen(\'cilindro\', \'' + e(id) + '\', this)">📄 Ficha</button>' : '') +
@@ -1379,8 +1493,8 @@ function _invRoomPaintList(scene, info) {
     }).join('');
     var extra = scene.zones.filter(function(z) { return !z.inPlan || z.drawn < z.total; });
     var fb = document.getElementById('rm-foot-btns');
-    if (fb) fb.innerHTML = '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()">⚠ Atención <b>' + rows.length + '</b></button>' +
-        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Cilindros sin posición, con posición repetida o en una zona que no existe">No se ven en el plano <b>' + scene.unplaced.length + '</b></button>' : '');
+    if (fb) fb.innerHTML = _invRoomRoundBtn(info) + '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()" aria-label="Atención: ' + rows.length + '">⚠<span class="rm-wide"> Atención</span> <b>' + rows.length + '</b></button>' +
+        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Cilindros sin posición, con posición repetida o en una zona que no existe"><span class="rm-wide">No se ven en el plano</span><span class="rm-slim">Sin lugar</span> <b>' + scene.unplaced.length + '</b></button>' : '');
     host.hidden = !_invRoom.listOpen;
     host.innerHTML = '<div class="rm-listpop-head"><b>Atención y pendientes</b><button type="button" class="rm-x" onclick="invRoomToggleList(false)" aria-label="Cerrar">✕</button></div>' +
         '<div class="rm-list-col"><h4>Atención <span class="rm-count">' + rows.length + '</span></h4>' +
@@ -1445,6 +1559,12 @@ function invRoomSaveReading(ev) {
     _invRoomPanelForget();
     invRoomPaint();
     return false;
+}
+
+/** [3.45.0] "= 1850" guarda con un toque: antes solo llenaba el campo y todavía faltaba Guardar. */
+function invRoomSaveSame(v) {
+    var inp = document.getElementById('rm-psi');
+    if (inp) { inp.value = v; invRoomSaveReading(); }
 }
 
 function invRoomSetStatus(id, st) {
@@ -1729,12 +1849,12 @@ function invRoomFocus(zoneId) {
         Object.keys(ex0).forEach(function(z) { if (z !== zoneId) ex[z] = ex0[z] * (1 - k); });
         ex[zoneId] = Math.max(ex0[zoneId] || 0, k);
         _invRoom.explode = ex;
-        _invRoom.offOpacity = off0 + (0.1 - off0) * k;
+        _invRoom.offOpacity = off0 * (1 - k);
     }, function() {
         _invRoom.flying = null;
         _invRoom.focus = zoneId;
         _invRoom.explode = {}; _invRoom.explode[zoneId] = 1;
-        _invRoom.offOpacity = 0.1;
+        _invRoom.offOpacity = 0;
         _invRoom.flFresh = true;                    // los datos grandes aparecen con un fundido, una vez
         invRoomPaint();
         var b = document.querySelector('#rm-focusbar .rm-focus-back');
@@ -1748,7 +1868,7 @@ function invRoomUnfocus() {
     var from = Object.assign({}, _invRoomCam());
     var to = _invRoom.prevCam || invRoomCamNormalize(null, _invRoomNarrow());
     var was = _invRoom.focus || _invRoom.flying;
-    var ex0 = Object.assign({}, _invRoom.explode || {}), off0 = _invRoom.offOpacity == null ? 0.1 : _invRoom.offOpacity;
+    var ex0 = Object.assign({}, _invRoom.explode || {}), off0 = _invRoom.offOpacity == null ? 0 : _invRoom.offOpacity;
     _invRoom.flying = was; _invRoom.focus = null; _invRoom.selSlot = null;
     _invRoomPaintFocusBar();
     _invRoomPlacePop();
@@ -1833,7 +1953,7 @@ function _invFuelRoomInfo(scene) {
         info[t.id] = {
             tone: tone, pct: empty ? 0 : (lv.pct || 0), short: ty ? ty.name : 'Sin tipo', typeId: ty ? ty.id : null, typeColor: ty ? ty.color : '#94a3b8',
             liters: empty ? 0 : lv.liters, capacity: lv.capacity, expired: false, reorder: !empty && !!buy[ty ? ty.id : 'none'],
-            counts: !empty, readToday: readToday, kind: kindOf[t.id] || null, pin: tone === 'low' ? 'alerta' : '', tag: null,
+            counts: !empty, daily: typeof invFuelReadsDaily === 'function' ? invFuelReadsDaily(t) : !empty, readToday: readToday, kind: kindOf[t.id] || null, pin: tone === 'low' ? 'alerta' : '', tag: null,
             name: t.name || '', ctrl: '', sub: lv.liters != null && !empty ? Math.round(lv.liters) + ' L' : '',
             aria: (t.pos || 'sin posición') + ': ' + (ty ? ty.name : 'sin tipo') + ', ' + (INV_ROOM_TONES[tone] || {}).label +
                   (lv.liters != null && !empty ? ' ' + Math.round(lv.liters) + ' de ' + (lv.capacity || '?') + ' L' : '') + (readToday ? ', leído hoy' : '')
@@ -1850,7 +1970,7 @@ function invFuelRoomKpis(scene, info) {
         var i = info[id];
         if (i.tone === 'low') k.critical++;
         if (i.tone === 'mid') k.low++;
-        if (i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
+        if (i.daily !== undefined ? i.daily : i.counts) { k.toRead++; if (i.readToday) k.readToday++; }
     });
     return k;
 }
@@ -2015,8 +2135,8 @@ function _invFuelPaintList(scene, info) {
             '<span class="rm-row-tags"><span class="rm-tag rm-tag--info">' + reasons[u.reason] + '</span><button type="button" class="tp-btn tp-btn-ghost" onclick="invRoomToggleList(false);invRoomMoveStart(\'' + e(u.gasId) + '\')">↔ Acomodar</button></span></div>';
     }).join('');
     var fb = document.getElementById('rm-foot-btns');
-    if (fb) fb.innerHTML = '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()">⚠ Atención <b>' + rows.length + '</b></button>' +
-        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Tambos sin posición en el cuarto">No se ven en el plano <b>' + scene.unplaced.length + '</b></button>' : '');
+    if (fb) fb.innerHTML = _invRoomRoundBtn(info) + '<button type="button" id="rm-btn-list" class="rm-foot-btn' + (rows.length ? ' rm-foot-btn--warn' : '') + '" aria-expanded="' + !!_invRoom.listOpen + '" onclick="invRoomToggleList()" aria-label="Atención: ' + rows.length + '">⚠<span class="rm-wide"> Atención</span> <b>' + rows.length + '</b></button>' +
+        (scene.unplaced.length ? '<button type="button" class="rm-foot-btn rm-foot-btn--info" onclick="invRoomToggleList(true)" title="Tambos sin posición en el cuarto"><span class="rm-wide">No se ven en el plano</span><span class="rm-slim">Sin lugar</span> <b>' + scene.unplaced.length + '</b></button>' : '');
     host.hidden = !_invRoom.listOpen;
     host.innerHTML = '<div class="rm-listpop-head"><b>Atención y pendientes</b><button type="button" class="rm-x" onclick="invRoomToggleList(false)" aria-label="Cerrar">✕</button></div>' +
         '<div class="rm-list-col"><h4>Atención <span class="rm-count">' + rows.length + '</span></h4>' +

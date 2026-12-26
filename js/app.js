@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.44.0';
+var APP_VERSION = '3.45.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,13 @@ var APP_VERSION = '3.44.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.45.0', date: '26 dic 2026', title: 'La ronda, más rápida que la hoja',
+      bullets: ['La ronda de lecturas va sobre el mapa: se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita. Toca otro cilindro y salta a él.',
+                'Pide solo lo que cambia cada turno: los cilindros conectados y los tambos abiertos. Lo del almacén va aparte y se ofrece cuando lleva 21 días sin leerse.',
+                'Teclado propio y grande. Si el manómetro marca lo mismo, 50 o 100 menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'La hoja de lectura de gases ya vive en Captura: mismos renglones y nombres que la de papel, se llena sola con la ronda y se imprime. Marca en ámbar lo que no cuadra con la lectura anterior.',
+                'Laboratorio: elige qué unidad llegó a cada lugar sin teclear su VIN, o arrastra el auto. En cada equipo se registra ahí mismo la calibración o el mantenimiento.',
+                'Los tres mapas se ven mejor: cilindros con forma real, muros con volumen, sin fantasmas al entrar a una zona y sin letreros encimados.'] },
     { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
       bullets: ['Lo que cambia una persona se ve en los demás equipos en segundos, en toda la plataforma. Antes solo pasaba en Pruebas, Plan y Consumibles; Datos, CoP y Homologación llegaban al volver a abrir la app.',
                 'Si dos personas guardan casi a la vez, queda lo de las dos. Antes el segundo guardado podía borrar el del primero.',
@@ -2940,6 +2947,7 @@ var UI_PREFS_DEFAULTS = {
     invMapView: 'cuarto',  // [3.10.0] Consumibles → Cuarto: 'cuarto' (isométrico) | 'reticula'
     roomCam: null,         // [3.10.0] cámara del cuarto {az, el, zoom, panX, panY} — leer con invRoomCamNormalize
     roomLabels: null,      // [3.10.0] etiquetas en el cuarto (null = sí en escritorio, no en teléfono)
+    roundAuto: true,       // [3.45.0] ronda de lecturas: avanzar solo cuando el número no deja duda
     roomWhich: 'gases',    // [3.11.0] qué cuarto se ve: 'gases' | 'gasolina'
     roomCamFuel: null,     // [3.11.0] cámara del cuarto de gasolina (como roomCam)
     copGroupBy: 'cal',     // [3.12.0] Validador CoP: 'cal' (año calendario, todos los MY) | 'my' (año modelo)
@@ -5660,7 +5668,7 @@ function dashCollectActivities() {
                 // esto es un toque desde el arranque hasta estar capturando. La retícula
                 // completa (para pasar la libreta) queda como acción secundaria.
                 action: { label: '🔄 Hacer la ronda', aria: 'Iniciar la ronda de lecturas',
-                          js: "dashGo('inventory','inv-readings');setTimeout(function(){if(typeof invStartReadingRound==='function')invStartReadingRound();},350)" },
+                          js: "invStartReadingRound()" },
                 action2: { label: '📋', aria: 'Abrir la captura en bloque', ghost: true,
                            js: "dashGo('inventory','inv-readings')" } });
         }
@@ -5670,7 +5678,7 @@ function dashCollectActivities() {
                 meta: rd.daysSinceLast === null ? '' : 'Van ' + rd.daysSinceLast + ' días desde la última',
                 status: 'atrasado', urgency: 3,
                 action: { label: '🔄 Hacer la ronda', aria: 'Iniciar la ronda de lecturas',
-                          js: "dashGo('inventory','inv-readings');setTimeout(function(){if(typeof invStartReadingRound==='function')invStartReadingRound();},350)" } });
+                          js: "invStartReadingRound()" } });
         }
     }
 
@@ -8104,7 +8112,7 @@ var UI_TAB_GROUPS = {
     // [3.34.0] Consumibles ya no lleva fila de grupos: son 8 pestañas (ver UI_TAB_MERGED).
     inv: { bar: 'inv-tabs-bar', sw: 'invSwitchTab', state: function() { return typeof invState !== 'undefined' && invState.activeTab; },
           groups: [
-            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-readings',
+            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-sheet', 'inv-readings',
                                                        'inv-gases', 'inv-fuel', 'inv-trace', 'inv-equipment', 'inv-maint', 'inv-report', 'inv-config'] } ] },
     pn: { bar: 'pn-tabs-bar', sw: 'pnSwitchTab', state: function() { return typeof pnState !== 'undefined' && pnState.activeTab; },
           groups: [
@@ -8123,6 +8131,8 @@ var UI_TAB_GROUPS = {
 //   · Una pestaña nueva que sea "otra vista de lo mismo" se agrega aquí, no a la barra.
 var UI_TAB_MERGED = {
     inv: [
+        { host: 'inv-sheet', label: '📏 Captura', tabs: [
+            { id: 'inv-sheet', label: '📋 Hoja de la semana' }, { id: 'inv-readings', label: '📏 Por lote' } ] },
         { host: 'inv-dashboard', label: '📊 Resumen', tabs: [
             { id: 'inv-dashboard', label: '📊 General' }, { id: 'inv-predict', label: '🔮 Predicción' }, { id: 'inv-charts', label: '📈 Gráficas' } ] },
         { host: 'inv-gases', label: '🧴 Existencias', tabs: [
@@ -10083,6 +10093,7 @@ function bootStage(stage, info) {
     if (stage === 'lista') {
         document.documentElement.classList.remove('booting');
         // [2.25.0] "Desde tu última vez": se decide al terminar de entrar (también al cambiar de usuario).
+        if (prev !== 'lista') setTimeout(appShortcutRun, 250);
         if (prev !== 'lista' && typeof relevoOnReady === 'function') {
             setTimeout(function() { try { relevoOnReady(); } catch (e) {} }, 400);
         }
@@ -10113,6 +10124,23 @@ function bootStage(stage, info) {
     }
     return true;
 }
+
+// [3.45.0] Los accesos directos del ícono (manifest.json → shortcuts). Estaban declarados desde
+// hace meses y nadie los atendía: abrían la app y ya.
+var APP_SHORTCUTS = {
+    'inventory-reading': function() { invStartReadingRound(); },
+    'new-vehicle': function() { if (typeof diaLlegadaOpen === 'function') diaLlegadaOpen({}); else dashGo('cop15', 'alta'); },
+    'testplan': function() { switchPlatform('testplan'); }
+};
+function appShortcutRun() {
+    var k = String((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '');
+    if (!APP_SHORTCUTS[k] || _bootStage !== 'lista') return false;
+    // Se quita de la dirección: recargar no debe volver a abrirlo.
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { APP_SHORTCUTS[k](); } catch (e) { console.warn('Acceso directo:', e); }
+    return true;
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', appShortcutRun);
 
 /** Texto de lo que se está haciendo (se ve en cuanto el hilo principal se libera). */
 function bootProgress(msg) {

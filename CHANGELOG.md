@@ -20,6 +20,50 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.45.0 — La ronda, más rápida que la hoja (2026-12-26)
+
+El equipo seguía anotando en papel porque la plataforma tardaba más. Se midió por qué: la ronda pedía 61 puntos
+cuando solo 23 cilindros estaban conectados, abría el teclado del teléfono en cada uno y no enseñaba el mapa.
+
+### Nuevo
+- **La ronda va sobre el mapa.** Se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita.
+  La cámara se mueve sola al siguiente. Tocar otro cilindro salta a él.
+- **Teclado propio**, grande y siempre en el mismo lugar. No se abre el del teléfono.
+- **Un toque basta** cuando el manómetro marca lo mismo que la última vez, 50 menos o 100 menos, que es como se leen.
+- **La hoja de la semana** (Captura): la «Lectura de gases» del portapapeles, con los mismos 28 renglones, orden y nombres.
+  Se llena sola con la ronda, se puede teclear lo anotado en papel (Enter baja al renglón de abajo), lleva comentarios y se
+  imprime en una página. En ámbar, lo que no cuadra con la lectura anterior: un dígito que faltó o un cilindro cambiado.
+- **Avanza solo** cuando el número no deja duda. Si subió, cayó mucho o falta una cifra, espera el toque. Se apaga ahí mismo.
+- **Botón «▶ Ronda 7/28» en el mapa**, y «Seguir la ronda desde aquí» en la ventana de cada cilindro.
+- **Laboratorio: ubicar unidades sin teclear el VIN.** Un cajón libre ofrece las unidades registradas que faltan de
+  ubicar; «¿Dónde está cada unidad?» muestra los cinco lugares en una lista; y un auto se arrastra a otro cajón.
+- **Laboratorio: atender un equipo desde su ventana**, con «✅ Calibrado» y «✔ Hecho», y botón a la ronda de equipos.
+
+### Cambió
+- **La ronda y el mapa llaman a cada gas como la hoja** (C3H8/AIR 50, no Propano 16.66 ppm).
+- La captura por lote de siempre queda junto a la hoja, en «📏 Por lote».
+- **La ronda diaria pide solo lo que cambia de un turno a otro**: cilindros conectados y tambos abiertos o a medias. HOY y
+  «Leídos hoy» cuentan los mismos, así que la toma ya puede llegar a completa. Lo guardado se lee con «📦 Leer el
+  almacén», y el resumen lo ofrece cuando lleva 21 días sin lectura (a los 30 deja de contar en la Lista de consumibles).
+- Una ronda a medias del mismo turno se retoma sola. Solo se pregunta si es de otro día o turno.
+- El resumen dice cuántos cilindros quedaron igual que en la lectura anterior.
+- En la ventana de un cilindro, «= última» guarda con ese toque (antes solo llenaba el campo).
+- En la captura de la libreta, Enter pasa al siguiente renglón.
+- **Los tres mapas**: cilindros con hombro, cuello y válvula; muros con grosor (los de enfrente, cortados); al entrar a una
+  zona lo demás ya no queda como fantasma; los recuadros se ponen donde no tapan cilindros y los letreros no se enciman.
+- El indicador 🔧 del laboratorio cuenta lo pendiente de todos los equipos. Antes contaba solo los ligados al plano y decía 0.
+
+### Arreglado
+- Los accesos directos del ícono de la app («Lectura Rápida», «Nuevo Vehículo», «Plan Semanal») abrían la app y nada más.
+
+### Para desarrollo
+- `js/ronda.js` (nuevo): `invReadsDaily`, `invFuelReadsDaily`, `invStorageToRead`, `invRoundQuickValues`,
+  `invRoundAutoReady`, `invRoundView`, `invRoundViewLerp` (todas puras). `invRoundItems(scope)`.
+- `js/hoja.js` (nuevo): `INV_SHEET_ROWS`, `invSheetRow`, `invSheetModel`, `invSheetPrintHTML` (puras). `gas.sheetNotes[lunes]`.
+- `uiFlowOpen` acepta `cls`, `stageHTML` y `footHTML`. `invRoomSceneSVG` acepta `uid` y `only`. `invRoomDeclutter` (pura).
+- `siteSpotCandidates` (pura), `siteSpotSet`. `APP_SHORTCUTS`.
+- Pruebas: `tests/ronda.node.js` (52) y `tests/v3450.e2e.js`.
+
 ## 3.44.0 — Todos ven lo mismo, en vivo (2026-12-26)
 
 ### Nuevo

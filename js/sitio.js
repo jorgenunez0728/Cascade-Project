@@ -879,6 +879,23 @@ function _sitePill(x, y, text, sub, cls, ls) {
 }
 
 /**
+ * [3.45.0] Una píldora que compite por su lugar (invRoomDeclutter). Las de los autos no se esconden si
+ * hay a dónde correrlas: arriba o abajo de su lugar. `pri` 0 = siempre se dibuja.
+ */
+function _siteLbl(d, x, y, text, sub, cls, ls, pri) {
+    var h = (sub ? 46 : 28) * ls, w = (Math.max(String(text).length * 11.5, String(sub || '').length * 9.4) + 22) * ls;
+    var o = { d: d, s: _sitePill(x, y, text, sub, cls, ls) };
+    if (!pri) return o;
+    o.pri = pri;
+    var boxAt = function(dy) { return [x - w / 2, y + dy - h + 6 * ls, x + w / 2, y + dy + 6 * ls]; };
+    o.box = boxAt(0);
+    if (pri >= 6) o.tries = [-0.6, 0.6, -1.1, 1.1, -1.7].map(function(k) {
+        var dy = k * h; return { box: boxAt(dy), s: function() { return _sitePill(x, y + dy, text, sub, cls, ls); } };
+    });
+    return o;
+}
+
+/**
  * [3.17.0] Lo de afuera: la base de la maqueta, jardineras, árboles y el estacionamiento de la
  * flota Master (con sus líneas, topes, números y los lugares que se tocan). PURA.
  */
@@ -1137,9 +1154,9 @@ function siteSceneSVG(scene, cam, opts) {
         solid.push(bx);
         var lp = P((it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2, H + 0.25);
         if (opts.labels !== false && (sel || h.tone === 'bad' || h.tone === 'warn' || opts.edit || opts.allLabels)) {
-            over.push({ d: bx.d, s: _sitePill(lp.x, lp.y, (h.tone === 'bad' ? '⚠ ' : '') + it.label, '', 'st-pill--eq st-pill--' + h.tone, ls) });
+            over.push(_siteLbl(bx.d, lp.x, lp.y, (h.tone === 'bad' ? '⚠ ' : '') + it.label, '', 'st-pill--eq st-pill--' + h.tone, ls, opts.edit ? 0 : sel ? 9 : h.tone === 'bad' ? 4 : 3));
         } else if (opts.labels !== false) {
-            over.push({ d: bx.d, s: '<g class="st-eq-lbl st-eq-lbl--' + h.tone + '" aria-hidden="true"><text x="' + lp.x.toFixed(1) + '" y="' + lp.y.toFixed(1) + '">' + esc(it.label) + '</text></g>' });
+            over.push({ d: bx.d, box: _invRoomTextBox(lp.x, lp.y, String(it.label).length * 10.5 * ls, 19 * ls), pri: 1, s: '<g class="st-eq-lbl st-eq-lbl--' + h.tone + '" aria-hidden="true"><text x="' + lp.x.toFixed(1) + '" y="' + lp.y.toFixed(1) + '">' + esc(it.label) + '</text></g>' });
         }
     });
     // Unidades del laboratorio (color = estado; la carrocería, la de su configuración)
@@ -1158,7 +1175,7 @@ function siteSceneSVG(scene, cam, opts) {
             solid.push(car);
             if (opts.labels !== false && L.short) {
                 var lp = P(cx, cy, siteBodyHeight(L.body) + 0.5);
-                over.push({ d: car.d, s: _sitePill(lp.x, lp.y, L.short, L.sub || '', 'st-pill--car st-pill--' + (L.tone || 'none') + (L.master ? ' st-pill--master' : ''), ls) });
+                over.push(_siteLbl(car.d, lp.x, lp.y, L.short, L.sub || '', 'st-pill--car st-pill--' + (L.tone || 'none') + (L.master ? ' st-pill--master' : ''), ls, sel ? 12 : 11));
             }
         });
     });
@@ -1171,7 +1188,7 @@ function siteSceneSVG(scene, cam, opts) {
             var sel = opts.sel && opts.sel.kind === 'master' && opts.sel.id === m.id;
             if (e.inLab) {
                 floorL.push(_siteCarGhostSVG(P, cx, cy, s.heading, 'st-ghost' + (sel ? ' st-ghost--sel' : '')));
-                if (opts.labels !== false) { var gp = P(cx, cy, 0.4); over.push({ d: gp.d, s: _sitePill(gp.x, gp.y, ML.short || m.vin, ML.sub || '', 'st-pill--ghost', ls) }); }
+                if (opts.labels !== false) { var gp = P(cx, cy, 0.4); over.push(_siteLbl(gp.d, gp.x, gp.y, ML.short || m.vin, ML.sub || '', 'st-pill--ghost', ls, 6)); }
                 return;
             }
             var mov = opts.moving && opts.moving.kind === 'master' && opts.moving.id === m.id;
@@ -1182,12 +1199,13 @@ function siteSceneSVG(scene, cam, opts) {
             solid.push(car);
             if (opts.labels !== false && ML.short) {
                 var mp = P(cx, cy, siteBodyHeight(m.body) + 0.5);
-                over.push({ d: car.d, s: _sitePill(mp.x, mp.y, ML.short, ML.sub || '', 'st-pill--car st-pill--master', ls) });
+                over.push(_siteLbl(car.d, mp.x, mp.y, ML.short, ML.sub || '', 'st-pill--car st-pill--master', ls, sel ? 12 : 7));
             }
         });
     });
     var byD = function(a, b) { return a.d - b.d; };
     solid.sort(byD); over.sort(byD);
+    if (!opts.edit) over = invRoomDeclutter(over);
     var box = _siteBox(layout, cam);
     var defs = '<defs>' +
         '<linearGradient id="st-g-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5b73"/><stop offset="0.5" stop-color="#25334a"/><stop offset="1" stop-color="#151d2c"/></linearGradient>' +
@@ -1378,6 +1396,12 @@ function siteUnitAddPrompt(spot) {
         if (vin == null) return;
         var k = siteVinKey(vin);
         if (k.length < 6) { if (typeof showToast === 'function') showToast('Escribe el VIN de la unidad (al menos 6 caracteres).', 'warning'); return; }
+        // [3.45.0] Si el lugar estaba ocupado (desde la lista de unidades), la que estaba sale del sitio.
+        var occ = ((_site.model && _site.model.bySpot[spot]) || [])[0];
+        if (occ && siteVinKey(occ.vin) !== k && !siteIsStall(spot)) {
+            if (!(occ.kind === 'veh' ? siteVehicleMove(occ.id, null) : siteUnitSave(occ.id, { deleted: true }, 'unidad_sin_alta'))) return;
+            if (typeof showToast === 'function') showToast('…' + String(occ.vin).slice(-6) + ' salió de ' + _siteSpotLabel(spot), 'info');
+        }
         var v = ((typeof db !== 'undefined' && db.vehicles) || []).find(function(x) { return _siteLive(x) && siteVinKey(x.vin) === k; });
         if (v) { if (siteVehicleMove(v.id, spot)) { _site.sel = { kind: 'veh', id: v.id }; sitePaint(); } return; }
         var id = 'su-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -1689,11 +1713,12 @@ function siteRender(el) {
                   return '<span><i class="st-lg st-lg--' + k[0] + '"></i>' + k[1] + '</span>'; }).join('') +
               '<span class="rm-legend-sep"></span><span><i class="st-lg st-lg--bad"></i>equipo con algo vencido</span>' +
               '<span class="rm-legend-sep"></span><span><i class="st-lg st-lg--master"></i>Master (con su color)</span>' +
-            '</div></div>' +
+            '</div><div class="rm-foot-btns"><button type="button" class="rm-foot-btn" onclick="invStartEquipmentRound()" title="Calibraciones y mantenimientos pendientes, uno por uno">🧭 <span class="rm-wide">Ronda de equipos</span><span class="rm-slim">Equipos</span></button><button type="button" class="rm-foot-btn rm-foot-btn--go" id="st-btn-where" onclick="siteWhereToggle()" title="Los cinco lugares en una sola lista">🚗 <span class="rm-wide">¿Dónde está cada unidad?</span><span class="rm-slim">Ubicar unidades</span></button></div></div>' +
+            '<div class="rm-listpop st-where" id="st-where" hidden></div>' +
           '</div>' +
           '<p class="rm-hintline" data-help="site-help">' + (SITE_LAYOUT.provisional ? 'Plano provisional, leído de las fotos del laboratorio. ' : '') +
-            (_siteNarrow() ? 'Pellizca para acercar · toca un cajón para poner una unidad · toca un lugar de afuera para agregar un vehículo Master'
-                           : 'Rueda = acercar · arrastra el piso para mover la vista · toca un cajón para poner una unidad · toca un lugar del estacionamiento para agregar un vehículo Master · toca un equipo para ver su estado') +
+            (_siteNarrow() ? 'Pellizca para acercar · mantén presionado un auto para moverlo · toca un cajón para poner una unidad · toca un lugar de afuera para agregar un vehículo Master'
+                           : 'Rueda = acercar · arrastra el piso para mover la vista · arrastra un auto a otro lugar · toca un cajón para poner una unidad · toca un lugar del estacionamiento para agregar un vehículo Master · toca un equipo para ver su estado') +
             (canEdit ? '' : ' · Acomodar equipos pide el permiso de Consumibles.') + '</p>' +
         '</div>';
     _siteFitStage();
@@ -1733,6 +1758,7 @@ function sitePaint() {
     _sitePaintKpis();
     _sitePaintMoving();
     sitePanelPaint();
+    _siteWherePaint();
     var eb = document.getElementById('st-edit-btn');
     if (eb) eb.setAttribute('aria-pressed', String(_site.edit));
 }
@@ -1769,12 +1795,17 @@ function _sitePaintKpis() {
     };
     var pk = _site.parking || { conflicts: [], unplaced: [], dupVins: [] };
     var nDup = (pk.dupVins || []).length;
+    var eqP = typeof invEquipmentRoundItems === 'function' && typeof invState !== 'undefined' ? invEquipmentRoundItems() : [];
+    var eqN = eqP.length, eqLate = eqP.filter(function(x) { return x.overdue; }).length;
     host.innerHTML =
         t('🚗', k.onSite, 'En sitio', 'info', k.withAlta + ' con alta · ' + k.noAlta + ' sin alta') +
         t('⏳', k.soaking, 'Reposando', k.soaking ? 'info' : 'ok', k.nextLeftH != null ? 'La próxima termina en ' + Math.ceil(k.nextLeftH) + ' h' : 'Nadie reposando') +
         t('✅', k.ready, 'Listas', k.ready ? 'warn' : 'ok', 'Terminaron su reposo y esperan prueba') +
         t('⚙', k.dino, 'En dino', 'info', 'Unidad sobre el dinamómetro') +
-        t('🔧', k.eqBad, 'Equipos', k.eqBad ? 'bad' : k.eqWarn ? 'warn' : 'ok', k.eqBad + ' con algo vencido · ' + k.eqWarn + ' por revisar · ' + k.eqNone + ' sin ligar al F11') +
+        // [3.45.0] Lo pendiente de TODOS los equipos (ligados o no al plano), y un toque lo atiende uno
+        // por uno. Contar solo los ligados decía "0" en verde con calibraciones vencidas.
+        '<button type="button" class="rm-kpi rm-kpi--' + (eqLate ? 'bad' : eqN ? 'warn' : 'ok') + ' st-kpi-eq" onclick="invStartEquipmentRound()" title="' + _invRoomEsc(eqN + ' calibraciones o mantenimientos pendientes (' + eqLate + ' vencidos) · en el plano: ' + k.eqBad + ' equipos con algo vencido, ' + k.eqNone + ' sin ligar al F11 · toca para atenderlos uno por uno') + '">' +
+          '<span class="rm-kpi-ico" aria-hidden="true">🔧</span><b class="rm-kpi-v">' + eqN + '</b><span class="rm-kpi-l">Equipos</span></button>' +
         // [3.17.0] La flota Master: un toque lleva la vista al estacionamiento.
         '<button type="button" class="rm-kpi rm-kpi--info st-kpi-lot" onclick="siteFocusLot()" title="' + _invRoomEsc(k.masters + ' en la flota · ' + k.mastersIn + ' adentro del laboratorio · toca para ver el estacionamiento') + '">' +
           '<span class="rm-kpi-ico" aria-hidden="true">🅿</span><b class="rm-kpi-v">' + k.masters + '</b><span class="rm-kpi-l">Master</span></button>' +
@@ -1904,6 +1935,23 @@ function _sitePanelHead(kicker, title) {
            '<button type="button" class="rm-x" onclick="siteClose()" aria-label="Cerrar">✕</button></div>';
 }
 
+/** Mantenimientos pendientes de un equipo del F11 (vencidos y de esta semana, una vez cada uno). */
+function _siteMaintFor(assetId) {
+    var out = [], seen = {};
+    var add = function(list, late) {
+        (list || []).forEach(function(r) {
+            var aid = r.asset && (r.asset.id || r.asset) || (r.act && r.act.assetId);
+            if (aid !== assetId || !r.act || seen[r.act.id]) return;
+            seen[r.act.id] = true; out.push({ act: r.act, late: late });
+        });
+    };
+    try {
+        add(typeof invMaintOverdue === 'function' ? invMaintOverdue() : [], true);
+        add(typeof invMaintDueThisWeek === 'function' ? invMaintDueThisWeek() : [], false);
+    } catch (e) {}
+    return out;
+}
+
 function _siteItemPanelHTML(id) {
     var it = _siteItem(id);
     if (!it || it.deleted) return '';
@@ -1914,12 +1962,22 @@ function _siteItemPanelHTML(id) {
     if (it.assetId) {
         var inst = ((typeof invState !== 'undefined' && invState.equipment) || []).filter(function(x) { return x && x.assetId === it.assetId; });
         if (inst.length) {
+            // [3.45.0] Lo pendiente primero: se atiende aquí mismo, sin ir a buscarlo a Equipos.
+            var rk = function(x) { var c = typeof invCalStatus === 'function' ? invCalStatus(x).code : ''; return c === 'vencido' ? 0 : c === 'porvencer' ? 1 : 2; };
+            inst.sort(function(a, b) { return rk(a) - rk(b); });
             html += '<ul class="st-inst">' + inst.slice(0, 8).map(function(x) {
                 var st = typeof invCalStatus === 'function' ? invCalStatus(x) : { label: '' };
-                return '<li><span>' + e(x.name || x.description || x.f11Id || 'Instrumento') + '</span><b style="color:' + (st.color || '#64748b') + '">' + e(st.label || '') + '</b></li>';
+                var due = (st.code === 'vencido' || st.code === 'porvencer') && typeof invShowCalRegisterModal === 'function';
+                return '<li><span>' + e(x.name || x.description || x.f11Id || 'Instrumento') + '</span><b style="color:' + (st.color || '#64748b') + '">' + e(st.label || '') + '</b>' +
+                    (due ? '<button type="button" class="st-do" onclick="invShowCalRegisterModal(\'' + e(x.id) + '\')">✅ Calibrado</button>' : '') + '</li>';
             }).join('') + (inst.length > 8 ? '<li>… y ' + (inst.length - 8) + ' más</li>' : '') + '</ul>';
         }
     }
+    var mtt = it.assetId ? _siteMaintFor(it.assetId) : [];
+    if (mtt.length) html += '<ul class="st-inst">' + mtt.slice(0, 5).map(function(x) {
+        return '<li><span>🛠️ ' + e(x.act.desc || 'Mantenimiento') + '</span><b style="color:' + (x.late ? 'var(--danger-text)' : 'var(--warn-text)') + '">' + (x.late ? 'vencido' : 'esta semana') + '</b>' +
+               '<button type="button" class="st-do" onclick="invMaintMarkDone(\'' + e(x.act.id) + '\');sitePaint()">✔ Hecho</button></li>';
+    }).join('') + '</ul>';
     if (_site.edit) {
         var assets = (typeof invState !== 'undefined' && invState.assets) || [];
         html += '<label class="st-field">Ligar a equipo del F11<select onchange="siteItemLink(' + q + ', this.value)"><option value="">— sin ligar —</option>' +
@@ -1985,8 +2043,85 @@ function _siteSpotPanelHTML(spot) {
                 '<ul class="st-inst">' + list.map(function(x) { return '<li><button type="button" class="tp-btn tp-btn-ghost" onclick="siteSelect(\'' + x.kind + '\',\'' + e(String(x.id)) + '\')">' + e(x.vin) + '</button></li>'; }).join('') + '</ul>';
         return html + '</div>';
     }
-    html += '<p class="st-hint">Libre.</p><div class="st-tools"><button type="button" class="tp-btn tp-btn-primary" onclick="siteUnitAddPrompt(\'' + spot + '\')">＋ Poner una unidad (VIN)</button></div>';
+    var cand = siteSpotCandidates((typeof db !== 'undefined' && db.vehicles) || [], _site.model, _siteMasters());
+    if (cand.length) html += '<p class="st-hint">Libre. ¿Cuál llegó?</p><div class="st-cands">' + cand.slice(0, 8).map(function(c) {
+        return '<button type="button" class="st-cand" onclick="siteSpotSet(\'' + spot + '\',\'' + e(c.key) + '\')"><b>' + e(c.label) + '</b><span>' + e(c.sub) + '</span></button>';
+    }).join('') + '</div>';
+    html += (cand.length ? '' : '<p class="st-hint">Libre.</p>') + '<div class="st-tools"><button type="button" class="tp-btn ' + (cand.length ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="siteUnitAddPrompt(\'' + spot + '\')">＋ ' + (cand.length ? 'Otro VIN' : 'Poner una unidad (VIN)') + '</button></div>';
     return html + '</div>';
+}
+
+// ── [3.45.0] Decir dónde está cada unidad sin teclear su VIN ─────────────────
+/**
+ * Las unidades que pueden llegar a un lugar, la más probable primero. PURA.
+ * Con alta y sin lugar → las que ya están en otro lugar → la flota Master que está afuera.
+ * → [{key:'veh:id'|'unit:id'|'master:id', label, sub, spot}]
+ */
+function siteSpotCandidates(vehicles, model, masters) {
+    var out = [], entries = (model && model.entries) || [], here = {};
+    entries.forEach(function(e) { here[siteVinKey(e.vin)] = true; });
+    var tail = function(v) { return '…' + String(v || '').slice(-6); };
+    (vehicles || []).filter(function(v) { return _siteLive(v) && !(v.site && v.site.spot) && !here[siteVinKey(v.vin)]; })
+        .sort(function(a, b) { return String(b.registeredAt || '').localeCompare(String(a.registeredAt || '')); })
+        .forEach(function(v) {
+            var c = v.config || {};
+            out.push({ key: 'veh:' + v.id, label: tail(v.vin), sub: [c.Modelo, c['MODEL YEAR (VIN)'], 'sin lugar'].filter(Boolean).join(' · '), spot: '' });
+        });
+    entries.forEach(function(e) { out.push({ key: e.kind + ':' + e.id, label: tail(e.vin), sub: 'ahora en ' + _siteSpotLabel(e.spot), spot: e.spot }); });
+    (masters || []).filter(function(m) { return m && !m.deleted && !here[siteVinKey(m.vin)]; })
+        .forEach(function(m) { out.push({ key: 'master:' + m.id, label: m.name || tail(m.vin), sub: '★ Master · ' + _siteSpotLabel(m.spot), spot: m.spot || '' }); });
+    return out;
+}
+
+/**
+ * Pone en `spot` lo que se eligió. Si el lugar estaba ocupado: cambian de lugar entre sí cuando la
+ * que llega venía de otro cajón; si venía de afuera, la que estaba sale del sitio. Se dice cuál.
+ */
+function siteSpotSet(spot, key) {
+    if (typeof authRequire === 'function' && !authRequire('test.register', 'ubicar una unidad')) { _siteWherePaint(); return; }
+    var bySpot = (_site.model && _site.model.bySpot) || {}, now = (bySpot[spot] || [])[0] || null;
+    if (key === 'otro') { _siteWherePaint(); siteUnitAddPrompt(spot); return; }
+    if (now && now.kind + ':' + now.id === key) return;
+    var put = function(e, s) { return e.kind === 'veh' ? siteVehicleMove(e.id, s) : siteUnitSave(e.id, s ? { spot: s, since: _siteNow() } : { deleted: true }, 'unidad_sin_alta'); };
+    var m = /^(veh|unit|master):(.+)$/.exec(key || '');
+    var from = '', msg = '';
+    if (m && m[1] !== 'master') { var en = ((_site.model && _site.model.entries) || []).find(function(e) { return e.kind === m[1] && String(e.id) === m[2]; }); from = en ? en.spot : ''; }
+    if (now) {
+        if (!put(now, from || null)) return;
+        msg = '…' + String(now.vin).slice(-6) + (from ? ' → ' + _siteSpotLabel(from) : ' salió de ' + _siteSpotLabel(spot));
+    }
+    if (m) {
+        _site.model = siteSpotsModel((typeof db !== 'undefined' && db.vehicles) || [], _siteUnits());
+        if (m[1] === 'master') { _site.moving = { kind: 'master', id: m[2] }; siteMoveTo(spot); }
+        else put({ kind: m[1], id: m[2] }, spot);
+    }
+    _site.sel = null;
+    sitePaint();
+    if (msg && typeof showToast === 'function') showToast(msg, 'info');
+}
+
+function siteWhereToggle(on) { _site.where = on === undefined ? !_site.where : !!on; if (_site.where) _site.sel = null; sitePaint(); }
+
+/** Los cinco lugares en una sola lista: se corrige lo que cambió y ya. */
+function _siteWherePaint() {
+    var host = document.getElementById('st-where'), btn = document.getElementById('st-btn-where');
+    if (btn) btn.setAttribute('aria-expanded', String(!!_site.where));
+    if (!host) return;
+    host.hidden = !_site.where;
+    if (!_site.where) { host.innerHTML = ''; return; }
+    var e = _invRoomEsc, model = _site.model || { bySpot: {} };
+    var cand = siteSpotCandidates((typeof db !== 'undefined' && db.vehicles) || [], model, _siteMasters());
+    host.innerHTML = '<div class="rm-listpop-head"><b>¿Dónde está cada unidad?</b><button type="button" class="rm-x" onclick="siteWhereToggle(false)" aria-label="Cerrar">✕</button></div>' +
+        '<div class="st-where-list">' + SITE_LAYOUT.spots.map(function(s) {
+            var now = (model.bySpot[s.id] || [])[0], key = now ? now.kind + ':' + now.id : '';
+            var L = now ? (_site.look || {})[key] || {} : {};
+            return '<div class="st-where-row"><label for="st-w-' + s.id + '">' + e(s.label) + '</label>' +
+                '<select id="st-w-' + s.id + '" class="tp-input" onchange="siteSpotSet(\'' + s.id + '\', this.value)">' +
+                '<option value="">— libre —</option>' +
+                cand.map(function(c) { return '<option value="' + e(c.key) + '"' + (c.key === key ? ' selected' : '') + '>' + e(c.label + ' · ' + (c.key === key ? 'aquí' : c.sub)) + '</option>'; }).join('') +
+                '<option value="otro">＋ Otro VIN…</option></select>' +
+                '<span class="st-where-sub">' + e(L.sub || '') + '</span></div>';
+        }).join('') + '</div><p class="st-hint">Elige en cada lugar la unidad que está ahí. Se guarda al elegir.</p>';
 }
 
 function siteSelect(kind, id) { _site.sel = { kind: kind, id: id }; sitePaint(); }
@@ -2080,6 +2215,10 @@ function _siteBindStage() {
         var h = hit(e.target);
         var p = { mode: 'pending', x0: e.clientX, y0: e.clientY, hit: h, pan0: { x: _siteCam().panX, y: _siteCam().panY }, type: e.pointerType };
         _sitePtr = p;
+        // [3.45.0] Un auto se arrastra a su lugar: con ratón, directo; con el dedo, dejándolo presionado.
+        var car = !_site.edit && !_site.moving && (h.veh ? { kind: 'veh', id: h.veh } : h.unit ? { kind: 'unit', id: h.unit } : h.master ? { kind: 'master', id: h.master } : null);
+        p.car = car;
+        if (car && e.pointerType !== 'mouse') p.timer = setTimeout(function() { if (_sitePtr === p && p.mode === 'pending') { _siteCarStart(p); _siteCarMove(p, e.clientX, e.clientY); } }, LONG_MS);
         if (_site.edit && h.item) p.timer = setTimeout(function() { if (_sitePtr === p && p.mode === 'pending') _siteDragStart(p, e.clientX, e.clientY); }, LONG_MS);
         try { svg.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -2099,6 +2238,7 @@ function _siteBindStage() {
         if (p.mode === 'pending' && Math.hypot(dx, dy) > MOVE_PX) {
             clearTimeout(p.timer);
             if (_site.edit && p.hit.item && p.type === 'mouse') _siteDragStart(p, p.x0, p.y0);
+            else if (p.car && p.type === 'mouse') _siteCarStart(p);
             else p.mode = 'pan';
         }
         if (p.mode === 'pan') {
@@ -2108,6 +2248,9 @@ function _siteBindStage() {
         } else if (p.mode === 'drag') {
             e.preventDefault();
             _siteDragMove(p, e.clientX, e.clientY);
+        } else if (p.mode === 'car') {
+            e.preventDefault();
+            _siteCarMove(p, e.clientX, e.clientY);
         }
     });
     var end = function(e) {
@@ -2117,10 +2260,11 @@ function _siteBindStage() {
         clearTimeout(p.timer);
         if (p.mode === 'pinch') { if (!Object.keys(pointers).length) { _sitePtr = null; _siteCamSave(); } return; }
         _sitePtr = null;
-        if (e.type === 'pointercancel') { if (p.mode === 'drag') sitePaint(); return; }
+        if (e.type === 'pointercancel') { if (p.mode === 'drag' || p.mode === 'car') sitePaint(); return; }
         if (p.mode === 'pending') { var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
         else if (p.mode === 'pan') _siteCamSave();
         else if (p.mode === 'drag') _siteDragEnd(p);
+        else if (p.mode === 'car') _siteCarEnd(p);
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
@@ -2146,6 +2290,44 @@ function _siteBindStage() {
         e.preventDefault();
         _siteTap(h);
     });
+}
+
+function _siteCarStart(p) {
+    p.mode = 'car'; p.over = null;
+    var svg = document.getElementById('st-svg');
+    if (svg) svg.classList.add('st-dragging');
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+}
+/** El auto sigue al dedo (una ficha con su etiqueta) y se ilumina el lugar donde caería. */
+function _siteCarMove(p, x, y) {
+    var svg = document.getElementById('st-svg'), g = document.getElementById('st-cam');
+    if (!svg || !g) return;
+    var f = _siteToFloor(x, y), spot = f ? siteSpotAt(f, _site.layout || SITE_LAYOUT) : null;
+    if (spot !== p.over) {
+        p.over = spot;
+        svg.querySelectorAll('.st-spot--over').forEach(function(n) { n.classList.remove('st-spot--over'); });
+        var n = spot && svg.querySelector('.st-spot[data-spot="' + spot + '"]');
+        if (n) n.classList.add('st-spot--over');
+    }
+    var m = g.getScreenCTM(); if (!m) return;
+    var pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+    var q = pt.matrixTransform(m.inverse()), k = 1 / m.a;
+    var old = document.getElementById('st-ghost'); if (old) old.remove();
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    c.setAttribute('id', 'st-ghost'); c.setAttribute('class', 'st-dragghost');
+    c.setAttribute('style', '--ls:' + (k * 0.75).toFixed(3));
+    var L = p.car.kind === 'master' ? (_site.masterLook || {})[p.car.id] || {} : (_site.look || {})[p.car.kind + ':' + p.car.id] || {};
+    c.innerHTML = _sitePill(q.x, q.y - 34 * k, L.short || 'Unidad', spot ? '→ ' + _siteSpotLabel(spot) : 'suelta en un lugar', 'st-pill--car', k * 0.75);
+    g.appendChild(c);
+}
+function _siteCarEnd(p) {
+    var svg = document.getElementById('st-svg');
+    if (svg) svg.classList.remove('st-dragging');
+    var cur = p.car.kind === 'master' ? (_siteMaster(p.car.id) || {}).spot : ((_site.model.entries || []).find(function(e) { return e.kind === p.car.kind && String(e.id) === String(p.car.id); }) || {}).spot;
+    if (!p.over || p.over === cur) { sitePaint(); return; }
+    _site.moving = p.car;
+    siteMoveTo(p.over);
+    if (_site.moving) { _site.moving = null; sitePaint(); }   // el lugar no la aceptó: ya se dijo por qué
 }
 
 function _siteDragStart(p, x, y) {

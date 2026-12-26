@@ -77,6 +77,8 @@ function uiFlowNextIndex(model, idx, onlyPending) {
 
 /**
  * opts: {id, title, subtitle, steps, state, startAt, saveLabel,
+ *        cls                clase extra de la capa · stageHTML  zona fija entre encabezado y tarjeta
+ *        footHTML           pie propio: DEBE traer .uf-save, .uf-later y .uf-back   [3.45.0]
  *        onStep(idx)        cada vez que se muestra una tarjeta (para guardar el avance)
  *        onFinal(model)     → HTML del resumen (su propio título incluido)
  *        onClose(reason, model)   reason: 'done' (Terminar) | 'cancel' (✕ a media ronda)}
@@ -92,7 +94,7 @@ function uiFlowOpen(opts) {
 
     var el = document.createElement('div');
     el.id = 'ui-flow';
-    el.className = 'uf';
+    el.className = 'uf' + (opts.cls ? ' ' + opts.cls : '');
     el.innerHTML =
         '<div class="uf-head">' +
             '<div class="uf-head-row">' +
@@ -102,11 +104,12 @@ function uiFlowOpen(opts) {
             '</div>' +
             '<div class="uf-segs" id="uf-segs"></div>' +
         '</div>' +
+        (opts.stageHTML ? '<div class="uf-stage" id="uf-stage">' + opts.stageHTML + '</div>' : '') +
         '<div class="uf-body" id="uf-body"></div>' +
-        '<div class="uf-foot">' +
+        '<div class="uf-foot">' + (opts.footHTML ? opts.footHTML :
             '<button type="button" class="uf-back" onclick="uiFlowBack()" aria-label="Tarjeta anterior">‹</button>' +
             '<button type="button" class="uf-later" onclick="uiFlowLater()" title="Avanzar sin registrar este punto">Después</button>' +
-            '<button type="button" class="uf-save" onclick="uiFlowSave()"></button>' +
+            '<button type="button" class="uf-save" onclick="uiFlowSave()"></button>') +
         '</div>';
     document.body.appendChild(el);
     document.body.classList.add('uf-open');
@@ -279,7 +282,7 @@ function uiFlowSave() {
     _uf.state.done[step.key] = true;
     delete _uf.state.skipped[step.key];
     delete _uf.state.others[step.key];
-    _ufFlash('✓ Guardado');
+    _ufFlash((res && res.flash) || '✓ Guardado');
     _ufGo(uiFlowNextIndex(_ufModel(), _uf.idx, _uf.onlyPending), 1);
 }
 
@@ -308,7 +311,7 @@ function uiFlowResume() {
     _ufGo(m.firstPending >= 0 ? m.firstPending : 0, 1);
 }
 
-function uiFlowGoTo(i) { if (_uf) _ufGo(i, (_uf.final || i >= _uf.idx) ? 1 : -1); }
+function uiFlowGoTo(i, exact) { if (_uf) _ufGo(i, exact ? -1 : (_uf.final || i >= _uf.idx) ? 1 : -1); }   // exact: ese punto, aunque ya lo haya hecho otra persona
 
 // Deslizar SOLO navega (nunca guarda). Enter en un campo = Guardar.
 function _ufSwipe(el) {

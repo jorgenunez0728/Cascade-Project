@@ -831,7 +831,7 @@ function _invEqRoundFinalHTML(model) {
 }
 
 
-var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
+var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-sheet','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
 
 // [v17.3] #invModal es reutilizado por ~20 funciones distintas (invShowAddGas,
 // invAddEquipment, invShowZoneModal, invAddMaintActivity, escáner de código de barras...)
@@ -914,6 +914,7 @@ function _invGetRenderer(tabId) {
     if (tabId === 'inv-gases') return invRenderGases;
     if (tabId === 'inv-equipment') return invRenderEquipment;
     if (tabId === 'inv-maint') return invRenderMaint;
+    if (tabId === 'inv-sheet') return invRenderSheet;
     if (tabId === 'inv-readings') return invRenderReadings;
     if (tabId === 'inv-predict') return invRenderPredict;
     if (tabId === 'inv-fuel') return invRenderFuel;
@@ -1273,7 +1274,10 @@ function invReadingStatusToday() {
     var safe = { inUseTotal: 0, capturedToday: 0, daysSinceLast: null, shiftNow: 'am', capturedAm: 0, capturedPm: 0 };
     if (typeof invState === 'undefined' || !invState) return safe;
     var todayISO = localToday();
-    var inUse = (invState.gases || []).filter(function(g){ return g.status !== 'Empty'; });
+    // [3.45.0] Se cuentan los que se leen a diario (los conectados), no los del almacén: con
+    // los guardados adentro la toma nunca llegaba a completa.
+    var wall = typeof invWallZoneIds === 'function' ? invWallZoneIds() : [];
+    var inUse = (invState.gases || []).filter(function(g) { return typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : g.status !== 'Empty'; });
     // v21: busca la lectura de HOY en toda la serie, no solo en la última. Con la
     // captura retrofechada (pasar la libreta de ayer) la última lectura puede ser de
     // otro día aunque la de hoy exista, y el contador de HOY se quedaba corto.
@@ -2332,14 +2336,15 @@ function invRenderReadings(el) {
     html += '<div class="tp-card"><div class="tp-card-title" data-help="inv-readings-help"><span>Captura Diaria — Gases (psi)</span>';
     html += '<div style="display:flex;gap: var(--space-sm);flex-wrap:wrap;">';
     html += '<button class="tp-btn tp-btn-primary" onclick="invStartReadingRound()" style="font-size: var(--fs-sm);">🔄 Hacer la ronda</button>';
+    html += '<button class="tp-btn tp-btn-ghost" onclick="invStartReadingRound({scope:\'almacen\',fresh:true})" style="font-size: var(--fs-sm);" title="Los cilindros guardados y los tambos cerrados, uno por uno">📦 Leer el almacén</button>';
     html += '<button class="tp-btn tp-btn-ghost" onclick="invScanBarcode()" style="font-size: var(--fs-sm);">📷 Escanear</button>';
     html += '<button class="tp-btn tp-btn-ghost" onclick="invConsImportOpen()" style="font-size: var(--fs-sm);" title="Cargar el reporte semanal (Excel, tabla copiada del correo o imagen)">📥 Importar reporte</button>';
     html += '</div></div>';
     // v21: los dos modos reales del laboratorio, dichos con todas sus letras — la
     // ronda para el recorrido con el celular, esta retícula para pasar la libreta.
     html += '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-md);line-height:1.5;">' +
-            '<strong>¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: te va pidiendo un cilindro a la vez, en el orden en que están acomodados. ' +
-            '<strong>¿Traes la libreta?</strong> Captura aquí abajo y elige la fecha del recorrido.</div>';
+            '<strong data-help="inv-ronda">¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: el mapa te enseña cuál toca y lo tecleas ahí mismo. Pide solo los conectados; lo guardado va aparte, en 📦. ' +
+            '<strong>¿Lo anotaste en papel?</strong> Tecléalo en <strong>📋 Hoja de la semana</strong>, que tiene los mismos renglones. Aquí abajo se captura por lote cualquier fecha, también lo del almacén y el combustible.</div>';
     // La fecha del lote: capturar de papel casi siempre ocurre después del recorrido.
     html += '<div class="u-flex-between" style="flex-wrap:wrap;gap: var(--space-sm);margin-bottom: var(--space-md);padding: var(--space-sm) var(--space-md);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-lg);">' +
             '<label for="inv-capture-date" style="font-size: var(--fs-sm);font-weight:700;color:var(--text);">📅 Fecha de estas lecturas</label>' +
@@ -2376,7 +2381,7 @@ function invRenderReadings(el) {
                 last5.forEach(function(x){ r += '<span style="font-size: var(--fs-xs);padding: var(--space-2xs) var(--space-xs);border-radius: var(--radius-md);background:var(--surface-alt);border:1px solid var(--tp-border);color:var(--tp-dim);">' + x.date.slice(5) + (x.auto ? '' : ' ' + INV_SHIFTS[invReadingShift(x)].short) + ': <strong style="color:var(--text);">' + x.psi + '</strong></span>'; });
             } else { r += '<span style="font-size: var(--fs-xs);color:var(--tp-dim);">Sin lecturas</span>'; }
             r += '</div>';
-            r += '<input type="number" inputmode="numeric" id="inv-rd-' + g.id + '" placeholder="psi" aria-label="Presión de ' + escapeHtml(g.controlNo || g.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
+            r += '<input type="number" inputmode="numeric" enterkeyhint="next" onkeydown="invCaptureNext(event)" id="inv-rd-' + g.id + '" placeholder="psi" aria-label="Presión de ' + escapeHtml(g.controlNo || g.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
             r += '</div>';
             return r;
         };
@@ -2399,7 +2404,7 @@ function invRenderReadings(el) {
             var lastR = (t.readings && t.readings.length) ? t.readings[t.readings.length-1] : null;
             html += '<div style="display:flex;align-items:center;gap: var(--space-sm);padding: var(--space-sm) var(--space-sm);margin-bottom: var(--space-2xs);border:1px solid var(--tp-border);border-radius: var(--radius-lg);background:var(--tp-card);flex-wrap:wrap;">';
             html += '<div style="min-width:120px;"><div style="font-weight:700;font-size: var(--fs-xs);">' + (t.name||'Tanque') + '</div><div style="font-size: var(--fs-xs);color:var(--tp-dim);">Actual: ' + (t.currentLevel!=null?t.currentLevel:'?') + ' ' + (t.unit||'L') + (lastR?(' | '+lastR.date.slice(5)):'') + '</div></div>';
-            html += '<input type="number" inputmode="decimal" id="inv-fuel-rd-' + t.id + '" placeholder="' + (t.unit||'L') + '" aria-label="Nivel de ' + escapeHtml(t.name || t.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
+            html += '<input type="number" inputmode="decimal" enterkeyhint="next" onkeydown="invCaptureNext(event)" id="inv-fuel-rd-' + t.id + '" placeholder="' + (t.unit||'L') + '" aria-label="Nivel de ' + escapeHtml(t.name || t.id) + '" class="tp-input" style="width:7.5rem;text-align:center;font-weight:700;font-size: var(--fs-base);">';
             html += '</div>';
         });
     }
@@ -2426,6 +2431,15 @@ function invRenderReadings(el) {
     } else { html += '<div style="text-align:center;padding: var(--space-lg);color:var(--tp-dim);">Sin lecturas registradas.</div>'; }
     html += '</div>';
     el.innerHTML = html;
+}
+
+/** [3.45.0] Pasar la libreta sin soltar el teclado: Enter lleva al siguiente renglón (el último, a Guardar). */
+function invCaptureNext(e) {
+    if (!e || e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    var all = Array.prototype.filter.call(document.querySelectorAll('input[id^="inv-rd-"], input[id^="inv-fuel-rd-"]'), function(x) { return x.offsetParent !== null; });
+    var nx = all[all.indexOf(e.target) + 1] || document.querySelector('.inv-capture-savebar button');
+    if (nx) { nx.focus(); if (nx.scrollIntoView) nx.scrollIntoView({ block: 'center' }); }
 }
 
 // Unified daily capture: saves gas PSI + fuel levels in a single action.
@@ -7481,8 +7495,21 @@ var _invLastRound = null;                 // resumen de la última ronda, para e
 var INV_ROUND_TRANCHE_N = 5;
 var INV_ROUND_TRANCHE_MS = 30 * 1000;
 
-/** Los puntos del recorrido, en el orden en que están acomodados físicamente. */
-function invRoundItems() {
+/**
+ * Los puntos del recorrido, en el orden en que están acomodados físicamente.
+ * [3.45.0] `scope`: 'diario' = lo que cambia de un turno a otro (conectados y tambos abiertos);
+ * 'almacen' = lo demás; sin scope, todo.
+ */
+function invRoundItems(scope) {
+    var all = _invRoundAllItems();
+    if (scope !== 'diario' && scope !== 'almacen') return all;
+    var wall = invWallZoneIds();
+    return all.filter(function(it) {
+        var ref = _invRoundRef(it);
+        return (it.kind === 'fuel' ? invFuelReadsDaily(ref) : invReadsDaily(ref, wall)) === (scope === 'diario');
+    });
+}
+function _invRoundAllItems() {
     var items = (invState.gases || [])
         .filter(function(g) { return g && g.status !== 'Empty'; })   // el mismo criterio que la pestaña Captura
         .map(function(g) { return { kind: 'gas', id: g.id, zone: g.zone || 'ZZZ' }; });
@@ -7518,7 +7545,7 @@ function _invRoundPersist() {
         if (!_readingRound) { localStorage.removeItem(INV_ROUND_LS_KEY); return; }
         localStorage.setItem(INV_ROUND_LS_KEY, JSON.stringify({
             index: _readingRound.index, date: _readingRound.date, shift: _readingRound.shift,
-            startTime: _readingRound.startTime, results: _readingRound.results,
+            scope: _readingRound.scope || '', startTime: _readingRound.startTime, results: _readingRound.results,
             ids: _readingRound.items.map(_invRoundKey)
         }));
     } catch (e) {}   // que se llene el almacenamiento no debe tumbar la ronda
@@ -7527,36 +7554,53 @@ function _invRoundPersist() {
 // [2.21.0] La ronda corre sobre uiFlow (js/uiflow.js): el mismo encabezado, pie y gesto
 // que Operación en tarjetas. Lo que NO cambió: el orden por zona, el escritor único
 // (invAddReading / invAddFuelReading con skipSave), el guardado único y la reanudación.
+// [3.45.0] opts: {scope: 'diario' (de fábrica) | 'almacen' | 'todo', startId, fresh, resume}
 function invStartReadingRound(opts) {
     opts = opts || {};
-    var items = invRoundItems();
-    if (!items.length) { showToast('No hay cilindros ni tanques que leer', 'warning'); return; }
-
-    // ¿Quedó una ronda a medias? Se ofrece retomarla en vez de perder lo caminado.
-    if (!opts.fresh && !opts.resume) {
-        var prev = null;
+    var r = opts.resume, prev = null, hoy = localToday(), turno = invShiftNow();
+    if (!opts.fresh && !r && !opts.scope) {
         try { prev = JSON.parse(localStorage.getItem(INV_ROUND_LS_KEY)); } catch (e) {}
-        if (prev && prev.index > 0 && prev.index < items.length && typeof showConfirmDialog === 'function') {
-            showConfirmDialog({
-                title: '🔄 Tienes una ronda a medias',
-                message: 'Ibas en el punto ' + (prev.index + 1) + ' de ' + items.length + ' (' + (prev.date || '') + ', ' + invShiftLabel(prev.shift || 'am').toLowerCase() + ').\n\n¿Retomarla donde la dejaste?',
-                type: 'info', confirmText: 'Retomar', cancelText: 'Empezar de nuevo'
-            }).then(function(ok) {
-                invStartReadingRound(ok ? { resume: prev } : { fresh: true });
-            });
-            return;
+        if (prev && prev.index > 0 && prev.index < (prev.ids || []).length) {
+            // La de este mismo turno se retoma sola: preguntarlo era un toque de más cada vez que
+            // alguien salía a contestar algo. Una de otro día sí se pregunta.
+            if (prev.date === hoy && (prev.shift || 'am') === turno) r = prev;
+            else if (typeof showConfirmDialog === 'function') {
+                showConfirmDialog({
+                    title: '🔄 Tienes una ronda a medias',
+                    message: 'Ibas en el punto ' + (prev.index + 1) + ' de ' + prev.ids.length + ' (' + (prev.date || '') + ', ' + invShiftLabel(prev.shift || 'am').toLowerCase() + ').\n\n¿Retomarla donde la dejaste?',
+                    type: 'info', confirmText: 'Retomar', cancelText: 'Empezar de nuevo'
+                }).then(function(ok) {
+                    invStartReadingRound(ok ? { resume: prev, startId: opts.startId } : { fresh: true, startId: opts.startId });
+                });
+                return;
+            }
         }
     }
+    var scope = (r && r.scope) || opts.scope || (r ? 'todo' : 'diario');
+    var items = invRoundItems(scope);
+    // Nada marcado en uso ni en las paredes: se pide todo, en vez de decir que no hay qué leer.
+    if (!items.length && scope === 'diario') { scope = 'todo'; items = invRoundItems(scope); }
+    if (opts.startId && !items.some(function(x) { return x.id === opts.startId; })) {
+        var extra = _invRoundAllItems().filter(function(x) { return x.id === opts.startId; });
+        items = extra.concat(items);
+    }
+    if (!items.length) { showToast(scope === 'almacen' ? 'No hay nada guardado que leer' : 'No hay cilindros ni tanques que leer', 'warning'); return; }
 
-    var r = opts.resume;
+    // Se retoma por identidad, no por número: el inventario pudo cambiar entre medias.
+    var at = -1, key = opts.startId ? '' : r && r.ids ? r.ids[r.index] : '';
+    if (opts.startId) at = items.findIndex(function(x) { return x.id === opts.startId; });
+    else if (key) at = items.findIndex(function(x) { return _invRoundKey(x) === key; });
+    if (at < 0) at = r && r.index < items.length ? r.index : 0;
+
     _readingRound = {
         items: items,
-        index: (r && r.index < items.length) ? r.index : 0,
+        index: at,
+        scope: scope,
         results: (r && Array.isArray(r.results)) ? r.results : [],
         startTime: (r && r.startTime) || Date.now(),
-        date: (r && r.date) || localToday(),
+        date: (r && r.date) || hoy,
         // [3.16.0] La ronda es de UN turno: la de la mañana o la de la tarde.
-        shift: (r && (r.shift === 'pm' || r.shift === 'am')) ? r.shift : invShiftNow(),
+        shift: (r && (r.shift === 'pm' || r.shift === 'am')) ? r.shift : turno,
         audited: false
     };
     _invRoundPersist();
@@ -7566,17 +7610,32 @@ function invStartReadingRound(opts) {
         var k = x.kind + ':' + x.id;
         if (x.skipped) state.skipped[k] = true; else state.done[k] = true;
     });
+    var mapa = typeof invRoundStageHTML === 'function' && typeof INV_ROOM_LAYOUT !== 'undefined';
     uiFlowOpen({
         id: 'gasRound',
-        title: '🔄 Ronda de lecturas',
+        title: scope === 'almacen' ? '📦 Lecturas del almacén' : '🔄 Ronda de lecturas',
         subtitle: _readingRound.date + ' · ' + invShiftLabel(_readingRound.shift),
+        cls: mapa ? 'uf--ronda' : '',
+        stageHTML: mapa ? invRoundStageHTML() : '',
+        footHTML: mapa ? invRoundPadHTML() : '',
+        saveLabel: mapa ? 'Siguiente ▸' : '',
         steps: items.map(_invRoundStep),
         state: state,
         startAt: _readingRound.index,
-        onStep: function(i) { if (_readingRound) { _readingRound.index = i; _invRoundPersist(); _invRoundTranche(false); } },
+        onStep: function(i) {
+            if (!_readingRound) return;
+            _readingRound.index = i; _invRoundPersist(); _invRoundTranche(false);
+            if (mapa) { if (!_rnd) invRoundStageOpen(); invRoundStagePaint(items[i]); }
+        },
         onFinal: _invRoundFinalHTML,
-        onClose: _invRoundClose
+        onClose: function(reason) { if (mapa) invRoundStageClose(); _invRoundClose(reason); }
     });
+}
+
+/** Desde el resumen: lo del almacén que lleva tiempo sin leerse. */
+function invRoundStorageStart() {
+    uiFlowClose('done');
+    invStartReadingRound({ scope: 'almacen', fresh: true });
 }
 
 /** Un punto del recorrido como tarjeta de uiFlow. */
@@ -7673,11 +7732,20 @@ function _invRoundRenderCard(host, item) {
     var unidad = esFuel ? (ref.unit || 'L') : 'PSI';
     var lastVal = _invRoundPrevReading(ref, esFuel, _readingRound.date, _readingRound.shift);
     var mine = (_readingRound.results || []).filter(function(x) { return !x.skipped && x.kind + ':' + x.id === _invRoundKey(item); })[0];
-    var titulo = esFuel ? (ref.name || 'Combustible') : (ref.gasType || 'Gas');
+    // [3.45.0] El gas se llama como en la hoja de la pared (C3H8/AIR 50), no con el nombre del catálogo.
+    var hojaR = !esFuel && typeof invSheetRow === 'function' ? invSheetRow(ref) : null;
+    var titulo = esFuel ? (ref.name || 'Combustible') : hojaR ? hojaR.gas : (ref.gasType || 'Gas');
+    var conc = esFuel ? '' : String(ref.concNominal || '');
+    if (hojaR) conc = hojaR.ppm + (parseFloat(conc) === parseFloat(hojaR.ppm) || !/ppm/.test(conc) ? '' : ' · ' + conc);
+    var mapa = !!document.getElementById('rnd-pad');
     var sub = esFuel
         ? ((ref.regulation || '—') + ' · capacidad ' + (ref.capacity || '?') + ' ' + unidad)
-        : ((ref.controlNo || ref.id) + ' · Zona ' + (ref.zone || '—') + (ref.concNominal ? ' · ' + ref.concNominal : ''));
-    var spark = _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
+        : ((ref.controlNo || ref.id) + ' · Zona ' + (ref.zone || '—'));
+    var pared = mapa ? _rndZoneLabel(ref, esFuel) : '';
+    if (esFuel && ref.pos) sub = ref.pos + ' · ' + sub;
+    if (pared) sub += ' · ' + pared;
+    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal);
+    var spark = mapa ? '' : _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
 
     var otro = _invRoundOtherReading(item);
     var hechas = (_readingRound.results || []).filter(function(x) { return !x.skipped; }).length;
@@ -7687,34 +7755,44 @@ function _invRoundRenderCard(host, item) {
                 { here: true, screen: 'Ronda', progress: hechas + '/' + _readingRound.items.length })
             : '') +
         '<div class="uf-kicker">' + escapeHtml(sub) + '</div>' +
-        (otro ? '<div class="uf-note is-other" role="note">✓ Ya la tomó ' + escapeHtml(otro.label) + ': <b>' +
+        (otro ? '<div class="uf-note is-other" role="note">✓ ' + (/^tú/.test(otro.label) ? 'Ya la tomaste' + escapeHtml(otro.label.slice(2)) : 'Ya la tomó ' + escapeHtml(otro.label)) + ': <b>' +
             escapeHtml(String(esFuel ? otro.reading.level : otro.reading.psi)) + ' ' + escapeHtml(unidad) +
             '</b>. Si la lees otra vez, queda la tuya como corrección.</div>' : '') +
-        '<label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
-        (spark || lastVal !== ''
+        '<div class="uf-qrow"><label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
+            (conc ? '<span class="uf-q-conc">' + escapeHtml(conc) + '</span>' : '') +
+            '</div>' +
+        (spark || lastVal !== '' || mapa
             ? '<div class="uf-context">' + spark +
-              (lastVal !== '' ? '<span>Última: <b>' + escapeHtml(String(lastVal)) + ' ' + escapeHtml(unidad) + '</b></span>' : '') + '</div>'
+              (lastVal !== '' ? '<span>Última: <b>' + escapeHtml(String(lastVal)) + ' ' + escapeHtml(unidad) + '</b></span>' : mapa ? '<span>Sin lecturas</span>' : '') +
+              (mapa && !esFuel ? '<button type="button" class="rnd-auto" id="rnd-auto" aria-pressed="' + invRoundAutoOn() + '" onclick="invRoundAutoToggle()" title="Avanzar sin tocar Siguiente cuando el número no deja duda">' + _rndAutoLabel() + '</button>' : '') + '</div>'
             : '') +
         '<div class="uf-big">' +
-            '<input type="number" id="round-reading-input" class="uf-big-input" min="0" step="any" ' +
-            'inputmode="' + (esFuel ? 'decimal' : 'numeric') + '" ' +
+            // Con el teclado propio no se abre el del teléfono (inputmode none); un teclado físico sí escribe.
+            '<input type="text" id="round-reading-input" class="uf-big-input" autocomplete="off" ' +
+            'inputmode="' + (mapa ? 'none' : esFuel ? 'decimal' : 'numeric') + '" ' + (mine ? 'data-fresh="1" ' : '') +
             'aria-label="Lectura de ' + escapeHtml(titulo) + ' en ' + escapeHtml(unidad) + '" ' +
             'placeholder="Lectura" ' +
             'data-last="' + escapeHtml(String(lastVal)) + '" value="' + (mine ? escapeHtml(String(mine.value)) : '') + '">' +
             '<span class="uf-big-unit">' + escapeHtml(unidad) + '</span>' +
         '</div>' +
         '<div id="round-warn" class="uf-warn" aria-live="polite"></div>' +
-        (lastVal !== '' ? '<button type="button" class="uf-alt" onclick="_invRoundSameValue()">= Igual que la última (' + escapeHtml(String(lastVal)) + ')</button>' : '');
+        (rapidos.length || lastVal !== '' ? '<div class="rnd-quick" role="group" aria-label="Lo que puede marcar el manómetro">' +
+            '<button type="button" class="uf-alt" onclick="_invRoundSameValue()">= Igual' + (mapa ? ' <b>' : ' que la última (') + escapeHtml(String(lastVal)) + (mapa ? '</b>' : ')') + '</button>' +
+            rapidos.slice(1).map(function(v) { return '<button type="button" class="uf-alt" onclick="invRoundPick(' + v + ')"><b>' + v + '</b></button>'; }).join('') + '</div>' : '');
 
     // Aviso en vivo mientras teclea: ámbar que informa, nunca un candado.
     var inp = host.querySelector('#round-reading-input');
     if (inp) inp.addEventListener('input', function() {
         var w = host.querySelector('#round-warn');
         if (!w || !_readingRound) return;
+        inp.dataset.fresh = '';
+        var limpio = String(inp.value).replace(',', '.').replace(/[^0-9.]/g, '');
+        if (limpio !== inp.value) inp.value = limpio;
         var v = parseFloat(inp.value);
-        if (isNaN(v)) { w.textContent = ''; return; }
+        if (isNaN(v)) { w.textContent = ''; if (mapa) invRoundAutoCancel(); return; }
         var msg = esFuel ? invFuelReadingWarning(ref, v, _readingRound.date) : invReadingWarning(ref, v, _readingRound.date, _readingRound.shift);
         w.textContent = msg ? '⚠ ' + msg : '';
+        if (mapa && !esFuel) invRoundAutoArm(inp.value, lastVal, msg);
     });
 }
 
@@ -7763,7 +7841,7 @@ function _invRoundSaveCard(host, item) {
         alert: dropPct > 15 || !!res.warning
     });
     _invRoundTranche(true);
-    return { ok: true };
+    return { ok: true, flash: '✓ ' + val };
 }
 
 /** "Después": el punto no se pudo leer (manómetro tapado, cilindro fuera). No guarda nada. */
@@ -7826,6 +7904,10 @@ function _invRoundFinalHTML(model) {
         '<div class="uf-stat"><b class="' + (bajos.length ? 'is-bad' : 'is-ok') + '">' + bajos.length + '</b><span>Quedaron bajos</span></div>' +
         '<div class="uf-stat"><b>' + mins + ':' + String(secs).padStart(2, '0') + '</b><span>Tiempo</span></div>' +
         '</div>';
+    // [3.45.0] Cuántas quedaron idénticas a la anterior: se dice, porque "= Igual" es el toque más
+    // fácil y una ronda entera de iguales merece una segunda mirada.
+    var iguales = capturadas.filter(function(x) { return x.kind === 'gas' && x.prev > 0 && x.prev === x.value; }).length;
+    if (iguales) h += '<p class="uf-note">' + (iguales === 1 ? '1 cilindro quedó' : iguales + ' cilindros quedaron') + ' igual que en la lectura anterior.</p>';
     if (bajos.length) {
         h += '<div class="uf-list is-bad"><b>🔴 Pedir o cambiar pronto</b>' + bajos.map(function(x) {
             var g = _invRoundRef(x);
@@ -7853,6 +7935,11 @@ function _invRoundFinalHTML(model) {
         h += '<div class="uf-list"><b>↷ Sin lectura</b>' + saltadas.map(function(s) {
             return '<div>' + escapeHtml(s.controlNo) + '</div>';
         }).join('') + '</div>';
+    }
+    if (_readingRound.scope === 'diario' && typeof invStorageToRead === 'function') {
+        var alm = invStorageToRead(invState.gases, _readingRound.date, INV_ROUND_STORAGE_DAYS);
+        if (alm.length) h += '<div class="uf-list"><b>📦 Almacén</b><div>' + (alm.length === 1 ? '1 cilindro guardado lleva' : alm.length + ' cilindros guardados llevan') + ' ' + INV_ROUND_STORAGE_DAYS +
+            ' días o más sin lectura. A los 30 dejan de contar en la Lista de consumibles.</div><button type="button" class="uf-alt" onclick="invRoundStorageStart()">Leer el almacén ahora</button></div>';
     }
     h += '<button type="button" class="uf-alt" onclick="_invRoundCopyReport()">📋 Copiar resumen</button>';
     return h;
@@ -7932,6 +8019,11 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         '"🧭 Hacer la ronda" junta mantenimientos vencidos, los de esta semana y las calibraciones por vencer en un solo recorrido, uno por tarjeta.',
         'La matriz de 52 semanas es de solo consulta — tócala en una celda planeada para marcarla hecha directamente ahí.',
         '"📥 Importar F11" actualiza calibraciones en bloque desde el CSV oficial exportado por la plataforma.'
+    ]},
+    'inv-sheet': { title: 'Hoja de la semana', text: 'La hoja de lectura de gases, con los mismos renglones y nombres que la de papel. Se llena sola con la ronda; también puedes teclear aquí lo que se anotó en papel, imprimirla y ver semanas anteriores.', tips: [
+        'Cada número se guarda al pasar al siguiente. Enter baja al renglón de abajo.',
+        'En ámbar: la presión subió o cayó mucho contra la lectura anterior. Revisa si faltó un dígito o si se cambió el cilindro.',
+        'Una lectura guardada no se borra vaciando la celda: escribe el número correcto encima.'
     ]},
     'inv-readings': { title: 'Captura diaria', text: 'Captura una vez al día el PSI de cada cilindro en uso y el nivel de los tanques. De estas lecturas la plataforma APRENDE cuánto consume cada tipo de prueba — sin capturas no hay predicción.', tips: [
         'Si vas al cuarto de gases, usa 🔄 Hacer la ronda: te pide un punto a la vez, en el orden en que están acomodados, y termina con el combustible. Puedes salir a media ronda y retomarla donde ibas.',
