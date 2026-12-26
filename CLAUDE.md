@@ -62,6 +62,7 @@ js/
   cuarto.js             ← 🗺️ Cuartos de gases y de gasolina: escena isométrica, estado + lectura al tocar, recepción, arrastrar (~2,050 lines)
   sitio.js              ← 🚗 Laboratorio en el mapa: celda + acondicionamiento, unidades por VIN, equipos editables, estacionamiento de la flota Master, autos en 3D (~2,160 lines)
   ronda.js              ← La ronda de lecturas sobre el mapa: qué se lee a diario, teclado propio, un toque (~290 lines)
+  hoja.js               ← 📋 La hoja de lectura de gases de la semana, igual a la de papel: se llena con la ronda, se teclea, se imprime (~280 lines)
   conslist.js           ← Lista de consumibles: histórico semanal importado + el Excel en el formato del laboratorio (~560 lines)
   panel.js              ← Dashboard, Lab Overview, Reports Center, Users, Alerts, Audit, Health (~3,840 lines)
   projects.js           ← Proyectos: importador Excel, 6 vistas, CPM/línea base (~1,900 lines)
@@ -109,6 +110,7 @@ CHANGELOG.md            ← Detailed changelog
 | Cuartos de gases y gasolina | `js/cuarto.js` | `invRoom` | `_invRoom` (selección/cámara en memoria) | — (`uiPref('roomCam' \| 'roomCamFuel' \| 'roomWhich')`, `invMapView`, `roomLabels`) |
 | Laboratorio en el mapa | `js/sitio.js` | `site` | `_site` (selección/cámara en memoria) | — (`invState.siteItems`, `db.siteUnits`, `db.siteMasters`, `vehicle.site`; `uiPref('roomCamLab')`) |
 | Ronda sobre el mapa | `js/ronda.js` | `invRound*`, `_rnd` | `_rnd` (la vista, en memoria); `_readingRound` vive en inventory.js | — (`uiPref('roundAuto')`) |
+| Hoja de la semana | `js/hoja.js` | `invSheet*` | `_hoja` (la semana abierta) | — (lecturas del cilindro; `gas.sheetNotes`) |
 | Lista de consumibles | `js/conslist.js` | `invCons*` | `invState.consHistory` | — (dentro de `kia_lab_inventory`) |
 | Panel | `js/panel.js` | `pn` | `pnState` | `kia_panel_v1` |
 | CoP Validator | `js/cop_validator.js` | `cop` | `copState` (+ `copState.families`) | `kia_cop_v1` |
@@ -211,7 +213,7 @@ en el cliente sumando metadatos antes de subir.
 
 ## Script Load Order (matters!)
 
-`app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
+`app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
 `signatures.js` → `firebase-sync.js` → **`envivo.js`** → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
@@ -4711,8 +4713,13 @@ o un diálogo a la ronda se justifica o no entra.
   volver a contar `status !== 'Empty'` para "lo que falta leer": con el almacén adentro la toma no se completaba nunca.
 - **`invRoundItems(scope)`**: `'diario'` | `'almacen'`; sin alcance, todo. El almacén se ofrece a los `INV_ROUND_STORAGE_DAYS`
   (21), que debe quedar por debajo de `INV_CONS_STALE_DAYS` (30): a los 30 la Lista de consumibles deja de sumarlo.
-- **Lo que se ofrece con un toque sale de `invRoundQuickValues`**: el escalón se deduce de las lecturas de ESE cilindro. No ofrecer
-  números que su manómetro no marca. Sigue siendo una afirmación: el resumen dice cuántas quedaron iguales.
+- **Lo que se ofrece con un toque sale de `invRoundQuickValues`**: la última, 50 menos y 100 menos (`INV_ROUND_STEP_PSI`). Medido contra
+  la hoja de papel del laboratorio (dic-2026): cubre 53 de 56 lecturas. Sigue siendo una afirmación: el resumen dice cuántas quedaron iguales.
+- **`INV_SHEET_ROWS` (hoja.js) es LA hoja de papel**: 28 renglones, su orden y sus nombres. **`invSheetRow(g)` es la forma de nombrar un
+  gas para quien captura** (el propano va en ppm de carbono: 50 = 16.66 × 3); el `concNominal` guardado no cambia. Un tipo de cilindro
+  nuevo = su renglón ahí (`tests/ronda.node.js` compara contra `INV_GAS_TYPES_SEED`).
+- **La hoja no guarda lecturas propias**: lee `invFindReadingOn` y escribe `invAddReading` (`source: 'hoja'`). Vaciar una celda no borra. Lo
+  único suyo es `gas.sheetNotes[lunes]`. Fotos o datos reales de la hoja no entran al repositorio.
 - **`invRoundAutoReady` decide el avance automático** y solo dice que sí cuando no hay duda (mismas cifras, igual o hasta 25 %
   abajo, sin aviso). No aflojarla para ganar velocidad: guardaría "185" por "1850".
 - **La ronda sigue sobre uiFlow** (`cls`, `stageHTML`, `footHTML`; un pie propio DEBE traer `.uf-save`, `.uf-later` y `.uf-back`) y

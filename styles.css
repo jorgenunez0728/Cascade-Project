@@ -5581,6 +5581,29 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .pn-dep-chip:has(input:checked) { border-color: var(--accent, #bb162b); background: var(--info-tint, #eff6ff); font-weight: 600; }
 
 /* [v24] Captura de lecturas: Guardar siempre al alcance, encima de la barra inferior. */
+/* [3.45.0] La hoja de la semana: la de papel, en pantalla */
+.hoja-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.hoja-bar .tp-btn { min-height: var(--target-min); }
+.hoja-count { flex: 1; min-width: 9rem; font-size: var(--fs-sm); color: var(--muted); }
+.hoja-count b { color: var(--text); font-size: var(--fs-base); }
+.hoja-w, .hoja-msg { color: var(--warn-text); font-weight: var(--weight-bold); }
+.hoja-guide { margin: 0 0 var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
+.hoja-msg { min-height: 1.5em; font-size: var(--fs-sm); }
+.hoja-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.hoja-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.hoja-t th, .hoja-t td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0; background: var(--surface); text-align: center; }
+.hoja-t thead th { padding: var(--space-2xs) var(--space-xs); font-size: var(--fs-xs); color: var(--text); background: var(--surface-alt); }
+.hoja-t .hoja-gas { position: sticky; left: 0; z-index: 2; min-width: 10rem; padding: 0 var(--space-sm); text-align: left; vertical-align: middle; white-space: nowrap; font-size: var(--fs-sm); font-weight: var(--weight-normal); }
+.hoja-t .hoja-gas small { float: right; margin-left: var(--space-sm); color: var(--muted); font-size: var(--fs-2xs); line-height: inherit; }
+.hoja-t td.is-hoy { background: var(--ok-tint); }
+.hoja-t thead th.is-hoy { background: var(--ok-bg); color: var(--ok-text); }
+.hoja-t input[type="text"] { display: block; width: 100%; min-width: 4rem; height: 34px; min-height: 0; margin: 0; padding: 0 var(--space-xs); border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: center; font-size: var(--fs-base); color: var(--text); }
+.hoja-t .hoja-com input[type="text"] { min-width: 10rem; text-align: left; font-size: var(--fs-sm); }
+.hoja-t input[type="text"]:focus { outline: 2px solid var(--focus); outline-offset: -2px; background: var(--surface); }
+.hoja-t input[type="text"].is-warn { background: var(--warn-bg); color: var(--warn-text); font-weight: var(--weight-bold); }
+.hoja-t input[type="text"]:disabled { background: var(--surface-alt); }
+.hoja-t .is-none td, .hoja-t .is-none .hoja-gas { color: var(--muted); font-size: var(--fs-xs); }
+@media (pointer: coarse) { .hoja-t input[type="text"] { height: var(--target-min); } }
 .inv-capture-savebar { position: sticky; bottom: calc(62px + var(--space-sm)); z-index: 5; display: flex; justify-content: flex-end; padding: var(--space-sm) 0; margin-bottom: var(--space-md); }
 .inv-capture-savebar .tp-btn { min-height: var(--target-min); padding: var(--space-sm) var(--space-xl); box-shadow: var(--shadow-md); }
 @media (min-width: 1025px) { .inv-capture-savebar { bottom: var(--space-sm); } }

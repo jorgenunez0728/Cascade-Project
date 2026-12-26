@@ -14,7 +14,7 @@
 
 var INV_ROUND_AUTO_MS = 650;                       // pausa antes de avanzar solo
 var INV_ROUND_STORAGE_DAYS = 21;                   // el almacén se pide releer a los 21 días (la Lista de consumibles lo suelta a los 30)
-var INV_ROUND_STEPS_PSI = [100, 50, 25, 20, 10];   // graduaciones de manómetro que se reconocen
+var INV_ROUND_STEP_PSI = 50;          // así se leen los manómetros del cuarto de gases
 
 /** Zonas con tablero (paredes) del cuarto de gases: ahí todo cilindro está conectado. */
 function invWallZoneIds() {
@@ -54,22 +54,15 @@ function invStorageToRead(gases, today, days, wall) {
 }
 
 /**
- * Lo que se ofrece con un toque. PURA → [última, un escalón menos, dos escalones menos].
- * El escalón es el del manómetro, deducido de cómo se ha leído ESE cilindro (al menos 4 lecturas
- * y 8 de cada 10 múltiplos del escalón). Si se lee de uno en uno no hay escalón: solo la última,
- * porque ofrecer números que el manómetro no marca sería invitar a inventar.
+ * Lo que se ofrece con un toque: la última presión y los dos escalones de abajo. PURA.
+ * Los manómetros del laboratorio se leen de 50 en 50 (en la hoja de papel, las 28 lecturas de cada
+ * turno son múltiplos de 50), así que casi toda lectura es la última, 50 menos o 100 menos.
  */
-function invRoundQuickValues(last, readings) {
+function invRoundQuickValues(last) {
     last = Number(last);
     if (!isFinite(last) || last <= 0) return [];
-    var hum = (readings || []).filter(function(r) { return r && !r.auto && r.psi > 0; }).slice(-12).map(function(r) { return Number(r.psi); });
-    var step = 0;
-    if (hum.length >= 4) step = INV_ROUND_STEPS_PSI.filter(function(s) {
-        return hum.filter(function(v) { return Math.abs(v / s - Math.round(v / s)) < 1e-9; }).length >= hum.length * 0.8;
-    })[0] || 0;
-    var out = [last];
-    if (step) { var a = (Math.ceil(last / step) - 1) * step; [a, a - step].forEach(function(v) { if (v > 0) out.push(v); }); }
-    return out;
+    var a = (Math.ceil(last / INV_ROUND_STEP_PSI) - 1) * INV_ROUND_STEP_PSI;
+    return [last, a, a - INV_ROUND_STEP_PSI].filter(function(v, n) { return !n || v > 0; });
 }
 
 /**

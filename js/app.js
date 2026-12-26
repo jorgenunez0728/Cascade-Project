@@ -486,7 +486,8 @@ var APP_VERSION_HISTORY = [
     { version: '3.45.0', date: '26 dic 2026', title: 'La ronda, más rápida que la hoja',
       bullets: ['La ronda de lecturas va sobre el mapa: se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita. Toca otro cilindro y salta a él.',
                 'Pide solo lo que cambia cada turno: los cilindros conectados y los tambos abiertos. Lo del almacén va aparte y se ofrece cuando lleva 21 días sin leerse.',
-                'Teclado propio y grande. Si el manómetro marca lo mismo, o un escalón menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'Teclado propio y grande. Si el manómetro marca lo mismo, 50 o 100 menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'La hoja de lectura de gases ya vive en Captura: mismos renglones y nombres que la de papel, se llena sola con la ronda y se imprime. Marca en ámbar lo que no cuadra con la lectura anterior.',
                 'Laboratorio: elige qué unidad llegó a cada lugar sin teclear su VIN, o arrastra el auto. En cada equipo se registra ahí mismo la calibración o el mantenimiento.',
                 'Los tres mapas se ven mejor: cilindros con forma real, muros con volumen, sin fantasmas al entrar a una zona y sin letreros encimados.'] },
     { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
@@ -8111,7 +8112,7 @@ var UI_TAB_GROUPS = {
     // [3.34.0] Consumibles ya no lleva fila de grupos: son 8 pestañas (ver UI_TAB_MERGED).
     inv: { bar: 'inv-tabs-bar', sw: 'invSwitchTab', state: function() { return typeof invState !== 'undefined' && invState.activeTab; },
           groups: [
-            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-readings',
+            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-sheet', 'inv-readings',
                                                        'inv-gases', 'inv-fuel', 'inv-trace', 'inv-equipment', 'inv-maint', 'inv-report', 'inv-config'] } ] },
     pn: { bar: 'pn-tabs-bar', sw: 'pnSwitchTab', state: function() { return typeof pnState !== 'undefined' && pnState.activeTab; },
           groups: [
@@ -8130,6 +8131,8 @@ var UI_TAB_GROUPS = {
 //   · Una pestaña nueva que sea "otra vista de lo mismo" se agrega aquí, no a la barra.
 var UI_TAB_MERGED = {
     inv: [
+        { host: 'inv-sheet', label: '📏 Captura', tabs: [
+            { id: 'inv-sheet', label: '📋 Hoja de la semana' }, { id: 'inv-readings', label: '📏 Por lote' } ] },
         { host: 'inv-dashboard', label: '📊 Resumen', tabs: [
             { id: 'inv-dashboard', label: '📊 General' }, { id: 'inv-predict', label: '🔮 Predicción' }, { id: 'inv-charts', label: '📈 Gráficas' } ] },
         { host: 'inv-gases', label: '🧴 Existencias', tabs: [

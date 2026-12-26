@@ -16,7 +16,7 @@ const ctx = {
 };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['inventory', 'cuarto', 'sitio', 'ronda']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+for (const f of ['inventory', 'cuarto', 'sitio', 'ronda', 'hoja']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const ev = c => vm.runInContext(c, ctx);
 
 console.log('\n== Qué se lee a diario ==');
@@ -45,16 +45,11 @@ const st = ev('invReadingStatusToday()');
 ok('HOY cuenta los mismos', st.inUseTotal === 2, JSON.stringify(st));
 
 console.log('\n== Un toque: última y escalones ==');
-const R = (...v) => v.map(psi => ({ psi }));
-const q = (l, r) => Array.from(ctx.invRoundQuickValues(l, r)).join();
-ok('manómetro de 50 en 50', q(1850, R(2000, 1950, 1900, 1850)) === '1850,1800,1750');
-ok('de 100 en 100 gana sobre 50', q(1800, R(2100, 2000, 1900, 1800)) === '1800,1700,1600');
-ok('la última fuera del escalón: baja al siguiente múltiplo', q(1837, R(2000, 1950, 1900, 1900, 1850, 1837)) === '1837,1800,1750', q(1837, R(2000, 1950, 1900, 1900, 1850, 1837)));
-ok('leído de uno en uno: solo la última', q(1837, R(1911, 1893, 1862, 1837)) === '1837');
-ok('menos de 4 lecturas: solo la última', q(1800, R(2000, 1800)) === '1800');
-ok('una estimación automática no enseña el escalón', q(1800, [...R(1900, 1850, 1800), { psi: 1750, auto: true }]) === '1800');
-ok('nunca ofrece cero ni negativos', q(50, R(200, 150, 100, 50)) === '50');
-ok('sin última lectura no ofrece nada', q('', []) === '' && q(0, []) === '');
+const q = l => Array.from(ctx.invRoundQuickValues(l)).join();
+ok('de 50 en 50, como se leen los manómetros', q(1850) === '1850,1800,1750' && q(900) === '900,850,800');
+ok('una última que no cae en el escalón: baja al siguiente', q(1837) === '1837,1800,1750');
+ok('nunca ofrece cero ni negativos', q(50) === '50' && q(100) === '100,50');
+ok('sin última lectura no ofrece nada', q('') === '' && q(0) === '');
 
 console.log('\n== Avanzar solo ==');
 const a = ctx.invRoundAutoReady;
@@ -101,6 +96,33 @@ const veh = [{ id: 1, vin: 'KNA000001', status: 'registered', registeredAt: '202
 const modelo = ctx.siteSpotsModel(veh, []);
 const cand = Array.from(ctx.siteSpotCandidates(veh, modelo, [{ id: 'm1', vin: 'KNA000009', name: 'Master EU', spot: 'p1' }, { id: 'm2', vin: 'KNA000003', spot: 'p2' }])).map(c => c.key).join();
 ok('sin lugar primero (la más nueva), luego las que están en otro lado, luego los Master de afuera', cand === 'veh:2,veh:1,veh:3,master:m1', cand);
+
+console.log('\n== La hoja de la semana ==');
+const F = ev('INV_SHEET_ROWS');
+ok('28 renglones, sin repetir', F.length === 28 && new Set(F.map(r => r.f + r.c)).size === 28);
+const tipos = ev('INV_GAS_TYPES_SEED').flatMap(t => t.concs.map(c => ({ formula: t.formula, concNominal: c })));
+ok('cada tipo de cilindro que compra el laboratorio tiene su renglón', tipos.length === 28 && tipos.every(g => ctx.invSheetRow(g)), tipos.filter(g => !ctx.invSheetRow(g)).map(g => g.formula).join());
+const f1 = ctx.invSheetRow({ formula: 'C3H8/Air', concNominal: '16.66 ppm' });
+ok('el propano se llama como en la hoja (ppm de carbono)', f1.gas === 'C3H8/AIR' && f1.ppm === '50');
+ok('lo que la hoja no trae no se inventa', ctx.invSheetRow({ formula: 'NH3/N2', concNominal: '3 ppm' }) === null);
+const gs = [{ id: 'z', formula: 'CO/N2', concNominal: '50 ppm', zone: 'C02', status: 'In use', sheetNotes: { '2026-12-21': { text: 'cambiado' } },
+              readings: [{ date: '2026-12-21', psi: 400, shift: 'am', by: 'Ana' }, { date: '2026-12-22', psi: 1400, shift: 'am', by: 'Beto' }, { date: '2026-12-22', psi: 9, auto: true }] },
+            { id: 'y', formula: 'CH4/Air', concNominal: '20 ppm', zone: 'A01', status: 'In use', readings: [] },
+            { id: 'x', formula: 'CH4/Air', concNominal: '20 ppm', zone: 'E01', status: 'Stock', readings: [{ date: '2026-12-01', psi: 2000 }] },
+            { id: 'w', formula: 'CH4/Air', concNominal: '20 ppm', zone: '', status: 'Empty', readings: [{ date: '2026-12-21', psi: 100 }] },
+            { id: 'n', formula: 'NH3/N2', concNominal: '3 ppm', zone: 'D02', status: 'In use', readings: [] }];
+const hm = ctx.invSheetModel(gs, '2026-12-21', { today: '2026-12-22', daily: g => ctx.invReadsDaily(g, wall), warn: ctx.invReadingWarning });
+const fila = id => hm.rows.find(r => r.id === id);
+ok('de lunes a viernes, dos lecturas por día', hm.days.join() === '2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25' && fila('z').cells.length === 10);
+ok('salen todos los renglones de la hoja y, al final, lo que no trae', new Set(hm.rows.map(r => r.n)).size === 29 && hm.rows[hm.rows.length - 1].id === 'n');
+ok('el cilindro que se cambió a media semana conserva su renglón; el guardado no sale', fila('w') && hm.rows.indexOf(fila('y')) < hm.rows.indexOf(fila('w')) && !fila('x'));
+ok('la automática no llena la hoja', fila('z').cells.map(c => c.psi).join() === '400,,1400,,,,,,,');
+ok('un dígito que faltó se marca', !!fila('z').cells[2].warn && hm.warns === 1);
+ok('cuenta solo lo que ya tocaba leer, de los conectados', hm.due === 12 && hm.filled === 2, hm.due + '/' + hm.filled);
+ok('los días que faltan no se capturan', fila('z').cells[4].future && !fila('z').cells[3].future);
+ctx.escapeHtml = t => String(t).replace(/</g, '&lt;');
+const imp = ctx.invSheetPrintHTML(hm);
+ok('la impresión trae título, semana, comentario y quién tomó', /LECTURA DE GASES DEL LABORATORIO DE EMISIONES/.test(imp) && /21–25/.test(imp) && /cambiado/.test(imp) && /Ana, Beto/.test(imp) && !/var\(--/.test(imp));
 
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron');
 process.exitCode = fallaron ? 1 : 0;

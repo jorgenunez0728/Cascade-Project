@@ -1014,6 +1014,8 @@ function _invGasRoomInfo(scene) {
         // [3.45.0] Lo que se lee cada turno: los conectados (invReadsDaily), no lo guardado.
         var daily = typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : counts;
         var short = String(g.formula || g.gasType || '?').split('/')[0] + (g.concNominal ? ' ' + String(g.concNominal).replace(/\s*ppm/i, '') : '');
+        var hoja = typeof invSheetRow === 'function' ? invSheetRow(g) : null;
+        if (hoja) short = (/ /.test(hoja.gas) ? hoja.gas : hoja.gas.split('/')[0]) + ' ' + hoja.ppm;   // [3.45.0] como la hoja
         info[g.id] = {
             tone: tone, pct: g.status === 'Empty' ? 0 : (lvl.pct || 0), short: short.slice(0, 14),
             expired: ex.status === 'expired', reorder: reorder, counts: counts, daily: daily, readToday: readToday, kind: kindOf[g.id] || null,

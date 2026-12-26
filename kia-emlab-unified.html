@@ -6022,6 +6022,29 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .pn-dep-chip:has(input:checked) { border-color: var(--accent, #bb162b); background: var(--info-tint, #eff6ff); font-weight: 600; }
 
 /* [v24] Captura de lecturas: Guardar siempre al alcance, encima de la barra inferior. */
+/* [3.45.0] La hoja de la semana: la de papel, en pantalla */
+.hoja-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.hoja-bar .tp-btn { min-height: var(--target-min); }
+.hoja-count { flex: 1; min-width: 9rem; font-size: var(--fs-sm); color: var(--muted); }
+.hoja-count b { color: var(--text); font-size: var(--fs-base); }
+.hoja-w, .hoja-msg { color: var(--warn-text); font-weight: var(--weight-bold); }
+.hoja-guide { margin: 0 0 var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
+.hoja-msg { min-height: 1.5em; font-size: var(--fs-sm); }
+.hoja-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.hoja-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.hoja-t th, .hoja-t td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0; background: var(--surface); text-align: center; }
+.hoja-t thead th { padding: var(--space-2xs) var(--space-xs); font-size: var(--fs-xs); color: var(--text); background: var(--surface-alt); }
+.hoja-t .hoja-gas { position: sticky; left: 0; z-index: 2; min-width: 10rem; padding: 0 var(--space-sm); text-align: left; vertical-align: middle; white-space: nowrap; font-size: var(--fs-sm); font-weight: var(--weight-normal); }
+.hoja-t .hoja-gas small { float: right; margin-left: var(--space-sm); color: var(--muted); font-size: var(--fs-2xs); line-height: inherit; }
+.hoja-t td.is-hoy { background: var(--ok-tint); }
+.hoja-t thead th.is-hoy { background: var(--ok-bg); color: var(--ok-text); }
+.hoja-t input[type="text"] { display: block; width: 100%; min-width: 4rem; height: 34px; min-height: 0; margin: 0; padding: 0 var(--space-xs); border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: center; font-size: var(--fs-base); color: var(--text); }
+.hoja-t .hoja-com input[type="text"] { min-width: 10rem; text-align: left; font-size: var(--fs-sm); }
+.hoja-t input[type="text"]:focus { outline: 2px solid var(--focus); outline-offset: -2px; background: var(--surface); }
+.hoja-t input[type="text"].is-warn { background: var(--warn-bg); color: var(--warn-text); font-weight: var(--weight-bold); }
+.hoja-t input[type="text"]:disabled { background: var(--surface-alt); }
+.hoja-t .is-none td, .hoja-t .is-none .hoja-gas { color: var(--muted); font-size: var(--fs-xs); }
+@media (pointer: coarse) { .hoja-t input[type="text"] { height: var(--target-min); } }
 .inv-capture-savebar { position: sticky; bottom: calc(62px + var(--space-sm)); z-index: 5; display: flex; justify-content: flex-end; padding: var(--space-sm) 0; margin-bottom: var(--space-md); }
 .inv-capture-savebar .tp-btn { min-height: var(--target-min); padding: var(--space-sm) var(--space-xl); box-shadow: var(--shadow-md); }
 @media (min-width: 1025px) { .inv-capture-savebar { bottom: var(--space-sm); } }
@@ -9586,6 +9609,7 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
         <div class="tp-tabs" id="inv-tabs-bar" role="tablist" aria-label="Secciones Inventory" style="margin-bottom:12px;">
             <button class="tp-tab active" role="tab" aria-selected="true" onclick="invSwitchTab('inv-dashboard')">📊 Dashboard</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-zonemap')">🗺️ Cuarto</button>
+            <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-sheet')">📋 Hoja de la semana</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-readings')">📏 Captura</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-gases')">🔴 Gases</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-fuel')">⛽ Combustible</button>
@@ -11096,10 +11120,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612261835';
+var APP_BUILD = '202612261928';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'a26286b59b8b2c335ea804ed78bf470c436921b9';
+var APP_COMMIT = '0257e08220d82fc292939ce6d92c3786009bc304';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11118,7 +11142,8 @@ var APP_VERSION_HISTORY = [
     { version: '3.45.0', date: '26 dic 2026', title: 'La ronda, más rápida que la hoja',
       bullets: ['La ronda de lecturas va sobre el mapa: se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita. Toca otro cilindro y salta a él.',
                 'Pide solo lo que cambia cada turno: los cilindros conectados y los tambos abiertos. Lo del almacén va aparte y se ofrece cuando lleva 21 días sin leerse.',
-                'Teclado propio y grande. Si el manómetro marca lo mismo, o un escalón menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'Teclado propio y grande. Si el manómetro marca lo mismo, 50 o 100 menos, basta un toque. Si tecleas un número sin duda, avanza solo (se puede apagar).',
+                'La hoja de lectura de gases ya vive en Captura: mismos renglones y nombres que la de papel, se llena sola con la ronda y se imprime. Marca en ámbar lo que no cuadra con la lectura anterior.',
                 'Laboratorio: elige qué unidad llegó a cada lugar sin teclear su VIN, o arrastra el auto. En cada equipo se registra ahí mismo la calibración o el mantenimiento.',
                 'Los tres mapas se ven mejor: cilindros con forma real, muros con volumen, sin fantasmas al entrar a una zona y sin letreros encimados.'] },
     { version: '3.44.0', date: '26 dic 2026', title: 'Todos ven lo mismo, en vivo',
@@ -12500,14 +12525,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612261835' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612261928' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612261835' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612261928' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12523,7 +12548,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612261835' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612261928' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -18743,7 +18768,7 @@ var UI_TAB_GROUPS = {
     // [3.34.0] Consumibles ya no lleva fila de grupos: son 8 pestañas (ver UI_TAB_MERGED).
     inv: { bar: 'inv-tabs-bar', sw: 'invSwitchTab', state: function() { return typeof invState !== 'undefined' && invState.activeTab; },
           groups: [
-            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-readings',
+            { id: 'todo', label: 'Consumibles', tabs: ['inv-dashboard', 'inv-predict', 'inv-charts', 'inv-zonemap', 'inv-sheet', 'inv-readings',
                                                        'inv-gases', 'inv-fuel', 'inv-trace', 'inv-equipment', 'inv-maint', 'inv-report', 'inv-config'] } ] },
     pn: { bar: 'pn-tabs-bar', sw: 'pnSwitchTab', state: function() { return typeof pnState !== 'undefined' && pnState.activeTab; },
           groups: [
@@ -18762,6 +18787,8 @@ var UI_TAB_GROUPS = {
 //   · Una pestaña nueva que sea "otra vista de lo mismo" se agrega aquí, no a la barra.
 var UI_TAB_MERGED = {
     inv: [
+        { host: 'inv-sheet', label: '📏 Captura', tabs: [
+            { id: 'inv-sheet', label: '📋 Hoja de la semana' }, { id: 'inv-readings', label: '📏 Por lote' } ] },
         { host: 'inv-dashboard', label: '📊 Resumen', tabs: [
             { id: 'inv-dashboard', label: '📊 General' }, { id: 'inv-predict', label: '🔮 Predicción' }, { id: 'inv-charts', label: '📈 Gráficas' } ] },
         { host: 'inv-gases', label: '🧴 Existencias', tabs: [
@@ -34417,7 +34444,7 @@ function _invEqRoundFinalHTML(model) {
 }
 
 
-var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
+var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-sheet','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
 
 // [v17.3] #invModal es reutilizado por ~20 funciones distintas (invShowAddGas,
 // invAddEquipment, invShowZoneModal, invAddMaintActivity, escáner de código de barras...)
@@ -34500,6 +34527,7 @@ function _invGetRenderer(tabId) {
     if (tabId === 'inv-gases') return invRenderGases;
     if (tabId === 'inv-equipment') return invRenderEquipment;
     if (tabId === 'inv-maint') return invRenderMaint;
+    if (tabId === 'inv-sheet') return invRenderSheet;
     if (tabId === 'inv-readings') return invRenderReadings;
     if (tabId === 'inv-predict') return invRenderPredict;
     if (tabId === 'inv-fuel') return invRenderFuel;
@@ -35929,7 +35957,7 @@ function invRenderReadings(el) {
     // ronda para el recorrido con el celular, esta retícula para pasar la libreta.
     html += '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-md);line-height:1.5;">' +
             '<strong data-help="inv-ronda">¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: el mapa te enseña cuál toca y lo tecleas ahí mismo. Pide solo los conectados; lo guardado va aparte, en 📦. ' +
-            '<strong>¿Traes la libreta?</strong> Captura aquí abajo y elige la fecha del recorrido; con Enter pasas al siguiente.</div>';
+            '<strong>¿Lo anotaste en papel?</strong> Tecléalo en <strong>📋 Hoja de la semana</strong>, que tiene los mismos renglones. Aquí abajo se captura por lote cualquier fecha, también lo del almacén y el combustible.</div>';
     // La fecha del lote: capturar de papel casi siempre ocurre después del recorrido.
     html += '<div class="u-flex-between" style="flex-wrap:wrap;gap: var(--space-sm);margin-bottom: var(--space-md);padding: var(--space-sm) var(--space-md);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-lg);">' +
             '<label for="inv-capture-date" style="font-size: var(--fs-sm);font-weight:700;color:var(--text);">📅 Fecha de estas lecturas</label>' +
@@ -41317,7 +41345,11 @@ function _invRoundRenderCard(host, item) {
     var unidad = esFuel ? (ref.unit || 'L') : 'PSI';
     var lastVal = _invRoundPrevReading(ref, esFuel, _readingRound.date, _readingRound.shift);
     var mine = (_readingRound.results || []).filter(function(x) { return !x.skipped && x.kind + ':' + x.id === _invRoundKey(item); })[0];
-    var titulo = esFuel ? (ref.name || 'Combustible') : (ref.gasType || 'Gas');
+    // [3.45.0] El gas se llama como en la hoja de la pared (C3H8/AIR 50), no con el nombre del catálogo.
+    var hojaR = !esFuel && typeof invSheetRow === 'function' ? invSheetRow(ref) : null;
+    var titulo = esFuel ? (ref.name || 'Combustible') : hojaR ? hojaR.gas : (ref.gasType || 'Gas');
+    var conc = esFuel ? '' : String(ref.concNominal || '');
+    if (hojaR) conc = hojaR.ppm + (parseFloat(conc) === parseFloat(hojaR.ppm) || !/ppm/.test(conc) ? '' : ' · ' + conc);
     var mapa = !!document.getElementById('rnd-pad');
     var sub = esFuel
         ? ((ref.regulation || '—') + ' · capacidad ' + (ref.capacity || '?') + ' ' + unidad)
@@ -41325,7 +41357,7 @@ function _invRoundRenderCard(host, item) {
     var pared = mapa ? _rndZoneLabel(ref, esFuel) : '';
     if (esFuel && ref.pos) sub = ref.pos + ' · ' + sub;
     if (pared) sub += ' · ' + pared;
-    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal, ref.readings);
+    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal);
     var spark = mapa ? '' : _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
 
     var otro = _invRoundOtherReading(item);
@@ -41340,7 +41372,7 @@ function _invRoundRenderCard(host, item) {
             escapeHtml(String(esFuel ? otro.reading.level : otro.reading.psi)) + ' ' + escapeHtml(unidad) +
             '</b>. Si la lees otra vez, queda la tuya como corrección.</div>' : '') +
         '<div class="uf-qrow"><label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
-            (!esFuel && ref.concNominal ? '<span class="uf-q-conc">' + escapeHtml(ref.concNominal) + '</span>' : '') +
+            (conc ? '<span class="uf-q-conc">' + escapeHtml(conc) + '</span>' : '') +
             '</div>' +
         (spark || lastVal !== '' || mapa
             ? '<div class="uf-context">' + spark +
@@ -41600,6 +41632,11 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         '"🧭 Hacer la ronda" junta mantenimientos vencidos, los de esta semana y las calibraciones por vencer en un solo recorrido, uno por tarjeta.',
         'La matriz de 52 semanas es de solo consulta — tócala en una celda planeada para marcarla hecha directamente ahí.',
         '"📥 Importar F11" actualiza calibraciones en bloque desde el CSV oficial exportado por la plataforma.'
+    ]},
+    'inv-sheet': { title: 'Hoja de la semana', text: 'La hoja de lectura de gases, con los mismos renglones y nombres que la de papel. Se llena sola con la ronda; también puedes teclear aquí lo que se anotó en papel, imprimirla y ver semanas anteriores.', tips: [
+        'Cada número se guarda al pasar al siguiente. Enter baja al renglón de abajo.',
+        'En ámbar: la presión subió o cayó mucho contra la lectura anterior. Revisa si faltó un dígito o si se cambió el cilindro.',
+        'Una lectura guardada no se borra vaciando la celda: escribe el número correcto encima.'
     ]},
     'inv-readings': { title: 'Captura diaria', text: 'Captura una vez al día el PSI de cada cilindro en uso y el nivel de los tanques. De estas lecturas la plataforma APRENDE cuánto consume cada tipo de prueba — sin capturas no hay predicción.', tips: [
         'Si vas al cuarto de gases, usa 🔄 Hacer la ronda: te pide un punto a la vez, en el orden en que están acomodados, y termina con el combustible. Puedes salir a media ronda y retomarla donde ibas.',
@@ -42700,6 +42737,8 @@ function _invGasRoomInfo(scene) {
         // [3.45.0] Lo que se lee cada turno: los conectados (invReadsDaily), no lo guardado.
         var daily = typeof invReadsDaily === 'function' ? invReadsDaily(g, wall) : counts;
         var short = String(g.formula || g.gasType || '?').split('/')[0] + (g.concNominal ? ' ' + String(g.concNominal).replace(/\s*ppm/i, '') : '');
+        var hoja = typeof invSheetRow === 'function' ? invSheetRow(g) : null;
+        if (hoja) short = (/ /.test(hoja.gas) ? hoja.gas : hoja.gas.split('/')[0]) + ' ' + hoja.ppm;   // [3.45.0] como la hoja
         info[g.id] = {
             tone: tone, pct: g.status === 'Empty' ? 0 : (lvl.pct || 0), short: short.slice(0, 14),
             expired: ex.status === 'expired', reorder: reorder, counts: counts, daily: daily, readToday: readToday, kind: kindOf[g.id] || null,
@@ -46328,7 +46367,7 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') {
 
 var INV_ROUND_AUTO_MS = 650;                       // pausa antes de avanzar solo
 var INV_ROUND_STORAGE_DAYS = 21;                   // el almacén se pide releer a los 21 días (la Lista de consumibles lo suelta a los 30)
-var INV_ROUND_STEPS_PSI = [100, 50, 25, 20, 10];   // graduaciones de manómetro que se reconocen
+var INV_ROUND_STEP_PSI = 50;          // así se leen los manómetros del cuarto de gases
 
 /** Zonas con tablero (paredes) del cuarto de gases: ahí todo cilindro está conectado. */
 function invWallZoneIds() {
@@ -46368,22 +46407,15 @@ function invStorageToRead(gases, today, days, wall) {
 }
 
 /**
- * Lo que se ofrece con un toque. PURA → [última, un escalón menos, dos escalones menos].
- * El escalón es el del manómetro, deducido de cómo se ha leído ESE cilindro (al menos 4 lecturas
- * y 8 de cada 10 múltiplos del escalón). Si se lee de uno en uno no hay escalón: solo la última,
- * porque ofrecer números que el manómetro no marca sería invitar a inventar.
+ * Lo que se ofrece con un toque: la última presión y los dos escalones de abajo. PURA.
+ * Los manómetros del laboratorio se leen de 50 en 50 (en la hoja de papel, las 28 lecturas de cada
+ * turno son múltiplos de 50), así que casi toda lectura es la última, 50 menos o 100 menos.
  */
-function invRoundQuickValues(last, readings) {
+function invRoundQuickValues(last) {
     last = Number(last);
     if (!isFinite(last) || last <= 0) return [];
-    var hum = (readings || []).filter(function(r) { return r && !r.auto && r.psi > 0; }).slice(-12).map(function(r) { return Number(r.psi); });
-    var step = 0;
-    if (hum.length >= 4) step = INV_ROUND_STEPS_PSI.filter(function(s) {
-        return hum.filter(function(v) { return Math.abs(v / s - Math.round(v / s)) < 1e-9; }).length >= hum.length * 0.8;
-    })[0] || 0;
-    var out = [last];
-    if (step) { var a = (Math.ceil(last / step) - 1) * step; [a, a - step].forEach(function(v) { if (v > 0) out.push(v); }); }
-    return out;
+    var a = (Math.ceil(last / INV_ROUND_STEP_PSI) - 1) * INV_ROUND_STEP_PSI;
+    return [last, a, a - INV_ROUND_STEP_PSI].filter(function(v, n) { return !n || v > 0; });
 }
 
 /**
@@ -46599,6 +46631,233 @@ function invRoundStagePaint(item) {
 
 if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'inv-ronda': { title: 'La ronda', text: 'Pide solo lo que cambia de un turno a otro: los cilindros conectados y los tambos abiertos. El mapa enseña cuál toca y los ya leídos llevan palomita; toca otro cilindro para saltar a él. Teclea la presión, o toca "= última" o el escalón de abajo si eso marca el manómetro. Con "Avanza solo" no hace falta tocar Siguiente cuando el número no deja duda. "Después" no guarda nada: queda pendiente. Lo del almacén se ofrece al final cuando lleva tiempo sin leerse.' }
+});
+
+
+// @@module js/hoja.js
+/* ══════════════════════════════════════════════════════════════════════════════════════════════════
+   [3.45.0] LA HOJA DE LA SEMANA — la "Lectura de gases del laboratorio de emisiones" que vive en el
+   portapapeles, igual: mismos 28 renglones, mismo orden, mismos nombres, lunes a viernes con dos
+   lecturas por día y comentarios.
+     · Se llena sola con lo que captura la ronda, y se puede teclear aquí lo que se anotó en papel.
+     · Se imprime. Quien necesite la hoja en la mano la tiene sin volver a copiarla.
+   No guarda lecturas propias: lee y escribe `gas.readings` por invAddReading. Lo único suyo es el
+   comentario del renglón (`gas.sheetNotes[lunes]`), que viaja con el cilindro.
+   ══════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+// Los renglones de la hoja, en SU orden y con SUS nombres; `f` y `c` son la fórmula y la concentración
+// con que la app guarda el cilindro (INV_GAS_TYPES_SEED). El propano va en ppm de carbono: 50 = 16.66 × 3.
+var INV_SHEET_ROWS = [
+    { gas: 'CH4/AIR', ppm: '20', f: 'CH4/Air', c: '20 ppm' }, { gas: 'CH4/AIR', ppm: '10', f: 'CH4/Air', c: '10 ppm' },
+    { gas: 'CH4/AIR', ppm: '5', f: 'CH4/Air', c: '5 ppm' }, { gas: 'CH4/AIR', ppm: '2', f: 'CH4/Air', c: '2 ppm' },
+    { gas: 'C3H8/AIR', ppm: '50', f: 'C3H8/Air', c: '16.66 ppm' }, { gas: 'C3H8/AIR', ppm: '10', f: 'C3H8/Air', c: '3.33 ppm' },
+    { gas: 'C3H8/AIR', ppm: '5', f: 'C3H8/Air', c: '1.66 ppm' }, { gas: 'C3H8/AIR', ppm: '2', f: 'C3H8/Air', c: '0.66 ppm' },
+    { gas: 'CO/N2', ppm: '100', f: 'CO/N2', c: '100 ppm' }, { gas: 'CO/N2', ppm: '50', f: 'CO/N2', c: '50 ppm' },
+    { gas: 'CO/N2', ppm: '20', f: 'CO/N2', c: '20 ppm' }, { gas: 'CO/N2', ppm: '10', f: 'CO/N2', c: '10 ppm' },
+    { gas: 'NO/N2', ppm: '2', f: 'NO/N2', c: '2 ppm' }, { gas: 'NO/N2', ppm: '5', f: 'NO/N2', c: '5 ppm' },
+    { gas: 'NO/N2', ppm: '10', f: 'NO/N2', c: '10 ppm' }, { gas: 'NO/N2', ppm: '50', f: 'NO/N2', c: '50 ppm' },
+    { gas: 'CO2/N2', ppm: '0.5', f: 'CO2/N2', c: '0.5 %v' }, { gas: 'CO2/N2', ppm: '1', f: 'CO2/N2', c: '1 %v' },
+    { gas: 'CO2/N2', ppm: '2', f: 'CO2/N2', c: '2 %v' },
+    { gas: 'N2O/N2', ppm: '0.5', f: 'N2O/N2', c: '0.5 ppm' }, { gas: 'N2O/N2', ppm: '2.5', f: 'N2O/N2', c: '2.5 ppm' },
+    { gas: 'N2O/N2', ppm: '5', f: 'N2O/N2', c: '5 ppm' },
+    { gas: 'N2', ppm: '5.5', f: 'N2', c: '99.9995%' }, { gas: 'N2', ppm: '4.8', f: 'N2', c: '99.998%' },
+    { gas: 'AIR O2', ppm: '21%', f: 'ZERO', c: 'AIR O2 rojo' }, { gas: 'ZERO AIR', ppm: '0%', f: 'O2/N2', c: '19-12%' },
+    { gas: 'O2', ppm: '99.99%', f: 'O2', c: '99.993%' }, { gas: 'H2/HE', ppm: '40%', f: 'H2/He', c: '40%v' }
+];
+var INV_SHEET_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+var INV_SHEET_NOTE_MAX = 120;
+
+/** El renglón de la hoja que le toca a un cilindro → {n, gas, ppm} | null si la hoja no lo trae. PURA. */
+function invSheetRow(g) {
+    var k = invGasConsumableKey(g);
+    for (var i = 0; i < INV_SHEET_ROWS.length; i++) {
+        var r = INV_SHEET_ROWS[i];
+        if (invGasConsumableKey({ formula: r.f, concNominal: r.c }) === k) return { n: i, gas: r.gas, ppm: r.ppm };
+    }
+    return null;
+}
+
+/**
+ * La hoja de una semana. PURA. Siempre salen los 28 renglones (sin cilindro conectado, `id: null`); un
+ * cilindro conectado que la hoja no trae va al final con su propio nombre; dos del mismo gas, dos renglones.
+ * Un cilindro que ya no está conectado sale solo si se leyó esa semana.
+ * @param opts {today, daily(g) → se lee a diario, warn(g, psi, date, shift) → texto | null}
+ */
+function invSheetModel(gases, monday, opts) {
+    opts = opts || {};
+    var days = [0, 1, 2, 3, 4].map(function(i) { return _invSheetAddDays(monday, i); });
+    var rows = [], got = {}, filled = 0, due = 0, by = {};
+    (gases || []).forEach(function(g) {
+        if (!g || !g.id) return;
+        var live = opts.daily ? opts.daily(g) : g.status !== 'Empty', any = false;
+        var cells = [];
+        days.forEach(function(d) {
+            ['am', 'pm'].forEach(function(sh) {
+                var r = invFindReadingOn(g, d, sh);
+                if (r) { any = true; if (r.by) by[r.by] = true; }
+                cells.push({ date: d, shift: sh, psi: r ? r.psi : null, by: r ? r.by || '' : '',
+                    warn: r && opts.warn ? opts.warn(g, r.psi, d, sh) || '' : '', future: !!opts.today && d > opts.today });
+            });
+        });
+        if (!live && !any) return;
+        var s = invSheetRow(g);
+        if (s) got[s.n] = true;
+        rows.push({ n: s ? s.n : INV_SHEET_ROWS.length, gas: s ? s.gas : String(g.formula || g.gasType || '?').toUpperCase(), ppm: s ? s.ppm : String(g.concNominal || ''),
+            id: g.id, zone: g.zone || '', ctrl: g.controlNo || '', live: live, cells: cells, note: ((g.sheetNotes || {})[monday] || {}).text || '' });
+        cells.forEach(function(c) { if (c.future) return; if (live) due++; if (live && c.psi !== null) filled++; });
+    });
+    INV_SHEET_ROWS.forEach(function(r, i) { if (!got[i]) rows.push({ n: i, gas: r.gas, ppm: r.ppm, id: null, zone: '', ctrl: '', live: false, cells: [], note: '' }); });
+    rows.sort(function(a, b) { return a.n - b.n || (b.live - a.live) || String(a.zone).localeCompare(String(b.zone), 'es', { numeric: true }); });
+    return { monday: monday, days: days, rows: rows, filled: filled, due: due, by: Object.keys(by).sort(),
+             warns: rows.reduce(function(t, r) { return t + r.cells.filter(function(c) { return c.warn; }).length; }, 0) };
+}
+function _invSheetAddDays(iso, n) {
+    var p = String(iso).split('-'), d = new Date(Date.UTC(+p[0], p[1] - 1, +p[2] + n));
+    return d.toISOString().slice(0, 10);
+}
+var _INV_SHEET_MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function _invSheetSpan(m) {
+    var a = m.days[0], z = m.days[4], ma = +a.slice(5, 7) - 1, mz = +z.slice(5, 7) - 1;
+    return { month: _INV_SHEET_MONTHS[ma] + (mz !== ma ? ' / ' + _INV_SHEET_MONTHS[mz] : '') + ' ' + z.slice(0, 4), week: +a.slice(8) + '–' + (+z.slice(8)) };
+}
+
+/** La hoja para imprimir, en el formato de siempre. PURA, con estilos literales (sale de la app). */
+function invSheetPrintHTML(m) {
+    var sp = _invSheetSpan(m), e = function(s) { return escapeHtml(String(s)); };
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Lectura de gases ' + e(m.monday) + '</title><style>' +
+        '@page{size:letter landscape;margin:9mm}body{font:10px Arial,sans-serif;color:#000;margin:0}h1{font-size:14px;text-align:center;margin:0 0 6px}' +
+        'p{display:flex;justify-content:space-between;margin:0 0 4px;font-size:11px}table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+        'th,td{border:1px solid #000;padding:2.5px 3px;text-align:center;height:12px}td.c{text-align:left}.s th{font-size:8px;font-weight:400}</style></head><body>' +
+        '<h1>LECTURA DE GASES DEL LABORATORIO DE EMISIONES</h1><p><span>Mes: <b>' + e(sp.month) + '</b></span><span>Semana: <b>' + e(sp.week) + '</b></span></p>' +
+        '<table><colgroup><col style="width:9%"><col style="width:6%">' + m.days.map(function() { return '<col style="width:6.2%"><col style="width:6.2%">'; }).join('') + '<col></colgroup>' +
+        '<thead><tr><th rowspan="2">Gas</th><th rowspan="2">% ppm</th>' + INV_SHEET_DAYS.map(function(d, i) { return '<th colspan="2">' + d + ' ' + (+m.days[i].slice(8)) + '</th>'; }).join('') +
+        '<th rowspan="2">Comentarios</th></tr><tr class="s">' + m.days.map(function() { return '<th>Mañana</th><th>Tarde</th>'; }).join('') + '</tr></thead><tbody>' +
+        m.rows.map(function(r) {
+            var cs = r.cells.length ? r.cells : m.days.concat(m.days).map(function() { return {}; });
+            return '<tr><td><i>' + e(r.gas) + '</i></td><td>' + e(r.ppm) + '</td>' + cs.map(function(c) { return '<td>' + (c.psi == null ? '' : e(c.psi)) + '</td>'; }).join('') + '<td class="c">' + e(r.note) + '</td></tr>';
+        }).join('') + '</tbody></table><p style="margin-top:6px"><span>' + (m.by.length ? 'Tomaron: ' + e(m.by.join(', ')) : '') + '</span><span>Presión en PSI</span></p></body></html>';
+}
+
+// ── La pantalla ──
+var _hoja = { monday: '', timer: 0 };
+
+function _invSheetNow() {
+    var wall = invWallZoneIds();
+    if (!_hoja.monday) _hoja.monday = _invMondayOf(localToday());
+    return invSheetModel(invState.gases, _hoja.monday, { today: localToday(), daily: function(g) { return invReadsDaily(g, wall); }, warn: invReadingWarning });
+}
+
+function invRenderSheet(el) {
+    var m = _invSheetNow(), sp = _invSheetSpan(m), hoy = localToday(), actual = _invMondayOf(hoy) === m.monday, e = function(s) { return escapeHtml(String(s)); };
+    el.innerHTML = '<div class="tp-card hoja"><div class="tp-card-title" data-help="inv-hoja"><span>📋 Lectura de gases · ' + e(sp.month) + ', semana ' + e(sp.week) + '</span></div>' +
+        '<div class="hoja-bar">' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="invSheetWeek(-1)" aria-label="Semana anterior">‹</button>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="invSheetWeek(0)"' + (actual ? ' disabled' : '') + '>Esta semana</button>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="invSheetWeek(1)" aria-label="Semana siguiente"' + (actual ? ' disabled' : '') + '>›</button>' +
+            '<span class="hoja-count" id="hoja-count">' + _invSheetCount(m) + '</span>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="invSheetPrint()">🖨️ Imprimir</button>' +
+            '<button type="button" class="tp-btn tp-btn-primary" onclick="invStartReadingRound()">▶ Hacer la ronda</button></div>' +
+        '<p class="hoja-guide">Se llena sola con la ronda. Si lo anotaste en papel, tecléalo aquí: cada número se guarda al pasar al siguiente, y Enter baja al renglón de abajo.</p>' +
+        '<div class="hoja-msg" id="hoja-msg" role="status" aria-live="polite"></div>' +
+        '<div class="hoja-wrap"><table class="hoja-t"><thead><tr><th rowspan="2" class="hoja-gas">Gas</th>' +
+        INV_SHEET_DAYS.map(function(d, i) { return '<th colspan="2"' + (m.days[i] === hoy ? ' class="is-hoy"' : '') + '>' + d + ' ' + (+m.days[i].slice(8)) + '</th>'; }).join('') +
+        '<th rowspan="2" class="hoja-com">Comentarios</th></tr><tr>' + m.days.map(function(d) { var c = d === hoy ? ' class="is-hoy"' : ''; return '<th' + c + '>Mañana</th><th' + c + '>Tarde</th>'; }).join('') + '</tr></thead><tbody>' +
+        m.rows.map(function(r) {
+            var head = '<th scope="row" class="hoja-gas"><b>' + e(r.gas) + '</b> <span>' + e(r.ppm) + '</span>' + (r.zone ? '<small>' + e(r.zone) + '</small>' : '') + '</th>';
+            if (!r.id) return '<tr class="is-none">' + head + '<td colspan="11">Sin cilindro conectado</td></tr>';
+            return '<tr>' + head + r.cells.map(function(c, i) {
+                return '<td' + (c.date === hoy ? ' class="is-hoy"' : '') + '><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" id="hoja-' + e(r.id) + '-' + i + '" data-gas="' + e(r.id) + '" data-date="' + c.date + '" data-shift="' + c.shift + '" data-col="' + i + '"' +
+                    ' value="' + (c.psi === null ? '' : e(c.psi)) + '"' + (c.warn ? ' class="is-warn" title="' + e(c.warn) + '"' : c.by ? ' title="' + e(c.by) + '"' : '') + (c.future ? ' disabled' : '') +
+                    ' aria-label="' + e(r.gas + ' ' + r.ppm + ', ' + INV_SHEET_DAYS[i >> 1] + ' ' + invShiftLabel(c.shift)) + '" onfocus="this.select();if (this.classList.contains(\'is-warn\')) _invSheetSay(this.title)" onkeydown="_invSheetKey(event)" onchange="invSheetSet(this)"></td>';
+            }).join('') + '<td class="hoja-com"><input type="text" maxlength="' + INV_SHEET_NOTE_MAX + '" id="hoja-n-' + e(r.id) + '" value="' + e(r.note) + '" aria-label="Comentario de ' + e(r.gas + ' ' + r.ppm) + '" onchange="invSheetNote(\'' + e(r.id) + '\', this.value)"></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    // En una pantalla angosta la hoja abre en el día de hoy, no en el lunes.
+    setTimeout(function() {
+        var w = el.querySelector('.hoja-wrap'), h = el.querySelector('thead .is-hoy'), g = el.querySelector('.hoja-gas');
+        if (w && h && w.scrollWidth > w.clientWidth) w.scrollLeft = h.offsetLeft - g.offsetWidth;
+    }, 30);
+}
+function _invSheetCount(m) {
+    return '<b>' + m.filled + '</b> de ' + m.due + ' lecturas' + (m.warns ? ' · <span class="hoja-w">⚠ ' + m.warns + ' por revisar</span>' : '');
+}
+function _invSheetSay(t) { var x = document.getElementById('hoja-msg'); if (x) x.textContent = t ? '⚠ ' + t : ''; }
+
+/** ± semana, o 0 = la de hoy. Lo que se esté tecleando se guarda antes (el foco sale del campo). */
+function invSheetWeek(d) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var hoy = _invMondayOf(localToday()), to = d ? _invSheetAddDays(_hoja.monday || hoy, d * 7) : hoy;
+    _hoja.monday = to > hoy ? hoy : to;
+    invRender();
+}
+
+/** Enter baja por la misma columna, como se llena la hoja. */
+function _invSheetKey(ev) {
+    if (ev.key !== 'Enter' || ev.isComposing) return;
+    ev.preventDefault();
+    var all = Array.prototype.slice.call(document.querySelectorAll('.hoja-t input[data-col="' + ev.target.getAttribute('data-col') + '"]')), nx = all[all.indexOf(ev.target) + 1];
+    if (nx) nx.focus(); else ev.target.blur();
+}
+
+/** Una celda: se guarda sola por el escritor único. Vaciarla no borra una lectura. */
+function invSheetSet(inp) {
+    var g = (invState.gases || []).find(function(x) { return x.id === inp.getAttribute('data-gas'); });
+    if (!g) return;
+    var d = inp.getAttribute('data-date'), sh = inp.getAttribute('data-shift'), was = invFindReadingOn(g, d, sh), back = was ? String(was.psi) : '';
+    var raw = inp.value.trim();
+    if (raw === back) return;
+    if (!/^\d{1,5}$/.test(raw)) {
+        inp.value = back;
+        if (raw || back) _invSheetSay(raw ? '«' + raw + '» no es una presión: escribe solo el número.' : 'Una lectura guardada no se borra desde la hoja; escribe el número correcto encima.');
+        return;
+    }
+    if (typeof authRequire === 'function' && !authRequire('inventory.manage', 'registrar lecturas')) { inp.value = back; return; }
+    var res = invAddReading(g.id, parseInt(raw, 10), { date: d, shift: sh, source: 'hoja', silent: true, skipSave: true });
+    if (!res.ok) { inp.value = back; _invSheetSay(res.reason); return; }
+    _invSheetSaveSoon();
+    // Una lectura cambia el aviso de la siguiente: se repasa el renglón, sin repintar la tabla (el foco ya va en otra celda).
+    var m = _invSheetNow(), row = m.rows.find(function(r) { return r.id === g.id; });
+    if (row) row.cells.forEach(function(c, i) { var x = document.getElementById('hoja-' + g.id + '-' + i); if (x) { x.classList.toggle('is-warn', !!c.warn); x.title = c.warn || c.by; } });
+    var n = document.getElementById('hoja-count'); if (n) n.innerHTML = _invSheetCount(m);
+    var s = invSheetRow(g);
+    _invSheetSay(res.warning ? (s ? s.gas + ' ' + s.ppm : g.controlNo) + ': ' + res.warning : '');
+}
+
+function invSheetNote(id, text) {
+    var g = (invState.gases || []).find(function(x) { return x.id === id; });
+    if (!g) return;
+    if (typeof authRequire === 'function' && !authRequire('inventory.manage', 'comentar la hoja de gases')) return;
+    g.sheetNotes = g.sheetNotes || {};
+    g.sheetNotes[_hoja.monday] = { text: String(text || '').trim().slice(0, INV_SHEET_NOTE_MAX), at: new Date().toISOString(), by: typeof authGetCurrentUserName === 'function' ? authGetCurrentUserName('Laboratorio') : '' };
+    _invSheetSaveSoon();
+}
+
+/** Un guardado por tanda de tecleo: reentrena el consumo y guarda. */
+function _invSheetSaveSoon() {
+    clearTimeout(_hoja.timer);
+    _hoja.timer = setTimeout(_invSheetFlush, 700);
+}
+function _invSheetFlush() {
+    if (!_hoja.timer) return;
+    clearTimeout(_hoja.timer); _hoja.timer = 0;
+    invUpdateConsumptionModel(); invSave();
+}
+window.addEventListener('pagehide', _invSheetFlush);
+
+function invSheetPrint() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(f);
+    f.onload = function() {
+        try { f.contentWindow.focus(); f.contentWindow.print(); }
+        catch (e) { showToast('Este navegador no dejó imprimir. Ábrelo en la computadora e inténtalo de nuevo.', 'error'); }
+        setTimeout(function() { f.remove(); }, 60000);
+    };
+    f.srcdoc = invSheetPrintHTML(_invSheetNow());
+}
+
+Object.assign(CASCADE_TOOLTIPS, {
+    'inv-hoja': { title: 'La hoja de la semana', text: 'Los mismos renglones y nombres de la hoja de papel. Lo que captura la ronda aparece aquí solo. En ámbar, lo que no cuadra con la lectura anterior: subió o cayó mucho. Revisa si faltó un dígito o si se cambió el cilindro.' }
 });
 
 
@@ -75321,7 +75580,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612261835' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612261928' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -100291,7 +100550,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10630,"mods":[[10633,"js/app.js",21399],[21403,"js/uiflow.js",21741],[21745,"js/cop15.js",33583],[33587,"js/inventory.js",41683],[41687,"js/cuarto.js",43935],[43939,"js/sitio.js",46311],[46315,"js/ronda.js",46602],[46606,"js/conslist.js",47214],[47218,"js/testplan.js",60836],[60840,"js/bloques.js",61468],[61472,"js/resumen.js",61881],[61885,"js/panel.js",67256],[67260,"js/projects.js",69549],[69553,"js/auth.js",70626],[70630,"js/signatures.js",70992],[70996,"js/firebase-sync.js",79127],[79131,"js/envivo.js",80201],[80205,"js/cop_validator.js",85366],[85370,"js/copreport.js",87537],[87541,"js/cophq.js",88352],[88356,"js/copeu.js",88772],[88776,"js/homolog.js",90901],[90905,"js/icmsfoto.js",91719],[91723,"js/vets.js",93562],[93566,"js/vetsqr.js",93971],[93975,"js/historico.js",94889],[94893,"js/review.js",95365],[95369,"js/opcards.js",96101],[96105,"js/pasos.js",96456],[96460,"js/handoff.js",96739],[96743,"js/ficha.js",97252],[97256,"js/relevo.js",97636],[97640,"js/momentos.js",97777],[97781,"js/diaria.js",98503],[98507,"js/normas.js",98931],[98935,"js/digest.js",99863],[99867,"js/xlsxw.js",100247],[100251,"js/bugreport.js",101454]]};
+var BUG_LINE_MAP = {"tag":10654,"mods":[[10657,"js/app.js",21426],[21430,"js/uiflow.js",21768],[21772,"js/cop15.js",33610],[33614,"js/inventory.js",41720],[41724,"js/cuarto.js",43974],[43978,"js/sitio.js",46350],[46354,"js/ronda.js",46634],[46638,"js/hoja.js",46861],[46865,"js/conslist.js",47473],[47477,"js/testplan.js",61095],[61099,"js/bloques.js",61727],[61731,"js/resumen.js",62140],[62144,"js/panel.js",67515],[67519,"js/projects.js",69808],[69812,"js/auth.js",70885],[70889,"js/signatures.js",71251],[71255,"js/firebase-sync.js",79386],[79390,"js/envivo.js",80460],[80464,"js/cop_validator.js",85625],[85629,"js/copreport.js",87796],[87800,"js/cophq.js",88611],[88615,"js/copeu.js",89031],[89035,"js/homolog.js",91160],[91164,"js/icmsfoto.js",91978],[91982,"js/vets.js",93821],[93825,"js/vetsqr.js",94230],[94234,"js/historico.js",95148],[95152,"js/review.js",95624],[95628,"js/opcards.js",96360],[96364,"js/pasos.js",96715],[96719,"js/handoff.js",96998],[97002,"js/ficha.js",97511],[97515,"js/relevo.js",97895],[97899,"js/momentos.js",98036],[98040,"js/diaria.js",98762],[98766,"js/normas.js",99190],[99194,"js/digest.js",100122],[100126,"js/xlsxw.js",100506],[100510,"js/bugreport.js",101713]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

@@ -831,7 +831,7 @@ function _invEqRoundFinalHTML(model) {
 }
 
 
-var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
+var _invTabs = ['inv-dashboard','inv-gases','inv-equipment','inv-maint','inv-sheet','inv-readings','inv-predict','inv-fuel','inv-zonemap','inv-charts','inv-config','inv-report','inv-trace'];
 
 // [v17.3] #invModal es reutilizado por ~20 funciones distintas (invShowAddGas,
 // invAddEquipment, invShowZoneModal, invAddMaintActivity, escáner de código de barras...)
@@ -914,6 +914,7 @@ function _invGetRenderer(tabId) {
     if (tabId === 'inv-gases') return invRenderGases;
     if (tabId === 'inv-equipment') return invRenderEquipment;
     if (tabId === 'inv-maint') return invRenderMaint;
+    if (tabId === 'inv-sheet') return invRenderSheet;
     if (tabId === 'inv-readings') return invRenderReadings;
     if (tabId === 'inv-predict') return invRenderPredict;
     if (tabId === 'inv-fuel') return invRenderFuel;
@@ -2343,7 +2344,7 @@ function invRenderReadings(el) {
     // ronda para el recorrido con el celular, esta retícula para pasar la libreta.
     html += '<div style="font-size: var(--fs-xs);color:var(--muted);margin-bottom: var(--space-md);line-height:1.5;">' +
             '<strong data-help="inv-ronda">¿Vas al cuarto de gases?</strong> Usa <strong>🔄 Hacer la ronda</strong>: el mapa te enseña cuál toca y lo tecleas ahí mismo. Pide solo los conectados; lo guardado va aparte, en 📦. ' +
-            '<strong>¿Traes la libreta?</strong> Captura aquí abajo y elige la fecha del recorrido; con Enter pasas al siguiente.</div>';
+            '<strong>¿Lo anotaste en papel?</strong> Tecléalo en <strong>📋 Hoja de la semana</strong>, que tiene los mismos renglones. Aquí abajo se captura por lote cualquier fecha, también lo del almacén y el combustible.</div>';
     // La fecha del lote: capturar de papel casi siempre ocurre después del recorrido.
     html += '<div class="u-flex-between" style="flex-wrap:wrap;gap: var(--space-sm);margin-bottom: var(--space-md);padding: var(--space-sm) var(--space-md);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-lg);">' +
             '<label for="inv-capture-date" style="font-size: var(--fs-sm);font-weight:700;color:var(--text);">📅 Fecha de estas lecturas</label>' +
@@ -7731,7 +7732,11 @@ function _invRoundRenderCard(host, item) {
     var unidad = esFuel ? (ref.unit || 'L') : 'PSI';
     var lastVal = _invRoundPrevReading(ref, esFuel, _readingRound.date, _readingRound.shift);
     var mine = (_readingRound.results || []).filter(function(x) { return !x.skipped && x.kind + ':' + x.id === _invRoundKey(item); })[0];
-    var titulo = esFuel ? (ref.name || 'Combustible') : (ref.gasType || 'Gas');
+    // [3.45.0] El gas se llama como en la hoja de la pared (C3H8/AIR 50), no con el nombre del catálogo.
+    var hojaR = !esFuel && typeof invSheetRow === 'function' ? invSheetRow(ref) : null;
+    var titulo = esFuel ? (ref.name || 'Combustible') : hojaR ? hojaR.gas : (ref.gasType || 'Gas');
+    var conc = esFuel ? '' : String(ref.concNominal || '');
+    if (hojaR) conc = hojaR.ppm + (parseFloat(conc) === parseFloat(hojaR.ppm) || !/ppm/.test(conc) ? '' : ' · ' + conc);
     var mapa = !!document.getElementById('rnd-pad');
     var sub = esFuel
         ? ((ref.regulation || '—') + ' · capacidad ' + (ref.capacity || '?') + ' ' + unidad)
@@ -7739,7 +7744,7 @@ function _invRoundRenderCard(host, item) {
     var pared = mapa ? _rndZoneLabel(ref, esFuel) : '';
     if (esFuel && ref.pos) sub = ref.pos + ' · ' + sub;
     if (pared) sub += ' · ' + pared;
-    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal, ref.readings);
+    var rapidos = esFuel ? (lastVal !== '' ? [lastVal] : []) : invRoundQuickValues(lastVal);
     var spark = mapa ? '' : _invRoundSparkline((ref.readings || []).slice(-5).map(function(x) { return (esFuel ? x.level : x.psi) || 0; }));
 
     var otro = _invRoundOtherReading(item);
@@ -7754,7 +7759,7 @@ function _invRoundRenderCard(host, item) {
             escapeHtml(String(esFuel ? otro.reading.level : otro.reading.psi)) + ' ' + escapeHtml(unidad) +
             '</b>. Si la lees otra vez, queda la tuya como corrección.</div>' : '') +
         '<div class="uf-qrow"><label class="uf-q" for="round-reading-input">' + escapeHtml(titulo) + '</label>' +
-            (!esFuel && ref.concNominal ? '<span class="uf-q-conc">' + escapeHtml(ref.concNominal) + '</span>' : '') +
+            (conc ? '<span class="uf-q-conc">' + escapeHtml(conc) + '</span>' : '') +
             '</div>' +
         (spark || lastVal !== '' || mapa
             ? '<div class="uf-context">' + spark +
@@ -8014,6 +8019,11 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
         '"🧭 Hacer la ronda" junta mantenimientos vencidos, los de esta semana y las calibraciones por vencer en un solo recorrido, uno por tarjeta.',
         'La matriz de 52 semanas es de solo consulta — tócala en una celda planeada para marcarla hecha directamente ahí.',
         '"📥 Importar F11" actualiza calibraciones en bloque desde el CSV oficial exportado por la plataforma.'
+    ]},
+    'inv-sheet': { title: 'Hoja de la semana', text: 'La hoja de lectura de gases, con los mismos renglones y nombres que la de papel. Se llena sola con la ronda; también puedes teclear aquí lo que se anotó en papel, imprimirla y ver semanas anteriores.', tips: [
+        'Cada número se guarda al pasar al siguiente. Enter baja al renglón de abajo.',
+        'En ámbar: la presión subió o cayó mucho contra la lectura anterior. Revisa si faltó un dígito o si se cambió el cilindro.',
+        'Una lectura guardada no se borra vaciando la celda: escribe el número correcto encima.'
     ]},
     'inv-readings': { title: 'Captura diaria', text: 'Captura una vez al día el PSI de cada cilindro en uso y el nivel de los tanques. De estas lecturas la plataforma APRENDE cuánto consume cada tipo de prueba — sin capturas no hay predicción.', tips: [
         'Si vas al cuarto de gases, usa 🔄 Hacer la ronda: te pide un punto a la vez, en el orden en que están acomodados, y termina con el combustible. Puedes salir a media ronda y retomarla donde ibas.',

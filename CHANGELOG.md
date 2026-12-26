@@ -29,8 +29,10 @@ cuando solo 23 cilindros estaban conectados, abría el teclado del teléfono en 
 - **La ronda va sobre el mapa.** Se ve la pared de frente, el cilindro que toca marcado y los ya leídos con palomita.
   La cámara se mueve sola al siguiente. Tocar otro cilindro salta a él.
 - **Teclado propio**, grande y siempre en el mismo lugar. No se abre el del teléfono.
-- **Un toque basta** cuando el manómetro marca lo mismo que la última vez, o uno o dos escalones menos. El escalón se
-  aprende de cómo se ha leído ese cilindro; si se lee de uno en uno, solo se ofrece «= Igual».
+- **Un toque basta** cuando el manómetro marca lo mismo que la última vez, 50 menos o 100 menos, que es como se leen.
+- **La hoja de la semana** (Captura): la «Lectura de gases» del portapapeles, con los mismos 28 renglones, orden y nombres.
+  Se llena sola con la ronda, se puede teclear lo anotado en papel (Enter baja al renglón de abajo), lleva comentarios y se
+  imprime en una página. En ámbar, lo que no cuadra con la lectura anterior: un dígito que faltó o un cilindro cambiado.
 - **Avanza solo** cuando el número no deja duda. Si subió, cayó mucho o falta una cifra, espera el toque. Se apaga ahí mismo.
 - **Botón «▶ Ronda 7/28» en el mapa**, y «Seguir la ronda desde aquí» en la ventana de cada cilindro.
 - **Laboratorio: ubicar unidades sin teclear el VIN.** Un cajón libre ofrece las unidades registradas que faltan de
@@ -38,6 +40,8 @@ cuando solo 23 cilindros estaban conectados, abría el teclado del teléfono en 
 - **Laboratorio: atender un equipo desde su ventana**, con «✅ Calibrado» y «✔ Hecho», y botón a la ronda de equipos.
 
 ### Cambió
+- **La ronda y el mapa llaman a cada gas como la hoja** (C3H8/AIR 50, no Propano 16.66 ppm).
+- La captura por lote de siempre queda junto a la hoja, en «📏 Por lote».
 - **La ronda diaria pide solo lo que cambia de un turno a otro**: cilindros conectados y tambos abiertos o a medias. HOY y
   «Leídos hoy» cuentan los mismos, así que la toma ya puede llegar a completa. Lo guardado se lee con «📦 Leer el
   almacén», y el resumen lo ofrece cuando lleva 21 días sin lectura (a los 30 deja de contar en la Lista de consumibles).
@@ -55,9 +59,10 @@ cuando solo 23 cilindros estaban conectados, abría el teclado del teléfono en 
 ### Para desarrollo
 - `js/ronda.js` (nuevo): `invReadsDaily`, `invFuelReadsDaily`, `invStorageToRead`, `invRoundQuickValues`,
   `invRoundAutoReady`, `invRoundView`, `invRoundViewLerp` (todas puras). `invRoundItems(scope)`.
+- `js/hoja.js` (nuevo): `INV_SHEET_ROWS`, `invSheetRow`, `invSheetModel`, `invSheetPrintHTML` (puras). `gas.sheetNotes[lunes]`.
 - `uiFlowOpen` acepta `cls`, `stageHTML` y `footHTML`. `invRoomSceneSVG` acepta `uid` y `only`. `invRoomDeclutter` (pura).
 - `siteSpotCandidates` (pura), `siteSpotSet`. `APP_SHORTCUTS`.
-- Pruebas: `tests/ronda.node.js` (44) y `tests/v3450.e2e.js`.
+- Pruebas: `tests/ronda.node.js` (52) y `tests/v3450.e2e.js`.
 
 ## 3.44.0 — Todos ven lo mismo, en vivo (2026-12-26)
 

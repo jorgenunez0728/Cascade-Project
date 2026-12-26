@@ -110,12 +110,40 @@ const datos = () => {
     await page.locator('.rm-same').tap(); await page.waitForTimeout(150);
     chk('"= última" guarda con un toque en la ventana del cilindro', await lee('c1') === antes);
 
+    console.log('\n== La hoja de la semana ==');
+    await page.evaluate(() => {
+        const lun = _invMondayOf(localToday()), pas = _invSheetAddDays(lun, -7);
+        window._pas = pas;
+        const g = (id, formula, concNominal, zone) => ({ id, formula, concNominal, zone, controlNo: 'K-' + id, status: 'In use', initialPsi: 2200, readings: [{ date: _invSheetAddDays(pas, -3), psi: 1450, shift: 'am' }] });
+        invState.gases = [g('p1', 'CH4/Air', '20 ppm', 'A01'), g('p2', 'CH4/Air', '10 ppm', 'A02'), g('p3', 'C3H8/Air', '16.66 ppm', 'B01')]; invSave();
+        document.querySelector('#inv-tabs-bar .tp-tab[onclick*="inv-sheet"]').click();
+    });
+    await page.waitForTimeout(400);
+    chk('Captura abre en la hoja: 28 renglones con los nombres del papel', await page.evaluate(() => { const t = document.querySelectorAll('.hoja-t tbody tr'); return t.length === 28 && /C3H8\/AIR 50/.test(t[4].innerText); }));
+    await page.locator('[aria-label="Semana anterior"]').tap(); await page.waitForTimeout(300);
+    await page.locator('#hoja-p1-0').fill('1400'); await page.keyboard.press('Enter');
+    chk('Enter baja al renglón de abajo, en la misma columna', await page.evaluate(() => document.activeElement.id) === 'hoja-p2-0');
+    await page.keyboard.type('400'); await page.keyboard.press('Enter');
+    chk('el dígito que faltó se marca al momento', await page.evaluate(() => document.getElementById('hoja-p2-0').classList.contains('is-warn') && /CH4\/AIR 10/.test(document.getElementById('hoja-msg').textContent)));
+    await page.locator('#hoja-p2-0').fill('1400'); await page.locator('#hoja-n-p2').fill('regulador nuevo'); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
+    const hoja = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kia_lab_inventory')).gases, r = i => s[i].readings.filter(x => x.source === 'hoja').map(x => [x.date === window._pas, x.shift, x.psi].join()).join('|');
+        return { a: r(0), b: r(1), n: s[1].sheetNotes[window._pas].text, warn: document.getElementById('hoja-p2-0').classList.contains('is-warn') }; });
+    chk('queda guardado con su día y turno; corregir no duplica', hoja.a === 'true,am,1400' && hoja.b === 'true,am,1400' && !hoja.warn && hoja.n === 'regulador nuevo', JSON.stringify(hoja));
+    await page.locator('#hoja-p1-0').fill(''); await page.locator('#hoja-p1-1').focus();
+    chk('vaciar la celda no borra la lectura', await page.inputValue('#hoja-p1-0') === '1400');
+    await page.locator('.hoja-bar button:has-text("Esta semana")').tap(); await page.waitForTimeout(300);
+    await page.evaluate(() => { localStorage.removeItem('kia_inv_round'); invStartReadingRound({ fresh: true }); uiFlowGoTo(2, true); }); await page.waitForTimeout(500);
+    chk('la ronda usa el mismo nombre que la hoja', await page.evaluate(() => document.querySelector('.uf-qrow').innerText.replace(/\s+/g, ' ').trim()) === 'C3H8/AIR 50 · 16.66 ppm');
+    await tap('.rnd-quick .uf-alt:nth-child(2)'); await page.evaluate(() => { uiFlowClose(); invRender(); }); await page.waitForTimeout(300);
+    const finde = await page.evaluate(() => [0, 6].includes(new Date().getDay()));
+    chk('lo que toma la ronda aparece solo en la hoja', finde || await page.evaluate(() => [...document.querySelectorAll('input[data-gas="p3"]')].some(x => x.value === '1400')));
+
     console.log('\n== Unidades sin teclear el VIN ==');
     await page.evaluate(() => {
         const v = (id, vin, spot) => ({ id, vin, status: 'registered', registeredAt: new Date().toISOString(), config: { Modelo: 'K4' }, testData: {}, timeline: [], site: spot ? { spot, since: '', by: '' } : undefined });
         db.vehicles = [v('v1', 'KNATEST0000000001', 'c1'), v('v2', 'KNATEST0000000002', 'dino'), v('v3', 'KNATEST0000000003')]; saveDB();
-        uiPref('roomWhich', 'lab'); invRender();
-    }); await page.waitForTimeout(700);
+        uiPref('roomWhich', 'lab'); dashGo('inventory', 'inv-zonemap');
+    }); await page.waitForTimeout(1100);
     const donde = () => page.evaluate(() => db.vehicles.map(v => v.vin.slice(-1) + ':' + (v.site ? v.site.spot : '-')).join(' '));
     await page.evaluate(() => siteSelect('spot', 'c3')); await page.waitForTimeout(150);
     await page.locator('.st-cand').first().tap(); await page.waitForTimeout(200);
