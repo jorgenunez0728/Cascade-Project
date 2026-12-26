@@ -20,6 +20,29 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.48.0 — Equipos: primero lo que necesita atención (2026-12-26)
+
+**Nuevo**
+- Consumibles → Equipos abre en **Pendientes**, en tres bloques: lo que detiene pruebas, lo que hay que atender y lo que vence en 60 días. Si no hay nada, lo dice y muestra cuál es el siguiente en vencer.
+- Si más de la mitad aparece vencida, la pantalla pregunta si falta subir el F11 más reciente.
+- Las alertas de calibración abren Equipos ya filtrado en lo suyo.
+
+**Cambió**
+- Un renglón por equipo, con cuántos instrumentos y qué tan atrasado está el peor. Hasta seis pendientes salen directo, sin tener que abrir nada.
+- Los recuadros de números y los filtros son ahora lo mismo: cada ficha dice cuántos hay y los muestra. Se agregó "Sin fecha".
+- "Se fue a calibrar", "Editar" y la historia del instrumento están en su ⋯. "✅ Calibrado" sigue a la vista.
+- El tiempo se dice como se habla: "Venció hace 8 meses", no "Vencido 243d".
+- El buscador busca en todos, también por serie y por nombre del equipo.
+
+**Arreglado**
+- Cada instrumento sale con su nombre; antes salía su magnitud y varios se veían iguales.
+- Un crítico vencido salía dos veces en la misma pantalla.
+- "Calibrar" desde HOY abría el formulario de editar en vez del registro de la calibración.
+- El registro de una calibración ya no acepta una fecha futura.
+- En el teléfono, la pestaña abierta de Consumibles podía quedar fuera de la vista.
+
+**Para desarrollo**: `invEquipModel`, `invEquipAttention`, `invCalText`, `invDaysText` (PURAS), `invEquipOpen(filtro)`. Pruebas `tests/equipos.node.js` y `tests/v3480.e2e.js`.
+
 ## 3.47.0 — Más contenido y menos marco (2026-12-26)
 
 **Nuevo**

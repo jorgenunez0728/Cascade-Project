@@ -4775,3 +4775,14 @@ Reemplaza lo que v16.0 dice de los banners por pestaña, lo que v22.6 dice de la
   fuera ni a escribir "N alertas críticas". Lo de Consumibles es `pnAlertGroupsOfInventory`.
 - Una barra de pestañas nueva se agrega a `UI_NAV_BARS` (borde que se desvanece y la abierta a la vista).
 - Los avisos (`#toast-container`) van abajo; con un diálogo abierto, arriba, para no tapar sus botones.
+
+## 3.48.0 — Equipos: primero lo que necesita atención (`js/inventory.js`)
+
+- **`invEquipModel(src)` (PURA) es LA definición de lo que muestra Equipos** y `invEquipAttention(st, blocks)` la de qué pide atención
+  (`detiene` | `atender` | `pronto`): el mismo criterio que Datos → Alertas. Si cambia el nivel de una alerta de calibración, cambian las dos.
+- **Una lista larga abre en lo pendiente y dice cuánto dejó fuera** (regla v22.5): "39 de 43 vigentes · Ver los 49". Con pocos
+  (`INV_EQ_OPEN_MAX`) se ven de una vez; con más, un renglón por grupo. Es el patrón para la siguiente pantalla larga.
+- **Al buscar se ignora el filtro** y se dice "buscando en todos": con el filtro puesto, lo que está al día "no existiría". El buscador va
+  fuera de lo que se repinta (`_invEqPaint`), regla de 3.31.0.
+- **`invEquipOpen(filtro)` es la forma de mandar a alguien a Equipos** desde una alerta o desde HOY.
+- El estado para leer se dice con `invCalText(st)`; `st.label` se queda para reportes y fichas.
