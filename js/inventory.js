@@ -915,19 +915,13 @@ var _invAlertShown = false;
 function invCheckProactiveAlerts() {
     if (_invAlertShown) return;
     _invAlertShown = true;
-    var criticals = [];
-    invState.gases.forEach(function(g) {
-        if (invGasExpiry(g).status === 'expired') criticals.push(g.formula + ' #' + g.controlNo + ' VENCIDO');
-        if (invGasLevel(g).status === 'critico') criticals.push(g.formula + ' #' + g.controlNo + ' nivel crítico');
-    });
-    invState.equipment.forEach(function(e) {
-        if (!e.nextCalDate) return;
-        var diff = Math.round((new Date(e.nextCalDate) - new Date()) / (1000*60*60*24));
-        if (diff < 0) criticals.push(e.name + ' calibración vencida');
-    });
-    if (criticals.length > 0) {
-        showToast(criticals.length + ' alertas críticas en Consumibles — revísalas en Resumen.', 'warning');
-    }
+    // [3.47.0] Las MISMAS alertas agrupadas de Datos → Alertas y solo si algo detiene pruebas. Antes
+    // contaba por su lado, fila por fila ("41 alertas críticas"), y Alertas decía "1 detiene pruebas".
+    if (typeof pnActiveAlertGroups !== 'function') return;
+    var stop = pnAlertGroupsOfInventory(pnActiveAlertGroups()).filter(function(g) { return g.level === 'CRITICA'; });
+    if (!stop.length) return;
+    showToast('Detiene pruebas: ' + stop.map(function(g) { return g.title.charAt(0).toLowerCase() + g.title.slice(1); }).join(' · '), 'warning', 7000,
+        function() { dashGo('panel', 'pn-alerts'); }, 'Ver');
 }
 
 function _invGetRenderer(tabId) {
@@ -956,7 +950,7 @@ function invRender(opts) {
     if (renderer) tabCacheSwitch('inv', tab, renderer, opts);
     // v16.0: banners/tooltips de ayuda — tabCacheSwitch puede diferir el render real a un RAF
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('inv', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.3] Mismo problema de RAF diferido: los <div onclick> de la pestaña activa
     // (mapa de zonas, tarjetas de equipo/mantenimiento) necesitan quedar alcanzables
     // por teclado sin importar qué pestaña se acabe de renderizar.
@@ -973,20 +967,6 @@ function invRender(opts) {
 function invUpdateBadges() {
     var b = document.getElementById('inv-count-badge');
     if (b) b.textContent = invState.gases.length + ' gases' + ((invState.fuelTanks||[]).length > 0 ? ', ' + invState.fuelTanks.length + ' tambos' : '');
-    // Expiration alert badge on platform tab
-    var expired = invState.gases.filter(function(g){ return invGasExpiry(g).status === 'expired'; }).length;
-    var warning = invState.gases.filter(function(g){ return invGasExpiry(g).status === 'warning'; }).length;
-    var alertCount = expired + warning;
-    var alertBadge = document.getElementById('inv-alert-badge');
-    if (alertBadge) {
-        if (alertCount > 0) {
-            alertBadge.textContent = alertCount;
-            alertBadge.style.display = 'inline-block';
-            alertBadge.style.background = expired > 0 ? '#ef4444' : '#f59e0b';
-        } else {
-            alertBadge.style.display = 'none';
-        }
-    }
 }
 
 function invGenId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -1337,14 +1317,13 @@ function invRenderDashboard(el) {
     var expired = gases.filter(function(g){ return invGasExpiry(g).status === 'expired'; }).length;
     var warning = gases.filter(function(g){ return invGasExpiry(g).status === 'warning'; }).length;
     var lowLevel = gases.filter(invGasIsLow).length;   // v21.1: criterio único
-    var eqExpired = equip.filter(function(e){ var d = new Date(e.nextCalDate); return d < new Date(); }).length;
-    var eqWarn = equip.filter(function(e){ var d = new Date(e.nextCalDate); var diff = (d - new Date())/(1000*60*60*24); return diff > 0 && diff < 30; }).length;
+    var eqExpired = equip.filter(function(e){ return invCalStatus(e).code === 'vencido'; }).length;   // [3.47.0] LA definición: el mismo número que Equipos y Alertas
 
     var html = '<div style="display:flex;justify-content:flex-end;margin-bottom: var(--space-sm);"><button class="tp-btn tp-btn-ghost" onclick="switchPlatform(\'panel\');if(typeof pnSwitchTab===\'function\')pnSwitchTab(\'pn-dashboard\');" style="font-size: var(--fs-sm);" title="Resumen cross-módulo del laboratorio">📊 Ver Resumen del Lab →</button></div>';
     html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap: var(--space-sm);margin-bottom: var(--space-md);">';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-blue)">' + gases.length + '</div><div class="tp-metric-label">Cilindros</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-red)">' + expired + '</div><div class="tp-metric-label">Vencidos</div></div>';
-    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-amber)">' + warning + '</div><div class="tp-metric-label"><30 dias</div></div>';
+    html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-amber)">' + warning + '</div><div class="tp-metric-label">Por vencer</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--danger-text)">' + lowLevel + '</div><div class="tp-metric-label">Nivel bajo</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:var(--tp-blue)">' + equip.length + '</div><div class="tp-metric-label">Equipos</div></div>';
     html += '<div class="tp-metric"><div class="tp-metric-val" style="color:' + (eqExpired > 0 ? 'var(--tp-red)' : 'var(--tp-green)') + '">' + eqExpired + '</div><div class="tp-metric-label">Cal. vencida</div></div>';
@@ -1387,34 +1366,14 @@ function invRenderDashboard(el) {
         html += '</div>';
     }
 
-    // Alerts
-    var alerts = [];
-    gases.forEach(function(g) {
-        var exp = invGasExpiry(g);
-        var lvl = invGasLevel(g);
-        if (exp.status === 'expired') alerts.push({sev:'red', msg: g.formula + ' #' + g.controlNo + ' (' + g.zone + ') — ' + exp.text});
-        else if (exp.status === 'warning') alerts.push({sev:'amber', msg: g.formula + ' #' + g.controlNo + ' — ' + exp.text});
-        // [v23.2] `invGasLevel` ya devuelve el status; volver a comparar el pct contra
-        // 15/30 era re-escribir los umbrales que `INV_LEVEL_*_PCT` ya define.
-        if (lvl.status === 'critico') alerts.push({sev:'red', msg: g.formula + ' #' + g.controlNo + ' — Nivel critico: ' + lvl.text});
-        else if (lvl.status === 'bajo') alerts.push({sev:'amber', msg: g.formula + ' #' + g.controlNo + ' — Nivel bajo: ' + lvl.text});
-    });
-    equip.forEach(function(e) {
-        if (!e.nextCalDate) return;
-        var d = new Date(e.nextCalDate); var diff = Math.round((d - new Date())/(1000*60*60*24));
-        if (diff < 0) alerts.push({sev:'red', msg: e.name + ' (S/N ' + e.serialNo + ') — Cal. vencida hace ' + Math.abs(diff) + 'd'});
-        else if (diff < 30) alerts.push({sev:'amber', msg: e.name + ' — Cal. vence en ' + diff + 'd'});
-    });
-
-    if (alerts.length > 0) {
-        alerts.sort(function(a,b){ return a.sev === 'red' ? -1 : 1; });
-        html += '<div class="tp-card" style="border-left:3px solid var(--tp-red);"><div class="tp-card-title"><span style="color:var(--tp-red);">Alertas (' + alerts.length + ')</span></div>';
-        alerts.slice(0, 15).forEach(function(a) {
-            html += '<div style="padding: var(--space-2xs) var(--space-sm);font-size: var(--fs-xs);color:' + (a.sev==='red'?'#fca5a5':'#fde68a') + ';border:1px solid ' + (a.sev==='red'?'rgba(239,68,68,0.2)':'rgba(245,158,11,0.2)') + ';border-radius: var(--radius-md);margin-bottom: var(--space-2xs);">' + a.msg + '</div>';
-        });
-        html += '</div>';
-    } else if (gases.length > 0) {
-        html += '<div class="tp-card" style="border-left:3px solid var(--tp-green);text-align:center;padding: var(--space-xl);color:var(--tp-green);">Sin alertas de vigencia/nivel. Todos los gases y equipos OK.</div>';
+    // [3.47.0] Alertas: los mismos recuadros (y el mismo número) de Datos → Alertas, solo lo de Consumibles.
+    if (typeof pnActiveAlertGroups === 'function') {
+        var invGroups = pnAlertGroupsOfInventory(pnActiveAlertGroups());
+        if (invGroups.length) {
+            html += '<div class="inv-al-head"><b>Alertas de Consumibles</b> <span class="u-muted">' + pnAlertCountsText(pnAlertGroupCounts(invGroups)) + '</span></div>' + pnAlertGroupsHTML(invGroups);
+        } else if (gases.length > 0) {
+            html += '<div class="tp-card" style="border-left:3px solid var(--tp-green);text-align:center;padding: var(--space-xl);color:var(--ok-text);">Sin alertas: gases, equipos y mantenimiento en orden.</div>';
+        }
     }
 
     // Anomaly detection banner
@@ -6423,7 +6382,7 @@ function invRenderReorderAlerts() {
     if (alerts.length === 0) return '';
 
     var html = '<div class="tp-card" style="border-left:3px solid #f97316;">';
-    html += '<div class="tp-card-title"><span style="color:#f97316;">Alertas de Reorden (' + alerts.length + ')</span></div>';
+    html += '<div class="tp-card-title"><span>🛒 Por comprar</span></div>';
     html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">Cilindros en o bajo su límite inferior (consumo por día hábil × días de reposición × ' + INV_REORDER_SAFETY + '). Crítica = al ritmo actual se acaba antes de que llegue el pedido.</div>';
 
     alerts.forEach(function(a) {

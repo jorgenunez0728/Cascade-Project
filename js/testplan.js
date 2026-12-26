@@ -2721,18 +2721,13 @@ function tpImportPlanCSV(csvText, opts) {
 // ── Badges ──
 function tpUpdateBadges() {
     const n = tpState.planData.length;
-    const t = tpState.testedList.length;
-    const r = tpState.rules.length;
-    const pausedN = tpState.planData.filter(c => c.paused).length;
-    document.getElementById('tp-configs-badge').textContent = n + ' configs' + (pausedN > 0 ? ' (' + pausedN + ' pausadas)' : '');
-    document.getElementById('tp-tested-badge').textContent = t + ' probadas';
-    document.getElementById('tp-rules-badge').textContent = r + ' reglas';
-
     // v16.2: badge de cobertura — LA fuente de verdad es tpCoverageSummary() (% de configs
     // vigentes al día); antes se calculaba localmente aquí y de otra forma en HOY/Ejecutivo.
     if (n > 0) {
         const cov = tpCoverageSummary();
-        document.getElementById('tp-coverage-badge').textContent = cov.pct + '% cobertura';
+        const cb = document.getElementById('tp-coverage-badge');
+        cb.textContent = cov.pct + '% cobertura';
+        cb.hidden = !cov.vigentes;
     }
 
     // COP15 badge
@@ -2802,7 +2797,7 @@ function tpRender(opts) {
     if (renderer) tabCacheSwitch('tp', tab, renderer, opts);
     // v16.0: banners/tooltips de ayuda — tabCacheSwitch puede diferir el render real a un RAF
     if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
-    if (typeof helpInjectBannerDeferred === 'function') helpInjectBannerDeferred('tp', tab);
+    if (typeof helpBtnSync === 'function') helpBtnSync();   // [3.47.0]
     // [v17.4] Mismo problema de RAF diferido: los <div onclick> de la pestaña activa
     // (tarjetas de familia, celdas del calendario, filas del plan semanal) necesitan
     // quedar alcanzables por teclado sin importar qué pestaña se acabe de renderizar.
@@ -6203,6 +6198,15 @@ function tpMoveItemToDay(weekIdx, itemIdx, day, opts) {
 // capacidad de 4-8 pruebas son 1-2 tarjetas por columna y cabe en una pantalla.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/** [3.47.0] El lunes de una semana como se dice: '2026-12-21' → '21 dic' (con año si no es el actual). PURA. */
+function tpWeekLabel(iso, thisYear) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    if (!m) return '—';
+    var y = thisYear || new Date().getFullYear();
+    return Number(m[3]) + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(m[2]) - 1] +
+           (Number(m[1]) === y ? '' : ' ' + m[1]);
+}
+
 /** Semana que está mirando el tablero. Vive en window: es estado de vista, no dato. */
 function tpBoardWeekDate() {
     if (window._tpBoardWeek) return tpMondayIso(window._tpBoardWeek) || window._tpBoardWeek;
@@ -7055,9 +7059,9 @@ function tpRenderMyWeek(el) {
     h += '<div class="tp-week-head">' +
          '<div class="tp-week-nav">' +
            // [2.33.0] El tablero es el "zoom" de una semana del calendario: de aquí se regresa.
-           '<button class="tp-btn tp-btn-ghost" id="tp-week-to-cal" onclick="tpCalendarOpenMonthOf(\'' + (b.weekDate || '') + '\')">🗓️ Calendario</button>' +
+           '<button class="tp-btn tp-btn-ghost" id="tp-week-to-cal" onclick="tpCalendarOpenMonthOf(\'' + (b.weekDate || '') + '\')" aria-label="Volver al Calendario">🗓️<span> Calendario</span></button>' +
            '<button class="tp-btn tp-btn-ghost" onclick="tpBoardShiftWeek(-1)" aria-label="Semana anterior">◀</button>' +
-           '<div class="tp-week-title"><strong>Semana del ' + (b.weekDate || '—') + '</strong>' + etiqueta + '</div>' +
+           '<div class="tp-week-title"><strong>Semana del ' + tpWeekLabel(b.weekDate) + '</strong>' + etiqueta + '</div>' +
            '<button class="tp-btn tp-btn-ghost" onclick="tpBoardShiftWeek(1)" aria-label="Semana siguiente">▶</button>' +
            (b.isCurrentWeek ? '' : '<button class="tp-btn tp-btn-ghost" onclick="tpBoardGoToday()">Ir a hoy</button>') +
          '</div>' +
@@ -10651,7 +10655,7 @@ function tpRenderAlertsBanner() {
     const typeColor = { critical:'var(--tp-red)', warning:'var(--tp-amber)', info:'var(--tp-blue)' };
     return `
     <div class="tp-card" style="padding: var(--space-md) var(--space-lg);border-color:${typeColor[alerts[0].type]};">
-        <div class="tp-card-title" style="margin-bottom: var(--space-sm);"><span>🔔 Centro de Alertas (${alerts.length})</span></div>
+        <div class="tp-card-title" style="margin-bottom: var(--space-sm);"><span>🔎 Qué revisar en el plan</span></div>
         ${alerts.slice(0,6).map(a => `
             <div style="display:flex;align-items:flex-start;gap: var(--space-sm);padding:5px 0;border-bottom:1px solid var(--tp-border)15;">
                 <span style="font-size:14px;flex-shrink:0;">${a.icon}</span>
@@ -13599,7 +13603,7 @@ function _tpReviewFinalHTML(model) {
     var rows = (b && b.rows) || [];
     var riesgo = rows.filter(function(r) { return !r.done && r.risk && r.risk.level === 'riesgo'; }).length;
     var sinRev = model.cards.filter(function(c) { return c.status !== 'hecho'; }).length;
-    var h = '<div class="uf-final-title">' + (b && b.accepted ? '✔ Semana aceptada' : 'Semana del ' + escapeHtml(_tpReview.weekDate)) + '</div>';
+    var h = '<div class="uf-final-title">' + (b && b.accepted ? '✔ Semana aceptada' : 'Semana del ' + tpWeekLabel(_tpReview.weekDate)) + '</div>';
     h += '<div class="uf-stats">' +
         '<div class="uf-stat"><b>' + rows.length + '</b><span>Pruebas en la semana</span></div>' +
         '<div class="uf-stat"><b class="is-ok">' + _tpReview.moved.length + '</b><span>Movidas</span></div>' +

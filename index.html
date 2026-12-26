@@ -73,16 +73,15 @@
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('plan')" id="ptab-plan" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-testplan" title="Plan: Planificación y priorización de pruebas semanales">
         📋 PLAN
-        <span class="pt-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;" id="tp-coverage-badge">--</span>
+        <span class="pt-badge" id="tp-coverage-badge" hidden></span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('pruebas')" id="ptab-pruebas" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-cop15" style="position:relative;" title="Pruebas: Registro, operación, liberación de vehículos + consumibles">
         🔬 PRUEBAS
-        <span class="pt-badge" style="background:rgba(187,22,43,0.2);color:#f87171;" id="cop15-count-badge">0 activos</span>
-        <span id="inv-alert-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--danger-fill);color:#fff;font-size: var(--fs-xs);font-weight:700;text-align:center;line-height:16px;padding:0 4px;">0</span>
+        <span class="pt-badge" id="cop15-count-badge">0 activos</span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('datos')" id="ptab-datos" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-panel" title="Datos: Panel de control y configuración">
         📊 DATOS
-        <span id="pn-alerts-badge" style="background:rgba(6,182,212,0.2);color:#22d3ee;" class="pt-badge">ok</span>
+        <span id="pn-alerts-badge" class="pt-badge" hidden></span>
     </button>
     <button type="button" class="platform-tab" onclick="switchPlatform('cop')" id="ptab-cop" role="tab" aria-selected="false" tabindex="-1" aria-controls="platform-cop" title="CoP Type 1: Validador estadístico de Conformidad de Producción">
         📐 CoP
@@ -92,8 +91,12 @@
          en styles.css) — antes envolvía a una segunda fila casi vacía. -->
     <div id="fb-sync-indicator" class="topbar-sync" onclick="fbSyncSheetOpen()" title="Estado de sincronización"></div>
     <div id="op-picker" class="topbar-op" title="Operador actual"></div>
+    <!-- [3.47.0] Teléfono y tableta: buscar, crear y ayuda viven AQUÍ (la .ui-bar es solo de escritorio). -->
+    <button type="button" class="topbar-icon-btn topbar-quick" onclick="openCommandPalette('launcher')" title="Buscar una pantalla" aria-label="Buscar una pantalla o un comando">🔍</button>
+    <button type="button" class="topbar-icon-btn topbar-quick" onclick="openCommandPalette('create')" title="Dar de alta algo nuevo" aria-label="Crear algo nuevo">➕</button>
+    <button type="button" class="topbar-icon-btn topbar-quick help-screen-btn" data-help-screen onclick="helpScreenOpen()" title="Qué hace esta pantalla" aria-label="Qué hace esta pantalla">?</button>
     <button class="topbar-icon-btn topbar-icon-btn--badged" onclick="toggleNotificationCenter()" title="Centro de notificaciones" aria-label="Centro de notificaciones">🔔<span id="notif-badge" class="topbar-badge" hidden>0</span></button>
-    <button class="topbar-icon-btn" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios" aria-label="Historial de cambios">🕘</button>
+    <button class="topbar-icon-btn topbar-history" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios" aria-label="Historial de cambios">🕘</button>
     <button id="topbar-more-btn" class="topbar-icon-btn" onclick="topbarMoreToggle()" title="Más opciones" aria-label="Más opciones" aria-haspopup="true" aria-expanded="false">⋯</button>
     <div class="topbar-more-group" id="topbar-more-group" role="menu" aria-label="Más opciones">
         <button class="tbm-item tbm-item--wide" role="menuitem" onclick="if(typeof fbPullAll==='function')fbPullAll(true);" title="Descargar los datos más recientes del laboratorio">
@@ -104,6 +107,9 @@
              búsqueda de VIN, que es otra función (busca DATOS, no pantallas). -->
         <button class="tbm-item" role="menuitem" onclick="toggleGlobalSearch()" title="Buscar un VIN en todos los módulos" aria-label="Buscar VIN en todos los módulos">
             <span class="tbm-ico" aria-hidden="true">🔍</span><span class="tbm-label">Buscar VIN</span>
+        </button>
+        <button class="tbm-item tbm-item--phone" role="menuitem" data-needs-tab="pn-audit" onclick="switchPlatform('panel');if(typeof pnSwitchTab==='function')pnSwitchTab('pn-audit');" title="Historial de cambios">
+            <span class="tbm-ico" aria-hidden="true">🕘</span><span class="tbm-label">Historial de cambios</span>
         </button>
         <button id="immersive-toggle-btn" class="tbm-item" role="menuitem" onclick="immersiveToggle()" title="Modo App (pantalla completa)" aria-label="Modo pantalla completa">
             <span class="tbm-ico" aria-hidden="true">⛶</span><span class="tbm-label">Pantalla completa</span>
@@ -145,6 +151,10 @@
             title="Dar de alta algo nuevo" aria-label="Crear algo nuevo">
         <span class="ui-bar-ico" aria-hidden="true">➕</span><span class="ui-bar-label">Crear</span>
     </button>
+    <button type="button" class="ui-bar-btn help-screen-btn" data-help-screen onclick="helpScreenOpen()"
+            title="Qué hace esta pantalla" aria-label="Qué hace esta pantalla">
+        <span class="ui-bar-ico" aria-hidden="true">?</span><span class="ui-bar-label">Ayuda</span>
+    </button>
 </div>
 
 <!-- Global VIN Search Bar -->
@@ -171,27 +181,19 @@
 <!-- ═══ PLATFORM 1: COP15 CASCADE ═══ -->
 <div class="platform-section" id="platform-cop15" role="region" aria-label="COP15 Cascade">
 
-<div class="topbar">
-    <div><strong>KIA Laboratorio de Emisiones</strong> <!-- [3.4.0] Versión de CASCADE con significado: CASCADE_VERSION (app.js), la pinta cascadeVersionRender. -->
-        <button type="button" id="cascade-version-pill" class="cascade-version-pill u-hit" onclick="cascadeVersionShow()">CASCADE</button>
-
-    <span style="display:none;"></span></div>
-    <div id="progressText">Sistema Inicializado</div>
-</div>
-
+<h2 class="sr-only">Pruebas</h2>
 <div class="container">
     <div class="tabs" role="tablist" aria-label="Secciones COP15">
-        <div class="tab active" data-tab="alta" role="tab" aria-selected="true">1. Alta</div>
-        <div class="tab" data-tab="seguimiento" role="tab" aria-selected="false">2. Operación <span id="unsaved-dot" style="display:none;color:var(--danger-text);font-size:14px;">●</span></div>
-        <div class="tab" data-tab="liberacion" role="tab" aria-selected="false">3. Liberación</div>
+        <div class="tab active" data-tab="alta" role="tab" aria-selected="true"><span class="tab-n">1.</span> Alta</div>
+        <div class="tab" data-tab="seguimiento" role="tab" aria-selected="false"><span class="tab-n">2.</span> Operación <span id="unsaved-dot" style="display:none;color:var(--danger-text);font-size:14px;">●</span></div>
+        <div class="tab" data-tab="liberacion" role="tab" aria-selected="false"><span class="tab-n">3.</span> Liberación</div>
         <div class="tab" data-tab="kanban" role="tab" aria-selected="false">Cola</div>
         <div class="tab" data-tab="dashboard" role="tab" aria-selected="false">Historial</div>
-        <div class="tab" data-tab="consumibles" role="tab" aria-selected="false" style="border-left:2px solid rgba(16,185,129,0.3);margin-left:4px;">📦 Consumibles</div>
+        <div class="tab" data-tab="consumibles" role="tab" aria-selected="false"><span class="tab-n">📦</span> Consumibles</div>
     </div>
 
     <!-- ==================== TAB 1: ALTA ==================== -->
     <div class="tab-panel active" id="panel-alta" role="tabpanel">
-        <div id="help-banner-slot-cop15-alta"></div>
         <!-- Banner shown when this Alta was started from a weekly plan item -->
         <div id="plan-preload-banner" style="display:none;"></div>
         <!-- [3.40.0] El alta corta: con el VIN la app propone la configuración -->
@@ -487,11 +489,10 @@
 
     <!-- ==================== TAB 2: OPERACIÓN ==================== -->
     <div class="tab-panel" id="panel-seguimiento" role="tabpanel">
-        <div id="help-banner-slot-cop15-seguimiento"></div>
         <div id="op-veh-cards" class="veh-cards" aria-label="Vehículos en Operación"></div>
         <div class="form-group veh-select-fallback">
             <label for="activeVehSelect">O busca cualquier vehículo</label>
-            <select id="activeVehSelect" onchange="loadVehicle()" style="background:#fff5f5; border:2px solid var(--kia-red); font-weight: bold;">
+            <select id="activeVehSelect" onchange="loadVehicle()" style="font-weight: bold;">
                 <option value="">Elige un vehículo…</option>
             </select>
         </div>
@@ -1052,7 +1053,6 @@
 
     <!-- ==================== TAB 3: LIBERACIÓN ==================== -->
     <div class="tab-panel" id="panel-liberacion" role="tabpanel">
-        <div id="help-banner-slot-cop15-liberacion"></div>
         <!-- Sub-tabs: Liberador / Aprobador -->
         <div id="lib-subtabs" class="lib-subtabs">
             <button id="lib-subtab-liberador" class="tp-tab active" onclick="libSwitchSubtab('liberador')" style="flex:1;border-radius:0;font-size:12px;">
@@ -1115,7 +1115,7 @@
                             🔄 Repetir la prueba (Retest)
                         </button>
                     </div>
-                    <button class="btn-primary" onclick="generateCOP15PDF(activeVehicleId)" style="margin-top:12px;background:var(--accent-results);">
+                    <button class="btn-primary" onclick="generateCOP15PDF(activeVehicleId)" style="margin-top:12px;">
                         📄 Generar PDF COP15-F05
                     </button>
                 </div>
@@ -1174,13 +1174,11 @@
 
     <!-- ==================== KANBAN: COLA VISUAL ==================== -->
     <div class="tab-panel" id="panel-kanban" role="tabpanel">
-        <div id="help-banner-slot-cop15-kanban"></div>
         <div id="kanban-board"></div>
     </div>
 
     <!-- ==================== TAB 4: HISTORIAL ==================== -->
     <div class="tab-panel" id="panel-dashboard" role="tabpanel">
-        <div id="help-banner-slot-cop15-dashboard"></div>
         <div class="card">
             <div class="card-title" data-help="hist-filter-help">📚 Historial Completo de Pruebas</div>
             <div id="historyFilterBar"></div>
@@ -1203,14 +1201,20 @@
             <button class="btn-secondary" onclick="confirmReset()" style="width: auto; background: #dc2626;">
                 🗑️ Resetear Sistema
             </button>
-<button class="btn-secondary" onclick="exportAndPurgeArchived()" style="width:auto; margin-right:10px; background:var(--accent-results);">
+<button class="btn-secondary" onclick="exportAndPurgeArchived()" style="width:auto; margin-right:10px;">
   📦 Exportar + Purgar Archivados
 </button>
-<button class="btn-secondary" onclick="triggerImportArchive()" style="width:auto; margin-right:10px; background:#2563eb;">
+<button class="btn-secondary" onclick="triggerImportArchive()" style="width:auto; margin-right:10px;">
   📤 Importar Archivo (JSON)
 </button>
 <input type="file" id="archiveFileInput" accept="application/json" style="display:none;" onchange="handleImportArchive(event)">
         </div>
+    </div>
+
+    <!-- [3.47.0] Lo que antes era una banda negra arriba de las pestañas: la versión del procedimiento y el avance. -->
+    <div class="cop15-foot">
+        <button type="button" id="cascade-version-pill" class="cascade-version-pill u-hit" onclick="cascadeVersionShow()">CASCADE</button>
+        <span id="progressText"></span>
     </div>
 </div>
 
@@ -1230,21 +1234,10 @@
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 2: TEST PLAN MANAGER
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-testplan" role="region" aria-label="Test Plan Manager">
+<div class="platform-section" id="platform-testplan" role="region" aria-label="Plan de pruebas">
 
-    <div class="tp-header">
-        <div>
-            <h2>🔬 COP15 TEST PLAN MANAGER</h2>
-            <small>Plan de Pruebas Inteligente — Laboratorio de Emisiones</small>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-            <span class="tp-badge" style="background:rgba(16,185,129,0.15);color:var(--tp-green);border:1px solid rgba(16,185,129,0.3);" id="tp-configs-badge">0 configs</span>
-            <span class="tp-badge" style="background:rgba(59,130,246,0.15);color:var(--tp-blue);border:1px solid rgba(59,130,246,0.3);" id="tp-tested-badge">0 probadas</span>
-            <span class="tp-badge" style="background:rgba(245,158,11,0.15);color:var(--tp-amber);border:1px solid rgba(245,158,11,0.3);" id="tp-rules-badge">0 reglas</span>
-        </div>
-    </div>
-
-    <div class="tp-tabs" id="tp-tabs-bar" role="tablist" aria-label="Secciones Test Plan">
+    <h2 class="sr-only">Plan de pruebas</h2>
+    <div class="tp-tabs" id="tp-tabs-bar" role="tablist" aria-label="Secciones del Plan">
         <button class="tp-tab active" role="tab" aria-selected="true" onclick="tpSwitchTab('tp-calendar')">🗓️ Calendario</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="tpSwitchTab('tp-myweek')">📅 Mi semana</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="tpSwitchTab('tp-dashboard')">📊 Dashboard</button>
@@ -1272,15 +1265,11 @@
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 5: INVENTORY (Consumibles)
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-inventory" role="region" aria-label="Lab Inventory">
+<div class="platform-section" id="platform-inventory" role="region" aria-label="Consumibles">
     <div class="tp-main">
-        <div class="tp-header" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <button class="btn btn-ghost btn-sm" onclick="switchPlatform('cop15')" title="Volver a COP15 Pruebas" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--tp-border);">🔬 ← COP15</button>
-                <h2 style="margin:0;font-size:16px;color:var(--tp-text);">📦 Consumibles &amp; Inventario</h2>
-            </div>
-        </div>
-        <div class="tp-tabs" id="inv-tabs-bar" role="tablist" aria-label="Secciones Inventory" style="margin-bottom:12px;">
+        <h2 class="sr-only">Consumibles</h2>
+        <div class="tp-tabs" id="inv-tabs-bar" role="tablist" aria-label="Secciones de Consumibles">
+            <button type="button" class="inv-back" onclick="switchPlatform('cop15')" title="Volver a Pruebas" aria-label="Volver a Pruebas">←<span> Pruebas</span></button>
             <button class="tp-tab active" role="tab" aria-selected="true" onclick="invSwitchTab('inv-dashboard')">📊 Dashboard</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-zonemap')">🗺️ Cuarto</button>
             <button class="tp-tab" role="tab" aria-selected="false" onclick="invSwitchTab('inv-sheet')">📋 Hoja de la semana</button>
@@ -1307,19 +1296,9 @@
 <!-- ═══════════════════════════════════════════════════════════════
      PLATFORM 6: PANEL (Dashboard, Users, Shift Log, Alerts)
      ═══════════════════════════════════════════════════════════════ -->
-<div class="platform-section" id="platform-panel" role="region" aria-label="Panel de Control">
-    <div class="tp-header">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div>
-                    <h2 style="margin:0;font-size:16px;font-weight:800;">Panel de Control</h2>
-                    <p style="margin:4px 0 0;font-size: var(--fs-sm);color:var(--muted);">Resumen, operadores, bitácora, alertas y regulaciones</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="tp-tabs" id="pn-tabs-bar" role="tablist" aria-label="Secciones Panel">
+<div class="platform-section" id="platform-panel" role="region" aria-label="Datos">
+    <h2 class="sr-only">Datos</h2>
+    <div class="tp-tabs" id="pn-tabs-bar" role="tablist" aria-label="Secciones de Datos">
         <button class="tp-tab active" role="tab" aria-selected="true" onclick="pnSwitchTab('pn-dashboard')">📊 Dashboard</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="pnSwitchTab('pn-reports')">📤 Reportes</button>
         <button class="tp-tab" role="tab" aria-selected="false" onclick="pnSwitchTab('pn-alerts')">🔔 Alertas</button>
@@ -1355,7 +1334,6 @@
 
         <!-- ───── USERS TAB ───── -->
         <div x-show="activeTab === 'pn-users'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-users"></div>
 
             <!-- Antes, sin permiso, los 22 campos salían en gris SIN ninguna
                  explicación y parecía que la app estaba rota (issues #100/#103/#105). -->
@@ -1731,7 +1709,6 @@
 
         <!-- ───── SHIFT LOG TAB ───── -->
         <div x-show="activeTab === 'pn-shift'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-shift"></div>
             <!-- Shift report buttons -->
             <div style="display:flex;gap:8px;margin-bottom:12px;">
                 <button class="tp-btn tp-btn-primary" @click="generateShiftReport()" style="font-size: var(--fs-sm);">🔄 Cerrar Turno</button>
@@ -1817,7 +1794,6 @@
 
         <!-- ───── ALERTS TAB ───── -->
         <div x-show="activeTab === 'pn-alerts'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-alerts"></div>
             <!-- [3.0.0] Resumen por GRUPOS: rojo = detiene una prueba o un resultado. -->
             <div class="pn-al-summary">
                 <div class="tp-card pn-al-sum" :class="alertCount('CRITICA') > 0 ? 'is-crit' : ''">
@@ -1849,7 +1825,6 @@
 
         <!-- ───── SYSTEM HEALTH TAB ───── -->
         <div x-show="activeTab === 'pn-system'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-system"></div>
             <h3 style="color:var(--tp-amber);margin:0 0 12px 0;font-size:14px;">💾 Monitor de Salud del Sistema</h3>
 
             <!-- v16.6: Historial de versiones — para que siempre se sepa exactamente qué versión
@@ -2090,7 +2065,6 @@
 
         <!-- ───── CALENDAR TAB ───── -->
         <div x-show="activeTab === 'pn-calendar'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-calendar"></div>
             <div class="tp-card" style="padding:16px;">
                 <!-- Header with nav -->
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -2151,7 +2125,6 @@
 
         <!-- ───── AUDIT TRAIL TAB ───── -->
         <div x-show="activeTab === 'pn-audit'" style="padding:12px 0;">
-            <div id="help-banner-slot-pn-audit"></div>
             <!-- Filters -->
             <div class="tp-card" style="margin-bottom:8px;">
                 <div class="tp-card-title"><span>🔍 Filtros de Auditoría</span></div>
@@ -2315,6 +2288,7 @@
     <button type="button" class="bottom-nav-item" onclick="switchPlatform('datos')" id="bnav-datos">
         <span class="bnav-icon" aria-hidden="true">📊</span>
         <span>Datos</span>
+        <span class="bnav-badge" id="bnav-alerts-badge" hidden></span>
     </button>
     <button type="button" class="bottom-nav-item" onclick="switchPlatform('cop')" id="bnav-cop">
         <span class="bnav-icon" aria-hidden="true">📐</span>

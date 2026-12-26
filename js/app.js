@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.46.0';
+var APP_VERSION = '3.47.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,15 @@ var APP_VERSION = '3.46.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.47.0', date: '26 dic 2026', title: 'Más contenido y menos marco',
+      bullets: ['En el teléfono el contenido empieza arriba: los encabezados pasaron de ocupar entre 42 y 57 % de la pantalla a entre 14 y 23 %.',
+                'El recuadro azul de ayuda ya no sale en cada pestaña. Ahora hay un botón "?" siempre en el mismo lugar que explica la pantalla abierta; lleva un punto amarillo si todavía no la lees.',
+                'Buscar, crear y ayuda están en la barra de arriba (teléfono y tableta). El historial de cambios pasó al menú ⋯ en el teléfono.',
+                'En computadora hay un solo menú, el de arriba: el de abajo lo repetía y tapaba contenido.',
+                'Un solo número de alertas en toda la app: la pestaña DATOS, el Pulso, Alertas y Consumibles cuentan lo mismo y lo dicen igual ("1 detiene pruebas · 2 por atender"). El número también sale en el menú de abajo.',
+                'Los cilindros con certificado vencido o por vencer ahora salen en Datos → Alertas (antes solo en Consumibles).',
+                'El rojo significa una sola cosa: un problema. Los botones y lo elegido van en oscuro, igual en los cinco módulos.',
+                'Los avisos salen abajo, encima del menú: ya no tapan el buscador ni las pestañas.'] },
     { version: '3.46.0', date: '26 dic 2026', title: 'El cambio de año no borra nada',
       bullets: ['El correo del CoP del viernes 1 de enero cierra 2026 con corte al 31 de diciembre. Antes habría salido 2027 en ceros y el último estatus de 2026 no se habría enviado.',
                 'Al importar el primer archivo de producción de 2027, la producción de 2026 queda guardada: su estatus CoP se puede seguir viendo, imprimiendo y enviando.',
@@ -3081,7 +3090,7 @@ function _swPromptReload() {
         'background:#05141f;color:#f8fafc;border:1px solid rgba(255,255,255,0.2);border-radius: var(--radius-2xl);' +
         'padding: var(--space-md) var(--space-lg);display:flex;align-items:center;gap: var(--space-md);box-shadow:0 12px 28px rgba(0,0,0,0.35);font-size:13px;';
     bar.innerHTML = '⬆️ Nueva versión disponible' +
-        '<button onclick="appReloadSafely()" style="padding: var(--space-sm) var(--space-lg);background:var(--kia-red,#bb162b);color:#fff;border:none;border-radius: var(--radius-xl);cursor:pointer;font-weight:700;font-size:12px;min-height:40px;">Actualizar ahora</button>' +
+        '<button onclick="appReloadSafely()" style="padding: var(--space-sm) var(--space-lg);background:var(--primary);color:#fff;border:none;border-radius: var(--radius-xl);cursor:pointer;font-weight:700;font-size:12px;min-height:40px;">Actualizar ahora</button>' +
         '<button onclick="document.getElementById(\'sw-update-banner\').remove()" aria-label="Cerrar" style="background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:16px;padding: var(--space-xs);">✕</button>';
     document.body.appendChild(bar);
 }
@@ -5181,6 +5190,7 @@ function switchPlatform(platform, swipeDir) {
     // Update vehicle checklist visibility
     if (typeof vclUpdate === 'function') vclUpdate();
 
+    helpBtnSync();   // [3.47.0]
     // v16.0: primera visita a este módulo → recorrido guiado corto (solo desktop)
     if (typeof _tourMaybeAutoStart === 'function') _tourMaybeAutoStart(sectionId);
 
@@ -5296,9 +5306,6 @@ function dailyDashRender() {
 
     var html = '';
 
-    // v16.0: banner de ayuda de esta pestaña
-    if (typeof helpBannerHTML === 'function') html += helpBannerHTML('today');
-
     // ── [2.0.0] Encabezado de UNA línea ──
     // Saludo + fecha + operador + el único atajo que la .ui-bar no tiene (el último
     // vehículo). La tarjeta "Mi turno" se retiró: medía contra una meta fija de 8
@@ -5317,7 +5324,7 @@ function dailyDashRender() {
     if (currentOp) html += '<span class="v7-mi-turno-avatar" aria-hidden="true">' + escapeHtml(currentOp.charAt(0).toUpperCase()) + '</span>';
     html += '<div class="dash-head-text">';
     html += '<div class="daily-dash-greeting">' + greeting + (currentOp ? ', ' + escapeHtml(currentOp.split(' ')[0]) : '') + '</div>';
-    html += '<div class="daily-dash-date">' + days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + '</div>';
+    html += '<div class="daily-dash-date">' + days[now.getDay()] + ' ' + now.getDate() + ' de ' + months[now.getMonth()].toLowerCase() + '</div>';
     html += '</div>';
     if (lastVehicle) {
         var lModel = lastVehicle.config ? (lastVehicle.config.Modelo || '') : '';
@@ -5359,6 +5366,7 @@ function dailyDashRender() {
     _dashRegisterHelp();
     if (typeof cascadeInjectTooltips === 'function') cascadeInjectTooltips();
     a11yClickables(el);
+    helpBtnSync();   // [3.47.0]
 }
 
 // v16.0: CASCADE_TOOLTIPS se define en cop15.js, que carga DESPUÉS de app.js — hay que
@@ -6596,6 +6604,13 @@ function dashTaskModalSave() {
 
 // Refresco vivo del tablero: data:saved (saveDB/invSave) con debounce + tick de 60 s
 // (solo mientras HOY está visible — el countdown fino de soak vive en el badge global)
+// [3.47.0] El número de alertas de DATOS también: antes solo cambiaba al entrar a Datos, y
+// podía decir otra cosa que la pantalla que se estaba viendo.
+var _alertBadgeT = null;
+window.addEventListener('data:saved', function() {
+    clearTimeout(_alertBadgeT);
+    _alertBadgeT = setTimeout(function() { try { if (typeof pnUpdateBadges === 'function') pnUpdateBadges(); } catch (e) {} }, 1200);
+});
 var _dashRefreshT = null;
 window.addEventListener('data:saved', function() {
     var sec = document.getElementById('platform-today');
@@ -6776,7 +6791,7 @@ function vclGoToField(fieldId) {
             field.scrollIntoView({ behavior: 'smooth', block: 'center' });
             // Flash highlight
             field.style.transition = 'box-shadow 0.3s';
-            field.style.boxShadow = '0 0 0 3px rgba(187,22,43,0.3)';
+            field.style.boxShadow = '0 0 0 3px rgba(11,92,173,0.35)';
             setTimeout(function() { field.style.boxShadow = ''; }, 1500);
             field.focus();
         }, 100);
@@ -7647,6 +7662,7 @@ if (speedEl) speedEl.addEventListener('input', calculateFanFlowFromSpeed);
         // [v24] Y todo lo que se pinte después (renders, repintados parciales, modales).
         try { uiEnhanceObserve(); } catch(obsErr) { console.error('uiEnhanceObserve error:', obsErr); }
         // [v24] Pestañas por grupos en Plan, Consumibles y Datos.
+        try { uiNavHints(document); } catch (nhErr) {}   // [3.47.0]
         ['tp', 'inv', 'pn'].forEach(function(m) { try { uiTabGroupsInit(m); } catch (tgErr) { console.error('uiTabGroupsInit ' + m + ':', tgErr); } });
         try { if (typeof cascadeNowButtonsInit === 'function') cascadeNowButtonsInit(); } catch(nowErr) { console.error('cascadeNowButtonsInit error:', nowErr); }
         bootMark('mejoras-ui');
@@ -7890,9 +7906,7 @@ function uiNavRegistry() {
     document.querySelectorAll('#platformBar .platform-tab').forEach(function(b) {
         var p = _uiParseOnclick(b.getAttribute('onclick'));
         if (!p || p.fn !== 'switchPlatform') return;
-        // Se descartan TODOS los <span>, no solo .pt-badge: la pestaña Pruebas lleva
-        // un segundo badge (#inv-alert-badge) sin esa clase, y por él la etiqueta
-        // salía como "PRUEBAS 0". El nombre de la pestaña es un nodo de texto suelto.
+        // Se descartan TODOS los <span> (contadores): el nombre de la pestaña es un nodo de texto suelto.
         var s = _uiSplitIcon(_uiCleanLabel(b, 'span'), '🏠');
         push({ id: 'plat:' + p.arg, icon: s.icon, label: s.label, group: 'Principal',
                keywords: '', go: (function(a){ return function(){ switchPlatform(a); }; })(p.arg) });
@@ -8257,12 +8271,7 @@ function _uiTabMergedSync(mod, tab) {
         var on = cur === set;
         hostBtn.classList.toggle('active', on);
         hostBtn.setAttribute('aria-selected', on ? 'true' : 'false');
-        // La barra se desplaza en teléfono: que la anfitriona activa quede a la vista
-        // (se mueve solo la barra, nunca la página).
-        if (on && bar.scrollWidth > bar.clientWidth) {
-            var l = hostBtn.offsetLeft - bar.offsetLeft, r = l + hostBtn.offsetWidth;
-            if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - hostBtn.offsetWidth) / 2);
-        }
+        if (on) _uiNavActiveInView(bar);   // en teléfono la barra se desplaza: que quede a la vista
         // La anfitriona se ve si este rol ve ALGUNA de sus secciones.
         hostBtn.classList.toggle('ui-role-hidden', !set.tabs.some(function(t) { return uiTabVisible(t.id); }));
     });
@@ -8400,7 +8409,12 @@ function uiTabGroupsInit(mod) {
         b.addEventListener('click', function() { uiTabGroupsGo(mod, g.id); });
         row.appendChild(b);
     });
-    bar.parentNode.insertBefore(row, bar);
+    // [3.47.0] Grupos y pestañas comparten una franja: en escritorio van en el mismo renglón.
+    var line = document.createElement('div');
+    line.className = 'ui-tabline';
+    bar.parentNode.insertBefore(line, bar);
+    line.appendChild(row);
+    line.appendChild(bar);
     if (cfg.groups.length < 2) row.hidden = true;   // [3.34.0] un solo grupo no necesita fila
     bar.setAttribute('data-grouped', '1');
 
@@ -8426,7 +8440,7 @@ function uiTabGroupsInit(mod) {
             var b = e.target.closest ? e.target.closest('[data-subtab]') : null;
             if (b && typeof window[cfg.sw] === 'function') window[cfg.sw](b.getAttribute('data-subtab'));
         });
-        bar.parentNode.insertBefore(sub, bar.nextSibling);
+        line.parentNode.insertBefore(sub, line.nextSibling);
         // Tocar la anfitriona abre la sección que esta persona usó la última vez. En
         // captura: así el onclick del botón (que abriría siempre la primera) no corre.
         bar.addEventListener('click', function(e) {
@@ -8448,7 +8462,7 @@ function uiTabGroupsInit(mod) {
             // [2.16.0] Un enlace (lanzador, HOY, dashGo) a una pestaña que este rol no ve
             // explica por qué, en vez de abrir una pantalla donde no puede hacer nada.
             if (typeof tab === 'string' && !uiTabVisible(tab)) { uiTabExplainHidden(tab); return; }
-            var r = fn.apply(this, arguments); try { uiTabGroupsSync(mod); } catch (e) {} return r;
+            var r = fn.apply(this, arguments); try { uiTabGroupsSync(mod); helpBtnSync(); } catch (e) {} return r;
         };
         wrapped._grouped = true;
         window[cfg.sw] = wrapped;
@@ -8537,7 +8551,7 @@ function uiEnhanceObserve() {
             if (!inp._num) { try { _uiNumAttach(inp); } catch (e) { console.warn('num:', e); } }
         });
         try { uiTableCards(document); } catch (e) {}
-        try { uiScrollHints(document); } catch (e) {}   // [3.35.0]
+        try { uiScrollHints(document); uiNavHints(document); } catch (e) {}   // [3.35.0] [3.47.0]
     };
     window._uiEnhanceMO = new MutationObserver(function(muts) {
         if (pending) return;
@@ -8653,6 +8667,36 @@ function uiScrollHints(root) {
         if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(function() { _uiScrollHintSync(el); }).observe(el); } catch (e) {} }
         _uiScrollHintSync(el);
     });
+}
+
+/**
+ * [3.47.0] Lo mismo para las barras de pestañas: si hay más de las que caben, el borde se
+ * desvanece (antes la última salía cortada a la mitad y no se sabía que había otras), y la
+ * pestaña abierta queda a la vista.
+ */
+var UI_NAV_BARS = '.tp-tabs, .tabs, .cop-nav, .ui-subtabs, .ui-tabgroups';
+function uiNavHints(root) {
+    if (!root || !root.querySelectorAll) return;
+    [].forEach.call(root.querySelectorAll(UI_NAV_BARS), function(el) {
+        if (el._xs) return;
+        el._xs = true;
+        el.classList.add('u-xscroll');
+        el.addEventListener('scroll', function() { _uiScrollHintSync(el); }, { passive: true });
+        var seen = 0, fit = function() {
+            if (el.clientWidth && el.clientWidth !== seen) { seen = el.clientWidth; _uiNavActiveInView(el); }
+            _uiScrollHintSync(el);
+        };
+        // El observador ya mide solo la primera vez; medir aquí obligaba a acomodar la página a medio arranque.
+        if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(fit).observe(el); return; } catch (e) {} }
+        fit();
+    });
+}
+/** Mueve la BARRA (nunca la página) para que su opción activa se vea completa. */
+function _uiNavActiveInView(el) {
+    var a = el.querySelector('.active:not(.ui-merged-hidden):not(.ui-tg-hidden)');
+    if (!a || el.scrollWidth <= el.clientWidth + 1) return;
+    var b = el.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) el.scrollLeft += (r.left + r.width / 2) - (b.left + b.width / 2);
 }
 
 function uiChipsEnhance(root) {
@@ -9745,7 +9789,7 @@ function _cleanTourHighlight() {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// [v16.0] AYUDA / AUTOGUÍA — banners por pestaña, glosario, menú de ayuda
+// [v16.0] AYUDA / AUTOGUÍA — el botón "?" de cada pantalla, glosario, menú de ayuda
 // Cada módulo (testplan.js/inventory.js/panel.js/cop_validator.js) agrega sus
 // claves a HELP_TABS con Object.assign al final de su archivo (cargan después
 // de app.js). Este módulo (app.js) registra las suyas (today) dentro de
@@ -9761,46 +9805,42 @@ function helpDismiss(tabId) {
     var d = helpDismissed();
     d[tabId] = 1;
     try { localStorage.setItem('kia_help_dismissed', JSON.stringify(d)); } catch (e) {}
-    var el = document.getElementById('help-banner-' + tabId);
-    if (el) el.remove();
+    helpBtnSync();
 }
 
-/** Banner corto y descartable para una pestaña. Devuelve '' si no hay contenido o ya se descartó — úsalo prepend en el HTML de cada render de pestaña. */
-function helpBannerHTML(tabId) {
-    var h = HELP_TABS[tabId];
-    if (!h || helpDismissed()[tabId]) return '';
-    return '<div class="help-banner" id="help-banner-' + tabId + '">' +
-        '<span class="help-banner-icon" aria-hidden="true">💡</span>' +
-        '<span class="help-banner-text"><b>' + escapeHtml(h.title) + ':</b> ' + escapeHtml(h.text) + '</span>' +
-        '<span class="help-banner-actions">' +
-        '<button type="button" class="help-banner-more" onclick="helpShowTab(\'' + tabId + '\')">Ver más</button>' +
-        '<button type="button" class="help-banner-ok" onclick="helpDismiss(\'' + tabId + '\')" aria-label="Cerrar ayuda de esta pestaña">Entendido ✓</button>' +
-        '</span></div>';
+// ── [3.47.0] La ayuda de la pantalla vive en UN botón "?" ────────────────
+// Antes cada pestaña abría con un recuadro azul de 140 a 200 px (un cuarto del teléfono).
+// Ahora hay un solo "?" siempre en el mismo lugar (barra de arriba; en escritorio, junto a
+// Crear) y explica la pantalla en la que estás. Lleva un punto mientras esa ayuda no se ha
+// abierto en este equipo: quien llega nuevo lo ve sin que le tape nada.
+/** La clave de HELP_TABS de la pantalla abierta ('' si no tiene). */
+function helpCurrentTab() {
+    var sec = (typeof PLATFORM_SECTION_MAP !== 'undefined' && PLATFORM_SECTION_MAP[_currentPlatform]) || _currentPlatform;
+    if (sec === 'testplan') return (typeof tpState !== 'undefined' && tpState.activeTab) || '';
+    if (sec === 'inventory') return (typeof invState !== 'undefined' && invState.activeTab) || '';
+    if (sec === 'panel') return (typeof pnState !== 'undefined' && pnState.activeTab) || '';
+    if (sec === 'cop') return 'cop-' + ((typeof copState !== 'undefined' && copState.view) || 'overview');
+    if (sec === 'cop15') { var t = document.querySelector('#platform-cop15 .tab.active'); return t ? 'cop15-' + t.getAttribute('data-tab') : ''; }
+    return 'today';
 }
-
-/**
- * v16.0 — Inserta el banner de ayuda como PRIMER elemento del contenedor cacheado de una
- * pestaña (tp-, inv-, pn- no-Alpine), sin tener que tocar cada función de render:
- * tabCacheSwitch() posee y reemplaza por completo el innerHTML de "<tabId>-cached" en cada
- * re-render, así que el banner se re-inserta aquí después. Idempotente (no duplica) y
- * respeta kia_help_dismissed (helpBannerHTML devuelve '' si el usuario ya lo cerró).
- */
-function helpInjectBannerIntoCachedTab(moduleId, tabId) {
-    if (typeof helpBannerHTML !== 'function') return;
-    var target = document.getElementById(tabId + '-cached');
-    if (!target || target.querySelector('#help-banner-' + tabId)) return;
-    var html = helpBannerHTML(tabId);
-    if (html) target.insertAdjacentHTML('afterbegin', html);
-}
-
-/** Versión diferida (doble RAF) — usar tras tpRender()/invRender()/pnRender(), que pueden
- *  posponer el render real de la pestaña vía tabCacheSwitch(). */
-function helpInjectBannerDeferred(moduleId, tabId) {
-    requestAnimationFrame(function() {
-        requestAnimationFrame(function() {
-            helpInjectBannerIntoCachedTab(moduleId, tabId);
-        });
+/** ¿El "?" lleva punto? PURA. */
+function helpIsNew(tabId, tabs, seen) { return !!(tabId && tabs && tabs[tabId] && !(seen && (seen[tabId] || seen['*']))); }
+/** Pone al día el "?" con la pantalla abierta. Se llama al cambiar de pantalla o de pestaña. */
+function helpBtnSync() {
+    if (typeof document === 'undefined') return;
+    var tab = helpCurrentTab(), nuevo = helpIsNew(tab, HELP_TABS, helpDismissed());
+    var name = HELP_TABS[tab] ? 'Qué es esto: ' + HELP_TABS[tab].title : 'Ayuda';
+    [].forEach.call(document.querySelectorAll('[data-help-screen]'), function(b) {
+        b.classList.toggle('is-new', nuevo);
+        b.title = name;
+        b.setAttribute('aria-label', name + (nuevo ? ' (sin leer)' : ''));
     });
+}
+function helpScreenOpen() {
+    var tab = helpCurrentTab();
+    if (!HELP_TABS[tab]) { helpMenuOpen(); return; }
+    helpDismiss(tab);
+    helpShowTab(tab);
 }
 
 function _helpCloseModal() {
@@ -9817,7 +9857,8 @@ function helpShowTab(tabId) {
             h.tips.map(function(t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>';
     }
     html += '<div style="margin-top: var(--space-lg);text-align:left;border-top:1px solid var(--border);padding-top: var(--space-md);">' +
-        '<button type="button" class="help-banner-more" onclick="helpShowGlossary()">📖 Ver glosario del laboratorio</button></div>';
+        '<div class="help-more-row"><button type="button" class="help-banner-more" onclick="helpShowGlossary()">📖 Glosario</button>' +
+        '<button type="button" class="help-banner-more" onclick="_helpCloseModal();helpMenuOpen()">🧭 Recorridos guiados</button></div></div>';
     showModal({ title: '💡 ' + h.title, message: html, showCancel: false, confirmText: 'Entendido', type: 'info' });
 }
 
@@ -9882,7 +9923,7 @@ function helpFilterGlossary(q) {
 function helpStartTourFromMenu(moduleKey) {
     _helpCloseModal();
     if (window.innerWidth < 768) {
-        showToast('El recorrido guiado funciona mejor en pantalla grande (tablet/PC). Usa los banners 💡 y los botones ? de cada pestaña.', 'info');
+        showToast('El recorrido guiado funciona mejor en pantalla grande (tablet/PC). Toca el botón ? de arriba para saber qué hace cada pantalla.', 'info');
         return;
     }
     if (typeof startTour === 'function') startTour(moduleKey);

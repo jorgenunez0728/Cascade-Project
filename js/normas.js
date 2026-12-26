@@ -329,8 +329,7 @@ function pnRenderNormas(el) {
     if (!sel || names.indexOf(sel) === -1) sel = names[0];
     var f = sel ? normaFacts(sel, src) : null;
     var esc = (typeof escapeHtml === 'function') ? escapeHtml : function(s) { return String(s); };
-    var h = (typeof helpBannerHTML === 'function') ? helpBannerHTML('pn-normas') : '';
-    h += '<div class="nm-head"><div class="nm-chips" role="tablist" aria-label="Normas">' + names.map(function(n) {
+    var h = '<div class="nm-head"><div class="nm-chips" role="tablist" aria-label="Normas">' + names.map(function(n) {
         return '<button type="button" role="tab" aria-selected="' + (n === sel) + '" class="nm-chip' + (n === sel ? ' is-on' : '') + '" onclick="normasSelect(\'' + String(n).replace(/'/g, "\\'") + '\')">' + esc(n) + '</button>';
     }).join('') + '</div>' +
         '<button type="button" class="tp-btn" onclick="normasExportMarkdown()" title="Un archivo con todas las reglas, para subirlo a tu asistente junto con los PDF de las normas">📤 Exportar para tu asistente</button></div>';

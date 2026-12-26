@@ -2261,7 +2261,7 @@ function _siteBindStage() {
         if (p.mode === 'pinch') { if (!Object.keys(pointers).length) { _sitePtr = null; _siteCamSave(); } return; }
         _sitePtr = null;
         if (e.type === 'pointercancel') { if (p.mode === 'drag' || p.mode === 'car') sitePaint(); return; }
-        if (p.mode === 'pending') { var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
+        if (p.mode === 'pending') { if (e.pointerType !== 'mouse') _invRoomSwallowClick(); var f = _siteToFloor(e.clientX, e.clientY); var t = Object.assign({ floor: f }, p.hit); _siteTap(t); }
         else if (p.mode === 'pan') _siteCamSave();
         else if (p.mode === 'drag') _siteDragEnd(p);
         else if (p.mode === 'car') _siteCarEnd(p);

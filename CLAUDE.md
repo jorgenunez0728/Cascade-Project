@@ -4757,3 +4757,21 @@ simulado al 1 de enero había fallas concretas, y el laboratorio pidió arreglar
 - `invMaintOverdue()` incluye lo que quedó sin hacer el año pasado (`year` en la fila); el texto sale de `invMaintWeekText(o)`.
   Nada anterior a `INV_MTTO_SINCE` (2026): la app no lo registraba.
 - **Código nuevo que use `getFullYear()` se prueba en `tests/anio.node.js`** con fechas fijas de diciembre y enero.
+
+## 3.47.0 — Más contenido y menos marco (`styles.css`, `js/app.js`, `js/panel.js`)
+
+Reemplaza lo que v16.0 dice de los banners por pestaña, lo que v22.6 dice de la `.ui-bar` "visible en todas las pantallas" y lo que
+3.38.0 dice de la barra de abajo en escritorio.
+
+- **Ninguna pantalla agrega una banda propia arriba de su contenido** (título del módulo, contadores, avisos fijos). El presupuesto lo fija
+  `tests/v3470.e2e.js`: a 427×840 el contenido empieza en el 25 % de la pantalla o antes. Lo secundario va al pie o al "?".
+- **La ayuda de una pantalla es su entrada en `HELP_TABS` y se abre con el "?"** (`helpScreenOpen`; `helpCurrentTab` dice cuál es). No hay
+  banners: quien cambie de pantalla llama `helpBtnSync()`. Una vista nueva del CoP usa la clave `cop-<vista>`.
+- **Un menú por tamaño**: ≤1024 px la barra de abajo; desde 1025 px las 5 pestañas de arriba (la de abajo solo en pantalla completa).
+  Buscar, crear y ayuda: `.topbar-quick` hasta 1024 px, `.ui-bar` desde 1025. Un botón global nuevo va en los dos, o en ⋯.
+- **El rojo es un problema.** Lo que se toca o está elegido usa `--primary`; un texto que lleva a otro lado, `--link`; `--danger-*` es solo para
+  algo mal o para borrar. `--kia-red` es de la marca (`tests/aspecto.node.js` lo vigila). Los `--accent-*` distinguen categorías, no módulos.
+- **Un número de alertas**: todo contador sale de `pnActiveAlertGroups()` y su frase de `pnAlertCountsText()`. No volver a contar filas por
+  fuera ni a escribir "N alertas críticas". Lo de Consumibles es `pnAlertGroupsOfInventory`.
+- Una barra de pestañas nueva se agrega a `UI_NAV_BARS` (borde que se desvanece y la abierta a la vista).
+- Los avisos (`#toast-container`) van abajo; con un diálogo abierto, arriba, para no tapar sus botones.
