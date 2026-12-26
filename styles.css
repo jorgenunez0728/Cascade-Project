@@ -4361,6 +4361,8 @@ details.ui-card:not([open]) > .ui-card-head::after { transform: rotate(-90deg); 
 .cop-rep-card-main { flex: 1 1 320px; min-width: 0; }
 .cop-rep-card > .btn { flex: 0 0 auto; width: auto; }
 .cop-rep-card-k { font-size: var(--fs-2xs); letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; font-weight: var(--weight-bold); }
+/* [3.46.0] El selector de año. */
+.cop-rep-card-main .ui-chips { margin: var(--space-sm) 0; }
 .cop-rep-card-v { font-size: var(--fs-sm); margin-top: var(--space-2xs); }
 .cop-rep-card-bar { height: 6px; border-radius: var(--radius-full); background: rgba(255,255,255,0.18); margin-top: var(--space-sm); overflow: hidden; }
 .cop-rep-card-bar > span { display: block; height: 100%; background: #60a5fa; border-radius: var(--radius-full); }

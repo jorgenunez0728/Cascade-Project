@@ -643,10 +643,9 @@ function tpPurposeForCfg(cfg) {
     if (TP_PURPOSES_VALID.indexOf(eo) === -1) return p;
     try {
         if (!copInScope(cfg).ok) return eo;
-        if (typeof copYearKeyOf === 'function' && typeof copState !== 'undefined' && copState && copState.yearExclude) {
-            var year = Number(String(localToday()).slice(0, 4));
-            var x = copState.yearExclude[copYearKeyOf(tpFamilyKeyForCfg(cfg), year)];
-            if (x && x.excluded) return eo;
+        if (typeof copYearKeyOf === 'function' && typeof copRepExclusionFor === 'function' && typeof copState !== 'undefined' && copState && copState.yearExclude) {
+            var year = Number(String(_tpCopReqAt || localToday()).slice(0, 4));
+            if (copRepExclusionFor(copState.yearExclude, copYearKeyOf(tpFamilyKeyForCfg(cfg), year))) return eo;
         }
     } catch (e) {}
     return p;
@@ -1778,10 +1777,11 @@ function tpSetCopReqMode(on) {
 /** Huella de lo que mueve el REQ de corporativo (para las cachés que cuentan probadas). */
 function tpCopReqRev() {
     if (!tpCopReqModeOn()) return 'off';
-    return String((typeof _copRev !== 'undefined') ? _copRev : 0) + ':' + localToday();
+    return String((typeof _copRev !== 'undefined') ? _copRev : 0) + ':' + (_tpCopReqAt || localToday());
 }
 
 var _tpCopReqMemo = { key: null, data: null };
+var _tpCopReqAt = null;      // [3.46.0] ver tpSelectWeeklyItems
 /**
  * [3.13.0] Lo que no depende de la lista de probadas: REQ y hechas de cada familia del
  * año (del estatus de corporativo), los vehículos en curso y los meses que vienen.
@@ -1792,13 +1792,13 @@ function tpCopReqBase() {
     if (typeof copYearReportModel !== 'function' || typeof copHqRuleFor !== 'function' ||
         typeof copYearKeyOf !== 'function' || typeof copInScope !== 'function') return null;
     var vehs = (typeof db !== 'undefined' && db && Array.isArray(db.vehicles)) ? db.vehicles : [];
-    var today = localToday();
+    var today = _tpCopReqAt || localToday();      // [3.46.0] el año de la semana que se arma
     var key = [today, vehs.length, _tpCopUsableRev, (typeof _copRev !== 'undefined') ? _copRev : 0,
                tpState._lastSave || 0, tpState.planData.length].join('|');
     if (_tpCopReqMemo.key === key) return _tpCopReqMemo.data;
     var data = null;
     try {
-        var model = copYearReportModel();
+        var model = copYearReportModel({ cutIso: today });
         var year = model.year;
         var fams = {};
         model.rows.forEach(function(r) {
@@ -1854,7 +1854,12 @@ function _tpCopReqPlan(list, base) {
         if (!yk) return;
         // [3.22.0] Una declaración con otro propósito (EO, correlación…) no cubre el CoP.
         if (t.purpose && typeof copPurposeCounts === 'function' && !copPurposeCounts(t.purpose)) return;
-        if (t.source === 'plan') { fam[yk].declared++; return; }       // propuesta del horizonte
+        if (t.source === 'plan') {                                       // propuesta del horizonte
+            // [3.46.0] La de una semana de diciembre no cubre el año siguiente.
+            var _d = String(t.week || t.date);
+            if (/^\d{4}-/.test(_d) && _d.slice(0, 4) !== String(base.year)) return;
+            fam[yk].declared++; return;
+        }
         if (!tpTestedIsDeclared(t)) return;                              // lo demás ya está en db
         if (String(t.date || '').slice(0, 4) !== String(base.year)) return;
         if (t.vehicleId != null && base.inFlightIds[String(t.vehicleId)]) return;  // ya cuenta en curso
@@ -2440,7 +2445,93 @@ function tpUnplanCreditedItem(weekIdx, itemIdx) {
 }
 
 // ── CSV Import ──
-function tpImportPlanCSV(csvText) {
+/**
+ * [3.46.0] De cuándo es el acumulado (`count_hist`) del plan vigente y desde qué mes trae plan. PURA.
+ * Lo normal: del día de la importación. Pero el primer CSV de enero puede traer todavía el
+ * acumulado del año anterior; entonces las configuraciones lo dicen (`histAsOf` = 31 dic).
+ */
+function tpHistInfo(st) {
+    if (!st || !st.planImportDate) return null;
+    var iso = String(st.planImportDate), day = iso.slice(0, 10);
+    try { if (iso.length > 10 && typeof localDateStr === 'function') day = localDateStr(new Date(iso)); } catch (e) {}
+    var last = '';
+    (st.planData || []).forEach(function(c) { if (c && !c._retired && c.histAsOf > last) last = c.histAsOf; });
+    if (last && last.slice(0, 4) < day.slice(0, 4)) day = last;
+    return { asOf: day, firstMonth: st.planFirstMonth || null };
+}
+
+/**
+ * [3.46.0] La producción de un año, tal como estaba en el plan antes de que un CSV del año
+ * siguiente reemplazara su acumulado. Solo lo que el CoP lee (regiones del alcance, con algo
+ * producido o planeado ese año). null si el plan no era de ese año. PURA respecto a `st`.
+ */
+function tpProdSnapshot(st, year, at, by) {
+    var hist = tpHistInfo(st), months = (st && st.months) || [];
+    if (!hist || Number(hist.asOf.slice(0, 4)) !== Number(year)) return null;
+    var idx = [];
+    months.forEach(function(l, i) { var p = _copRepMonth(l); if (p && p.y === Number(year)) idx.push(i); });
+    var rows = [];
+    (st.planData || []).forEach(function(c) {
+        if (!c || !copScopeHasRegion(c.rgn)) return;
+        var m = idx.map(function(i) { return Number((c.m || [])[i]) || 0; });
+        var asOf = c.histAsOf || (c._retired ? '' : hist.asOf);
+        var h = asOf.slice(0, 4) === String(year) ? Number(c.hist) || 0 : 0;
+        if (!h && !m.some(Boolean)) return;
+        var o = { m: m, hist: h, histAsOf: h ? asOf : '' };
+        ['desc', 'mod', 'my', 'eng', 'tx', 'reg', 'ep', 'engpkg', 'body', 'rgn'].forEach(function(k) { if (c[k]) o[k] = c[k]; });
+        if (c._retired) o._retired = true;
+        rows.push(o);
+    });
+    return { year: Number(year), at: at, by: by || '', months: idx.map(function(i) { return months[i]; }), hist: hist, planData: rows };
+}
+
+/** Une la producción guardada de dos equipos: por año gana la más reciente. PURA y simétrica. */
+function tpProdArchiveUnion(a, b) {
+    var out = {};
+    [a || {}, b || {}].forEach(function(src) {
+        Object.keys(src).forEach(function(y) {
+            var n = src[y], c = out[y];
+            if (!n || !n.planData) return;
+            if (!c || String(n.at) > String(c.at) || (n.at === c.at && JSON.stringify(n) > JSON.stringify(c))) out[y] = n;
+        });
+    });
+    return out;
+}
+
+/**
+ * [3.46.0] ¿De qué año es el acumulado del CSV? Solo se pregunta mientras el plan vigente siga
+ * siendo del año anterior. Devuelve null (no hay duda) o {prevYear, year, total, before, guess}. PURA.
+ */
+function tpHistYearDoubt(st, csvTotal, today) {
+    var h = tpHistInfo(st), y = Number(String(today).slice(0, 4));
+    if (!h || !(csvTotal > 0)) return null;
+    var py = Number(h.asOf.slice(0, 4));
+    if (py >= y) return null;
+    var before = (st.planData || []).reduce(function(s, c) { return s + (c && !c._retired ? Number(c.hist) || 0 : 0); }, 0);
+    // Un acumulado parecido al último del año anterior todavía no se reinició.
+    return { prevYear: py, year: y, total: csvTotal, before: before, asOf: h.asOf, guess: before > 0 && csvTotal >= before * 0.5 ? py : y };
+}
+
+/** Pregunta de qué año es el acumulado y sigue con la importación. */
+function _tpHistYearAsk(csvText, q) {
+    var n = function(v) { return Number(v).toLocaleString('es-MX'); };
+    var opt = function(y) {
+        return { label: 'Es de ' + y, cls: y === q.guess ? 'btn-primary' : '', onclick: function() {
+            var g = document.getElementById('globalModal'); if (g) g.remove();
+            tpImportPlanCSV(csvText, { histYear: y });
+        } };
+    };
+    showModal({ title: '¿De qué año es el acumulado de este archivo?', type: 'warning',
+        body: '<p>Es el primer archivo de producción que subes en ' + q.year + '. Su columna <b>count_hist</b> suma <b>' + n(q.total) + '</b> unidades' +
+              (q.before ? '; la última vez (' + String(q.asOf).split('-').reverse().join('/') + ') sumaba ' + n(q.before) : '') + '.</p>' +
+              '<p>' + (q.guess === q.prevYear ? 'Por la cantidad, <b>parece que todavía es lo producido en ' + q.prevYear + '</b>.'
+                                              : 'Por la cantidad, <b>parece que ya empezó de cero en ' + q.year + '</b>.') + '</p>' +
+              '<p class="u-muted">De esto depende cuántos ensayos CoP pide cada familia. Si no estás seguro, pregúntale a quien te manda el archivo. El cierre de ' + q.prevYear + ' queda guardado en los dos casos.</p>',
+        buttons: [{ label: 'No importar todavía' }, opt(q.prevYear), opt(q.year)] });
+}
+
+function tpImportPlanCSV(csvText, opts) {
+    opts = opts || {};
     if (typeof authRequire === 'function' && !authRequire('plan.manage', 'importar el plan de producción')) return;
     const lines = csvText.trim().split('\n');
     if (lines.length < 2) { showToast('CSV vacío', 'error'); return; }
@@ -2470,7 +2561,14 @@ function tpImportPlanCSV(csvText) {
     // [3.22.0] `count_hist` es lo producido de enero a la fecha del CSV en el año en curso
     // (confirmado por el laboratorio): cada configuración guarda de cuándo es su acumulado,
     // para que el CoP por año calendario lo sume sin confundirlo con el de otro año.
-    const _histAsOf = (typeof localToday === 'function') ? localToday() : new Date().toISOString().slice(0, 10);
+    const _hoy = (typeof localToday === 'function') ? localToday() : new Date().toISOString().slice(0, 10);
+    // [3.46.0] El primer CSV del año puede traer todavía el acumulado del anterior: se pregunta.
+    if (!opts.histYear && idxHist >= 0) {
+        const _csvTotal = lines.slice(1).reduce((s, l) => { const c = l.split(','); return c.length < 5 ? s : s + (parseInt(c[idxHist]) || 0); }, 0);
+        const _q = tpHistYearDoubt(tpState, _csvTotal, _hoy);
+        if (_q) { _tpHistYearAsk(csvText, _q); return; }
+    }
+    const _histAsOf = (opts.histYear && Number(opts.histYear) < Number(_hoy.slice(0, 4))) ? opts.histYear + '-12-31' : _hoy;
     const _prevImportDay = tpState.planImportDate ? String(tpState.planImportDate).slice(0, 10) : '';
     const newData = [];
     for (let i = 1; i < lines.length; i++) {
@@ -2570,6 +2668,20 @@ function tpImportPlanCSV(csvText) {
             configCount: oldData.filter(c => c.total > 0).length,
             totalVol: oldData.reduce((s,c) => s + c.total, 0)
         });
+    }
+
+    // [3.46.0] El acumulado del año anterior está por reemplazarse: su producción queda guardada,
+    // o el estatus CoP de ese año dejaría de poder calcularse.
+    const _prevHist = tpHistInfo(tpState);
+    if (_prevHist && _prevHist.asOf.slice(0, 4) < _histAsOf.slice(0, 4) && typeof _copRepMonth === 'function' && typeof copScopeHasRegion === 'function') {
+        const _py = _prevHist.asOf.slice(0, 4);
+        const _who = (typeof authState !== 'undefined' && authState.currentUser && authState.currentUser.name) || '';
+        const _snap = tpProdSnapshot(Object.assign({}, tpState, { months: oldMonths }), Number(_py), new Date().toISOString(), _who);
+        if (_snap && _snap.planData.length) {
+            tpState.prodArchive = Object.assign({}, tpState.prodArchive || {}, { [_py]: _snap });
+            if (typeof auditLog === 'function') auditLog('tp', 'produccion_anual_guardada', { type: 'plan', label: 'Producción ' + _py },
+                _snap.planData.length + ' configuraciones, con el acumulado al ' + _prevHist.asOf);
+        }
     }
 
     tpState.lastDiff = diff;
@@ -4819,7 +4931,7 @@ function _tpDismissActive(desc, cfg) {
 // El backlog vigente: configs arrastradas que TODAVÍA tienen déficit y no fueron descartadas.
 // Si una config se probó por otra vía, deja de arrastrarse sola (sin déficit no hay backlog).
 function tpBacklog() {
-    var key = String(tpState._lastSave || 0) + ':' + ((tpState.weekHistory || []).length) + ':' + Object.keys(tpState.carryoverDismissed || {}).length;
+    var key = String(tpState._lastSave || 0) + ':' + ((tpState.weekHistory || []).length) + ':' + Object.keys(tpState.carryoverDismissed || {}).length + ':' + tpCopReqRev();
     if (_tpBacklogCache.key === key && _tpBacklogCache.data) return _tpBacklogCache.data;
 
     var ages = _tpBacklogAges();
@@ -5508,6 +5620,16 @@ function tpPlannerOpts(extra) {
     return Object.assign(o, extra || {});
 }
 
+/** [3.46.0] En diciembre, una semana de enero se arma con lo que pide el año que entra: se dice. */
+function _tpNextYearNoteHTML(weekDate) {
+    var y = String(weekDate || '').slice(0, 4);
+    if (!y || y <= localToday().slice(0, 4) || !tpCopReqModeOn()) return '';
+    var n = 0;
+    try { n = copYearReportModel({ cutIso: weekDate }).rows.length; } catch (e) { return ''; }
+    return '<p class="tp-armar-hint" data-next-year="' + y + '">📅 Es una semana de ' + y + ': los ensayos CoP que propone son los de ' + y + ', no los de este año.' +
+           (n ? '' : ' El plan de producción importado todavía no trae ' + y + ', así que aún no pide ninguno.') + '</p>';
+}
+
 /**
  * Repinta SOLO #tp-planner-preview. No persiste nada: tpSelectWeeklyItems es pura
  * respecto a tpState (copia testedList y no muta nada global).
@@ -5536,7 +5658,7 @@ function tpRenderPlannerPreview() {
     h += '<span style="font-size: var(--fs-xs);color:var(--tp-dim);">' +
          R.freshTaken + ' frescas · ' + R.carryTaken + ' de cola' +
          (R.carryCap ? ' (máx ' + R.carryCap + ')' : '') + '</span>';
-    h += '</div>';
+    h += '</div>' + _tpNextYearNoteHTML(_wk);
 
     if (!rows.length) {
         h += '<div class="empty-state" style="padding: var(--space-lg);text-align:center;font-size: var(--fs-sm);color:var(--tp-dim);">' +
@@ -8279,7 +8401,19 @@ function _tpMakeItem(cfg, testedCopy, flags) {
     };
 }
 
+/**
+ * [3.46.0] Una semana del año que entra se arma con los pendientes de ESE año: los de este ya no
+ * se pueden cubrir ahí. `_tpCopReqAt` vale solo mientras corre la selección (es síncrona) y entra
+ * en las llaves de las cachés por `tpCopReqRev()`.
+ */
 function tpSelectWeeklyItems(opts) {
+    var wk = String((opts && opts.weekDate) || ''), prev = _tpCopReqAt;
+    _tpCopReqAt = /^\d{4}-\d{2}-\d{2}$/.test(wk) && wk.slice(0, 4) > String(localToday()).slice(0, 4) ? wk : null;
+    try { return _tpSelectWeeklyItems(opts); }
+    finally { _tpCopReqAt = prev; }
+}
+
+function _tpSelectWeeklyItems(opts) {
     opts = opts || {};
     var workDays = opts.workDays || { dom:false, lun:true, mar:true, mie:true, jue:true, vie:true, sab:false };
     var capReal = tpWeekCapacity(workDays);
@@ -8340,7 +8474,7 @@ function tpSelectWeeklyItems(opts) {
         items.push(_tpMakeItem(cfg, testedCopy, flags));
         // [v23.1] El propósito viaja en la copia rodante: si la región tiene configurado
         // un propósito que NO acredita, esta fila sintética tampoco debe bajar el déficit.
-        testedCopy.push({ configText: cfg.desc, date: 'Plan', source: 'plan',
+        testedCopy.push({ configText: cfg.desc, date: 'Plan', week: opts.weekDate || '', source: 'plan',
                           purpose: (flags && flags.purpose) || tpPurposeForCfg(cfg) });
         used.add(tpTireGroupKey(cfg));
         return true;

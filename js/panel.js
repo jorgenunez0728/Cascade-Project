@@ -2322,7 +2322,7 @@ function pnGetActiveAlerts() {
     // v16.4: mantenimiento preventivo (COP15-F11) vencido
     if (typeof invMaintOverdue === 'function') {
         invMaintOverdue().forEach(function(o) {
-            alerts.push(_pnAlert('ALTA', 'mtto-vencido', 'Mantenimiento', 'Mantenimiento de ' + (o.asset ? o.asset.name : '?') + ' (' + o.act.desc + ') vencido desde semana ' + o.lastWeek));
+            alerts.push(_pnAlert('ALTA', 'mtto-vencido', 'Mantenimiento', 'Mantenimiento de ' + (o.asset ? o.asset.name : '?') + ' (' + o.act.desc + ') vencido desde ' + invMaintWeekText(o)));
         });
     }
 

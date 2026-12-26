@@ -4735,3 +4735,25 @@ o un diálogo a la ronda se justifica o no entra.
   es la forma de decir quién está en un lugar (intercambia si las dos estaban adentro) y escribe con `siteVehicleMove`/`siteUnitSave`.
   Sigue sin cruzarse con el plan (descartado).
 - **`APP_SHORTCUTS` (app.js) atiende los `shortcuts` de `manifest.json`**: uno nuevo en el manifiesto necesita su entrada ahí.
+
+## 3.46.0 — El cambio de año (`js/copreport.js`, `js/testplan.js`, `js/inventory.js`, `js/digest.js`)
+
+Matiza lo descartado el 10-nov-2026 ("cierre del año como registro congelado y pruebas del cambio de año"): se retomó porque
+simulado al 1 de enero había fallas concretas, y el laboratorio pidió arreglarlas. No es un registro firmado ni inmutable.
+
+- **`tpHistInfo(st)` (PURA) es LA respuesta a "¿de cuándo es el acumulado?"** (`count_hist`). No es la fecha de la importación: el
+  primer CSV de enero puede traer el del año anterior, y entonces las configuraciones llevan `histAsOf` = 31 dic.
+  `tpHistYearDoubt` (PURA) decide si se pregunta; `tpImportPlanCSV(texto, {histYear})` lleva la respuesta. Nunca adivinar en silencio.
+- **`tpState.prodArchive[año]` es la producción de un año cerrado** (`tpProdSnapshot`): la guarda la importación que reemplaza el
+  acumulado. `_copRepProduction` la usa solo si el plan vigente ya es de otro año. Se une con `tpProdArchiveUnion`.
+- **`copRepYear()` es el año que se VE; `copRepThisYear()` el de hoy.** El Plan y el correo no siguen al que se ve.
+  `copRepCutFor(año, hoy)` es el corte con que se lee un año. El año elegido vive en memoria (`_copYearView`), no en `uiPref`.
+- **Una semana es del año de su LUNES**: por eso el viernes 1 de enero cierra el año anterior (`digestCopDue`) y
+  `copRepRecordCut` no guarda un corte del año nuevo en esa semana.
+- **`copRepExclusionFor(ex, clave)` (PURA) es LA forma de saber si una familia está fuera del reporte**: hereda la decisión del año
+  anterior. Nunca leer `yearExclude[clave]` directo.
+- **`_tpCopReqAt`**: mientras corre `tpSelectWeeklyItems` para una semana del año que entra, el REQ de corporativo es el de ese
+  año. Entra a las cachés por `tpCopReqRev()`: toda caché que cuente pendientes lo incluye. Una fila simulada lleva `week`.
+- `invMaintOverdue()` incluye lo que quedó sin hacer el año pasado (`year` en la fila); el texto sale de `invMaintWeekText(o)`.
+  Nada anterior a `INV_MTTO_SINCE` (2026): la app no lo registraba.
+- **Código nuevo que use `getFullYear()` se prueba en `tests/anio.node.js`** con fechas fijas de diciembre y enero.

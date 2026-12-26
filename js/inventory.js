@@ -452,12 +452,15 @@ function invMaintMatrix(year) {
     var log = invState.maintLog || [];
     var curYear = new Date().getFullYear();
     var curWeek = invWeekOfYear(localToday());
+    var _lun1 = invMondayOfWeek(year, 1);
     return acts.map(function(act) {
         var asset = (invState.assets || []).find(function(a) { return a.id === act.assetId; });
         var plannedWeeks = invMaintWeeksFor(act, year);
         var doneWeeks = {};
         log.forEach(function(l) {
             if (l.activityId === act.id && l.date && l.date.slice(0, 4) === String(year)) doneWeeks[invWeekOfYear(l.date)] = true;
+            // [3.46.0] La semana 1 empieza en diciembre: lo hecho esos días también es de ella.
+            else if (l.activityId === act.id && l.date && l.date >= _lun1 && l.date < year + '-01-01') doneWeeks[1] = true;
         });
         var weeks = [];
         for (var n = 1; n <= 52; n++) {
@@ -505,6 +508,10 @@ function invMaintDueThisWeek() {
     return result;
 }
 
+// [3.46.0] El Plan Maestro se registra en la app desde 2026: de un año anterior no hay con qué
+// saber si se hizo, así que no se reclama.
+var INV_MTTO_SINCE = 2026;
+
 // Actividades con semanas planeadas ya pasadas y sin registrar (una fila por actividad).
 function invMaintOverdue() {
     var year = new Date().getFullYear();
@@ -516,8 +523,22 @@ function invMaintOverdue() {
             result.push({ act: row.act, asset: row.asset, weeks: overdueWeeks, count: overdueWeeks.length, lastWeek: overdueWeeks[overdueWeeks.length - 1] });
         }
     });
+    // [3.46.0] Lo que quedó sin hacer el año pasado sigue pendiente hasta que se registre: la
+    // matriz es por año y el 1 de enero todo vencido desaparecía sin que nadie lo hiciera.
+    var ya = {};
+    result.forEach(function(r) { ya[r.act.id] = true; });
+    if (year - 1 >= INV_MTTO_SINCE) invMaintMatrix(year - 1).forEach(function(row) {
+        var act = row.act;
+        if (ya[act.id] || (act.createdAt && Number(String(act.createdAt).slice(0, 4)) >= year)) return;
+        var last = (invState.maintLog || []).reduce(function(m, l) { return l.activityId === act.id && l.date > m ? l.date : m; }, '');
+        var weeks = row.weeks.filter(function(w) { return w.overdue && invMondayOfWeek(year - 1, w.n) > last; }).map(function(w) { return w.n; });
+        if (weeks.length) result.push({ act: act, asset: row.asset, weeks: weeks, count: weeks.length, lastWeek: weeks[weeks.length - 1], year: year - 1 });
+    });
     return result;
 }
+
+/** «semana 48» o «semana 48 de 2026» si viene del año pasado. PURA. */
+function invMaintWeekText(o) { return 'semana ' + o.lastWeek + (o.year ? ' de ' + o.year : ''); }
 
 // Actividades planeadas para la semana de un lunes dado (integración con Plan → Disponibilidad).
 function invMaintPlannedForWeek(mondayISO) {
@@ -665,7 +686,7 @@ function invEquipmentRoundPick(src) {
     (src.overdue || []).forEach(function(o) {
         if (!o || !o.act || seen['m:' + o.act.id]) return;
         seen['m:' + o.act.id] = true;
-        out.push({ kind: 'mtto', id: o.act.id, section: 'Vencido', overdue: true, act: o.act, asset: o.asset || null, week: o.lastWeek });
+        out.push({ kind: 'mtto', id: o.act.id, section: 'Vencido', overdue: true, act: o.act, asset: o.asset || null, week: o.lastWeek, year: o.year });
     });
     var cals = (src.equipment || []).filter(function(e) { return e && e.requiresCal !== 'No'; })
         .map(function(e) { return { eq: e, st: statusOf(e) || {} }; });
@@ -778,7 +799,7 @@ function _invEqRoundMttoCard(host, it) {
     var act = it.act;
     host.innerHTML =
         '<div class="uf-kicker"><span class="uf-badge ' + (it.overdue ? 'is-bad' : 'is-warn') + '">' +
-        (it.overdue ? 'Vencido desde la semana ' + escapeHtml(String(it.week || '?')) : 'Esta semana') + '</span>' +
+        (it.overdue ? 'Vencido desde la ' + escapeHtml(invMaintWeekText({ lastWeek: it.week || '?', year: it.year })) : 'Esta semana') + '</span>' +
         (act.responsible ? ' · ' + escapeHtml(act.responsible) : '') + '</div>' +
         '<div class="uf-q">🛠️ ' + (it.asset ? escapeHtml(it.asset.name) + ' — ' : '') + escapeHtml(act.desc || '') + '</div>' +
         _invEqRoundDateField('uf-mtto-date', 'Fecha en que se hizo') +
@@ -3111,7 +3132,7 @@ function invRenderMaint(el) {
         overdue.forEach(function(o) {
             html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #fecaca;flex-wrap:wrap;gap: var(--space-xs);">';
             html += '<div><div style="font-size: var(--fs-sm);font-weight:700;">' + escapeHtml(o.asset ? o.asset.name : '?') + ' — ' + escapeHtml(o.act.desc) + '</div>';
-            html += '<div style="font-size: var(--fs-xs);color:#7f1d1d;">Vencido desde semana ' + o.lastWeek + ' (' + o.count + ' semana' + (o.count > 1 ? 's' : '') + ' sin registrar)</div></div>';
+            html += '<div style="font-size: var(--fs-xs);color:#7f1d1d;">Vencido desde ' + invMaintWeekText(o) + ' (' + o.count + ' semana' + (o.count > 1 ? 's' : '') + ' sin registrar)</div></div>';
             html += '<button class="tp-btn tp-btn-danger" onclick="invMaintMarkDone(\'' + o.act.id + '\');invRender();" style="font-size: var(--fs-sm);padding: var(--space-xs) var(--space-md);">✔ Hecho</button>';
             html += '</div>';
         });
@@ -3304,6 +3325,7 @@ function invSaveMaintActivity(editId) {
         if (a) { Object.assign(a, obj); auditLog('inv', 'mtto_actividad_modificada', { type: 'maintenance', id: editId, label: obj.desc }, ''); }
     } else {
         obj.id = 'A-' + invGenId();
+        obj.createdAt = obj.updatedAt;
         invState.maintActivities.push(obj);
         auditLog('inv', 'mtto_actividad_creada', { type: 'maintenance', id: obj.id, label: obj.desc }, '');
     }

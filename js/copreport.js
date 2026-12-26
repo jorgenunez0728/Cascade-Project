@@ -311,7 +311,8 @@ function copRepStatus(req, done, verdict) {
 function copYearReportCompute(src) {
     var year = Number(src.year), cut = src.cutIso, prevCut = _copRepAddDays(cut, -7);
     var prod = src.prod || { fams: {}, missing: [] };
-    var prev = src.prevSaved && src.prevSaved.rows ? src.prevSaved : null;
+    // [3.46.0] El corte guardado de OTRO año no sirve de "semana anterior": sus familias son otras.
+    var prev = src.prevSaved && src.prevSaved.rows && (!src.prevSaved.year || Number(src.prevSaved.year) === year) ? src.prevSaved : null;
     var tests = (src.tests || []).filter(function(t) { return t && t.yk && t.date && t.date <= cut && Number(t.date.slice(0, 4)) === year; });
     var byKey = {};
     Object.keys(prod.fams).forEach(function(k) { byKey[k] = { fam: prod.fams[k], tests: [] }; });
@@ -336,9 +337,10 @@ function copYearReportCompute(src) {
         // tenga ensayos: la regla de lotes es sobre lo producido. Solo la app lo lista aparte.
         if (!f.vol) { noProduction.push({ key: k, label: copRepFamilyLabel(f), done: e.tests.length }); return; }
         // Fuera del reporte por decisión del laboratorio: se DECLARA (con su motivo), no se cuenta.
-        if (excl[k] && excl[k].excluded) {
+        var xk = copRepExclusionFor(excl, k);
+        if (xk) {
             excludedOut.push({ key: k, label: copRepFamilyLabel(f), vol: f.vol, done: e.tests.length,
-                               reason: excl[k].reason || '', by: excl[k].by || '', at: excl[k].at || '' });
+                               reason: xk.reason || '', by: xk.by || '', at: xk.at || '', fromYear: xk.fromYear || null });
             return;
         }
         e.tests.sort(function(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
@@ -662,7 +664,25 @@ function copRepCutsUnion(a, b) {
 }
 var COP_REP_CUTS_KEEP = 60;
 
-/** Une las familias excluidas del reporte: por familia gana `at` más reciente. PURA y simétrica. */
+/**
+ * [3.46.0] LA forma de saber si una familia del año está fuera del reporte. La decisión del
+ * laboratorio sigue valiendo el año siguiente hasta que alguien la regrese: sin esto, el 1 de
+ * enero volvían solas todas las que se habían sacado. Devuelve la marca (con `fromYear` si viene
+ * de un año anterior) o null. PURA.
+ */
+var COP_REP_EXCL_BACK = 3;
+function copRepExclusionFor(ex, key) {
+    var y = copYearOfKey(key);
+    if (y === null) return ex && ex[key] && ex[key].excluded ? ex[key] : null;
+    for (var i = 0; i <= COP_REP_EXCL_BACK; i++) {
+        var m = ex && ex[copYearKeyOf(key, y - i)];
+        if (!m) continue;
+        return m.excluded ? (i ? Object.assign({}, m, { fromYear: y - i }) : m) : null;
+    }
+    return null;
+}
+
+/** Une las exclusiones de dos equipos: por familia gana la marca más reciente. PURA y simétrica. */
 function copRepExcludeUnion(a, b) {
     var out = {};
     [a || {}, b || {}].forEach(function(src) {
@@ -1474,7 +1494,44 @@ function copYearReportDocument(m, opts) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 /** El año del reporte: el del día de hoy. */
-function copRepYear() { return Number(String(localToday()).slice(0, 4)); }
+function copRepThisYear() { return Number(String(localToday()).slice(0, 4)); }
+
+// [3.46.0] El año que se está VIENDO en el CoP (null = el de hoy). Solo en memoria: al volver a
+// abrir la app se ve el año en curso; un año viejo elegido y olvidado engañaría.
+var _copYearView = null;
+function copRepYear() { return _copYearView || copRepThisYear(); }
+
+/** El corte con el que se lee un año: hoy si es el año en curso, su 31 de diciembre si ya cerró. PURA. */
+function copRepCutFor(year, today) { return Number(String(today).slice(0, 4)) === Number(year) ? today : year + '-12-31'; }
+
+/** Años que se pueden ver: el de hoy y los que tienen producción (sin ella no hay REQ que mostrar). */
+function copRepYears() {
+    var ys = {}, now = copRepThisYear(), h = _copRepHistSource();
+    ys[now] = true;
+    [h ? h.asOf.slice(0, 4) : ''].concat(Object.keys((typeof tpState !== 'undefined' && tpState && tpState.prodArchive) || {}),
+        Object.keys(copState.yearProd || {})).forEach(function(y) { if (Number(y) && Number(y) < now) ys[Number(y)] = true; });
+    return Object.keys(ys).map(Number).sort(function(a, b) { return b - a; });
+}
+
+/** Cambia el año que se ve en Panorama, Europa y Validador. */
+function copSetYear(y) {
+    y = Number(y);
+    _copYearView = (y && y !== copRepThisYear()) ? y : null;
+    _copRepUi.cut = '';
+    var ky = copYearOfKey(copState.familyKey);
+    if (ky !== null && ky !== copRepYear()) { copState.familyKey = ''; copState.familyLabel = ''; copPersist(); }
+    copRender();
+}
+
+/** El selector de año. '' mientras solo haya uno. */
+function copYearPickerHTML(sel) {
+    var ys = copRepYears(), cur = sel || copRepYear();
+    if (ys.indexOf(cur) < 0) ys.push(cur);
+    if (ys.length < 2) return '';
+    return '<select aria-label="Año del CoP" data-cop-year data-chips onchange="copSetYear(this.value)">' + ys.map(function(y) {
+        return '<option value="' + y + '"' + (y === cur ? ' selected' : '') + '>' + y + '</option>';
+    }).join('') + '</select>';
+}
 
 /**
  * Veredicto de una familia del año con estos ensayos: copFamilyCriteria, el mismo del Panorama y del
@@ -1560,7 +1617,7 @@ function copRepNotesUnion(a, b) {
 /** Escribe la nota de la semana del corte abierto (permiso del plan, auditada). */
 function copRepNoteEdit() {
     if (typeof authRequire === 'function' && !authRequire('plan.manage', 'escribir la nota de la semana del estatus CoP')) return;
-    var cut = _copRepUi.cut || localToday(), mon = copRepMonday(cut);
+    var cut = _copRepCut(), mon = copRepMonday(cut);
     var cur = (copState.yearNotes && copState.yearNotes[mon]) || null;
     uiPrompt({ title: '📝 Nota de la semana ' + copRepIsoWeek(cut), multiline: true, value: cur ? cur.text : '',
                label: 'Va en el estatus, en el idioma en que la escribas (al correo de corporativo, en inglés).',
@@ -1585,27 +1642,26 @@ function copRepNoteEdit() {
 /** Cambia el idioma del estatus en pantalla (preferencia de este equipo). */
 function copRepSetLang(lang) {
     uiPref('copRepLang', copRepLang(lang));
-    copRepOpen(_copRepUi.cut || localToday());
+    copRepOpen(_copRepCut());
 }
 
 function _copRepProduction(year, inScope) {
+    // [3.46.0] Un año ya cerrado se lee de lo que se guardó al importar el primer CSV del siguiente.
+    var h = _copRepHistSource(), arch = (typeof tpState !== 'undefined' && tpState && tpState.prodArchive && tpState.prodArchive[year]) || null;
+    if (arch && h && Number(String(h.asOf).slice(0, 4)) <= year) arch = null;   // el plan vigente todavía es de ese año
     return copYearProduction({
-        year: year, months: (typeof tpMonths === 'function') ? tpMonths() : [],
-        planData: (typeof tpState !== 'undefined' && tpState.planData) ? tpState.planData : [],
+        year: year, months: arch ? arch.months : (typeof tpMonths === 'function') ? tpMonths() : [],
+        planData: arch ? arch.planData : (typeof tpState !== 'undefined' && tpState.planData) ? tpState.planData : [],
         inScope: inScope, keyOf: tpFamilyKeyForCfg,
         ruleOf: (typeof copHqRuleFor === 'function') ? function(c) { return copHqRuleFor(c); } : null,
         actuals: (copState.yearProd && copState.yearProd[year]) || {},
-        hist: _copRepHistSource()
+        hist: arch ? arch.hist : h
     });
 }
 
 /** [3.22.0] De cuándo es el `count_hist` del plan importado (y desde qué mes trae plan). */
 function _copRepHistSource() {
-    if (typeof tpState === 'undefined' || !tpState || !tpState.planImportDate) return null;
-    var iso = String(tpState.planImportDate);
-    var day = iso.slice(0, 10);
-    try { if (iso.length > 10 && typeof localDateStr === 'function') day = localDateStr(new Date(iso)); } catch (e) {}
-    return { asOf: day, firstMonth: tpState.planFirstMonth || null };
+    return (typeof tpState !== 'undefined' && typeof tpHistInfo === 'function') ? tpHistInfo(tpState) : null;
 }
 
 /**
@@ -1637,7 +1693,7 @@ function copRepYearAudit(year, model) {
     return out;
 }
 
-var _copRepCache = { key: '', model: null };
+var _copRepCache = { keys: [], models: {} };   // [3.46.0] varios: el año que se ve y el de hoy conviven
 /**
  * El estatus del año calendario al corte (default: hoy). Memoizado: el Panorama lo
  * pinta en cada render.
@@ -1652,7 +1708,7 @@ function copYearReportModel(opts) {
     var key = [cut, nVeh, _copRev, (typeof tpState !== 'undefined' && tpState._lastSave) || '',
                (typeof tpState !== 'undefined' && tpState.planImportDate) || '',
                (typeof tpMonths === 'function' ? tpMonths().length : 0)].join('|');
-    if (!opts.force && _copRepCache.key === key && _copRepCache.model) return _copRepCache.model;
+    if (!opts.force && _copRepCache.models[key]) return _copRepCache.models[key];
     var prod = _copRepProduction(year, function(c) { return copInScope(c).ok; });
     var out = _copRepProduction(year, function(c) { return copScopeHasRegion(c.rgn) && !copInScope(c).ok; });
     var outOfScope = Object.keys(out.fams).map(function(k) { return out.fams[k]; })
@@ -1686,7 +1742,9 @@ function copYearReportModel(opts) {
             }
             return _outlook;
         } });
-    _copRepCache = { key: key, model: model };
+    if (!_copRepCache.models[key]) _copRepCache.keys.push(key);
+    _copRepCache.models[key] = model;
+    if (_copRepCache.keys.length > 4) delete _copRepCache.models[_copRepCache.keys.shift()];
     return model;
 }
 
@@ -1757,6 +1815,9 @@ function _copRepCell(cut) {
  */
 function copRepRecordCut(model) {
     if (!model || model.weekOf !== copRepMonday(localToday())) return false;
+    // [3.46.0] La semana que cruza de año cierra el año de su lunes: abrir el estatus el 1 de enero
+    // no debe pisar el último corte del año anterior con un año nuevo en ceros.
+    if (model.year !== Number(model.weekOf.slice(0, 4))) return false;
     if (!copState.yearCuts) copState.yearCuts = {};
     var first = !copState.yearCuts[model.weekOf];
     var who = (typeof _copWho === 'function') ? _copWho() : '';
@@ -1783,11 +1844,13 @@ function _copRepDocFor(cut) {
 }
 
 var _copRepUi = { cut: '' };
+/** El corte abierto; si no hay, el del año que se está viendo. */
+function _copRepCut() { return _copRepUi.cut || copRepCutFor(copRepYear(), localToday()); }
 
 /** Abre el estatus al corte (por default, hoy) y guarda el corte de la semana. */
 function copRepOpen(cutIso) {
     if (typeof copInitState === 'function') copInitState();
-    var cut = (typeof cutIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cutIso)) ? cutIso : (_copRepUi.cut || localToday());
+    var cut = (typeof cutIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cutIso)) ? cutIso : (_copRepCut());
     _copRepUi.cut = cut;
     var r = _copRepDocFor(cut);
     var saved = copRepRecordCut(r.model);
@@ -1823,7 +1886,7 @@ function copRepOpen(cutIso) {
           '</div>' +
         '</div>' +
         '<div class="cop-rep-note">' + (saved ? '📌 Corte de la semana ' + r.model.week + ' guardado: la próxima semana se compara contra este.'
-                                              : 'Consulta de un corte anterior: no se guarda.') + _copRepLeftOutHTML(r.model) + '</div>' +
+                                              : 'Consulta: este corte no se guarda como el de la semana.') + _copRepLeftOutHTML(r.model) + '</div>' +
         '<iframe class="cop-rep-frame" title="Reporte CoP ' + r.model.year + '"></iframe>';
     host.querySelector('iframe').srcdoc = r.doc;
     host.classList.add('is-open');
@@ -1861,7 +1924,7 @@ function _copRepLeftOutHTML(m) {
  * alta, con sus candados y su firma).
  */
 function copRepAuditOpen() {
-    var cut = _copRepUi.cut || localToday();
+    var cut = _copRepCut();
     var m = copYearReportModel({ cutIso: cut });
     var list = copRepYearAudit(m.year, m);
     var nOk = list.filter(function(x) { return x.counts; }).length;
@@ -1901,7 +1964,7 @@ function copRepClose() {
 
 /** Imprime (o guarda como PDF) el reporte del corte abierto, o el de hoy. */
 function copRepPrint() {
-    var r = _copRepDocFor(_copRepUi.cut || localToday());
+    var r = _copRepDocFor(_copRepCut());
     var f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
     document.body.appendChild(f);
@@ -1914,7 +1977,7 @@ function copRepPrint() {
 }
 
 function copRepDownload() {
-    var r = _copRepDocFor(_copRepUi.cut || localToday());
+    var r = _copRepDocFor(_copRepCut());
     var blob = new Blob([r.doc], { type: 'text/html;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1925,7 +1988,7 @@ function copRepDownload() {
 
 /** Copia el reporte como texto con formato, listo para pegar en un correo. */
 function copRepCopyEmail() {
-    var r = _copRepDocFor(_copRepUi.cut || localToday());
+    var r = _copRepDocFor(_copRepCut());
     var html = copYearReportHTML(r.model, { lang: r.opts.lang });
     try {
         if (navigator.clipboard && window.ClipboardItem) {
@@ -1989,7 +2052,7 @@ function copRepPlainText(m, lang) {
 // ─── Producción real (lo que el plan no trae) ──────────────────────────────────
 function copRepProdOpen() {
     if (typeof authRequire === 'function' && !authRequire('plan.manage', 'capturar la producción real del año')) return;
-    var cut = _copRepUi.cut || localToday();
+    var cut = _copRepCut();
     var year = Number(cut.slice(0, 4));
     var m = copYearReportModel({ cutIso: cut, force: true });
     var actual = (copState.yearProd && copState.yearProd[year]) || {};
@@ -2060,20 +2123,26 @@ function copRepProdSave(year) {
 /** Tarjeta del Panorama: el estatus del año en una línea, con el botón al reporte. */
 function copRepOverviewCardHTML() {
     var m;
-    try { m = copYearReportModel(); } catch (e) { return ''; }
-    if (!m || !m.rows.length) return '';
-    var T = m.total;
-    var h = '<div class="cop-rep-card">' +
-        '<div class="cop-rep-card-main"><div class="cop-rep-card-k">🏁 CoP ' + m.year + ' · año calendario</div>' +
+    try { m = copYearReportModel({ cutIso: copRepCutFor(copRepYear(), localToday()) }); } catch (e) { return ''; }
+    var pick = copYearPickerHTML();
+    if (!m || (!m.rows.length && !pick)) return '';
+    var T = m.total, past = m.year !== copRepThisYear();
+    var head = '<div class="cop-rep-card">' +
+        '<div class="cop-rep-card-main"><div class="cop-rep-card-k">🏁 CoP ' + m.year + ' · ' + (past ? 'cierre al 31 dic' : 'año calendario') + '</div>' + pick;
+    if (!m.rows.length) {
+        return head + '<div class="cop-rep-card-warn">⚠ ' + (past ? 'No hay producción guardada de ' + m.year + '.'
+            : 'El plan de producción importado todavía no trae ' + m.year + ': importa el CSV de este año en Plan → Producción para saber cuántos ensayos pide.') + '</div></div></div>';
+    }
+    var h = head +
         '<div class="cop-rep-card-v"><b>' + _crPct(T.progress) + '</b> de avance · ' + T.done + ' de ' + T.req + ' ensayos · ' +
-        (T.added ? '<b>' + _crSigned(T.added) + '</b> esta semana · ' : '') + T.pending + ' por hacer</div>' +
+        (T.added ? '<b>' + _crSigned(T.added) + '</b> esta semana · ' : '') + T.pending + (past ? ' sin hacer' : ' por hacer') + '</div>' +
         '<div class="cop-rep-card-bar"><span style="width:' + Math.round(T.progress * 100) + '%"></span></div>' +
-        (m.pace && m.pace.pending ? '<div class="cop-rep-card-pace">Ritmo: <b>' + _crDec(m.pace.recent) + '/sem.</b> (últimas 4) · ' +
+        (!past && m.pace && m.pace.pending ? '<div class="cop-rep-card-pace">Ritmo: <b>' + _crDec(m.pace.recent) + '/sem.</b> (últimas 4) · ' +
             (m.pace.needed === null ? 'ya no quedan semanas con celda' : 'hacen falta <b>' + _crDec(m.pace.needed) + '/sem.</b> para el 31 dic') +
             (m.critical && m.critical.length ? ' · más crítica: <b>' + _crEsc(m.critical[0].name || '(sin modelo)') + '</b>' : '') + '</div>' : '') +
         (function() {
             // [3.29.0] Plan al 31 dic, en una línea.
-            var O = m.outlook, OT = O && O.total;
+            var O = past ? null : m.outlook, OT = O && O.total;
             if (!OT || !OT.req) return '';
             return '<div class="cop-rep-card-pace">Al 31 dic con lo agendado: <b>' + OT.landing + ' de ' + OT.req + '</b>' +
                    (OT.proposed ? ' (+' + OT.proposed + ' en propuesta)' : '') + ' · ' +
@@ -2081,14 +2150,14 @@ function copRepOverviewCardHTML() {
                    (OT.corr ? ' · ' + OT.corr + ' de correlación' : '') + '</div>';
         })() +
         (m.missingMonths.length ? '<div class="cop-rep-card-warn">⚠ El plan no trae ' + _crMonthsList(m.missingMonths) + ' ' + m.year + ': captura la producción real.</div>' : '') +
-        '</div><button type="button" class="btn btn-sm btn-primary" onclick="copRepOpen()">Estatus de la semana</button></div>';
+        '</div><button type="button" class="btn btn-sm btn-primary" onclick="copRepOpen()">' + (past ? 'Estatus de cierre ' + m.year : 'Estatus de la semana') + '</button></div>';
     return h;
 }
 
 /** Familias del año calendario para el validador ("Validador 2026"). */
-function copYearValidatorFamilies() {
+function copYearValidatorFamilies(year) {
     var m;
-    try { m = copYearReportModel(); } catch (e) { return []; }
+    try { m = copYearReportModel({ cutIso: copRepCutFor(year || copRepYear(), localToday()) }); } catch (e) { return []; }
     return m.rows.map(function(r) {
         return { key: r.key, label: r.label + ' · ' + m.year + ' (todos los MY)', regionsArr: r.regions, inPlan: !r.noPlan };
     });
@@ -2100,14 +2169,14 @@ function copYearValidatorFamilies() {
 // queda en el pie del reporte con su motivo, y se regresa con un toque.
 function copRepFamiliesOpen() {
     if (typeof authRequire === 'function' && !authRequire('plan.manage', 'decidir qué familias van al reporte CoP')) return;
-    var m = copYearReportModel({ cutIso: _copRepUi.cut || localToday(), force: true });
+    var m = copYearReportModel({ cutIso: _copRepCut(), force: true });
     var ex = copState.yearExclude || {};
     var list = m.rows.map(function(r) { return { key: r.key, label: r.label, vol: r.vol, done: r.done, region: r.region }; })
         .concat((m.excluded || []).map(function(x) { return { key: x.key, label: x.label, vol: x.vol, done: x.done }; }));
     var body = '<p style="font-size: var(--fs-sm);margin:0 0 var(--space-sm);">Destilda una familia para sacarla del reporte (unidades piloto, una familia que corporativo no pide). ' +
                'No se borra nada: sale en el pie del reporte con el motivo.</p><div class="cop-rep-prod-wrap">';
     list.forEach(function(r) {
-        var e = ex[r.key] && ex[r.key].excluded ? ex[r.key] : null;
+        var e = copRepExclusionFor(ex, r.key);
         body += '<div class="cop-rep-fam" data-key="' + _crEsc(r.key) + '">' +
                 '<label class="u-hit"><input type="checkbox" ' + (e ? '' : 'checked') + '> <b>' + _crEsc(r.label) + '</b></label>' +
                 '<span class="u-muted"> · ' + _crNum(r.vol) + ' u · ' + r.done + ' ensayo' + (r.done === 1 ? '' : 's') + '</span>' +
@@ -2132,9 +2201,9 @@ function copRepFamiliesSave() {
         var k = row.getAttribute('data-key');
         var on = row.querySelector('input[type=checkbox]').checked;
         var why = String(row.querySelector('.cop-rep-fam-why').value || '').trim();
-        var was = !!(ex[k] && ex[k].excluded);
+        var cur = copRepExclusionFor(ex, k), was = !!cur;      // [3.46.0] puede venir del año anterior
         if (!on && why.length < 5) { bad = row.querySelector('.cop-rep-fam-why'); return; }
-        if (was === !on && (!was || (ex[k].reason || '') === why)) return;
+        if (was === !on && (!was || (cur.reason || '') === why)) return;
         cambios.push({ key: k, excluded: !on, reason: on ? '' : why, before: was });
     });
     if (bad) { if (typeof uiInvalid === 'function') uiInvalid(bad, 'Escribe por qué sale del reporte (5 letras o más).'); return; }

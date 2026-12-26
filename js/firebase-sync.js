@@ -1614,6 +1614,8 @@ function _fbPullSeed(col, remoteData, pulled) {
         });
         // [3.22.0] Desde qué mes trae plan el CSV: solo si el remoto es la MISMA importación.
         if (tpState.planFirstMonth == null && prevTp.planFirstMonth != null && prevTp.planImportDate === tpState.planImportDate) tpState.planFirstMonth = prevTp.planFirstMonth;
+        // [3.46.0] La producción guardada de los años cerrados, de los dos lados.
+        if (typeof tpProdArchiveUnion === 'function' && (prevTp.prodArchive || tpState.prodArchive)) tpState.prodArchive = tpProdArchiveUnion(prevTp.prodArchive, tpState.prodArchive);
         // [2.33.0] Las marcas de planes borrados de los dos lados.
         if (typeof tpPlanTombstonesUnion === 'function') tpState.deletedPlans = tpPlanTombstonesUnion(prevTp.deletedPlans, tpState.deletedPlans);
         // [2.36.0] Las familias fuera del conteo, de los dos lados (gana la marca más reciente).

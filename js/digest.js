@@ -84,7 +84,10 @@ function digestCopDue(lp, state, settings) {
     var st = state || {};
     if (st.lastCopWeek === week) return null;
     if (!st.lastCopWeek && cut !== lp.date) return null;
-    return { week: week, cut: cut };
+    // [3.46.0] El viernes de una semana que cruza de año cierra el año de su lunes: con corte del
+    // 1 de enero saldría el año nuevo en ceros y el anterior se quedaría sin su último estatus.
+    var y = week.slice(0, 4);
+    return { week: week, cut: cut.slice(0, 4) === y ? cut : y + '-12-31' };
 }
 
 /** 'AAAA-MM-DD' + n días, sobre la cadena (sin zona horaria). PURA. */

@@ -1375,7 +1375,7 @@ function copSelectFamily(key) {
     copState.familyKey = key;
     var fam = copPortfolioRows().find(function(f) { return f.key === key; })
            || copFamilies().find(function(f) { return f.key === key; })
-           || (copYearOfKey(key) !== null && typeof copYearValidatorFamilies === 'function' ? copYearValidatorFamilies().find(function(f) { return f.key === key; }) : null);
+           || (copYearOfKey(key) !== null && typeof copYearValidatorFamilies === 'function' ? copYearValidatorFamilies(copYearOfKey(key)).find(function(f) { return f.key === key; }) : null);
     copState.familyLabel = fam ? fam.label : '';
     if (key) {
         // Si esta familia ya tenía mesa de trabajo, se recupera tal cual quedó; si no,
@@ -3116,7 +3116,7 @@ function copBuildDossierHTML() {
     html += _copExcludedNoteHTML(copExcludedTests({ familyKey: key, allScopes: true }), 'el CoP de esta familia');
 
     // Franja del año
-    var year = new Date().getFullYear();
+    var year = copYearOfKey(row.key) || (typeof copRepYear === 'function' ? copRepYear() : new Date().getFullYear());
     var meses = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
     html += '<div class="card" style="margin-bottom: var(--space-lg);">';
     html += '<div class="card-title" data-help="cop-strip-help">📅 Veredicto vigente por mes — ' + year + '</div>';
@@ -3437,6 +3437,9 @@ function copBuildValidatorHTML() {
             '<select aria-label="Contar familias por" data-chips onchange="copSetGroupBy(this.value)">' +
             '<option value="cal"' + (_copCal ? ' selected' : '') + '>Año calendario ' + _copYr + '</option>' +
             '<option value="my"' + (_copCal ? '' : ' selected') + '>Año modelo</option></select></div>';
+    // [3.46.0] El año se elige: en enero se siguen cerrando juicios con ensayos de diciembre.
+    var _copYrPick = _copCal && typeof copYearPickerHTML === 'function' ? copYearPickerHTML(_copYr) : '';
+    if (_copYrPick) html += '<div><p class="label-title" style="margin-bottom: var(--space-sm);">Año</p>' + _copYrPick + '</div>';
     var _copRegs = copRegions();
     if (_copRegs.length) html += '<div><p class="label-title" style="margin-bottom: var(--space-sm);">Región</p>';
     if (_copRegs.length) html += '<select aria-label="Región" data-chips onchange="copSetRegion(this.value)" style="padding: var(--space-sm) var(--space-md);font-size:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);">';
@@ -3448,7 +3451,7 @@ function copBuildValidatorHTML() {
     // v19.0: la lista sale del Panorama (unión de plan + vehículos ya probados). Antes
     // solo leía tpState.planData, así que una familia con ensayos pero sin plan
     // importado salía como "Familia (0)" aunque estuviera abierta y con datos en pantalla.
-    var _copFams = (_copCal && typeof copYearValidatorFamilies === 'function' ? copYearValidatorFamilies() : copPortfolioRows()).filter(function(f) {
+    var _copFams = (_copCal && typeof copYearValidatorFamilies === 'function' ? copYearValidatorFamilies(_copYr) : copPortfolioRows()).filter(function(f) {
         return !copState.region || (f.regionsArr || []).indexOf(copState.region) !== -1;
     });
     html += '<div style="flex:1;min-width:260px;"><p class="label-title" style="margin-bottom: var(--space-sm);">Familia (' + _copFams.length + ')</p>';
