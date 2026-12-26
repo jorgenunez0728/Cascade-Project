@@ -58,14 +58,11 @@ const SEED = () => {
         await page.evaluate(() => { switchPlatform('testplan'); tpSwitchTab('tp-rules'); });
         await page.waitForTimeout(700);
         const reglas = await page.evaluate(() => {
-            const det = [...document.querySelectorAll('details')].find(d => d.querySelector('summary') && /NO cuentan para el plan/.test(d.querySelector('summary').textContent));
-            if (det) det.open = true;
-            return { sum: det ? det.querySelector('summary').textContent.trim() : '', txt: det ? det.textContent : '',
-                     card: (document.body.innerText.match(/Solo cuenta para el plan lo que tiene regla aquí/) || [''])[0] };
+            const p = document.querySelector('.rg-pend');   // [3.49.0] "Por decidir"
+            return p ? p.innerText : '';
         });
-        chk('Reglas explica que solo cuenta lo que tiene regla', !!reglas.card);
-        chk('Reglas: 2 configuraciones sin regla no cuentan', /2 configuración\(es\) sin regla/.test(reglas.sum), reglas.sum);
-        chk('agrupadas por región y norma, con + Regla', /Canadá|CANADA/.test(reglas.txt) && /BRAZIL L8/.test(reglas.txt) && /\+ Regla/.test(reglas.txt), reglas.txt.slice(0, 200));
+        chk('Reglas: 2 normas sin regla, y dice que no se les piden pruebas', /2 normas con producción no tienen regla: no se les piden pruebas/.test(reglas), reglas.slice(0, 200));
+        chk('agrupadas por región y norma, con Pedir pruebas', /Canadá · SULEV 30/.test(reglas) && /Brasil · BRAZIL L8/.test(reglas) && /Pedir pruebas/.test(reglas), reglas.slice(0, 300));
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'v2360-reglas-' + vp.width + '.png'), fullPage: false });
 
         // ── Familias ────────────────────────────────────────────────────
@@ -102,6 +99,7 @@ const SEED = () => {
         // Regresa desde Reglas.
         await page.evaluate(() => { tpSwitchTab('tp-rules'); });
         await page.waitForTimeout(600);
+        await page.locator('.rg-set summary', { hasText: 'Familias fuera del conteo' }).click();
         const back = page.locator('button:visible', { hasText: 'Que cuente' }).first();
         chk('Reglas lista la familia fuera del conteo', await back.count() > 0);
         await back.scrollIntoViewIfNeeded();

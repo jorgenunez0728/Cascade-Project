@@ -57,6 +57,7 @@ js/
   cop15.js              ← COP15 Cascade module + Soak Timer + Field Tooltips (~6,290 lines)
   testplan.js           ← Mi semana + Armar semana + Recuperación + meses dinámicos (~6,900 lines)
   bloques.js            ← Bloques de la celda: cada lugar de prueba con su prueba o su motivo + Excel de la semana (~600 lines)
+  reglas.js             ← Plan → Reglas: lo que falta decidir, cada regla como frase, ajustes y plantillas (~440 lines)
   resumen.js            ← Resumen del año por familia/modelo/región/… + prioridad hoy vs. 31 dic (~330 lines)
   inventory.js          ← Lab Inventory + Zone Map grid (~5,000 lines)
   cuarto.js             ← 🗺️ Cuartos de gases y de gasolina: escena isométrica, estado + lectura al tocar, recepción, arrastrar (~2,050 lines)
@@ -213,7 +214,7 @@ en el cliente sumando metadatos antes de subir.
 
 ## Script Load Order (matters!)
 
-`app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → `panel.js` → **`projects.js`** → `auth.js` →
+`app.js` → **`uiflow.js`** → `cop15.js` → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → **`reglas.js`** → `panel.js` → **`projects.js`** → `auth.js` →
 `signatures.js` → `firebase-sync.js` → **`envivo.js`** → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
@@ -4786,3 +4787,19 @@ Reemplaza lo que v16.0 dice de los banners por pestaña, lo que v22.6 dice de la
   fuera de lo que se repinta (`_invEqPaint`), regla de 3.31.0.
 - **`invEquipOpen(filtro)` es la forma de mandar a alguien a Equipos** desde una alerta o desde HOY.
 - El estado para leer se dice con `invCalText(st)`; `st.label` se queda para reportes y fichas.
+
+## 3.49.0 — Plan → Reglas (`js/reglas.js`)
+
+Reemplaza lo que v23.1/v24 dicen de Reglas como tarjetas plegables. La tabla de prioridad (`tp-score-*`) sigue en testplan.js.
+
+- **`tpRulesModel(src)` (PURA) es LA definición de lo que muestra Reglas.** `pending` = con producción, sin regla y sin que la lleve
+  corporativo; un eléctrico o lo que no se produce no se pregunta. Una regla con `ratio: 0` es una DECISIÓN ("no se le piden pruebas"),
+  distinta de no tener regla: así lo ya decidido no vuelve a salir. En el REQ las dos dan 0.
+- **`tpRuleSave(id, datos)` es el ÚNICO escritor de una regla** (`plan.manage`, `updatedAt`, antes/después). Nunca volver a poner
+  `tpState.rules[i].x = …` en un `oninput`: no pedía permiso, no quedaba en el historial y hablaba por posición.
+- **Lo que pide una regla se calcula con `tpTireGroupsCompute`** (la cuenta del plan) y **sin** lo que lleva corporativo (`row.copYear`):
+  sumarlo haría creer que cambiar la regla de Europa mueve lo que propone el armador.
+- `tpRuleMatch(rules, cfg)` (PURA) es el empate; `tpGetRule` es su envoltura sobre las guardadas.
+- `tpDefaultRules()` es la única lista de fábrica, y no trae comodín.
+- **Con la tabla cerrada se ve el orden VIGENTE**, aunque haya un borrador; un borrador sin guardar se avisa.
+- `gridDragInit({dropOnItem: true})`: una ficha vale por la celda que la contiene. Úsalo en todo tablero donde la celda pueda llenarse.

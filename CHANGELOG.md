@@ -20,6 +20,29 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.49.0 — Reglas del plan: de 17 pantallas a 2 (2026-12-26)
+
+**Nuevo**
+- Plan → Reglas abre en **Por decidir**: las normas con producción que no tienen regla, con sus unidades. Se les piden pruebas ahí mismo, o "Así está bien" lo deja escrito y no se vuelve a preguntar. No cambia ningún número.
+- Al corregir una regla se ve, antes de guardar, a cuántas configuraciones aplica y cuántas pruebas pediría.
+- Avisa si una regla está repetida o no dice por cada cuántas unidades: esas no se estaban usando.
+
+**Cambió**
+- Cada regla se lee como una frase ("1 prueba por cada 10,000 unidades") y se corrige al tocarla.
+- Las familias que lleva corporativo lo dicen: el armador no usa la regla con ellas.
+- "En qué orden se prueban" enseña las cinco primeras familias. Al tocar una salen sus puntos. La tabla se abre con "Cambiar", un tablero a la vez, con Guardar junto al orden que resulta.
+- CoP de corporativo, qué acredita el REQ, propósito al iniciar y plantillas son un renglón cada uno, con su valor a la vista.
+
+**Arreglado**
+- Cambiar una regla no pedía permiso ni quedaba en el historial de cambios. Tampoco el propósito por región ni cargar una plantilla.
+- Una regla de una norma que no estaba en la lista (por ejemplo EURO 7) se mostraba como "Todas".
+- Se podía dejar una regla sin unidades, o dos para lo mismo, sin ningún aviso.
+- En la tabla de prioridad, soltar o tocar sobre un nivel lleno de fichas no hacía nada.
+- Un equipo recién instalado nacía con reglas viejas que contaban todo el catálogo.
+- La ayuda del CoP de corporativo citaba normas que ya no aplican.
+
+**Para desarrollo**: `js/reglas.js`; `tpRulesModel`, `tpRuleCheck`, `tpRuleMatch` (PURAS), `tpRuleSave` (único escritor), `tpRulesSettle`. `gridDragInit` acepta `dropOnItem`. Pruebas `tests/reglas.node.js` y `tests/v3490.e2e.js`.
+
 ## 3.48.0 — Equipos: primero lo que necesita atención (2026-12-26)
 
 **Nuevo**

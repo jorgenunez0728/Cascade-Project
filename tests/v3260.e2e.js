@@ -75,6 +75,7 @@ const SEED = () => {
 
     // ── Tabla de prioridad: tocar una ficha y tocar el nivel; la vista previa se mueve; guardar ──
     await page.evaluate(() => { switchPlatform('testplan'); tpSwitchTab('tp-rules'); });
+    await page.locator('#tp-score-head button', { hasText: 'Cambiar' }).click();   // [3.49.0]
     await page.waitForSelector('#tp-score-ui .tp-score-level', { timeout: 8000 });
     const antes = await page.evaluate(() => ({ lv: tpScoreTable().reg['EURO-5'], niveles: document.querySelectorAll('#tp-score-board-reg .tp-score-level').length,
         prev: document.querySelectorAll('#tp-score-preview li').length, guardar: document.querySelector('#tp-score-ui .tp-score-actions button').disabled }));
@@ -87,7 +88,7 @@ const SEED = () => {
         enNivel: !!document.querySelector('#tp-score-board-reg .tp-score-level[data-drag-cell="reg::2"] .tp-score-chip[data-drag-id="reg::PRE-EURO 7"]'),
         texto: document.getElementById('tp-score-preview').textContent, guardar: document.querySelector('#tp-score-ui .tp-score-actions button').disabled }));
     ok('tocar la ficha y tocar el nivel la mueve en el BORRADOR (lo guardado no cambia)', mov.draft === 2 && mov.saved === 10 && mov.enNivel && !mov.guardar, JSON.stringify(mov));
-    ok('la vista previa dice cuánto se mueve el orden', /cambian de lugar/.test(mov.texto) && /antes /.test(mov.texto), mov.texto.slice(0, 300));
+    ok('la vista previa dice cuánto se mueve el orden', /cambian? de lugar/.test(mov.texto) && /antes /.test(mov.texto), mov.texto.slice(0, 300));
     await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/score-desktop.png' : '/dev/null', fullPage: false }).catch(() => {});
     await page.locator('#tp-score-ui .tp-score-actions button', { hasText: 'Guardar tabla' }).click();
     await page.waitForTimeout(400);

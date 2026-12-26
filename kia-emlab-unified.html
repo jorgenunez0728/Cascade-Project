@@ -8010,39 +8010,52 @@ td > .cas-remote-tag, td > .cas-remote-clash { display: block; margin-left: 0; t
 
 /* ═══ [3.26.0] Tabla de prioridad (Plan → Reglas) ═══ */
 .tp-score-hint { font-size: var(--fs-xs); color: var(--muted); }
-.tp-score-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-sm) 0 var(--space-md); }
-.tp-score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-md); }
+.tp-score-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: 0 0 var(--space-md); }
+.tp-score-actions .tp-btn { padding: var(--space-xs) var(--space-md); }
+.tp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .tp-score-board { border: 1px solid var(--tp-border); border-radius: var(--radius-lg); padding: var(--space-sm); margin-bottom: var(--space-md); min-width: 0; }
-.tp-score-board-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-xs); }
 .tp-score-search { width: 100%; margin-bottom: var(--space-xs); }
 .tp-score-level { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-2xs) var(--space-xs);
     border-top: 1px dashed var(--tp-border); min-height: 36px; }
 .tp-score-level.drag-ready { background: var(--info-bg); }
 .tp-score-lv { flex: 0 0 28px; font-weight: 800; font-size: var(--fs-sm); text-align: right; color: var(--tp-text); padding-top: var(--space-2xs); }
+.tp-score-chips .eq-link { padding: 0; min-height: 28px; }
 .tp-score-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); flex: 1; min-width: 0; }
 .tp-score-chip { font-size: var(--fs-sm); padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--tp-border); border-radius: var(--radius-full);
     background: var(--surface); color: var(--tp-text); cursor: grab; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
 .tp-score-chip--sel { background: var(--info-bg); color: var(--info-text); border-color: var(--info-text); }
 .tp-score-empty { color: var(--muted); font-size: var(--fs-xs); padding-top: var(--space-2xs); }
-.tp-score-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-md); margin-bottom: var(--space-md); }
+.tp-score-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--space-md); margin-bottom: var(--space-md); }
 .tp-score-tiers { border: 1px solid var(--tp-border); border-radius: var(--radius-lg); padding: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
-.tp-score-tier { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
-.tp-score-num { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--fs-sm); flex-wrap: wrap; }
-.tp-score-num > span { min-width: 7em; }
-.tp-score-num input { width: 0; flex: 1; min-width: 72px; max-width: 120px; font-size: var(--fs-base); }
-.tp-score-preview { border-top: 2px solid var(--tp-border); padding-top: var(--space-sm); }
-.tp-score-prev-head { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: baseline; margin-bottom: var(--space-xs); }
-.tp-score-prev { list-style: none; margin: 0; padding: 0; }
-.tp-score-prev li { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-sm); align-items: baseline;
-    padding: var(--space-xs) 0; border-bottom: 1px solid var(--tp-border); }
-.tp-score-rank { font-weight: 800; text-align: right; }
-.tp-score-name { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); }
+.tp-score-tier { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+.tp-score-num { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-height: var(--target-min); font-size: var(--fs-sm); }
+.tp-score-num > span { flex: 1; min-width: 0; }
+.tp-score-tier .tp-score-num > span { flex: 0 1 auto; }
+.tp-score-num input { flex: 0 0 auto; width: 76px; font-size: var(--fs-base); padding: var(--space-xs) var(--space-sm); text-align: center; }
+.tp-score-num small { flex: 0 0 auto; color: var(--muted); }
+.tp-score-prev-head { margin-bottom: var(--space-xs); }
+.tp-score-prev-head .tp-score-hint { display: block; }
+.tp-score-prev { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.tp-score-prev > li + li { border-top: 1px solid var(--border); }
+.tp-score-prev summary { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--target-min); padding: var(--space-xs) var(--space-md); cursor: pointer; list-style: none; }
+.tp-score-prev summary::-webkit-details-marker { display: none; }
+.tp-score-rank { flex: 0 0 1.6em; font-weight: 800; color: var(--muted); }
+.tp-score-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); font-weight: var(--weight-bold); }
+.tp-score-name small { font-weight: 400; color: var(--muted); }
 .tp-score-total { font-weight: 800; white-space: nowrap; }
-.tp-score-parts { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
-.tp-score-part { font-size: var(--fs-2xs); padding: 0 var(--space-xs); border-radius: var(--radius-sm); background: var(--info-bg); color: var(--info-text); }
+.tp-score-total small { font-weight: 400; color: var(--muted); }
+.tp-score-why { list-style: none; margin: 0; padding: 0 var(--space-md) var(--space-sm) calc(var(--space-md) + 2.2em); font-size: var(--fs-sm); }
+.tp-score-why b { display: inline-block; min-width: 1.6em; }
+.tp-score-why small { color: var(--muted); }
 .tp-score-up { color: var(--ok-text); font-weight: 700; font-size: var(--fs-xs); }
-.tp-score-down { color: var(--danger-text); font-weight: 700; font-size: var(--fs-xs); }
+.tp-score-down { color: var(--warn-text); font-weight: 700; font-size: var(--fs-xs); }
 .tp-score-same { color: var(--muted); font-size: var(--fs-xs); }
+.tp-score-all { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--target-min); }
+.tp-score-edit { display: grid; gap: var(--space-md); }
+.tp-score-edit > * { min-width: 0; }
+@media (min-width: 1000px) {
+    .tp-score-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
 
 /* ═══ [3.28.0] Armar la semana: ① la semana día por día · ② qué probar · ③ generar ═══ */
 .tp-armar-step { border-top: 1px solid var(--tp-border); padding-top: var(--space-md); margin-top: var(--space-md); }
@@ -8477,6 +8490,52 @@ input.eq-q { border-color: var(--border); }
     .eq-top .tp-btn { flex: 1 1 40%; }
     .eq-top .tp-btn-primary { flex-basis: 100%; }
 }
+
+/* ═══ [3.49.0] Plan → Reglas ═══ */
+.rg { max-width: 1100px; margin: 0 auto; }
+.rg h3 { margin: 0; font-size: var(--fs-base); font-weight: 800; color: var(--text); }
+.rg p { margin: 0 0 var(--space-sm); font-size: var(--fs-sm); line-height: var(--lh-base); }
+.rg .tp-btn { font-size: var(--fs-sm); min-height: var(--target-min); }
+.rg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-lg) 0 var(--space-sm); }
+.rg > .rg-head:first-child { margin-top: 0; }
+.rg-list { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.rg-t { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; font-size: var(--fs-sm); }
+.rg-t b { font-size: var(--fs-base); color: var(--text); }
+.rg-t small { font-size: var(--fs-xs); color: var(--muted); }
+.rg-rule, .rg-set > summary { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 56px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; list-style: none; }
+.rg-list > * + *, .rg-in > .rg-body > * { border-top: 1px solid var(--border); }
+.rg-rule::after, .rg-set > summary::after { content: '▸'; color: var(--muted); transition: transform var(--dur-fast) ease; }
+.rg-set > summary::-webkit-details-marker { display: none; }
+.rg-set[open] > summary::after { transform: rotate(90deg); }
+.rg-rule:hover, .rg-set > summary:hover { background: var(--surface-alt); }
+.rg-rule--off .rg-t b, .rg-rule--off .rg-t span { color: var(--muted); }
+.rg-rule--bad .rg-t small, .rg-v--warn { color: var(--warn-text); }
+.rg-v { color: var(--muted); }
+.rg-body { padding: 0 var(--space-md) var(--space-md); }
+.rg-in > .rg-body { padding: 0; }
+.rg-in > .rg-body > * { padding-left: calc(var(--space-md) * 2); }
+.rg-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-sm) 0; }
+.rg-check { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--target-min); font-size: var(--fs-sm); cursor: pointer; }
+.rg-check small { color: var(--muted); }
+.rg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 var(--space-md); }
+.rg-ul { margin: 0 0 var(--space-sm); padding-left: var(--space-lg); font-size: var(--fs-sm); }
+.rg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.rg-warn { color: var(--warn-text); }
+.rg-warn .eq-link { padding: 0; }
+.rg-pend { padding: var(--space-md); border: 1px solid var(--warn-fill); border-radius: var(--radius-lg); background: var(--warn-tint, var(--warn-bg)); }
+.rg-pend ul { list-style: none; margin: 0; padding: 0; }
+.rg-pend li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; border-top: 1px solid var(--border); }
+.rg-form { display: flex; flex-direction: column; gap: var(--space-md); text-align: left; }
+.rg-f { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; font-size: var(--fs-sm); }
+.rg-f > span { font-weight: var(--weight-bold); }
+.rg-form select, .rg-form input { font-size: var(--fs-base); min-height: var(--target-min); }
+.rg-form > .rg-f select, .rg-more input { width: 100%; box-sizing: border-box; }
+.rg-f2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-md); }
+.rg-prev { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-lg); background: var(--surface-alt); font-size: var(--fs-sm); }
+.rg-more summary::after { content: '▸'; margin-left: var(--space-sm); }
+.rg-more summary { cursor: pointer; font-size: var(--fs-sm); color: var(--muted); min-height: var(--target-min); display: flex; align-items: center; }
+.rg-del { align-self: flex-start; color: var(--danger-text); font-size: var(--fs-sm); min-height: var(--target-min); }
+.rg-body > .rg-f { margin-bottom: var(--space-md); }
     </style>
 </head>
 
@@ -11208,10 +11267,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612262150';
+var APP_BUILD = '202612262217';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'e202a6c2fc6a25d586156fd8c184d37df95f83ee';
+var APP_COMMIT = '465642c7a7f409007bc20b130e9e5d050ab36d0c';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11219,7 +11278,7 @@ var APP_COMMIT = 'e202a6c2fc6a25d586156fd8c184d37df95f83ee';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.48.0';
+var APP_VERSION = '3.49.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -11227,6 +11286,15 @@ var APP_VERSION = '3.48.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    {
+        version: '3.49.0', date: '26 dic 2026', title: 'Reglas del plan: de 17 pantallas a 2',
+        bullets: [
+            'Plan → Reglas abre en lo que falta decidir: las normas con producción que no tienen regla. "Así está bien" lo deja escrito y no se vuelve a preguntar.',
+            'Cada regla se lee como una frase y se corrige al tocarla. Antes de guardar dice cuántas pruebas pediría.',
+            'Dice qué familias lleva corporativo: con ellas el armador no usa la regla.',
+            'El orden de prueba se ve de entrada; la tabla de prioridad se abre con "Cambiar", un tablero a la vez.'
+        ]
+    },
     { version: '3.48.0', date: '26 dic 2026', title: 'Equipos: primero lo que necesita atención',
       bullets: ['Consumibles → Equipos abre en lo pendiente: primero lo que detiene pruebas, luego lo que hay que atender y al final lo que vence en 60 días. Lo que está al día queda a un toque.',
                 'Un renglón por equipo; tócalo y salen sus instrumentos. Con los 49 instrumentos vencidos la pantalla pasó de 14 pantallas de teléfono a menos de 3.',
@@ -12636,14 +12704,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612262150' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612262217' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612262150' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612262217' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12659,7 +12727,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612262150' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612262217' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -21256,7 +21324,8 @@ function v7GoToVehicleStep(gotoSection) {
 //     label(id, el),           // texto para los anuncios de accesibilidad
 //     canDrop(id, from, to),   // opcional; false ⇒ esa celda no acepta
 //     onDrop(id, from, to),    // obligatorio
-//     onTap(cell, el)          // opcional: toque corto
+//     onTap(cell, el),         // opcional: toque corto
+//     dropOnItem               // soltar o tocar sobre OTRA ficha cuenta como su celda
 //   })
 //
 // Reglas que NO se pueden perder al tocar esto:
@@ -21396,7 +21465,7 @@ function gridDragInit(container, opts) {
     function kbdOpts() {
         return { idAttr: ID_ATTR, cellAttr: CELL_ATTR, selectedClass: SELCLASS, ns: NS,
                  itemSelector: SEL, refocusSelector: opts.refocusSelector,
-                 label: labelOf, canDrop: canDrop, onDrop: onDrop };
+                 label: labelOf, canDrop: canDrop, onDrop: onDrop, dropOnItem: !!opts.dropOnItem };
     }
 
     /** Un toque corto que no llegó a arrastre. */
@@ -21457,7 +21526,7 @@ function gridDragInit(container, opts) {
         if (!comprometido) { if (from) _gridTap(from, el0); return; }
 
         var targetEl = document.elementFromPoint(pt.x, pt.y);
-        if (targetEl) targetEl = targetEl.closest(SEL);
+        if (targetEl) targetEl = _gridCellEl(targetEl.closest(SEL), kbdOpts());
         if (!targetEl) { if (typeof showToast === 'function') showToast('Soltar fuera del tablero — cancelado', 'warning'); return; }
         var to = targetEl.getAttribute(CELL_ATTR);
         if (!to || to === from) return;
@@ -21520,6 +21589,15 @@ function gridDragInit(container, opts) {
 }
 
 /**
+ * [3.49.0] El destino de un movimiento. Con `dropOnItem`, una ficha vale por la celda que la
+ * contiene: en un nivel lleno de fichas no hay hueco que tocar con el pulgar.
+ */
+function _gridCellEl(el, o) {
+    if (!el || !o.dropOnItem || !el.getAttribute(o.idAttr)) return el;
+    return el.parentElement.closest('[' + o.cellAttr + ']:not([' + o.idAttr + '])') || el;
+}
+
+/**
  * Máquina de estados del movimiento por teclado (v17.8, generalizada):
  * Enter/Espacio sobre una celda CON carga la selecciona; sobre una celda que la acepta,
  * la mueve; sobre la MISMA celda, cancela; sobre otra celda con carga, cambia la selección.
@@ -21530,6 +21608,7 @@ function gridKbdSelect(slotEl, o) {
 
     if (_gridKbd.id && _gridKbd.ns === o.ns) {
         if (cell === _gridKbd.from) { gridKbdCancel(); return; }
+        slotEl = _gridCellEl(slotEl, o);
         if (o.canDrop(_gridKbd.id, _gridKbd.from, cell, slotEl)) {
             var movido = _gridKbd.label, origen = _gridKbd.from, quien = _gridKbd.id;
             _gridKbd = { id:null, from:null, label:'', ns:null, cls:null };
@@ -48113,20 +48192,7 @@ let tpState = safeParse(TP_LS_KEY, null) || {
     planHistory: [],
     weekHistory: [],     // archived accepted weeks for historical consultation
     lastDiff: null,      // [{configText, date, note, source, purpose}]
-    rules: [
-        {id:1,region:"USA",regulation:"SULEV 30",ratio:3,per:1000,label:"USA / SULEV 30"},
-        {id:2,region:"USA",regulation:"*",ratio:3,per:1000,label:"USA / Otros"},
-        {id:3,region:"CANADA",regulation:"*",ratio:3,per:1000,label:"Canada"},
-        {id:4,region:"EUROPE",regulation:"EURO-6C",ratio:4,per:1000,label:"Europe / EURO-6C"},
-        {id:5,region:"EUROPE",regulation:"*",ratio:3,per:1000,label:"Europe / Otros"},
-        {id:6,region:"MEXICO",regulation:"*",ratio:2,per:1000,label:"Mexico"},
-        {id:7,region:"GENERAL",regulation:"EURO-6C",ratio:3,per:1000,label:"General / EURO-6C"},
-        {id:8,region:"GENERAL",regulation:"*",ratio:2,per:1000,label:"General / Otros"},
-        {id:9,region:"MIDDLE EAST",regulation:"*",ratio:2,per:1000,label:"Middle East"},
-        {id:10,region:"BRAZIL",regulation:"*",ratio:2,per:1000,label:"Brazil"},
-        {id:11,region:"AUSTRALIA",regulation:"*",ratio:2,per:1000,label:"Australia"},
-        {id:12,region:"*",regulation:"*",ratio:1,per:1000,label:"Por defecto (todo lo demás)"},
-    ],
+    rules: tpDefaultRules(),   // [3.49.0] una sola lista de fábrica (ésta traía una comodín 1/1000)
     weights: { volume:35, compliance:25, region:20, newConfig:10, urgency:10 },
     regionPriority: { EUROPE:100, USA:90, CANADA:80, GENERAL:60, MEXICO:55, 'MIDDLE EAST':50, BRAZIL:50, RUSSIA:45, AUSTRALIA:40, '*':50 },
     familyOverrides: {}, // { [familyKey]: {criticality:'critical'|'high'|'normal', deadline:'YYYY-MM-DD', note} }
@@ -48503,8 +48569,12 @@ function tpSetReqPurpose(purpose, on) {
 }
 
 function tpSetStartPurpose(regionKey, value) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar el propósito al iniciar una prueba')) return;
     if (!tpState.startPurposeByRegion) tpState.startPurposeByRegion = {};
+    var before = tpState.startPurposeByRegion[regionKey] || '';
+    if (before === value) return;
     tpState.startPurposeByRegion[regionKey] = value;
+    if (typeof auditLog === 'function') auditLog('testplan', 'proposito_por_region', { type: 'config', label: regionKey === '*' ? 'Las demás regiones' : regionKey }, value, { before: { proposito: before }, after: { proposito: value } });
     tpSave();
     if (typeof showToast === 'function') showToast('Propósito por región actualizado', 'success');
 }
@@ -48515,8 +48585,11 @@ function tpSetStartPurpose(regionKey, value) {
 // SIN REGLA NO CUENTA: antes caía a un 1/1000 escrito a mano y toda configuración sin regla
 // exigía pruebas. Ahora devuelve ratio 0 (`_matchType: 'sin-regla'`): fuera del REQ, de la
 // cobertura y del generador. Las reglas de Plan → Reglas son la lista de lo que cuenta.
-function tpGetRule(cfg) {
-    const r = tpState.rules || [];
+function tpGetRule(cfg) { return tpRuleMatch(tpState.rules, cfg); }
+
+/** LA regla de una lista que le toca a una configuración, con cómo empató (`_matchType`). PURA. */
+function tpRuleMatch(rules, cfg) {
+    const r = rules || [];
     const rgn = _tpNorm(cfg.rgn), reg = _tpNorm(cfg.reg);
     const isAll = v => { v = _tpNorm(v); return v === '*' || v === ''; };
     let rule = r.find(x => _tpNorm(x.region) === rgn && _tpNorm(x.regulation) === reg);
@@ -50480,7 +50553,8 @@ function _tpGetRenderer(tabId) {
     var map = {
         'tp-dashboard': tpRenderDashboard, 'tp-tested': tpRenderTested,
         'tp-families': tpRenderFamilies, 'tp-planactual': tpRenderPlanActual,
-        'tp-planhistory': tpRenderPlanHistory, 'tp-rules': tpRenderRules,
+        'tp-planhistory': tpRenderPlanHistory,
+        'tp-rules': (typeof tpRenderRules === 'function') ? tpRenderRules : null,   // [3.49.0] js/reglas.js
         'tp-myweek': tpRenderMyWeek,
         'tp-simulator': tpRenderSimulator,
         'tp-production': tpRenderProduction, 'tp-calendar': tpRenderCalendar,
@@ -51758,268 +51832,7 @@ function tpRecoverFromCOP15() {
 }
 
 // ═══ RULES TAB ═══
-function tpRenderRules(el) {
-    const regions = ['*','AUSTRALIA','BRAZIL','CANADA','EUROPE','GENERAL','MEXICO','MIDDLE EAST','RUSSIA','USA'];
-    const regulations = ['*','120V','220V','BRAZIL L8','EURO-2','EURO-3','EURO-4','EURO-5','EURO-6C','PRE-EURO 7','SULEV 30'];
-    const w = tpState.weights;
-    const wTotal = w.volume + w.compliance + (w.region||0) + w.newConfig + w.urgency;
-    const rp = tpState.regionPriority || {};
-
-    // v16.2: cuántas configs resuelve cada regla (matching normalizado) — y cuáles no
-    // encontraron una regla específica (cayeron en la comodín o en el default 1/1000).
-    const _tpRuleUsage = {};
-    const _tpNoSpecificRule = [];
-    tpState.planData.forEach(function(c) {
-        var rr = tpGetRule(c);
-        _tpRuleUsage[rr.label] = (_tpRuleUsage[rr.label] || 0) + 1;
-        if (!c.paused && rr._matchType === 'sin-regla') _tpNoSpecificRule.push(c); // [2.36.0] no cuentan
-    });
-
-    // [v23.1] Qué propósitos acreditan el REQ de emisiones. Vive JUNTO a las reglas de
-    // ratio porque las dos deciden lo mismo: el denominador y el numerador de la
-    // cobertura. Ver `tpTestedCountsForReq` (testplan.js) — LA definición.
-    const _rq = tpReqPurposes();
-    const _rqNo = tpNoReqBreakdown();
-    // [v24] Las cuatro tarjetas de Reglas son uiCard plegables con su dato clave en el
-    // encabezado: era la pantalla con más controles de la app (>110), todo abierto a la vez.
-    const _rqOn = TP_PURPOSES_VALID.filter(function(pp) { return _rq[pp] !== false; }).length;
-    const _rqBody = `
-            <p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">
-                Una prueba de <strong>OBD II no es una prueba de emisiones</strong>: se hace, se
-                registra y se ve en el historial, pero no baja el déficit ni sube la cobertura.
-                Desmarcar un propósito lo saca del conteo; la evidencia no se pierde ni se borra,
-                así que volver a marcarlo devuelve los números exactos de antes.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap: var(--space-sm);">
-                ${TP_PURPOSES_VALID.map(function(pp) {
-                    var on = _rq[pp] !== false;
-                    var n = _rqNo.byPurpose[pp] || 0;
-                    return '<label class="u-hit" style="display:flex;align-items:center;gap:var(--space-sm);'
-                         + 'flex:1 1 200px;cursor:pointer;padding:var(--space-sm) var(--space-md);'
-                         + 'border:1px solid ' + (on ? 'var(--tp-border)' : 'var(--warn-text)') + ';'
-                         + 'border-radius:var(--radius-lg);background:' + (on ? 'var(--surface)' : 'var(--warn-bg)') + ';">'
-                         + '<input type="checkbox" ' + (on ? 'checked' : '')
-                         + ' onchange="tpSetReqPurpose(\'' + pp + '\', this.checked)">'
-                         + '<span style="font-size:var(--fs-sm);color:var(--tp-text);font-weight:700;">' + uiLabel('purpose', pp) + '</span>'
-                         + (n ? '<span style="margin-left:auto;font-size:var(--fs-2xs);color:var(--tp-dim);">'
-                                + n + ' fuera</span>' : '')
-                         + '</label>';
-                }).join('')}
-            </div>
-            ${_rqNo.total ? `<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-sm);">
-                Hoy quedan <strong>${_rqNo.total}</strong> pruebas registradas fuera del REQ.
-            </p>` : ''}`;
-    const _rqHTML = uiCard({ id: 'tp-rules-req', icon: '🏷', title: 'Qué acredita el REQ de emisiones', accent: 'testplan',
-        help: 'tp-reqpurpose-help', body: _rqBody, defaultOpen: false,
-        count: { label: _rqOn + ' de ' + TP_PURPOSES_VALID.length + ' cuentan' } });
-
-    const _ratioActions = `<div style="display:flex;gap: var(--space-sm);">
-                    <button class="tp-btn tp-btn-primary" onclick="tpAddRule()">+ Nueva</button>
-                    <button class="tp-btn tp-btn-ghost" onclick="showConfirm('¿Restaurar las reglas del laboratorio? Se reemplazan las de esta lista.',function(){tpState.rules=tpDefaultRules();tpSave();tpRender();if(typeof auditLog==='function')auditLog('testplan','reglas_restauradas',{type:'config',label:'Reglas de ratio'},'Reglas del laboratorio restauradas');},{title:'Restaurar reglas',type:'warning',confirmText:'Restaurar'})">↺ Restaurar</button>
-                </div>`;
-    const _ratioBody = `<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);"><strong>Solo cuenta para el plan lo que tiene regla aquí</strong>: cuántas pruebas por cada N unidades. Una configuración sin regla no exige pruebas, no entra a la cobertura ni al generador. La regla de región + norma gana sobre la de región con "Todas". Para dejar fuera una familia aunque su norma tenga regla, apágala en Plan → Familias.</p>
-            <div>
-                <table class="u-cards tp-table">
-                    <thead><tr><th>Región</th><th>Regulación</th><th>Ratio</th><th>Por</th><th>Nombre</th><th title="Configs vigentes cuyo REQ usa esta regla">Aplica a</th><th></th></tr></thead>
-                    <tbody>
-                        ${tpState.rules.map((r,i) => `
-                            <tr>
-                                <td><select class="tp-select" style="width:100%;font-size: var(--fs-base);" onchange="tpState.rules[${i}].region=this.value;tpSave();">${regions.map(o=>`<option value="${o}" ${r.region===o?'selected':''}>${uiLabel('region', o)}</option>`).join('')}</select></td>
-                                <td><select class="tp-select" style="width:100%;font-size: var(--fs-base);" onchange="tpState.rules[${i}].regulation=this.value;tpSave();">${regulations.map(o=>`<option value="${o}" ${r.regulation===o?'selected':''}>${uiLabel('region', o)}</option>`).join('')}</select></td>
-                                <td><input class="tp-input" type="number" data-num="step" inputmode="numeric" min="0" value="${r.ratio}" style="text-align:center;" onchange="tpState.rules[${i}].ratio=+this.value;tpSave();"></td>
-                                <td><input class="tp-input" type="number" data-num="step" inputmode="numeric" min="100" step="100" value="${r.per}" style="text-align:center;" onchange="tpState.rules[${i}].per=+this.value;tpSave();"></td>
-                                <td><input class="tp-input" value="${r.label}" style="font-size: var(--fs-base);" onchange="tpState.rules[${i}].label=this.value;tpSave();"></td>
-                                <td style="text-align:center;font-size: var(--fs-xs);font-family:monospace;color:var(--tp-dim);">${_tpRuleUsage[r.label] || 0}</td>
-                                <td><button type="button" onclick="tpDeleteRatioRule(${i})" aria-label="Eliminar regla" style="background:none;border:none;color:var(--tp-red);cursor:pointer;font-size:14px;min-width:32px;min-height:32px;">×</button></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            </div>
-            ${_tpNoSpecificRule.length > 0 ? `
-            <details style="margin-top: var(--space-sm);">
-                <summary style="cursor:pointer;font-size: var(--fs-sm);color:var(--tp-amber);font-weight:700;">⚠ ${_tpNoSpecificRule.length} configuración(es) sin regla — NO cuentan para el plan</summary>
-                <p style="font-size: var(--fs-xs);color:var(--tp-dim);margin: var(--space-sm) 0;">Si alguna sí debe contar, agrégale su regla. Agrupadas por región y norma:</p>
-                <div style="max-height:220px;overflow-y:auto;font-size: var(--fs-sm);">
-                    ${_tpNoRuleGroups(_tpNoSpecificRule).map(g => `<div style="display:flex;align-items:center;gap: var(--space-sm);padding: var(--space-2xs) 0;border-bottom:1px solid var(--tp-border);">
-                        <span style="flex:1;min-width:0;"><strong>${escapeHtml(uiLabel('region', g.rgn))} / ${escapeHtml(g.reg || '—')}</strong>
-                        <span style="color:var(--tp-dim);"> · ${g.n} config(s) · ${g.vol.toLocaleString('es-MX')} unidades</span></span>
-                        <button class="tp-btn tp-btn-ghost" style="font-size: var(--fs-sm);" onclick="tpAddRule('${escapeHtml(g.rgn).replace(/'/g, "\\'")}','${escapeHtml(g.reg).replace(/'/g, "\\'")}')">+ Regla</button>
-                    </div>`).join('')}
-                </div>
-            </details>` : ''}
-            ${_tpExcludedFamiliesHTML()}
-        `;
-    const _spBody = `<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-md);">Propósito precargado en Alta según la región de la config (regla corporativa: COP solo para Europa; el resto son auditorías internas). El técnico siempre puede cambiarlo en Alta.</p>
-                ${[['EUROPE','🇪🇺 Europa'],['*','🌐 Resto de regiones']].map(([key,label]) => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap: var(--space-sm);margin-bottom: var(--space-sm);">
-                        <span style="font-size: var(--fs-sm);font-weight:600;">${label}</span>
-                        <select class="tp-select" data-chips style="font-size: var(--fs-base);" onchange="tpSetStartPurpose('${key}', this.value)">
-                            ${TP_PURPOSES_VALID.map(p => `<option value="${p}" ${(tpState.startPurposeByRegion&&tpState.startPurposeByRegion[key])===p?'selected':''}>${uiLabel('purpose', p)}</option>`).join('')}
-                        </select>
-                    </div>
-                `).join('')}
-            `;
-    const _prActions = `<button class="tp-btn tp-btn-primary" onclick="tpSaveRulePreset()" style="font-size: var(--fs-sm);">+ Guardar Actual</button>`;
-    const _prBody = `<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">Guarda hasta 5 combinaciones de reglas+pesos para cargar rápidamente.</p>
-                ${(tpState.rulePresets||[]).length === 0 ? '<div style="text-align:center;padding: var(--space-lg);color:var(--tp-dim);font-size: var(--fs-sm);">No hay plantillas guardadas.</div>' :
-                (tpState.rulePresets||[]).map((p,i) => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding: var(--space-sm);margin-bottom: var(--space-xs);border:1px solid var(--tp-border);border-radius: var(--radius-lg);background:var(--tp-card);">
-                        <div>
-                            <div style="font-size:12px;font-weight:700;color:var(--tp-text);">${p.name}</div>
-                            <div style="font-size: var(--fs-xs);color:var(--tp-dim);">${p.rules.length} reglas · ${new Date(p.created).toLocaleDateString('es-MX')}</div>
-                        </div>
-                        <div style="display:flex;gap: var(--space-xs);">
-                            <button class="tp-btn tp-btn-primary" onclick="tpLoadRulePreset(${i})" style="font-size: var(--fs-sm);">Cargar</button>
-                            <button class="tp-btn tp-btn-ghost" onclick="tpDeleteRulePreset(${i})" style="font-size: var(--fs-sm);color:var(--tp-red);">🗑</button>
-                        </div>
-                    </div>
-                `).join('')}
-            `;
-
-    // [3.13.0] De dónde sale el REQ de las familias de CoP de corporativo.
-    const _crOn = tpCopReqModeOn();
-    const _crSum = _crOn ? tpCopReqSummary() : null;
-    const _crRules = (typeof COP_HQ_RULES !== 'undefined') ? COP_HQ_RULES : [];
-    const _crBody = `
-            <p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">
-                Para estas normas el Plan pide lo que le falta a cada familia en el <strong>año calendario</strong>
-                (todos los años modelo juntos), el mismo número del estatus CoP de corporativo: REQ del año
-                menos ensayos que cuentan, en curso y declaradas. Así no propone un año modelo nuevo de una
-                familia que ya está cumplida. El resto del catálogo sigue con las reglas de abajo.
-            </p>
-            <label class="u-hit" style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;margin-bottom: var(--space-sm);">
-                <input type="checkbox" id="tp-copreq-mode" ${_crOn ? 'checked' : ''} onchange="tpSetCopReqMode(this.checked)">
-                <span style="font-size:var(--fs-sm);font-weight:700;color:var(--tp-text);">Usar el REQ de corporativo (año calendario)</span>
-            </label>
-            <div style="display:flex;flex-direction:column;gap: var(--space-xs);">
-                ${_crRules.map(function(r) {
-                    return '<div style="font-size:var(--fs-sm);color:var(--tp-text);"><strong>' + escapeHtml(r.label) + '</strong> — ' +
-                           escapeHtml(typeof copYearRuleText === 'function' ? copYearRuleText(r.rule) : r.rule) + '</div>';
-                }).join('')}
-            </div>
-            ${_crSum ? `<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-top: var(--space-sm);">
-                ${_crSum.year}: <strong>${_crSum.families}</strong> familias, REQ <strong>${_crSum.req}</strong>,
-                faltan <strong>${_crSum.pending}</strong> (${_crSum.configs} configuraciones del plan).</p>` :
-              (_crOn ? '' : `<p style="font-size: var(--fs-xs);color:var(--warn-text);margin-top: var(--space-sm);">Apagado: estas normas cuentan con las reglas de ratio, por configuración.</p>`)}`;
-    const _crHTML = uiCard({ id: 'tp-rules-copreq', icon: '🏁', title: 'CoP de corporativo', accent: 'testplan',
-        help: 'tp-copreq-help', body: _crBody, defaultOpen: false,
-        count: { label: _crOn ? (_crSum ? 'faltan ' + _crSum.pending : 'encendido') : 'apagado', tone: _crOn ? 'ok' : 'warn' } });
-
-    el.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr;gap: var(--space-lg);">
-        ${_crHTML}
-        ${_rqHTML}
-        ${uiCard({ id: 'tp-rules-ratio', icon: '⚙️', title: 'Reglas de ratio', accent: 'testplan', help: 'tp-ratio-help',
-            count: { label: tpState.rules.length + ' reglas' + (_tpNoSpecificRule.length ? ' · ' + _tpNoSpecificRule.length + ' no cuentan' : ''), tone: _tpNoSpecificRule.length ? 'warn' : 'ok' },
-            actions: _ratioActions, body: _ratioBody })}
-        <div>
-            ${tpBuildPriorityKnobsHTML()}
-            ${uiCard({ id: 'tp-rules-startpurpose', icon: '🎯', title: 'Propósito al iniciar prueba desde el plan', accent: 'testplan',
-                help: 'tp-purpose-region-help', defaultOpen: false, body: _spBody,
-                count: { label: 'Europa: ' + uiLabel('purpose', (tpState.startPurposeByRegion || {}).EUROPE || 'COP-Emisiones') } })}
-            ${uiCard({ id: 'tp-rules-presets', icon: '💾', title: 'Plantillas de reglas', accent: 'testplan', defaultOpen: false,
-                count: { label: (tpState.rulePresets || []).length + ' de 5' }, actions: _prActions, body: _prBody })}
-        </div>
-    </div>
-    `;
-    // [3.26.0] La tabla de prioridad se arrastra: conectar sus tableros.
-    tpScoreUiWire();
-}
-
-// [2.36.0] Una regla nueva nace con ratio 0 (no cuenta) hasta que se escriba el suyo: con
-// "Todas / Todas" y ratio 1 contaba TODO el plan en cuanto se tocaba "+ Nueva".
-function tpAddRule(region, regulation) {
-    const maxId = Math.max(0, ...tpState.rules.map(r => r.id)) + 1;
-    const rgn = region || '*', reg = regulation || '*';
-    tpState.rules.push({id:maxId, region:rgn, regulation:reg, ratio: region ? 1 : 0, per: region ? 10000 : 1000,
-                        label: region ? (rgn + ' / ' + reg) : 'Nueva regla — elige región, norma y ratio'});
-    tpSave();
-    if (typeof auditLog === 'function') auditLog('testplan', 'regla_agregada', { type: 'config', label: rgn + ' / ' + reg }, 'Regla de ratio nueva');
-    tpRender();
-}
-
-/** [2.36.0] Configuraciones sin regla agrupadas por región y norma (para Reglas). PURA. */
-function _tpNoRuleGroups(cfgs) {
-    const by = {};
-    (cfgs || []).forEach(function(c) {
-        const k = (c.rgn || '') + '|' + (c.reg || '');
-        const g = by[k] || (by[k] = { rgn: c.rgn || '', reg: c.reg || '', n: 0, vol: 0 });
-        g.n++; g.vol += (Number(c.total) || 0) + (Number(c.hist) || 0);
-    });
-    return Object.keys(by).map(function(k) { return by[k]; }).sort(function(a, b) { return b.vol - a.vol || b.n - a.n; });
-}
-
-/** [2.36.0] Las familias fuera del conteo, con su motivo y el botón para regresarlas. */
-function _tpExcludedFamiliesHTML() {
-    const ex = tpState.reqFamilies || {};
-    const keys = Object.keys(ex).filter(function(k) { return ex[k] && ex[k].excluded; });
-    if (!keys.length) return '';
-    return '<div style="margin-top: var(--space-md);padding: var(--space-sm) var(--space-md);border:1px dashed var(--tp-border);border-radius: var(--radius-lg);">' +
-        '<div style="font-size: var(--fs-sm);font-weight:700;margin-bottom: var(--space-xs);">🚫 ' + keys.length + ' familia(s) fuera del conteo</div>' +
-        keys.map(function(k) {
-            const e = ex[k], cfg = (tpState.planData || []).find(function(c) { return tpFamilyKeyForCfg(c) === k; });
-            const name = cfg ? tpFamilyShortLabel(cfg) : k.split('|').filter(function(x) { return x && x !== '0'; }).join(' ');
-            return '<div style="display:flex;align-items:center;gap: var(--space-sm);padding: var(--space-2xs) 0;border-top:1px solid var(--tp-border);font-size: var(--fs-sm);">' +
-                '<span style="flex:1;min-width:0;"><strong>' + escapeHtml(name) + '</strong><br><span style="color:var(--tp-dim);font-size: var(--fs-xs);">' +
-                escapeHtml(e.reason || '') + (e.by ? ' · ' + escapeHtml(e.by) : '') + (e.at ? ' · ' + escapeHtml(String(e.at).slice(0, 10)) : '') + '</span></span>' +
-                '<button class="tp-btn tp-btn-ghost" style="font-size: var(--fs-sm);" onclick="tpSetFamilyReqCount(\'' + escapeHtml(k).replace(/'/g, "\\'") + '\', true)">↩ Que cuente</button></div>';
-        }).join('') + '</div>';
-}
-
-function tpSaveRulePreset() {
-    if (!tpState.rulePresets) tpState.rulePresets = [];
-    if (tpState.rulePresets.length >= 5) { showToast('Máximo 5 plantillas. Elimina una primero.', 'warning'); return; }
-    var _sug = 'Reglas ' + new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-    uiPrompt({ title: '💾 Guardar plantilla', label: 'Nombre de la plantilla', value: _sug, required: true, confirmText: 'Guardar' })
-    .then(function(name) { if (name) _tpSaveRulePresetNamed(name); });
-}
-
-function _tpSaveRulePresetNamed(name) {
-    tpState.rulePresets.push({
-        id: Date.now(),
-        name: name,
-        rules: JSON.parse(JSON.stringify(tpState.rules)),
-        weights: JSON.parse(JSON.stringify(tpState.weights)),
-        regionPriority: JSON.parse(JSON.stringify(tpState.regionPriority || {})),
-        scoreTable: JSON.parse(JSON.stringify(tpScoreTable())),   // [3.26.0]
-        created: new Date().toISOString()
-    });
-    tpSave(); tpRender();
-    auditLog('tp', 'rule_saved', {type:'rule', label:name}, 'Plantilla de reglas guardada');
-    showToast('Plantilla "' + name + '" guardada', 'success');
-}
-
-function tpLoadRulePreset(idx) {
-    if (!tpState.rulePresets || !tpState.rulePresets[idx]) return;
-    showConfirmDialog({ title: '⚠️ Cargar plantilla', message: '¿Cargar plantilla "' + tpState.rulePresets[idx].name + '"? Esto reemplazará las reglas actuales.', type: 'warning', confirmText: 'Cargar', cancelText: 'Cancelar' }).then(function(ok) {
-        if (!ok) return;
-        var preset = tpState.rulePresets[idx];
-        tpState.rules = JSON.parse(JSON.stringify(preset.rules));
-        tpState.weights = JSON.parse(JSON.stringify(preset.weights));
-        if (preset.regionPriority) tpState.regionPriority = JSON.parse(JSON.stringify(preset.regionPriority));
-        // [3.26.0] La tabla de prioridad viaja con la plantilla (sellada ahora, para que gane en el sync).
-        if (preset.scoreTable) {
-            tpState.scoreTable = Object.assign(JSON.parse(JSON.stringify(preset.scoreTable)), { updatedAt: new Date().toISOString(),
-                by: (typeof authState !== 'undefined' && authState.currentUser && authState.currentUser.name) || '' });
-            _tpScoreDraft = null;
-        }
-        tpSave(); tpRender(); tpInvalidateCache();
-        showToast('Plantilla "' + preset.name + '" cargada', 'success');
-    });
-}
-
-function tpDeleteRulePreset(idx) {
-    if (!tpState.rulePresets || !tpState.rulePresets[idx]) return;
-    showConfirmDialog({ title: '⚠️ Eliminar plantilla', message: '¿Eliminar plantilla "' + tpState.rulePresets[idx].name + '"?', type: 'danger', confirmText: 'Eliminar', cancelText: 'Cancelar' }).then(function(ok) {
-        if (!ok) return;
-        undoableAction('testplan', 'Plantilla eliminada', function() {
-            tpState.rulePresets.splice(idx, 1);
-            tpSave(); tpRender();
-        });
-    });
-}
-
+// [3.49.0] Plan → Reglas (tpRenderRules y sus editores) vive en js/reglas.js.
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // [v20] MODELO DE DÍAS — derivado del soak REAL, no de un supuesto
@@ -52812,7 +52625,7 @@ function _tpSliderHTML(o) {
 // tocarla y tocar el nivel (gridDragInit con tapToMove: sirve con el pulgar y con teclado).
 // ═══════════════════════════════════════════════════════════════════════════════
 var _tpScoreDraft = null;
-var _tpScoreUi = { famQ: '', all: false };
+var _tpScoreUi = { famQ: '', all: false, open: false, sec: 'reg', more: false, famAll: false };
 
 function _tpScoreDraftGet() {
     if (!_tpScoreDraft) _tpScoreDraft = JSON.parse(JSON.stringify(tpScoreTable()));
@@ -52874,12 +52687,14 @@ function tpSearchMatch(text, query) {
     return words.every(function(w) { return hay.indexOf(w) >= 0; });
 }
 
-function _tpScoreBoardHTML(kind, title, hint, t) {
+function _tpScoreBoardHTML(kind, t) {
+    var hint = kind === 'reg' ? 'La norma con que se juzga (México = NOM-042).' : kind === 'act' ? 'OBD-II solo cuenta con el año modelo nuevo sin OBD-II registrada.'
+             : 'Todas empiezan en ' + t.famDefault + '. Sube las que importan más.';
     var items = _tpScoreBoardItems(kind, t);
     var q = kind === 'fam' ? String(_tpScoreUi.famQ || '').trim() : '';
     var shown = q ? items.filter(function(i) { return tpSearchMatch(i.label, q); }) : items;
     var h = '<div class="tp-score-board" data-kind="' + kind + '">';
-    h += '<div class="tp-score-board-head"><strong>' + title + '</strong><span class="tp-score-hint">' + hint + '</span></div>';
+    h += '<p class="tp-score-hint">' + hint + '</p>';
     if (kind === 'fam') {
         h += '<input type="search" class="tp-select tp-score-search" placeholder="Buscar familia, en cualquier orden (Ej.: cl4 wgn 1.0)" value="' + escapeHtml(_tpScoreUi.famQ || '') + '" ' +
              'oninput="_tpScoreUi.famQ=this.value;_tpScoreRepaintBoard(\'fam\')">';
@@ -52889,6 +52704,11 @@ function _tpScoreBoardHTML(kind, title, hint, t) {
         var inLv = shown.filter(function(i) { return Math.round(i.level) === lv; });
         h += '<div class="tp-score-level" data-drag-cell="' + kind + '::' + lv + '" aria-label="Nivel ' + lv + '">' +
              '<span class="tp-score-lv">' + lv + '</span><div class="tp-score-chips">';
+        // [3.49.0] Las que nadie ha movido son casi todas: se cuentan, y se ven al buscar o al pedirlas.
+        if (kind === 'fam' && !q && !_tpScoreUi.famAll && lv === Math.round(t.famDefault) && inLv.length > 8) {
+            h += '<span class="tp-score-hint">' + inLv.length + ' familias. Busca la que quieras mover.</span> <button type="button" class="eq-link" onclick="_tpScoreUi.famAll=true;_tpScoreRepaintBoard(\'fam\')">Verlas</button></div></div>';
+            return;
+        }
         inLv.forEach(function(i) {
             h += '<button type="button" class="tp-score-chip" data-drag-id="' + escapeHtml(kind + '::' + i.key) + '" data-drag-cell="' + kind + '::' + lv + '" ' +
                  'aria-label="' + escapeHtml(i.label) + ', nivel ' + lv + '" title="Arrastra a otro nivel, o tócala y toca el nivel">' + escapeHtml(i.label) + '</button>';
@@ -52905,13 +52725,13 @@ function _tpScoreBoardHTML(kind, title, hint, t) {
 /** Un campo numérico del borrador. path = 'pend.per', 'days.1.pts', 'newCfg'… */
 function _tpScoreNum(path, label, t, unit) {
     var v = path.split('.').reduce(function(o, k) { return o == null ? o : o[k]; }, t);
-    return '<label class="tp-score-num"><span>' + label + '</span><input type="number" class="tp-select" inputmode="numeric" data-num="step" step="1" ' +
+    return '<label class="tp-score-num"><span>' + label + '</span><input type="number" class="tp-select" inputmode="numeric" step="1" ' +
            'value="' + (v == null ? '' : v) + '" oninput="_tpScoreSetNum(\'' + path + '\', this.value)">' + (unit ? '<small>' + unit + '</small>' : '') + '</label>';
 }
 function _tpScoreTiersHTML(key, label, unit, t) {
     var h = '<div class="tp-score-tiers"><strong>' + label + '</strong>';
     (t[key] || []).forEach(function(r, i) {
-        h += '<div class="tp-score-tier">' + _tpScoreNum(key + '.' + i + '.min', 'desde', t, unit) + _tpScoreNum(key + '.' + i + '.pts', '→ puntos', t) + '</div>';
+        h += '<div class="tp-score-tier">' + _tpScoreNum(key + '.' + i + '.min', 'desde', t, unit) + _tpScoreNum(key + '.' + i + '.pts', '→', t, 'pts') + '</div>';
     });
     return h + '</div>';
 }
@@ -52929,8 +52749,9 @@ function _tpScoreSetNum(path, value) {
 /** La vista previa: el orden con la tabla guardada contra el borrador. */
 function _tpScorePreviewHTML() {
     var an = (typeof tpGetAnalysis === 'function') ? tpGetAnalysis() : [];
-    var draft = _tpScoreDraftGet();
-    var rows = an.filter(function(a) { return !a.paused && (_tpScoreUi.all || a.deficit > 0); });
+    // Con la tabla cerrada se ve el orden VIGENTE, aunque haya un borrador sin guardar.
+    var edit = _tpScoreUi.open, draft = edit ? _tpScoreDraftGet() : tpScoreTable();
+    var rows = an.filter(function(a) { return !a.paused && ((edit && _tpScoreUi.all) || a.deficit > 0); });
     var withRank = function(list, key) { list.slice().sort(function(a, b) { return (b[key] - a[key]) || (a.key < b.key ? -1 : 1); }).forEach(function(r, i) { r[key + 'Rank'] = i + 1; }); };
     // [3.29.2] Un renglón por FAMILIA del score (tpScoreFamKey): MY26 y MY27 de Europa PRE-EURO 7
     // (y las variantes de llanta o manejo) ya valen lo mismo, así que se leen juntas. La
@@ -52946,58 +52767,68 @@ function _tpScorePreviewHTML() {
     var R = Object.keys(fams).map(function(k) { return fams[k]; });
     withRank(R, 'before'); withRank(R, 'after');
     R.sort(function(x, y) { return x.afterRank - y.afterRank; });
-    var moved = R.filter(function(r) { return r.afterRank !== r.beforeRank; }).length;
-    var h = '<div class="tp-score-prev-head"><strong>Cómo queda el orden</strong> ' +
-            '<span class="tp-score-hint">' + (_tpScoreDirty() ? moved + ' de ' + R.length + ' familias cambian de lugar con lo que estás moviendo' : 'sin cambios por guardar') + '</span>' +
-            '<label class="u-hit tp-score-hint"><input type="checkbox" ' + (_tpScoreUi.all ? 'checked' : '') + ' onchange="_tpScoreUi.all=this.checked;_tpScorePreviewSoon()"> Ver también las que no tienen pendientes</label></div>';
-    if (!R.length) return h + '<p class="tp-score-hint">No hay familias con pendientes en el plan.</p>';
+    var dirty = edit && _tpScoreDirty(), movidas = R.filter(function(r) { return r.afterRank !== r.beforeRank; }), moved = movidas.length;
+    // Con cambios se ven las que se movieron: las primeras suelen quedarse igual y no dirían nada.
+    var L = dirty && moved && !_tpScoreUi.more ? movidas : R;
+    var max = _tpScoreUi.more ? R.length : edit ? 12 : 5;
+    var h = '';
+    if (edit) h += '<div class="tp-score-prev-head"><strong>Cómo queda el orden</strong> ' +
+            '<span class="tp-score-hint">' + (dirty ? (moved === 1 ? '1 de ' + R.length + ' familias cambia de lugar. Es ésta:' : moved ? moved + ' de ' + R.length + ' familias cambian de lugar. Son éstas:' : 'Ninguna familia cambia de lugar') : 'Sin cambios por guardar') + '</span></div>';
+    if (!R.length) h += '<p class="tp-score-hint">No hay familias con pendientes en el plan.</p>';
+    // [3.49.0] Un renglón por familia; los puntos que la ponen ahí salen al tocarlo.
     h += '<ol class="tp-score-prev">';
-    R.slice(0, 15).forEach(function(r) {
+    L.slice(0, max).forEach(function(r) {
         var d = r.beforeRank - r.afterRank;
-        var mv = d > 0 ? '<span class="tp-score-up">▲' + d + '</span>' : d < 0 ? '<span class="tp-score-down">▼' + (-d) + '</span>' : '<span class="tp-score-same">=</span>';
-        var chips = r.parts.filter(function(p) { return p.pts; }).map(function(p) {
-            return '<span class="tp-score-part" title="' + escapeHtml(p.why || '') + '">' + escapeHtml(p.label) + ' ' + p.pts + '</span>';
-        }).join('');
-        h += '<li><span class="tp-score-rank">' + r.afterRank + '</span>' + mv +
-             '<span class="tp-score-name">' + escapeHtml(tpScoreFamLabel(r.a) || r.a.desc) + ' <small>' + escapeHtml(r.a.rgn || '') +
-             (r.n > 1 ? ' · ' + r.n + ' configuraciones' : '') + '</small></span>' +
-             '<span class="tp-score-total">' + r.after + (r.after !== r.before ? ' <small>(antes ' + r.before + ')</small>' : '') + '</span>' +
-             '<span class="tp-score-parts">' + chips + '</span></li>';
+        var mv = !dirty ? '' : d > 0 ? '<span class="tp-score-up">▲' + d + '</span>' : d < 0 ? '<span class="tp-score-down">▼' + (-d) + '</span>' : '<span class="tp-score-same">=</span>';
+        h += '<li><details><summary><span class="tp-score-rank">' + r.afterRank + '</span>' + mv +
+             '<span class="tp-score-name">' + escapeHtml(tpScoreFamLabel(r.a) || r.a.desc) + ' <small>' + escapeHtml(typeof uiLabel === 'function' ? uiLabel('region', r.a.rgn || '') : (r.a.rgn || '')) + '</small></span>' +
+             '<span class="tp-score-total">' + r.after + (r.after !== r.before ? ' <small>(antes ' + r.before + ')</small>' : '') + '</span></summary>' +
+             '<ul class="tp-score-why">' + r.parts.filter(function(p) { return p.pts; }).map(function(p) {
+                 return '<li><b>' + p.pts + '</b> ' + escapeHtml(p.label) + (p.why ? ' <small>' + escapeHtml(p.why) + '</small>' : '') + '</li>';
+             }).join('') + '</ul></details></li>';
     });
     h += '</ol>';
-    if (R.length > 15) h += '<p class="tp-score-hint">Se muestran las primeras 15 de ' + R.length + ' familias.</p>';
+    if (R.length > Math.min(L.length, max)) h += '<button type="button" class="eq-link" onclick="_tpScoreUi.more=true;_tpScorePreviewSoon()">Ver las ' + R.length + ' familias</button>';
+    if (edit) h += '<label class="tp-score-hint tp-score-all"><input type="checkbox" ' + (_tpScoreUi.all ? 'checked' : '') + ' onchange="_tpScoreUi.all=this.checked;_tpScorePreviewSoon()"> Incluir las que ya no tienen pendientes</label>';
     return h;
 }
 
 /** El cuerpo entero de la tarjeta (sin la tarjeta). */
 function tpScoreUiHTML() {
     var t = _tpScoreDraftGet();
-    var saved = tpScoreTable();
-    var h = '<p class="tp-score-hint">El score de cada configuración es la <b>suma de estos puntos</b>. Arrastra una ficha a otro nivel (o tócala y toca el nivel); ' +
-            'empates permitidos. Abajo ves cómo se mueve el orden antes de guardar.' +
-            (saved.updatedAt ? ' Guardada ' + escapeHtml(String(saved.updatedAt).slice(0, 10)) + (saved.by ? ' por ' + escapeHtml(saved.by) : '') + '.' : ' Todavía es la tabla de fábrica.') + '</p>';
-    h += '<div class="tp-score-actions">' +
-         '<button class="tp-btn tp-btn-primary" onclick="tpScoreTableSave()"' + (_tpScoreDirty() ? '' : ' disabled') + '>💾 Guardar tabla</button>' +
-         '<button class="tp-btn tp-btn-ghost" onclick="tpScoreDraftDiscard()"' + (_tpScoreDirty() ? '' : ' disabled') + '>↩ Descartar cambios</button>' +
-         '<button class="tp-btn tp-btn-ghost" onclick="tpScoreDraftFactory()">🏭 Valores de fábrica</button></div>';
-    h += '<div class="tp-score-grid">';
-    h += '<div id="tp-score-board-reg">' + _tpScoreBoardHTML('reg', '📜 Regulación', 'La norma con que se juzga (México = NOM-042).', t) + '</div>';
-    h += '<div id="tp-score-board-act">' + _tpScoreBoardHTML('act', '🧪 Actividad', 'OBD-II solo cuenta con el año modelo nuevo sin OBD-II registrada.', t) + '</div>';
-    h += '</div>';
-    h += '<div id="tp-score-board-fam">' + _tpScoreBoardHTML('fam', '👪 Familia', 'Todas empiezan en ' + t.famDefault + '. Sube las que importan más.', t) + '</div>';
+    var prev = '<div id="tp-score-preview" class="tp-score-preview">' + _tpScorePreviewHTML() + '</div>';
+    if (!_tpScoreUi.open) return prev;
+    var dis = _tpScoreDirty() ? '' : ' disabled';
+    prev = '<div><div class="tp-score-actions">' +
+         '<button class="tp-btn tp-btn-primary" onclick="tpScoreTableSave()"' + dis + '>💾 Guardar tabla</button>' +
+         '<button class="tp-btn tp-btn-ghost" onclick="tpScoreDraftDiscard()"' + dis + '>↩ Descartar</button>' +
+         '<button class="tp-btn tp-btn-ghost" onclick="tpScoreDraftFactory()">De fábrica</button></div>' + prev + '</div>';
+    // [3.49.0] Una cosa a la vez: antes salían los tres tableros y todos los puntos juntos.
+    var sec = _tpScoreUi.sec, h = '<p class="tp-score-hint">Cada familia vale la suma de sus puntos: la de más puntos va primero. ' +
+        (sec === 'pts' ? '' : 'Toca una ficha y luego su nuevo nivel, o arrástrala.') + '</p>';
+    h += '<div class="eq-filters" role="group" aria-label="Qué cambiar">' + TP_SCORE_SECS.map(function(x) {
+        return '<button type="button" class="hist-chip' + (x[0] === sec ? ' is-on active' : '') + '" aria-pressed="' + (x[0] === sec) + '" onclick="tpScoreSec(\'' + x[0] + '\')">' + x[1] + '</button>';
+    }).join('') + '</div>';
+    if (sec !== 'pts') return '<div class="tp-score-edit"><div>' + h + '<div id="tp-score-board-' + sec + '">' + _tpScoreBoardHTML(sec, t) + '</div></div>' + prev + '</div>';
     h += '<div class="tp-score-nums">';
     h += '<div class="tp-score-tiers"><strong>Pendientes (familias con REQ)</strong>' + _tpScoreNum('pend.per', 'por ensayo', t, 'pts') + _tpScoreNum('pend.max', 'tope', t, 'pts') + '</div>';
-    h += _tpScoreTiersHTML('days', 'Días sin probar la familia', 'días', t).replace('</div>' + '', '</div>');
+    h += _tpScoreTiersHTML('days', 'Días sin probar la familia', 'días', t);
     h += '<div class="tp-score-tiers"><strong>Nunca probada</strong>' + _tpScoreNum('never', 'puntos', t) + '</div>';
     h += _tpScoreTiersHTML('year', 'Probadas en el año (familias sin REQ)', 'pruebas', t);
     h += _tpScoreTiersHTML('vol', 'Volumen de la configuración', 'u', t);
     h += '<div class="tp-score-tiers"><strong>Bonos</strong>' + _tpScoreNum('newCfg', 'Config. nueva', t, 'pts') +
          _tpScoreNum('audit', 'Auditoría (CoP y Middle East)', t, 'pts') +
          _tpScoreNum('deadline.pts', 'Fecha límite', t, 'pts') + _tpScoreNum('deadline.days', 'a menos de', t, 'días') +
-         _tpScoreNum('aging.per', 'Postergada, por semana', t, 'pts') + _tpScoreNum('aging.max', 'tope', t, 'pts') + '</div>';
-    h += '</div>';
-    h += '<div id="tp-score-preview" class="tp-score-preview">' + _tpScorePreviewHTML() + '</div>';
-    return h;
+         _tpScoreNum('aging.per', 'Postergada, por semana', t, 'pts') + _tpScoreNum('aging.max', 'tope', t, 'pts') + '</div></div>';
+    return '<div class="tp-score-edit"><div>' + h + '</div>' + prev + '</div>';
+}
+
+var TP_SCORE_SECS = [['reg', '📜 Norma'], ['act', '🧪 Actividad'], ['fam', '👪 Familia'], ['pts', '🔢 Puntos']];
+function tpScoreSec(sec) { _tpScoreUi.sec = sec; tpScoreUiRepaint(); }
+/** Abre o cierra la tabla. Lo movido sin guardar se queda en el borrador y se dice al cerrarla. */
+function tpScoreEdit(on) {
+    _tpScoreUi.open = !!on; _tpScoreUi.more = false;
+    tpScoreUiRepaint();
 }
 
 /** Pinta la tarjeta en su lugar (sin repintar Reglas entera) y conecta el arrastre. */
@@ -53005,15 +52836,16 @@ function tpScoreUiRepaint() {
     var host = document.getElementById('tp-score-ui');
     if (!host) return;
     host.innerHTML = tpScoreUiHTML();
+    var head = document.getElementById('tp-score-head');
+    if (head) head.innerHTML = _tpScoreHeadHTML();
+    if (typeof cascadeInjectTooltipsDeferred === 'function') cascadeInjectTooltipsDeferred();
     tpScoreUiWire();
 }
 function _tpScoreRepaintBoard(kind) {
     var host = document.getElementById('tp-score-board-' + kind);
     if (!host) return;
     var focused = document.activeElement && document.activeElement.classList.contains('tp-score-search');
-    host.innerHTML = _tpScoreBoardHTML(kind, kind === 'fam' ? '👪 Familia' : kind === 'reg' ? '📜 Regulación' : '🧪 Actividad',
-        kind === 'fam' ? 'Todas empiezan en ' + _tpScoreDraftGet().famDefault + '. Sube las que importan más.'
-        : kind === 'reg' ? 'La norma con que se juzga (México = NOM-042).' : 'OBD-II solo cuenta con el año modelo nuevo sin OBD-II registrada.', _tpScoreDraftGet());
+    host.innerHTML = _tpScoreBoardHTML(kind, _tpScoreDraftGet());
     _tpScoreWireBoard(host);
     if (focused) { var s = host.querySelector('.tp-score-search'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
 }
@@ -53036,7 +52868,7 @@ function _tpScoreWireBoard(host) {
         itemSelector: '.tp-score-chip, .tp-score-level',
         refocusSelector: '.tp-score-level',
         idAttr: 'data-drag-id', cellAttr: 'data-drag-cell',
-        selectedClass: 'tp-score-chip--sel', ghostWidth: 96, tapToMove: true, autoScroll: true,
+        selectedClass: 'tp-score-chip--sel', ghostWidth: 96, tapToMove: true, autoScroll: true, dropOnItem: true,
         label: function(id, el) { return (el && el.textContent) || 'La ficha'; },
         canDrop: function(id, from, to, el) {
             if (!to || to === from || (el && el.getAttribute('data-drag-id'))) return false;
@@ -53092,15 +52924,16 @@ function tpScoreTableSave() {
     return true;
 }
 
-/** La tarjeta de Reglas. (Reemplaza las perillas de porcentaje de v18–v24.) */
-function tpBuildPriorityKnobsHTML() {
-    var t = tpScoreTable();
-    var dirty = _tpScoreDirty();
-    return uiCard({
-        id: 'tp-score-table', icon: '🎯', title: 'Tabla de prioridad', accent: 'testplan', help: 'tp-score-help',
-        count: { label: dirty ? 'cambios sin guardar' : (t.updatedAt ? 'guardada' : 'de fábrica'), tone: dirty ? 'warn' : 'ok' },
-        body: '<div id="tp-score-ui">' + tpScoreUiHTML() + '</div>'
-    });
+function _tpScoreHeadHTML() {
+    var t = tpScoreTable(), dirty = _tpScoreDirty(), open = _tpScoreUi.open;
+    return '<div class="rg-head"><h3 data-help="tp-score-help">En qué orden se prueban</h3><button type="button" class="tp-btn tp-btn-ghost" onclick="tpScoreEdit(' + !open + ')">' + (open ? 'Cerrar' : 'Cambiar') + '</button></div>' +
+        (dirty && !open ? '<p class="rg-warn">⚠ Moviste la tabla y no la has guardado. <button type="button" class="eq-link" onclick="tpScoreEdit(true)">Revisarla</button></p>'
+         : open ? '' : '<p class="tp-score-hint">Lo que falta por probar, de mayor a menor prioridad. ' + (t.updatedAt ? 'Tabla guardada el ' + escapeHtml(String(t.updatedAt).slice(0, 10)) + (t.by ? ' por ' + escapeHtml(t.by) : '') + '.' : 'Usa los puntos de fábrica.') + '</p>');
+}
+
+/** La sección de prioridad de Plan → Reglas: el orden de hoy, y la tabla al tocar Cambiar. */
+function tpScoreSectionHTML() {
+    return '<div id="tp-score-head">' + _tpScoreHeadHTML() + '</div><div id="tp-score-ui">' + tpScoreUiHTML() + '</div>';
 }
 
 /** Cola de pendientes: encendido, caducidad y cuota máxima de la capacidad. */
@@ -55887,20 +55720,8 @@ function tpAddPriorityRule() {
     tpState.priorityRules.push({ id: 'r' + Date.now(), tier: 3, region: '*', regulation: '*', modelMatch: '', engMatch: '', label: 'Nueva regla' });
     tpSave(); tpRender();
 }
-// [v24] Las reglas de ratio y de prioridad se borraban de un toque, sin preguntar ni
-// deshacer — y una regla de ratio cambia el REQ y la cobertura de todo el laboratorio.
-function tpDeleteRatioRule(i) {
-    var r = (tpState.rules || [])[i]; if (!r) return;
-    var nombre = r.label || ((r.region || '*') + ' / ' + (r.regulation || '*'));
-    showConfirmDialog({ title: '¿Eliminar la regla «' + escapeHtml(nombre) + '»?',
-        message: 'Cambia el REQ de las configuraciones que cubría. Podrás deshacerlo unos segundos.',
-        type: 'danger', confirmText: 'Eliminar', cancelText: 'Cancelar' }).then(function(ok) {
-        if (!ok) return;
-        undoableAction('testplan', 'Se eliminó la regla «' + nombre + '»', function() {
-            tpState.rules.splice(i, 1); tpSave(); tpRender();
-        });
-    });
-}
+// [v24] Las reglas de prioridad se borraban de un toque, sin preguntar ni deshacer.
+// (Las de ratio: tpRuleDeleteAsk, js/reglas.js.)
 function tpDeletePriorityRule(id) {
     var r = (tpState.priorityRules || []).find(function(x) { return x.id === id; }); if (!r) return;
     var nombre = r.label || ('P' + (r.tier || ''));
@@ -58745,6 +58566,7 @@ function tpClearFamilyFilters() {
 function tpFamilyReqChip(f) {
     if (!f || f.reqStatus === 'cuenta' || !f.reqStatus) return '';
     if (f.reqStatus === 'excluida') return '<span class="tp-badge" style="background:var(--surface-2,#f1f5f9);color:var(--tp-dim);font-size: var(--fs-xs);" title="Fuera del conteo: ' + escapeHtml((f.reqExcluded && f.reqExcluded.reason) || '') + '">🚫 Fuera del conteo</span>';
+    if (f.reqStatus === 'sin-regla' && !f.noRuleCount) return '<span class="tp-badge" style="background:var(--surface-2,#f1f5f9);color:var(--tp-dim);font-size: var(--fs-xs);" title="Su regla en Plan → Reglas pide 0 pruebas">No se le piden pruebas</span>';
     if (f.reqStatus === 'sin-regla') return '<span class="tp-badge" style="background:var(--surface-2,#f1f5f9);color:var(--tp-dim);font-size: var(--fs-xs);" title="Su región y norma no tienen regla en Plan → Reglas">Sin regla · no cuenta</span>';
     return '<span class="tp-badge" style="background:rgba(245,158,11,0.15);color:var(--tp-amber);font-size: var(--fs-xs);" title="' + f.noRuleCount + ' configuración(es) sin regla no cuentan (' + (f.uncountedVol || 0).toLocaleString('es-MX') + ' unidades)">⚠ ' + f.noRuleCount + ' sin regla</span>';
 }
@@ -58767,7 +58589,8 @@ function tpFamilyReqRowHTML(f) {
               (f.reqExcluded && f.reqExcluded.by ? ' <span style="color:var(--tp-dim);">(' + escapeHtml(f.reqExcluded.by) + ')</span>' : '');
         btn = '<button class="tp-btn tp-btn-ghost" style="font-size: var(--fs-sm);" onclick="tpSetFamilyReqCount(\'' + k + '\', true)">↩ Que cuente</button>';
     } else if (f.reqStatus === 'sin-regla') {
-        txt = 'No cuenta: <strong>' + escapeHtml((f.rgns || []).join(', ')) + ' / ' + escapeHtml(f.reg || '') + '</strong> no tiene regla en Plan → Reglas.';
+        txt = f.noRuleCount ? 'No cuenta: <strong>' + escapeHtml((f.rgns || []).join(', ')) + ' / ' + escapeHtml(f.reg || '') + '</strong> no tiene regla en Plan → Reglas.'
+                            : 'No se le piden pruebas: así está en Plan → Reglas.';
         btn = '<button class="tp-btn tp-btn-ghost" style="font-size: var(--fs-sm);" onclick="tpSwitchTab(\'tp-rules\')">⚙️ Ir a Reglas</button>';
     } else {
         var r = f.rate || {};
@@ -59874,6 +59697,7 @@ function _tpAuditTestLabel(t) {
 function _tpAuditRuleText(f) {
     var nr = Object.keys(f.noRuleRgns || {}).filter(Boolean);
     if (f.excluded) return 'NOT COUNTED — family excluded in the platform (Plan → Families)' + (f.excluded.reason ? ': ' + f.excluded.reason : '');
+    if ((!f.rate || f.rate.none) && !Object.keys(f.noRuleRgns || {}).length && f.configs) return 'NOT COUNTED — its rule asks for 0 tests (Plan → Rules)';
     if (!f.rate || f.rate.none) return 'NOT COUNTED — no rule for its region/regulation (Plan → Rules)';
     return (f.rate.mixed ? 'Weighted: ' : '') + f.rate.labels.join(' + ') +
            (nr.length ? ' · not counted (no rule): ' + nr.join(', ') : '');
@@ -61415,13 +61239,13 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
     },
     'tp-rules': {
         title: 'Reglas',
-        text: 'Cuántas pruebas por cada N unidades según región y norma: solo cuenta para el plan lo que tiene regla aquí. También la tabla de prioridad (en qué orden propone el armador) y el propósito precargado por región (COP solo Europa).',
+        text: 'Cuántas pruebas pide el plan según región y norma, y en qué orden se prueban. Solo cuenta lo que tiene regla.',
         tips: [
-            'Una configuración sin regla no exige pruebas: no entra al REQ, a la cobertura ni al generador.',
-            'La regla de región + norma exacta tiene prioridad sobre la de región con "Todas".',
-            'Para dejar fuera una familia aunque su norma tenga regla: Plan → Familias → 🚫 Sacar del conteo.',
-            'Tabla de prioridad: el score es la suma de puntos. Arrastra regulaciones, actividades y familias a su nivel (0–10) y mira cómo se mueve el orden antes de guardar.',
-            'El propósito por región define qué se precarga en Alta al iniciar una prueba desde el plan (editable aquí).'
+            'Por decidir: normas con producción que nadie ha resuelto. "Así está bien" las deja sin pruebas y ya no se vuelve a preguntar.',
+            'Toca una regla para cambiarla: antes de guardar dice cuántas pruebas pediría.',
+            'La regla de región + norma gana sobre la de "todas las normas". A lo que lleva corporativo el armador le pide lo de corporativo, no la regla.',
+            'Para dejar fuera una sola familia: Plan → Familias → 🚫 Sacar del conteo.',
+            'En qué orden se prueban: toca una familia para ver sus puntos, o "Cambiar" para mover la tabla. El orden nuevo se ve antes de guardar.'
         ]
     },
     'tp-simulator': {
@@ -61446,14 +61270,11 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'tp-armar-help': { title: 'Armar la semana', text: 'Tres pasos en orden. ① La semana: cada día dice si es asueto (no se prueba ni se preacondiciona), cuántas pruebas de emisiones y de correlación lleva, y qué más hay en la celda (quality checks, mantenimiento, capacitación…). Un día solo puede probar si el día de preacondicionar se trabaja: por eso el lunes no prueba (su preacondicionamiento sería el domingo) y el día después de un asueto tampoco. La correlación ocupa su lugar pero no cuenta para el REQ ni para el CoP. ② Qué probar: elige los mercados, mira lo que recomienda la tabla de prioridad y, si quieres otra, búscala en cascada (modelo → año → motor → …). ③ Generar reparte las pruebas en los días que definiste.' },
     'tp-veh-per-slot': { title: 'Vehículos por par', text: 'Cuántos vehículos puedes preacondicionar y probar en el MISMO par de días (lun→mar, mar→mie, …). Depende de cuántas celdas o áreas de soak tiene el laboratorio. La capacidad máxima de la semana es pares × este número. Se comparte con todos los dispositivos.' },
     'tpBacklog': { title: 'Pendientes de semanas anteriores', text: 'Configuraciones que ya se planearon antes y siguen sin probarse. Cada semana que pasa suben de prioridad para que no se queden al fondo. Solo entra a la semana lo que cabe en la capacidad — el resto se queda en la cola. "✕" la saca de la cola pero NO cuenta como probada: el déficit y la cobertura no cambian, y puedes restaurarla desde "Descartadas".' },
-    'tp-copreq-help': { title: 'CoP de corporativo', text: 'Corporativo cuenta el CoP por año calendario: lo producido de enero a diciembre por familia, todos los años modelo juntos. Europa PRE-EURO 7 y General EURO-6C piden 3 ensayos hasta 7,500 unidades y 3 más por cada 5,000 (o fracción); Medio Oriente EURO-5 pide 1 ensayo por familia con producción en el año. Encendido, el Plan propone solo lo que le falta a cada familia y se lo pide a las configuraciones que siguen en producción. Apagado, esas normas vuelven a las reglas de ratio.' },
-    'tp-reqpurpose-help': { title: 'Qué acredita el REQ de emisiones', text: 'Cascade tiene ocho propósitos de prueba y no todos miden emisiones. Una prueba de OBD II verifica el diagnóstico a bordo, no el escape: se registra y se ve en el historial, pero no baja el déficit de emisiones ni sube la cobertura. Aquí decides cuáles sí cuentan. Desmarcar no borra nada — la evidencia sigue guardada, así que volver a marcar devuelve los mismos números.' },
-    'tp-ratio-help': { title: 'Reglas de Ratio', text: 'Define cuántas pruebas exige cada configuración por cada N unidades producidas, según región y regulación. SOLO cuenta para el plan lo que tiene regla aquí: una configuración sin regla no exige pruebas, no entra a la cobertura, al generador ni al Excel para auditoría. La regla de región + norma exacta gana sobre la de región con "Todas". Para dejar fuera una familia completa aunque su norma tenga regla, usa "🚫 Sacar del conteo" en Plan → Familias (pide motivo y queda en el historial).' },
+    'tp-ratio-help': { title: 'Cuántas pruebas se piden', text: 'Define cuántas pruebas exige cada configuración por cada N unidades producidas, según región y regulación. SOLO cuenta para el plan lo que tiene regla aquí: una configuración sin regla no exige pruebas, no entra a la cobertura, al generador ni al Excel para auditoría. La regla de región + norma exacta gana sobre la de región con "Todas". Para dejar fuera una familia completa aunque su norma tenga regla, usa "🚫 Sacar del conteo" en Plan → Familias (pide motivo y queda en el historial).' },
     'tp-carryover-help': { title: 'Cola de pendientes', text: 'Lo que quedó sin hacer en semanas anteriores. "Caducan" descarta lo que lleva demasiado tiempo arrastrándose (útil cuando cambian las prioridades) y "Máximo de la semana" limita cuántos lugares puede ocupar la cola, para que siempre quede espacio a lo actual. Ni caducar ni descartar cuentan como probado: el déficit y la cobertura no cambian.' },
     'tp-weekfilter-help': { title: 'Filtros de la semana', text: 'Restringe la propuesta a un subconjunto — por ejemplo solo body type 5DR y regulación EURO-6C — para dedicar la semana a ese tipo de vehículo. Los selectores se van estrechando entre sí, como la cascada del Alta. Las pruebas que fijaste a mano entran aunque no cumplan el filtro (se avisa).' },
     'tp-preview-help': { title: 'Propuesta en vivo', text: 'Lo que crearía "Generar" en este momento, con el día de preacondicionamiento y prueba de cada vehículo, su puntaje y de dónde salió (obligatoria, cola o déficit). Cambia solo al mover cualquier control de la izquierda.' },
     'tp-score-help': { title: 'Tabla de prioridad', text: 'El orden en que el armador propone pruebas sale de esta tabla: el score de cada configuración es la SUMA de sus puntos (regulación, actividad, familia, pendientes, días sin probar, volumen y bonos). Arrastra una ficha a otro nivel, o tócala y toca el nivel; varios pueden compartir nivel. Abajo se ve cómo se mueve el orden ANTES de guardar. Guardar cambia la tabla para todo el laboratorio y queda en el historial de cambios.' },
-    'tp-purpose-region-help': { title: 'Propósito por región', text: 'Qué propósito se precarga automáticamente en Alta cuando inicias una prueba desde el plan, según la región de la configuración (regla: COP solo para Europa; el resto son auditorías internas). El técnico siempre puede cambiarlo manualmente en Alta.' },
     'tp-csvimport-help': { title: 'Importar Plan de Producción', text: 'El CSV se FUSIONA con lo que ya tenías cargado — no borra meses anteriores, solo agrega o actualiza los que vengan en el archivo nuevo. Columnas esperadas: codigo_config, Modelo, Motor, Regulación, Región, etc. y una columna por mes (ej. Feb-26).' },
     'tp-availability-help': { title: 'Disponibilidad por semana', text: 'Marca "No disponible" las semanas de mantenimiento/paro del dinamómetro (no cuentan capacidad). "Cap" = número de pruebas que caben esa semana; "días" = cuántos días de la semana asistes. La capacidad real es pruebas/semana, no pruebas/día — puedes correr más de una por día.' },
     'tp-priority-help': { title: 'Reglas de Prioridad', text: 'Se evalúan de arriba a abajo — la PRIMERA regla que coincide asigna la prioridad (P1 = más urgente). Cada columna es un filtro que se va acotando en cascada; "Todas" es comodín. "Niveles" define cuántas prioridades (P1..P10) existen.' },
@@ -62509,6 +62330,427 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'tp-yearsummary-help': { title: 'Resumen del año', text: 'Cada prueba cuenta en su día de prueba (el mismo calendario del Plan). "Al 31 dic" = probadas + agendadas en planes aceptados (y las propuestas, si las cuentas). La tira de meses va de enero a diciembre; más oscuro = más pruebas ese mes.' },
     'tp-yearscore-help': { title: 'Prioridad al 31 dic', text: 'El score de cada familia hoy y el que tendría el 31 dic si se hacen las pruebas agendadas. Es el mismo cálculo del armador (Plan → Reglas → Tabla de prioridad); aquí solo se simula. ▲/▼ = lugares que sube o baja. "Pend." = pruebas que le faltan.' }
 });
+
+
+// @@module js/reglas.js
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  [3.49.0] PLAN → REGLAS                                               ║
+// ║  Cuántas pruebas se piden, en qué orden se prueban y otros ajustes.   ║
+// ║  La pantalla abre en lo que falta decidir y dice cada regla como una  ║
+// ║  frase; se corrige al tocarla. La tabla de prioridad (tp-score-*)     ║
+// ║  sigue en testplan.js: aquí solo se monta.                            ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+
+/** Qué secciones están abiertas. En memoria: es de esta visita, no una preferencia. */
+var _rg = { open: {} };
+
+// ── 1. El modelo ─────────────────────────────────────────────────────────────
+
+/**
+ * LA definición de lo que muestra Reglas. PURA.
+ * src: {rules, configs, corporate(cfg) = la pide corporativo, off(cfg) = familia fuera del
+ *       conteo, isEV(norma)}
+ * → {rows:[{rule, n, vol, hq, req, issue}], none:[…ratio 0], pending:[{rgn, reg, n, vol}], unruled}
+ * `req` = lo que la regla pide en las configuraciones que NO lleva corporativo.
+ * `issue`: 'repetida' (otra igual va antes y es la que manda) | 'sin-unidades'.
+ * `pending` = con producción, sin regla y sin nadie que las pida: falta decidir. Un eléctrico no
+ * lleva prueba de emisiones y lo que no se produce no pide nada: ninguno de los dos se pregunta.
+ */
+function tpRulesModel(src) {
+    var rules = src.rules || [], at = {}, seen = {};
+    var vol = function(c) { return (Number(c.total) || 0) + (Number(c.hist) || 0); };
+    var rows = rules.map(function(r) {
+        var k = _tpNorm(r.region || '*') + '|' + _tpNorm(r.regulation || '*');
+        var x = { rule: r, n: 0, vol: 0, hq: 0, req: 0, issue: '' };
+        if (seen[k]) x.issue = 'repetida';
+        else { seen[k] = true; at[k] = x; if (Number(r.ratio) > 0 && !(Number(r.per) > 0)) x.issue = 'sin-unidades'; }
+        return x;
+    });
+    var rowOf = function(m) { return m._matchType === 'sin-regla' ? null : at[_tpNorm(m.region || '*') + '|' + _tpNorm(m.regulation || '*')]; };
+    var pend = {}, unruled = 0, own = [];
+    (src.configs || []).forEach(function(c) {
+        if (!c || c.paused) return;
+        var x = rowOf(tpRuleMatch(rules, c)), hq = !!(src.corporate && src.corporate(c));
+        if (!hq) own.push(c);
+        if (x) { x.n++; x.vol += vol(c); if (hq) x.hq++; return; }
+        if (hq) return;
+        unruled++;
+        if (!vol(c) || (src.isEV && src.isEV(c.reg))) return;
+        var k = _tpNorm(c.rgn) + '|' + _tpNorm(c.reg);
+        var g = pend[k] || (pend[k] = { rgn: c.rgn || '', reg: c.reg || '', n: 0, vol: 0 });
+        g.n++; g.vol += vol(c);
+    });
+    // Lo que pide cada regla: la misma cuenta del plan (los rines juntos, tpTireGroupsCompute).
+    var G = tpTireGroupsCompute(own, {}, function(c) {
+        var m = tpRuleMatch(rules, c);
+        return src.off && src.off(c) ? Object.assign({}, m, { ratio: 0 }) : m;
+    }).groups;
+    Object.keys(G).forEach(function(k) { var x = rowOf(G[k].rule); if (x) x.req += G[k].req; });
+    var byVol = function(a, b) { return (b.vol - a.vol) || (b.n - a.n); };
+    // Al final, las que hoy no deciden nada: las lleva corporativo o no aplican a nada.
+    var idle = function(x) { return x.hq === x.n ? 1 : 0; };
+    return {
+        rows: rows.filter(function(x) { return Number(x.rule.ratio) > 0; }).sort(function(a, b) { return (idle(a) - idle(b)) || byVol(a, b); }),
+        none: rows.filter(function(x) { return !(Number(x.rule.ratio) > 0); }).sort(byVol),
+        pending: Object.keys(pend).map(function(k) { return pend[k]; }).sort(byVol),
+        unruled: unruled
+    };
+}
+
+/** El modelo con los datos de este equipo. `rules` permite preguntar "¿y si la regla fuera…?". */
+function _tpRulesModelNow(rules) {
+    var hq = {};
+    tpGetAnalysis().forEach(function(a) { if (a.copYear) hq[a.desc] = true; });
+    return tpRulesModel({
+        rules: rules || tpState.rules, configs: tpState.planData,
+        corporate: function(c) { return !!hq[c.desc]; },
+        off: function(c) { return tpFamilyReqExcluded(tpFamilyKeyForCfg(c)); },
+        isEV: function(reg) { return typeof _isEVRegulation === 'function' && _isEVRegulation(reg); }
+    });
+}
+
+function _rgN(n) { return (Number(n) || 0).toLocaleString('es-MX'); }
+function _rgCfg(n) { return n === 1 ? '1 configuración' : _rgN(n) + ' configuraciones'; }
+function _rgTests(n) { return n === 1 ? '1 prueba' : _rgN(n) + ' pruebas'; }
+
+/** A quién aplica una regla, como se dice. */
+function tpRuleWho(region, regulation) {
+    var all = function(v) { v = _tpNorm(v || '*'); return v === '*'; };
+    if (all(region) && all(regulation)) return 'Todo lo demás';
+    return (all(region) ? 'Cualquier región' : uiLabel('region', region)) + ' · ' + (all(regulation) ? 'todas las normas' : regulation);
+}
+/** Lo que pide una regla, como se dice. PURA. */
+function tpRuleAsk(r) {
+    if (!(Number(r.ratio) > 0)) return 'No se le piden pruebas';
+    if (!(Number(r.per) > 0)) return 'Falta decir por cada cuántas unidades';
+    return _rgTests(Number(r.ratio)) + ' por cada ' + _rgN(r.per) + ' unidades';
+}
+/** El nombre que la app le pone a una regla (el que sale en el Excel de auditoría). PURA. */
+function _tpRuleAutoLabel(region, regulation) {
+    region = region || '*'; regulation = regulation || '*';
+    return regulation === '*' ? (region === '*' ? 'Todas' : region) : region + ' / ' + regulation;
+}
+
+// ── 2. Escribir una regla ────────────────────────────────────────────────────
+
+function tpRuleById(id) { return (tpState.rules || []).find(function(r) { return String(r.id) === String(id); }) || null; }
+
+/** ¿Se puede guardar esta regla? PURA. → {ok} | {ok:false, field, msg} */
+function tpRuleCheck(rules, id, d) {
+    var ratio = Number(d.ratio), per = Number(d.per);
+    if (d.ratio === '' || !isFinite(ratio) || ratio < 0) return { ok: false, field: 'ratio', msg: 'Escribe cuántas pruebas. Con 0 no se le piden.' };
+    if (ratio > 0 && (d.per === '' || !isFinite(per) || per <= 0)) return { ok: false, field: 'per', msg: 'Escribe por cada cuántas unidades (Ej.: 10000).' };
+    var k = function(r) { return _tpNorm(r.region || '*') + '|' + _tpNorm(r.regulation || '*'); };
+    var twin = (rules || []).find(function(r) { return String(r.id) !== String(id) && k(r) === k(d); });
+    if (twin) return { ok: false, field: 'regulation', msg: 'Ya hay una regla para eso (' + tpRuleAsk(twin).toLowerCase() + '). Corrige esa.' };
+    return { ok: true };
+}
+
+/**
+ * EL escritor de una regla. id = null la crea. Pide plan.manage, sella `updatedAt` (gana la
+ * edición más nueva entre equipos) y queda en el historial con antes y después.
+ */
+function tpRuleSave(id, d, opts) {
+    opts = opts || {};
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar las reglas del plan')) return { ok: false, msg: '' };
+    var chk = tpRuleCheck(tpState.rules, id, d);
+    if (!chk.ok) return chk;
+    var old = id == null ? null : tpRuleById(id);
+    if (id != null && !old) return { ok: false, msg: 'Otra persona borró esta regla mientras la editabas.' };
+    var snap = function(r) { return r ? { region: r.region, regulation: r.regulation, ratio: r.ratio, per: r.per, label: r.label } : null; };
+    var before = snap(old);
+    var by = (typeof authGetCurrentUserName === 'function' && authGetCurrentUserName('')) || '';
+    var region = d.region || '*', regulation = d.regulation || '*';
+    // El nombre que puso la app sigue a la regla; el que escribió una persona se queda.
+    var label = String(d.label || '').trim();
+    if (!label || (old && label === old.label && label === _tpRuleAutoLabel(old.region, old.regulation))) label = _tpRuleAutoLabel(region, regulation);
+    var next = { region: region, regulation: regulation, ratio: Number(d.ratio), per: Number(d.per) > 0 ? Number(d.per) : 10000,
+                 label: label, updatedAt: new Date().toISOString(), by: by };
+    if (before && stableStringify(before) === stableStringify(snap(next))) return { ok: true, same: true };
+    if (old) Object.assign(old, next);
+    else {
+        var maxId = tpState.rules.reduce(function(m, r) { return Math.max(m, Number(r.id) || 0); }, 0);
+        old = Object.assign({ id: maxId + 1 }, next);
+        tpState.rules.push(old);
+    }
+    if (typeof auditLog === 'function') auditLog('testplan', before ? 'regla_editada' : 'regla_agregada', { type: 'config', id: old.id, label: tpRuleWho(region, regulation) },
+        tpRuleAsk(next), { before: before || {}, after: snap(next) });
+    if (!opts.skipSave) { tpSave(); tpRender(); }
+    return { ok: true, id: old.id };
+}
+
+/** "Así está bien": lo que falta decidir queda escrito como regla de cero. No cambia ningún número. */
+function tpRulesSettle() {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar las reglas del plan')) return;
+    var list = _tpRulesModelNow().pending;
+    if (!list.length) return;
+    undoableAction('testplan', list.length === 1 ? '1 norma quedó sin pruebas' : list.length + ' normas quedaron sin pruebas', function() {
+        list.forEach(function(g) { tpRuleSave(null, { region: g.rgn, regulation: g.reg, ratio: 0, per: 10000 }, { skipSave: true }); });
+        tpSave(); tpRender();
+    });
+}
+
+function tpRuleDeleteAsk(id) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'borrar una regla del plan')) return;
+    var r = tpRuleById(id); if (!r) return;
+    var who = tpRuleWho(r.region, r.regulation);
+    showConfirmDialog({ title: '¿Borrar la regla de ' + escapeHtml(who) + '?',
+        message: 'Lo que cubría se queda sin regla, o pasa a una más general si la hay. Podrás deshacerlo unos segundos.',
+        type: 'danger', confirmText: 'Borrar', cancelText: 'Cancelar' }).then(function(ok) {
+        if (!ok || !tpRuleById(id)) return;
+        undoableAction('testplan', 'Se borró la regla de ' + who, function() {
+            tpState.rules = tpState.rules.filter(function(x) { return x !== tpRuleById(id); });
+            if (typeof auditLog === 'function') auditLog('testplan', 'regla_borrada', { type: 'config', id: r.id, label: who }, tpRuleAsk(r),
+                { before: { region: r.region, regulation: r.regulation, ratio: r.ratio, per: r.per }, after: {} });
+            tpSave(); tpRender();
+        });
+    });
+}
+
+/** Regiones y normas que se pueden elegir: las del catálogo, las del plan y las que ya tienen regla. */
+function _tpRuleChoices(field, ruleField, header, current) {
+    var seen = {}, out = [];
+    var add = function(v) { v = String(v || '').trim(); var k = _tpNorm(v); if (!v || v === '*' || seen[k]) return; seen[k] = true; out.push(v); };
+    add(current);
+    (tpState.planData || []).forEach(function(c) { add(c[field]); });
+    (typeof allConfigurations !== 'undefined' ? allConfigurations : []).forEach(function(c) { add(c[header]); });
+    (tpState.rules || []).forEach(function(r) { add(r[ruleField]); });
+    return out.sort();
+}
+
+/** El editor de una regla: quién, cuántas y qué pasa si se guarda. */
+function tpRuleEdit(id, seed) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar las reglas del plan')) return;
+    var r = id == null ? Object.assign({ region: '*', regulation: '*', ratio: 1, per: 10000, label: '' }, seed || {}) : tpRuleById(id);
+    if (!r) { showToast('Otra persona borró esta regla.', 'info'); tpRender(); return; }
+    var sel = function(name, label, opts, cur, all, kind) {
+        return '<label class="rg-f"><span>' + label + '</span><select id="rg-' + name + '" class="tp-select"><option value="*">' + all + '</option>' +
+            opts.map(function(o) { return '<option value="' + escapeHtml(o) + '"' + (_tpNorm(o) === _tpNorm(cur) ? ' selected' : '') + '>' + escapeHtml(kind ? uiLabel(kind, o) : o) + '</option>'; }).join('') +
+            '</select></label>';
+    };
+    var body = '<div class="rg-form" oninput="_tpRuleEditPreview(' + (id == null ? 'null' : '\'' + escapeHtml(String(id)) + '\'') + ')">' +
+        sel('region', 'Región', _tpRuleChoices('rgn', 'region', 'REGION', r.region), r.region, 'Todas las regiones', 'region') +
+        sel('regulation', 'Norma', _tpRuleChoices('reg', 'regulation', 'EMISSION REGULATION', r.regulation), r.regulation, 'Todas las normas') +
+        '<div class="rg-f2"><label class="rg-f"><span>Pruebas</span><input id="rg-ratio" class="tp-input" type="number" inputmode="numeric" min="0" step="1" value="' + escapeHtml(String(r.ratio)) + '"></label>' +
+        '<label class="rg-f"><span>Por cada… unidades</span><input id="rg-per" class="tp-input" type="number" inputmode="numeric" min="0" step="any" value="' + escapeHtml(String(r.per)) + '"></label></div>' +
+        '<p class="rg-prev" id="rg-prev" aria-live="polite"></p>' +
+        '<details class="rg-more"><summary>Nombre en el Excel de auditoría</summary><input id="rg-label" class="tp-input" aria-label="Nombre en el Excel de auditoría" placeholder="Ej.: USA / SULEV 30" value="' + escapeHtml(r.label || '') + '"></details>' +
+        (id == null ? '' : '<button type="button" class="tp-btn tp-btn-ghost rg-del" id="rg-del">🗑 Borrar esta regla</button>') + '</div>';
+    var close = function() { document.getElementById('globalModal').style.display = 'none'; };
+    showModal({ title: id == null ? 'Agregar una regla' : escapeHtml(tpRuleWho(r.region, r.regulation)), body: body, buttons: [
+        { label: 'Cancelar' },
+        { label: 'Guardar', cls: 'btn-primary', onclick: function() {
+            var res;
+            undoableAction('testplan', 'Regla guardada', function() { res = tpRuleSave(id, _tpRuleForm()); return res.ok && !res.same; });
+            if (res.ok) { close(); return; }
+            if (res.field) uiInvalid(document.getElementById('rg-' + res.field), res.msg); else if (res.msg) showToast(res.msg, 'error');
+        } }
+    ] });
+    var del = document.getElementById('rg-del');
+    if (del) del.addEventListener('click', function() { close(); var m = document.getElementById('globalModal'); if (m) m.remove(); tpRuleDeleteAsk(id); });
+    _tpRuleEditPreview(id);
+}
+function _tpRuleForm() {
+    var v = function(k) { var e = document.getElementById('rg-' + k); return e ? e.value : ''; };
+    return { region: v('region'), regulation: v('regulation'), ratio: v('ratio'), per: v('per'), label: v('label') };
+}
+
+/** Lo que cambia si se guarda, con la misma cuenta del plan. */
+function _tpRuleEditPreview(id) {
+    var el = document.getElementById('rg-prev'); if (!el) return;
+    var d = _tpRuleForm(), chk = tpRuleCheck(tpState.rules, id, d);
+    if (!chk.ok) { el.textContent = chk.msg; return; }
+    var draft = { id: '__draft', region: d.region, regulation: d.regulation, ratio: Number(d.ratio), per: Number(d.per) || 1, label: '' };
+    var rest = tpState.rules.filter(function(r) { return id == null || String(r.id) !== String(id); });
+    var find = function(m) { return m.rows.concat(m.none).find(function(x) { return x.rule.id === draft.id || (id != null && String(x.rule.id) === String(id)); }); };
+    var sum = function(m) { return m.rows.reduce(function(s, x) { return s + x.req; }, 0); };
+    var hoy = _tpRulesModelNow(), con = _tpRulesModelNow(rest.concat([draft])), x = find(con);
+    var mine = x ? x.n - x.hq : 0, a = sum(hoy), b = sum(con);
+    el.textContent = !x || !x.n ? 'Hoy no aplica a nada del plan de producción.'
+        : (mine ? 'Aplica a ' + _rgCfg(mine) + (x.rule.ratio > 0 ? ' y pide ' + _rgTests(x.req) + '.' : ': no se les piden pruebas.') : '') +
+          (x.hq ? (mine ? ' Otras ' : 'Aplica a ') + _rgCfg(x.hq) + (mine ? ' las' : ', que') + ' lleva corporativo: el armador no usa esta regla con ellas.' : '') +
+          (a !== b ? ' El total de estas reglas pasa de ' + _rgN(a) + ' a ' + _rgTests(b) + '.' : '');
+}
+
+// ── 3. La pantalla ───────────────────────────────────────────────────────────
+
+function _rgDetails(key, cls, title, value, body, tone) {
+    return '<details class="rg-set ' + cls + '"' + (_rg.open[key] ? ' open' : '') + ' ontoggle="_rg.open[\'' + key + '\']=this.open">' +
+           '<summary><span class="rg-t"><b>' + title + '</b>' + (value ? '<span class="rg-v' + (tone ? ' rg-v--' + tone : '') + '">' + value + '</span>' : '') + '</span></summary>' +
+           '<div class="rg-body">' + body + '</div></details>';
+}
+
+function _rgRuleHTML(x) {
+    var r = x.rule, sub = x.issue === 'repetida' ? 'Está repetida: manda la otra regla igual' : !x.n ? 'Hoy no aplica a nada del plan'
+        : x.hq === x.n && x.rule.ratio > 0 ? _rgCfg(x.n) + ' · el armador usa lo de corporativo, no esta regla'
+        : _rgCfg(x.n) + (x.rule.ratio > 0 ? ' · pide ' + _rgTests(x.req) : '') + (x.hq ? ' · ' + x.hq + ' las lleva corporativo' : '');
+    return '<button type="button" class="rg-rule' + (x.issue ? ' rg-rule--bad' : '') + (!x.n || (x.hq === x.n && x.n) ? ' rg-rule--off' : '') + '" onclick="tpRuleEdit(\'' + escapeHtml(String(r.id)) + '\')">' +
+           '<span class="rg-t"><b>' + escapeHtml(tpRuleWho(r.region, r.regulation)) + '</b>' + (r.ratio > 0 ? '<span>' + tpRuleAsk(r) + '</span>' : '') + '<small>' + sub + '</small></span></button>';
+}
+
+/** Lo que falta decidir. Sin nada pendiente no ocupa espacio. */
+function _rgPendingHTML(m) {
+    var h = '', bad = m.rows.concat(m.none).filter(function(x) { return x.issue; });
+    if (bad.length) h += '<p class="rg-warn">⚠ ' + (bad.length === 1 ? 'Una regla no se está usando' : bad.length + ' reglas no se están usando') + ': ' +
+        bad.map(function(x) { return escapeHtml(tpRuleWho(x.rule.region, x.rule.regulation)) + (x.issue === 'repetida' ? ' (repetida)' : ' (sin unidades)'); }).join(', ') + '. Tócala abajo para corregirla.</p>';
+    if (!m.pending.length) return h;
+    var n = m.pending.length, max = 4, all = _rg.open.pend || n <= max + 1;
+    var row = function(g) {
+        return '<li><span class="rg-t"><b>' + escapeHtml(tpRuleWho(g.rgn, g.reg)) + '</b><small>' + _rgCfg(g.n) + ' · ' + _rgN(g.vol) + ' unidades</small></span>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" data-rgn="' + escapeHtml(g.rgn) + '" data-reg="' + escapeHtml(g.reg) + '" onclick="tpRuleEdit(null,{region:this.dataset.rgn,regulation:this.dataset.reg})">Pedir pruebas</button></li>';
+    };
+    return h + '<section class="rg-pend"><h3>Por decidir</h3><p>' + (n === 1 ? 'Una norma con producción no tiene regla: no se le piden pruebas.' : n + ' normas con producción no tienen regla: no se les piden pruebas.') + '</p><ul>' +
+        m.pending.slice(0, all ? n : max).map(row).join('') + '</ul><div class="rg-acts">' +
+        '<button type="button" class="tp-btn tp-btn-primary" onclick="tpRulesSettle()">✔ Así está bien</button>' +
+        (all ? '' : '<button type="button" class="eq-link" onclick="_rg.open.pend=true;tpRender()">Ver las otras ' + (n - max) + '</button>') + '</div></section>';
+}
+
+function tpRenderRules(el) {
+    var m = _tpRulesModelNow();
+    var h = _rgPendingHTML(m);
+
+    h += '<div class="rg-head"><h3 data-help="tp-ratio-help">Cuántas pruebas se piden</h3><button type="button" class="tp-btn tp-btn-ghost" onclick="tpRuleEdit(null)">+ Agregar</button></div>' +
+         '<div class="rg-list">' + m.rows.map(_rgRuleHTML).join('');
+    if (m.none.length) h += _rgDetails('none', 'rg-in', 'No se les piden pruebas', m.none.length === 1 ? '1 regla' : m.none.length + ' reglas', m.none.map(_rgRuleHTML).join(''));
+    h += _tpExcludedFamiliesHTML() + '</div>';
+
+    h += tpScoreSectionHTML();
+
+    h += '<div class="rg-head"><h3>Otros ajustes</h3></div><div class="rg-list">' + _rgCorporateHTML() + _rgPurposesHTML() + _rgStartHTML() + _rgPresetsHTML() + '</div>';
+    el.innerHTML = '<div class="rg">' + h + '</div>';
+    // [3.26.0] La tabla de prioridad se arrastra: conectar sus tableros.
+    tpScoreUiWire();
+}
+
+/** [2.36.0] Las familias fuera del conteo, con su motivo y el botón para regresarlas. */
+function _tpExcludedFamiliesHTML() {
+    var ex = tpState.reqFamilies || {};
+    var keys = Object.keys(ex).filter(function(k) { return ex[k] && ex[k].excluded; });
+    if (!keys.length) return '';
+    return _rgDetails('fams', 'rg-in', 'Familias fuera del conteo', keys.length === 1 ? '1 familia' : keys.length + ' familias', keys.map(function(k) {
+        var e = ex[k], cfg = (tpState.planData || []).find(function(c) { return tpFamilyKeyForCfg(c) === k; });
+        var name = cfg ? tpFamilyShortLabel(cfg) : k.split('|').filter(function(x) { return x && x !== '0'; }).join(' ');
+        return '<div class="rg-line"><span class="rg-t"><b>' + escapeHtml(name) + '</b><small>' + escapeHtml(e.reason || '') + (e.by ? ' · ' + escapeHtml(e.by) : '') +
+            (e.at ? ' · ' + escapeHtml(String(e.at).slice(0, 10)) : '') + '</small></span>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="tpSetFamilyReqCount(\'' + escapeHtml(k).replace(/'/g, "\\'") + '\', true)">↩ Que cuente</button></div>';
+    }).join(''));
+}
+
+/** [3.13.0] De dónde sale lo que se pide a las familias de CoP de corporativo. */
+function _rgCorporateHTML() {
+    var on = tpCopReqModeOn(), s = on ? tpCopReqSummary() : null;
+    var body = '<p>A estas familias el armador les pide lo que les falta en el <b>año calendario</b>, con todos los años modelo juntos: el mismo número del estatus CoP. Las demás siguen con las reglas de arriba.</p>' +
+        '<label class="rg-check"><input type="checkbox" id="tp-copreq-mode"' + (on ? ' checked' : '') + ' onchange="tpSetCopReqMode(this.checked)"><span>Usar lo que pide corporativo</span></label><ul class="rg-ul">' +
+        (typeof COP_HQ_RULES !== 'undefined' ? COP_HQ_RULES : []).map(function(r) {
+            return '<li><b>' + escapeHtml(r.label) + ':</b> ' + escapeHtml(typeof copYearRuleText === 'function' ? copYearRuleText(r.rule) : r.rule) + '</li>';
+        }).join('') + '</ul>' +
+        (s ? '<p>' + s.year + ': ' + (s.families === 1 ? '1 familia' : s.families + ' familias') + ', se piden ' + _rgTests(s.req) + ' y ' + (s.pending === 1 ? 'falta 1' : 'faltan ' + s.pending) + '.</p>'
+           : on ? '' : '<p class="rg-warn">Apagado: estas familias usan las reglas de arriba, por configuración.</p>');
+    return _rgDetails('copreq', '', 'CoP de corporativo', !on ? 'Apagado' : s && s.pending ? (s.pending === 1 ? 'Falta 1 prueba' : 'Faltan ' + s.pending + ' pruebas') : 'Encendido', body, on ? '' : 'warn');
+}
+
+/** [v23.1] Qué propósitos acreditan el REQ. Ver tpTestedCountsForReq, LA definición. */
+function _rgPurposesHTML() {
+    var rq = tpReqPurposes(), no = tpNoReqBreakdown();
+    var on = TP_PURPOSES_VALID.filter(function(p) { return rq[p] !== false; }).length;
+    var body = '<p>Una prueba de OBD II se registra, pero no es de emisiones y no cuenta. Quitar un propósito no borra nada: al volver a marcarlo regresan los mismos números.</p><div class="rg-grid">' +
+        TP_PURPOSES_VALID.map(function(p) {
+            var n = no.byPurpose[p] || 0;
+            return '<label class="rg-check"><input type="checkbox"' + (rq[p] !== false ? ' checked' : '') + ' onchange="tpSetReqPurpose(\'' + p + '\', this.checked)"><span>' +
+                   escapeHtml(uiLabel('purpose', p)) + (n ? ' <small>' + n + ' fuera</small>' : '') + '</span></label>';
+        }).join('') + '</div>' + (no.total ? '<p>Hoy quedan fuera ' + _rgTests(no.total) + '.</p>' : '');
+    return _rgDetails('req', '', 'Qué acredita el REQ de emisiones', on + ' de ' + TP_PURPOSES_VALID.length + ' propósitos', body);
+}
+
+/** [v15.8] Con qué propósito nace una prueba que se inicia desde el plan. */
+function _rgStartHTML() {
+    var sp = tpState.startPurposeByRegion || {};
+    var body = '<p>Se pone solo en el Alta y siempre se puede cambiar ahí.</p>' + [['EUROPE', 'Europa'], ['*', 'Las demás regiones']].map(function(z) {
+        return '<div class="rg-f"><span>' + z[1] + '</span><select class="tp-select" data-chips aria-label="Propósito para ' + z[1] + '" onchange="tpSetStartPurpose(\'' + z[0] + '\', this.value)">' +
+            TP_PURPOSES_VALID.map(function(p) { return '<option value="' + p + '"' + (sp[z[0]] === p ? ' selected' : '') + '>' + escapeHtml(uiLabel('purpose', p)) + '</option>'; }).join('') + '</select></div>';
+    }).join('');
+    return _rgDetails('start', '', 'Propósito al iniciar una prueba', 'Europa: ' + escapeHtml(uiLabel('purpose', sp.EUROPE || 'COP-Emisiones')), body);
+}
+
+// ── 4. Plantillas ────────────────────────────────────────────────────────────
+
+function _rgPresetsHTML() {
+    var L = tpState.rulePresets || [];
+    var body = '<p>Guardan las reglas y la tabla de prioridad, para volver a ellas.</p>' + L.map(function(p) {
+        return '<div class="rg-line"><span class="rg-t"><b>' + escapeHtml(p.name) + '</b><small>' + (p.rules || []).length + ' reglas · ' + new Date(p.created).toLocaleDateString('es-MX') + '</small></span>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" onclick="tpLoadRulePreset(' + Number(p.id) + ')">Usar</button>' +
+            '<button type="button" class="tp-btn tp-btn-ghost" aria-label="Borrar la plantilla ' + escapeHtml(p.name) + '" onclick="tpDeleteRulePreset(' + Number(p.id) + ')">🗑</button></div>';
+    }).join('') + '<div class="rg-acts"><button type="button" class="tp-btn tp-btn-ghost" onclick="tpSaveRulePreset()">💾 Guardar las de hoy</button>' +
+        '<button type="button" class="tp-btn tp-btn-ghost" onclick="tpRulesFactory()">↺ Volver a las de fábrica</button></div>';
+    return _rgDetails('presets', '', 'Plantillas de reglas', L.length ? L.length + ' de 5' : 'Ninguna', body);
+}
+
+/** Reemplaza todas las reglas: las que ya existían conservan su identidad y se sellan ahora. */
+function _tpRulesReplace(list, action, detail) {
+    var at = new Date().toISOString(), map = function(a) { return a.map(function(r) { return tpRuleWho(r.region, r.regulation) + ': ' + tpRuleAsk(r); }); };
+    var before = map(tpState.rules);
+    tpState.rules = JSON.parse(JSON.stringify(list)).map(function(r) { r.updatedAt = at; return r; });
+    if (typeof auditLog === 'function') auditLog('testplan', action, { type: 'config', label: 'Reglas del plan' }, detail, { before: { reglas: before }, after: { reglas: map(tpState.rules) } });
+}
+
+function tpRulesFactory() {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar las reglas del plan')) return;
+    showConfirmDialog({ title: '¿Volver a las reglas de fábrica?', message: 'Se reemplazan todas las de esta pantalla. La tabla de prioridad no cambia. Podrás deshacerlo unos segundos.', type: 'warning', confirmText: 'Reemplazar', cancelText: 'Cancelar' }).then(function(ok) {
+        if (ok) undoableAction('testplan', 'Reglas de fábrica puestas', function() { _tpRulesReplace(tpDefaultRules(), 'reglas_restauradas', 'Reglas de fábrica'); tpSave(); tpRender(); });
+    });
+}
+
+function tpSaveRulePreset() {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'guardar una plantilla de reglas')) return;
+    if (!tpState.rulePresets) tpState.rulePresets = [];
+    if (tpState.rulePresets.length >= 5) { showToast('Ya hay 5 plantillas. Borra una para guardar otra.', 'warning'); return; }
+    var sug = 'Reglas ' + new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    uiPrompt({ title: '💾 Guardar plantilla', label: 'Nombre de la plantilla', value: sug, required: true, confirmText: 'Guardar' })
+    .then(function(name) { if (name) _tpSaveRulePresetNamed(name); });
+}
+
+function _tpSaveRulePresetNamed(name) {
+    var copy = function(x) { return JSON.parse(JSON.stringify(x)); };
+    tpState.rulePresets.push({ id: Date.now(), name: name, rules: copy(tpState.rules), weights: copy(tpState.weights),
+        regionPriority: copy(tpState.regionPriority || {}), scoreTable: copy(tpScoreTable()), created: new Date().toISOString() });
+    tpSave(); tpRender();
+    auditLog('tp', 'rule_saved', { type: 'rule', label: name }, 'Plantilla de reglas guardada');
+    showToast('Plantilla "' + name + '" guardada', 'success');
+}
+
+function _tpPreset(id) { return (tpState.rulePresets || []).find(function(p) { return String(p.id) === String(id); }) || null; }
+
+function tpLoadRulePreset(id) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'cambiar las reglas del plan')) return;
+    var p = _tpPreset(id); if (!p) return;
+    showConfirmDialog({ title: '¿Usar la plantilla «' + escapeHtml(p.name) + '»?', message: 'Reemplaza las reglas y la tabla de prioridad de todo el laboratorio. Podrás deshacerlo unos segundos.', type: 'warning', confirmText: 'Usar', cancelText: 'Cancelar' }).then(function(ok) {
+        if (!ok) return;
+        undoableAction('testplan', 'Plantilla «' + p.name + '» puesta', function() {
+            var copy = function(x) { return JSON.parse(JSON.stringify(x)); };
+            _tpRulesReplace(p.rules || [], 'plantilla_reglas', 'Plantilla «' + p.name + '»');
+            if (p.weights) tpState.weights = copy(p.weights);
+            if (p.regionPriority) tpState.regionPriority = copy(p.regionPriority);
+            // [3.26.0] La tabla de prioridad viaja con la plantilla (sellada ahora, para que gane en el sync).
+            if (p.scoreTable) {
+                tpState.scoreTable = Object.assign(copy(p.scoreTable), { updatedAt: new Date().toISOString(), by: (typeof authGetCurrentUserName === 'function' && authGetCurrentUserName('')) || '' });
+                _tpScoreDraft = null;
+            }
+            tpSave(); tpRender();
+        });
+    });
+}
+
+function tpDeleteRulePreset(id) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'borrar una plantilla de reglas')) return;
+    var p = _tpPreset(id); if (!p) return;
+    showConfirmDialog({ title: '¿Borrar la plantilla «' + escapeHtml(p.name) + '»?', message: 'Las reglas de hoy no cambian. Podrás deshacerlo unos segundos.', type: 'danger', confirmText: 'Borrar', cancelText: 'Cancelar' }).then(function(ok) {
+        if (!ok) return;
+        undoableAction('testplan', 'Plantilla borrada', function() {
+            tpState.rulePresets = tpState.rulePresets.filter(function(x) { return String(x.id) !== String(id); });
+            tpSave(); tpRender();
+        });
+    });
+}
 
 
 // @@module js/panel.js
@@ -75976,7 +76218,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612262150' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612262217' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -101014,7 +101256,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10742,"mods":[[10745,"js/app.js",21569],[21573,"js/uiflow.js",21911],[21915,"js/cop15.js",33744],[33748,"js/inventory.js",41942],[41946,"js/cuarto.js",44207],[44211,"js/sitio.js",46583],[46587,"js/ronda.js",46867],[46871,"js/hoja.js",47094],[47098,"js/conslist.js",47706],[47710,"js/testplan.js",61466],[61470,"js/bloques.js",62098],[62102,"js/resumen.js",62511],[62515,"js/panel.js",67909],[67913,"js/projects.js",70202],[70206,"js/auth.js",71279],[71283,"js/signatures.js",71645],[71649,"js/firebase-sync.js",79782],[79786,"js/envivo.js",80856],[80860,"js/cop_validator.js",86018],[86022,"js/copreport.js",88258],[88262,"js/cophq.js",89073],[89077,"js/copeu.js",89493],[89497,"js/homolog.js",91622],[91626,"js/icmsfoto.js",92440],[92444,"js/vets.js",94283],[94287,"js/vetsqr.js",94692],[94696,"js/historico.js",95610],[95614,"js/review.js",96086],[96090,"js/opcards.js",96822],[96826,"js/pasos.js",97177],[97181,"js/handoff.js",97460],[97464,"js/ficha.js",97973],[97977,"js/relevo.js",98357],[98361,"js/momentos.js",98498],[98502,"js/diaria.js",99224],[99228,"js/normas.js",99651],[99655,"js/digest.js",100586],[100590,"js/xlsxw.js",100970],[100974,"js/bugreport.js",102177]]};
+var BUG_LINE_MAP = {"tag":10801,"mods":[[10804,"js/app.js",21648],[21652,"js/uiflow.js",21990],[21994,"js/cop15.js",33823],[33827,"js/inventory.js",42021],[42025,"js/cuarto.js",44286],[44290,"js/sitio.js",46662],[46666,"js/ronda.js",46946],[46950,"js/hoja.js",47173],[47177,"js/conslist.js",47785],[47789,"js/testplan.js",61287],[61291,"js/bloques.js",61919],[61923,"js/resumen.js",62332],[62336,"js/reglas.js",62753],[62757,"js/panel.js",68151],[68155,"js/projects.js",70444],[70448,"js/auth.js",71521],[71525,"js/signatures.js",71887],[71891,"js/firebase-sync.js",80024],[80028,"js/envivo.js",81098],[81102,"js/cop_validator.js",86260],[86264,"js/copreport.js",88500],[88504,"js/cophq.js",89315],[89319,"js/copeu.js",89735],[89739,"js/homolog.js",91864],[91868,"js/icmsfoto.js",92682],[92686,"js/vets.js",94525],[94529,"js/vetsqr.js",94934],[94938,"js/historico.js",95852],[95856,"js/review.js",96328],[96332,"js/opcards.js",97064],[97068,"js/pasos.js",97419],[97423,"js/handoff.js",97702],[97706,"js/ficha.js",98215],[98219,"js/relevo.js",98599],[98603,"js/momentos.js",98740],[98744,"js/diaria.js",99466],[99470,"js/normas.js",99893],[99897,"js/digest.js",100828],[100832,"js/xlsxw.js",101212],[101216,"js/bugreport.js",102419]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

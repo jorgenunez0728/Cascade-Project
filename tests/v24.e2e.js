@@ -150,7 +150,7 @@ const frame = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() =>
         chk('B4: sin números en blanco sobre blanco en la captura', cap.invisible === 0, JSON.stringify(cap));
 
         const rule = await page.evaluate(async () => {
-            const n0 = tpState.rules.length; tpDeleteRatioRule(0);
+            const n0 = tpState.rules.length; tpRuleDeleteAsk(tpState.rules[0].id);
             await new Promise(r => setTimeout(r, 80));
             const asked = !!document.querySelector('.custom-modal-overlay [data-action="confirm"]');
             document.querySelector('.custom-modal-overlay [data-action="cancel"]').click();
@@ -186,6 +186,7 @@ const frame = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() =>
         const w = await page.evaluate(async () => {
             switchPlatform('testplan'); tpSwitchTab('tp-rules');
             await new Promise(r => setTimeout(r, 300));
+            tpScoreEdit(true);   // [3.49.0] la tabla se abre con Cambiar
             return !!document.querySelector('#tp-score-ui .tp-score-level');
         });
         chk('B3: [3.26.0] Reglas muestra la tabla de prioridad (los pesos por % se retiraron)', w === true, String(w));
