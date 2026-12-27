@@ -721,25 +721,6 @@ t('tpWeekAvUnion: por semana gana la edición más reciente, simétrica', () => 
     eq(sandbox.tpWeekAvNewTo(a, b), true); eq(sandbox.tpWeekAvNewTo(b, a), true, '2026-11-09 es nueva para b:');
     eq(sandbox.tpWeekAvNewTo(ab, a), false);
 });
-t('tpPickerModel: ramifica en el orden de la cascada y toma solo lo que tiene una opción', () => {
-    const C = [
-        { desc: '1', mod: 'CL4', my: '27 MODEL', eng: '1.0', tx: '6MT', body: '5DR', rgn: 'EUROPE' },
-        { desc: '2', mod: 'CL4', my: '27 MODEL', eng: '1.0', tx: '6MT', body: 'WGN', rgn: 'EUROPE' },
-        { desc: '3', mod: 'CL4', my: '27 MODEL', eng: '1.6', tx: '7DCT', body: '5DR', rgn: 'EUROPE' },
-        { desc: '4', mod: 'SP2', my: '26 MODEL', eng: '1.6', tx: 'CVT', body: 'SUV', rgn: 'MEXICO' }
-    ];
-    const L = sandbox.TP_PICK_LEVELS;
-    let M = sandbox.tpPickerModel(C, {}, L);
-    eq(M.level.field, 'mod'); eq(M.options.map(o => o.value + ':' + o.n).join(), 'CL4:3,SP2:1');
-    M = sandbox.tpPickerModel(C, { mod: 'CL4' }, L);
-    eq(M.crumbs.find(c => c.field === 'my').auto, true, 'un solo año modelo se toma solo:');
-    eq(M.level.field, 'eng');
-    M = sandbox.tpPickerModel(C, { mod: 'CL4', eng: '1.0' }, L);
-    eq(M.level.field, 'body', 'transmisión única se salta:');
-    eq(M.matches.length, 2);
-    M = sandbox.tpPickerModel(C, { mod: 'CL4', eng: '1.0', body: 'WGN' }, L);
-    eq(M.level, null); eq(M.matches.length, 1); eq(M.matches[0].desc, '2');
-});
 t('capacityExact: la selección usa lo que dice la semana, aunque sea 0', () => {
     reset([]);
     S.planData = [{ desc: 'X', mod: 'CL4', rgn: 'EUROPE', reg: 'PRE-EURO 7', total: 9000, hist: 0, m: [] }];

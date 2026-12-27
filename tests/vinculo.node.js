@@ -365,8 +365,7 @@ t('la fuente es el catálogo del Alta; el Modelo vacío de producción no le gan
     eq(mh.mod, 'CL4MH', 'manda el Modelo de Cascade:');
     eq(mh.total, 4000, 'con el volumen de producción:');
     eq(src.planOnly, 1, 'la que solo existe en producción se cuenta:');
-    const M = sandbox.tpPickerModel(src.list, {}, sandbox.TP_PICK_LEVELS);
-    eq(M.options.map(o => o.value).join(','), 'CL4,CL4MH', 'CL4MH aparece como Modelo:');
+    eq([...new Set(src.list.map(c => c.mod))].sort().join(','), 'CL4,CL4MH', 'CL4MH aparece como Modelo:');
 });
 t('la búsqueda encuentra por pocas palabras, en cualquier orden, sin acentos', () => {
     // El _uiFold real de app.js (el arnés no carga app.js).

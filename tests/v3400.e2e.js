@@ -135,13 +135,15 @@ const SEED = () => {
     await page.evaluate(() => diaLlegadaClose());
     await page.evaluate(() => { tpState.weeklyPlans = tpState.weeklyPlans.slice(1); tpWeekPlanInvalidate(); window.__pl = tpState.weeklyPlans; diaLlegadaOpen({ vin: '5XXAA4AA1T0000001' }); }); await paso(400);
     t = await page.innerText('#dia-llegada');
-    const anio = await page.evaluate(() => (document.querySelector('.tp-pick-crumb') || {}).textContent);
-    chk('sin historia: se elige, con el año ya puesto por el VIN', /¿Qué configuración es\?/.test(t) && /Año modelo: 26 MODEL \(por el VIN\)/.test(anio || ''), anio);
-    await page.fill('#dia-pick-q', 'wgn cl4 europa'); await paso(200);
-    chk('buscar en cualquier orden sin perder el cursor', await page.evaluate(() => document.activeElement.id) === 'dia-pick-q' && !/Ninguna coincide/.test(await page.innerText('#dia-pick')), await page.innerText('#dia-pick'));
+    await paso(900);
+    const anio = await page.evaluate(() => ({ t: document.querySelector('#dia-l-body .cfg-sub').textContent, n: +document.getElementById('dia-pick-num').textContent, y: tpPickTreeRows().filter(g => tpMyNum(g.r.c.my) === 26).length }));
+    chk('sin historia: se elige, con el año ya puesto por el VIN', /¿Qué configuración es\?/.test(t) && /MY26, por el VIN/.test(anio.t) && anio.n === anio.y, JSON.stringify(anio));
+    await page.fill('#dia-pick-find', 'wgn cl4 europa'); await paso(400);
+    chk('buscar en cualquier orden sin perder el cursor', await page.evaluate(() => document.activeElement.id) === 'dia-pick-find' && await page.locator('#dia-pick .tp-pick-row').count() > 0, await page.innerText('#dia-pick'));
+    await page.fill('#dia-pick-find', ''); await paso(400);
     let toques = 0;
-    while (await page.locator('#dia-pick .tp-pick-opt').count() && toques < 9) { await page.tap('#dia-pick .tp-pick-opt'); toques++; await paso(100); }
-    await page.tap('#dia-pick .dia-l-pick'); await paso(200);
+    while (!await page.locator('#dia-pick .ar-final [data-cfg]').count() && toques < 12) { await page.evaluate(() => document.querySelector('#dia-pick .is-front button.ar-card').click()); toques++; await paso(700); }
+    await page.evaluate(() => document.querySelector('#dia-pick .ar-final [data-cfg]').click()); await paso(200);
     chk('y se llega al veredicto', await page.locator('.dia-verdict').count() === 1 && await page.locator('.dia-l-main').count() === 1, 'toques ' + toques);
     await page.evaluate(() => diaLlegadaClose());
 

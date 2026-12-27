@@ -1867,6 +1867,8 @@ function copSortMesaByDate() {
 function copSaveJudgment() {
     if (typeof authRequire === 'function' && !authRequire('cop.judge', 'guardar el juicio CoP')) return;
     copInitState();
+    // [3.51.0] Un juicio sin familia no respalda nada y no sale en ningún expediente.
+    if (!copState.familyKey) { showToast('Elige primero la familia: un juicio es de una familia.', 'warning'); return; }
     var pollStats = copGetPollStats();
     var mv = copMesaVerdict(pollStats), decision = mv.verdict;
     var lim = copLimitsForFamily(copState.familyLabel ? _copFamilyEmissionReg(copState.familyKey) : '');
@@ -3537,7 +3539,8 @@ function copBuildValidatorHTML() {
         // [2.31.0] Un juicio guardado con ensayos que hoy no cuentan: se avisa, no se reescribe.
         html += _copJudgmentStaleNoteHTML(_copLatestJudgment(copState.familyKey), true);
         // [2.31.0] Ensayos aceptados de esta familia que no cuentan (se declaran).
-        html += _copExcludedNoteHTML(copExcludedTests({ familyKey: copState.familyKey, allScopes: true }), 'el veredicto de esta familia');
+        // [3.51.0] Sin familia elegida eran las de TODAS las familias, dichas como de ésta.
+        if (copState.familyKey) html += _copExcludedNoteHTML(copExcludedTests({ familyKey: copState.familyKey, allScopes: true }), 'el veredicto de esta familia');
         var _mesaEx = _copMesaExclusions(copState.familyKey);
         var _stale = (copState.vehicles || []).filter(function(v) { return v.staleAuto; });
         if (_stale.length) {

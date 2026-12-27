@@ -85,13 +85,20 @@ const SEED = () => {
         vehicleCorrectAltaOpen(id);
         await new Promise(r => setTimeout(r, 150));
         if (opts.vin) { const i = document.getElementById('altaCorrVin'); i.value = opts.vin; i.dispatchEvent(new Event('input')); }
-        if (opts.buscar != null) { const q = document.getElementById('altaCorrBuscar'); q.value = opts.buscar; q.dispatchEvent(new Event('input')); }
-        if (opts.code) { const s = document.getElementById('altaCorrCfg'); s.value = opts.code; s.dispatchEvent(new Event('change')); }
+        // [3.51.0] La configuración se elige en la hoja del árbol, encima del diálogo.
+        let opciones = 0;
+        if (opts.code) {
+            document.querySelector('#altaCorrCfg .btn-secondary').click();
+            const q = document.getElementById('cfg-find'); q.value = opts.code; q.dispatchEvent(new Event('input', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 250));
+            opciones = document.querySelectorAll('.cfg-list .tp-pick-row').length;
+            document.querySelector('.cfg-list [data-cfg="' + CSS.escape(opts.code) + '"]').click();
+        }
         const m = document.getElementById('altaCorrMotivo'); m.value = opts.motivo || ''; m.dispatchEvent(new Event('input'));
         const ov = window._altaCorr.overlay;
         const btn = ov.querySelector('[data-modal-btn="1"]');
         const efectos = document.getElementById('altaCorrEfectos').innerText;
-        const estado = { disabled: btn.disabled, label: btn.textContent, efectos, opciones: document.getElementById('altaCorrCfg').options.length };
+        const estado = { disabled: btn.disabled, label: btn.textContent, efectos, opciones };
         if (opts.guardar && !btn.disabled) { btn.click(); await new Promise(r => setTimeout(r, 300)); }
         else { window._altaCorr && _altaCorrClose(); }
         await new Promise(r => setTimeout(r, 250));
@@ -114,10 +121,10 @@ const SEED = () => {
     chk('Operación muestra el botón junto al vehículo', /vehicleCorrectAltaOpen\('v1'\)/.test(entradas.op));
 
     console.log('\n== En curso: 5DR → otra carrocería (el caso del laboratorio) ==');
-    let e = await corregir('v1', { buscar: cfgs.B.code, code: cfgs.B.code, motivo: '' });
+    let e = await corregir('v1', { code: cfgs.B.code, motivo: '' });
     chk('sin motivo no deja guardar', e.disabled === true && /motivo/.test(e.efectos), e.efectos);
-    chk('la búsqueda acota el catálogo', e.opciones >= 2 && e.opciones < 50, 'opciones=' + e.opciones);
-    e = await corregir('v1', { buscar: cfgs.B.code, code: cfgs.B.code, motivo: 'Se capturó la carrocería equivocada', guardar: true });
+    chk('la búsqueda acota el catálogo', e.opciones >= 1 && e.opciones < 50, 'opciones=' + e.opciones);
+    e = await corregir('v1', { code: cfgs.B.code, motivo: 'Se capturó la carrocería equivocada', guardar: true });
     chk('muestra el antes y el después de la carrocería', /Carrocería/.test(e.efectos), e.efectos.slice(0, 200));
     chk('sin firma: el botón dice "Guardar corrección"', e.label === 'Guardar corrección', e.label);
     const v1 = await page.evaluate(() => {
@@ -131,7 +138,7 @@ const SEED = () => {
     chk('queda en el historial de cambios', v1.aud);
 
     console.log('\n== Archivado, misma regulación: con firma y la evidencia se mueve ==');
-    e = await corregir('v2', { buscar: cfgs.B.code, code: cfgs.B.code, motivo: 'Carrocería equivocada en el alta', guardar: true });
+    e = await corregir('v2', { code: cfgs.B.code, motivo: 'Carrocería equivocada en el alta', guardar: true });
     chk('pide firma ("Firmar y guardar")', e.label === 'Firmar y guardar', e.label);
     const v2 = await page.evaluate(() => {
         const v = db.vehicles.find(x => x.id === 'v2');
@@ -145,7 +152,7 @@ const SEED = () => {
     chk('la fila del plan que acreditaba queda como sustitución (y sigue hecha)', v2.sust && v2.done);
 
     console.log('\n== Archivado con OTRA regulación: no se permite ==');
-    e = await corregir('v3', { buscar: cfgs.C.code, code: cfgs.C.code, motivo: 'Regulación equivocada', guardar: true });
+    e = await corregir('v3', { code: cfgs.C.code, motivo: 'Regulación equivocada', guardar: true });
     chk('el botón queda deshabilitado y dice por qué', e.disabled === true && /volver a evaluar/.test(e.efectos), e.efectos.slice(0, 200));
     const v3 = await page.evaluate((c) => {
         const r = vehicleCorrectAlta('v3', { configCode: c.code, config: c.cfg }, 'Regulación equivocada', { dataUrl: 'x' });
@@ -154,7 +161,7 @@ const SEED = () => {
     chk('tampoco pasa llamando a la capa de datos directo', v3.ok === false && v3.code === cfgs.A.code, JSON.stringify(v3));
 
     console.log('\n== Enviado a aprobación con otra regulación: regresa a Liberación ==');
-    e = await corregir('v4', { buscar: cfgs.C.code, code: cfgs.C.code, motivo: 'Regulación equivocada en el alta', guardar: true });
+    e = await corregir('v4', { code: cfgs.C.code, motivo: 'Regulación equivocada en el alta', guardar: true });
     chk('lo advierte antes de guardar', /Listo para liberar/.test(e.efectos), e.efectos.slice(0, 200));
     const v4 = await page.evaluate(() => {
         const v = db.vehicles.find(x => x.id === 'v4');
@@ -165,13 +172,13 @@ const SEED = () => {
         v4.status === 'ready-release' && !v4.lib && !v4.sig && v4.aviso && v4.hist === 1, JSON.stringify(v4));
 
     console.log('\n== Corregir el VIN ==');
-    e = await corregir('v1', { vin: '1M8GDM9A1KP042788', buscar: '', code: '__actual__', motivo: 'x' });
+    e = await corregir('v1', { vin: '1M8GDM9A1KP042788', motivo: 'x' });
     chk('avisa si el dígito verificador no cuadra', /dígito verificador/.test(e.efectos), e.efectos.slice(0, 200));
-    e = await corregir('v1', { vin: 'KNA6BA1D5T1000065', buscar: '', code: '__actual__', motivo: 'VIN mal capturado' });
+    e = await corregir('v1', { vin: 'KNA6BA1D5T1000065', motivo: 'VIN mal capturado' });
     chk('avisa que ese VIN ya tiene pruebas archivadas (re-ensayo)', /re-ensayo/.test(e.efectos), e.efectos.slice(0, 200));
-    e = await corregir('v1', { vin: 'KNA6BA1D5T1000067', buscar: '', code: '__actual__', motivo: 'VIN mal capturado' });
+    e = await corregir('v1', { vin: 'KNA6BA1D5T1000067', motivo: 'VIN mal capturado' });
     chk('no deja tomar el VIN de otro vehículo en curso', e.disabled === true && /EN CURSO/.test(e.efectos), e.efectos.slice(0, 200));
-    await corregir('v1', { vin: 'KNA6BA1D5T1000099', buscar: '', code: '__actual__', motivo: 'VIN mal capturado', guardar: true });
+    await corregir('v1', { vin: 'KNA6BA1D5T1000099', motivo: 'VIN mal capturado', guardar: true });
     const vin = await page.evaluate(() => {
         const v = db.vehicles.find(x => x.id === 'v1');
         const marca = (db.deletedVehicles || []).find(t => t.kind === 'vin-corregido' && t.vin === '1M8GDM9AXKP042788');

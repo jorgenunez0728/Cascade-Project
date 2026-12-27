@@ -438,12 +438,6 @@ function _diaCfg(desc) {
     if (_diaCfg.src !== src) { _diaCfg.src = src; _diaCfg.by = {}; src.list.forEach(function(c) { _diaCfg.by[c.desc] = c; }); }
     return _diaCfg.by[desc] || null;
 }
-/** Las configuraciones del mismo grupo: solo cambia la llanta. */
-function _diaMates(cfg) {
-    var k = tpTireGroupKey(cfg);
-    return tpPickerSource().list.filter(function(c) { return tpTireGroupKey(c) === k; })
-        .sort(function(a, b) { return String(tpTireShort(a.tire)).localeCompare(String(tpTireShort(b.tire))) || (a.tire < b.tire ? -1 : 1); });
-}
 
 /**
  * Abre la hoja. opts = {vin, desc, purpose, pre} — `pre` es la fila del plan de la que salió
@@ -524,7 +518,7 @@ function _diaLPropose() {
     L.src = _diaVinSrc(); L.year = L.src.year;
     L.props = diaVinProposals(L.vin, L.src);
     if (L.props.length && L.props[0].why === 'retest') _diaLSet(L.props[0].desc, 'retest');
-    else if (!L.props.length) { L.pick = { picks: {}, q: '' }; _diaPickYear(); }
+    else if (!L.props.length) _diaPickNew();
 }
 
 function _diaLPaint() {
@@ -541,16 +535,16 @@ function _diaLPaint() {
         f = DIA_PREP_STATUS[L.live.status] || L.live.status === 'testing'
             ? '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaGo(\'' + _fichaArg(L.live.id) + '\')">Abrirla en Operación ▸</button>'
             : '<button type="button" class="btn-primary dia-l-main" onclick="diaLlegadaClose();v7GoToVehicle(\'' + _fichaArg(L.live.id) + '\')">Abrirla ▸</button>';
-    } else if (st === 'elegir') h = L.pick ? _diaPickHTML() : _diaPropsHTML();
+    } else if (st === 'elegir') h = L.pick ? '<h3 class="dia-sec">¿Qué configuración es?</h3>' + (L.anyYear ? '' : '<p class="cfg-sub">Solo salen las MY' + L.year + ', por el VIN. <button type="button" class="dia-link" onclick="_diaL.anyYear=true;_diaLPaint()">Ver todos los años</button></p>') + '<div id="dia-pick"></div><button type="button" class="dia-l-other" onclick="diaLlegadaFull()">No está en el catálogo: abrir el Alta completa ▸</button>' : _diaPropsHTML();
     else { h = _diaReadyHTML(); f = _diaFootHTML(); }
     body.innerHTML = h;
     foot.innerHTML = f;
-    if (L.pick) _diaPickPaint();
+    if (L.pick) L.pick.mount(document.getElementById('dia-pick'));
 }
 
 /** Una configuración que se puede elegir: con varias llantas, el botón ES la llanta. */
 function _diaOptHTML(cfg, why) {
-    var mates = _diaMates(cfg), need = diaNeed(cfg, tpPurposeForCfg(cfg), null);
+    var mates = tpPickMates(cfg), need = diaNeed(cfg, tpPurposeForCfg(cfg), null);
     var nz = function(x) { return x && x !== '0' ? x : ''; };
     var sub = [uiLabel('region', cfg.rgn), cfg.reg, cfg.body, nz(cfg.ep) && tpEpLabel(cfg.ep), cfg.drv].filter(Boolean).join(' · ');
     var btn = function(c, txt) { return '<button type="button" class="dia-l-pick" onclick="diaLlegadaChoose(\'' + _fichaArg(c.desc) + '\')">' + txt + '</button>'; };
@@ -573,49 +567,22 @@ function _diaPropsHTML() {
     return h;
 }
 
-/** Elegir a mano: el año ya va puesto si el VIN lo dice (y se puede quitar). */
-function _diaPickYear() {
-    var L = _diaL, y = L.year && tpPickerSource().list.filter(function(c) { return tpMyNum(c.my) === L.year; })[0];
-    if (y) L.pick.picks.my = y.my;
+/** Elegir a mano, con el árbol del Alta. El año que dice el VIN ya va puesto; se ve y se puede quitar. */
+function _diaPickNew() {
+    var L = _diaL, all = tpPickTreeRows(), mine = all.filter(function(g) { return L.year && tpMyNum(g.r.c.my) === L.year; });
+    L.anyYear = !mine.length;
+    L.pick = cfgPicker({
+        pre: 'dia-pick-', label: 'Es ésta', tires: true,
+        rows: function() { return L.anyYear ? all : mine; },
+        foot: function(g) { var n = diaNeed(g.r.c, tpPurposeForCfg(g.r.c), null); return '<p class="cfg-foot dia-' + (n.level === 'falta' ? 'ok' : 'muted') + '">' + escapeHtml(n.text) + '</p>'; },
+        pick: diaLlegadaChoose
+    });
 }
 function diaLlegadaOther() {
     if (!_diaL) return;
     if (_diaL.year === undefined) _diaL.year = _diaVinSrc().year;
-    _diaL.desc = ''; _diaL.why = ''; _diaL.pick = { picks: {}, q: '' };
-    _diaPickYear(); _diaLPaint();
-}
-function _diaPickHTML() {
-    return '<h3 class="dia-sec">¿Qué configuración es?</h3>' +
-        '<input id="dia-pick-q" class="dia-l-q" type="search" placeholder="Busca: modelo, motor, región…" aria-label="Buscar configuración" value="' + escapeHtml(_diaL.pick.q) + '" oninput="_diaL.pick.q=this.value;_diaPickPaint()">' +
-        '<div id="dia-pick"></div>' +
-        '<button type="button" class="dia-l-other" onclick="diaLlegadaFull()">No está en la lista: abrir el Alta completa ▸</button>';
-}
-function _diaPickPaint() {
-    var host = document.getElementById('dia-pick'), L = _diaL;
-    if (!host || !L || !L.pick) return;
-    var q = L.pick.q.trim(), all = tpPickerSource().list;
-    var M = tpPickerModel(q ? all.filter(function(c) { return tpSearchMatch(tpPickerHay(c), q); }) : all, L.pick.picks, TP_PICK_LEVELS);
-    var an = {}; tpGetAnalysis().forEach(function(a) { an[a.desc] = a; });
-    var rows = tpPickerRows(M.matches, an), h = '';
-    // Se listan TODOS los que filtran (tpPickerModel solo nombra los anteriores al que se pregunta):
-    // el año que puso el VIN esconde configuraciones y tiene que verse.
-    var puestos = TP_PICK_LEVELS.filter(function(l) { return L.pick.picks[l[0]] !== undefined; })
-        .map(function(l) { return { field: l[0], label: l[1], value: L.pick.picks[l[0]] }; });
-    if (puestos.length) h += '<div class="tp-pick-crumbs">' + puestos.map(function(c) {
-        return '<button type="button" class="tp-pick-crumb" onclick="diaPickSet(\'' + c.field + '\',null)" title="Quitar">' + escapeHtml(c.label) + ': <strong>' + escapeHtml(c.value || '—') + '</strong>' +
-            (c.field === 'my' && L.year && tpMyNum(c.value) === L.year ? ' (por el VIN)' : '') + ' ✕</button>';
-    }).join('') + '</div>';
-    if (!rows.length) h += '<p class="dia-none">Ninguna coincide. Quita algo o abre el Alta completa.</p>';
-    else if (M.level && rows.length > 3) h += '<div class="dia-l-lbl">' + escapeHtml(M.level.label) + '</div><div class="tp-pick-opts">' + M.options.map(function(o) {
-        return '<button type="button" class="tp-pick-opt" onclick="diaPickSet(\'' + M.level.field + '\',\'' + _fichaArg(o.value) + '\')">' + escapeHtml(o.value || 'Ninguno') + '</button>';
-    }).join('') + '</div><p class="dia-l-help">Quedan ' + rows.length + '.</p>';
-    else h += rows.map(function(r) { return _diaOptHTML(r.c, ''); }).join('');
-    host.innerHTML = h;
-}
-function diaPickSet(field, value) {
-    if (!_diaL || !_diaL.pick) return;
-    if (value === null) delete _diaL.pick.picks[field]; else _diaL.pick.picks[field] = value;
-    _diaPickPaint();
+    _diaL.desc = ''; _diaL.why = '';
+    _diaPickNew(); _diaLPaint();
 }
 
 function diaLlegadaChoose(desc) { if (_diaL) { _diaLSet(desc, _diaL.why); _diaLPaint(); } }
@@ -630,7 +597,7 @@ function diaLlegadaPurpose(sel) { if (!_diaL) return; _diaL.purpose = sel.value;
 
 /** Ya se sabe cuál es: el veredicto, para qué es la prueba y, en Europa, su ICMS. */
 function _diaReadyHTML() {
-    var L = _diaL, c = _diaCfg(L.desc), mates = _diaMates(c), need = diaNeed(c, L.purpose, null), nz = function(x) { return x && x !== '0' ? x : ''; };
+    var L = _diaL, c = _diaCfg(L.desc), mates = tpPickMates(c), need = diaNeed(c, L.purpose, null), nz = function(x) { return x && x !== '0' ? x : ''; };
     var head = { falta: '✅ Sí te sirve', cumplida: 'No hace falta', 'sin-regla': 'No se le piden pruebas', otro: 'No suma al conteo', desconocida: 'No se sabe si hace falta' }[need.level];
     var h = '<div class="dia-verdict is-' + need.level + '"><b>' + head + '</b><div>' + escapeHtml(need.text) + '</div></div>';
     h += '<div class="dia-prop"><div class="dia-prop-name">' + escapeHtml(diaName(c)) + '</div><div class="dia-prop-sub">' +

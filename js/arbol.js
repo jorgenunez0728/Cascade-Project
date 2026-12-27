@@ -559,3 +559,94 @@ function arbolGoVin() {
     v.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     v.focus({ preventScroll: true });
 }
+
+// ── [3.51.0] El mismo árbol para elegir una configuración en cualquier pantalla ──────────
+
+/**
+ * Un selector completo: buscador + lista + árbol. LA forma de elegir una configuración fuera del Alta.
+ * o = { pre: prefijo de ids · rows(): filas de tpPickTreeRows · pick(desc): qué hacer con la elegida ·
+ *       label: texto del botón · tires: hay que decir qué llanta trae · quick(): renglones de
+ *       tpPickerRows que se ofrecen de entrada, con quickTitle · extra(fila), foot(fila), note(),
+ *       root(): textos · tone(fila) · plain: sin puntos ni pendientes }. Devuelve { mount(el) }: se puede
+ *       volver a montar si su pantalla se repinta, y conserva lo elegido.
+ */
+function cfgPicker(o) {
+    var F = Object.keys(TP_PICK_TREE), P = { picks: {}, q: '' }, el = null;
+    var found = function() { return tpPickFind(o.rows(), P.q); };
+    var set = function(p) { P.picks = p; paint(); };
+    var btn = function(r) {
+        var b = function(c, t) { return '<button type="button" class="tp-btn tp-btn-primary" data-cfg="' + escapeHtml(c.desc) + '">' + escapeHtml(t) + '</button>'; };
+        var mates = o.tires ? tpPickMates(r.c) : [];
+        return mates.length > 1 ? '<span class="cfg-tires"><small>¿Qué llanta trae?</small>' + mates.map(function(c) { return b(c, c.tire || 'Sin dato'); }).join('') + '</span>' : b(mates[0] || r.c, o.label || 'Elegir');
+    };
+    var tree = arbolTree({
+        pre: o.pre, host: o.pre + 'host', brief: true, fields: F, data: o.rows, rows: found,
+        sel: function() { return arbolFill(found(), P.picks, F); },
+        pick: function(f, v) { var p = Object.assign({}, P.picks); p[f] = v; set(p); },
+        undo: function(f) { var p = {}; F.slice(0, F.indexOf(f)).forEach(function(x) { if (P.picks[x]) p[x] = P.picks[x]; }); set(p); },
+        home: function() { set({}); },
+        reset: function() { P.q = ''; el.querySelector('.tp-pick-q').value = ''; set({}); },
+        root: function() { return P.q.trim() ? '«' + P.q.trim() + '»' : o.root ? o.root() : ''; },
+        none: function() { return 'Ninguna coincide con lo que buscas'; },
+        tone: o.tone, note: o.note,
+        extra: function(g) { return o.extra ? o.extra(g) : ''; },
+        end: function(g) { return (o.foot ? o.foot(g) : '') + '<div class="ar-end">' + btn(g.r) + '</div>'; }
+    });
+    function paint() {
+        if (!el || !el.isConnected) return;
+        var q = P.q.trim(), quick = !q && !Object.keys(P.picks).length && o.quick ? o.quick() : [];
+        var rows = q ? found().filter(function(g) { return Object.keys(P.picks).every(function(f) { return g[f] === P.picks[f]; }); }).map(function(g) { return g.r; }) : quick;
+        el.querySelector('.cfg-list').innerHTML = (quick.length ? '<h4 class="cfg-h">' + o.quickTitle + '</h4>' : '') + tpPickListHTML(rows, btn, q ? 'sigue en el árbol' : '', o.plain) +
+            (quick.length ? '<h4 class="cfg-h">O búscala en el árbol</h4>' : '');
+        tree.render();
+    }
+    function mount(host) {
+        el = host;
+        el.classList.add('cfg-pick');
+        el.innerHTML = '<input type="search" class="tp-pick-q" id="' + o.pre + 'find" placeholder="Buscar: ej.: cl4 wgn europa" aria-label="Buscar configuración por palabras, en cualquier orden">' +
+            '<div class="cfg-list"></div><div id="' + o.pre + 'host" class="ar-tree"></div>';
+        var inp = el.querySelector('.tp-pick-q'), t = 0;
+        inp.value = P.q;
+        inp.addEventListener('input', function() {
+            P.q = inp.value; P.picks = {};   // buscar otra cosa es empezar de nuevo
+            clearTimeout(t); t = setTimeout(paint, 120);
+        });
+        if (!el._cfg) el._cfg = el.addEventListener('click', function(e) {
+            var b = e.target.closest('[data-cfg]');
+            if (b && el.contains(b)) o.pick(b.getAttribute('data-cfg'));
+        }) || true;
+        paint();
+    }
+    return { mount: mount };
+}
+
+var _cfgSheet = null;   // la hoja abierta: { el, close }
+
+/** El selector en una hoja. o = lo de cfgPicker + title, sub (HTML), top (HTML). Se cierra al elegir. */
+function cfgPickOpen(o) {
+    cfgPickClose();
+    var el = document.createElement('div');
+    el.id = 'cfg-sheet';
+    el.className = 'ficha cfg-sheet';
+    el.innerHTML = '<div class="ficha-backdrop" onclick="cfgPickClose()"></div>' +
+        '<div class="ficha-sheet" role="document"><div class="dia-l-top"><h2 id="cfg-sheet-t">' + escapeHtml(o.title) + '</h2>' +
+            '<button type="button" class="ficha-x" onclick="cfgPickClose()" aria-label="Cerrar">✕</button></div>' +
+        '<div class="ficha-body dia-l-scroll">' + (o.sub ? '<p class="cfg-sub">' + o.sub + '</p>' : '') + (o.top || '') + '<div id="cfg-sheet-pick"></div></div></div>';
+    document.body.appendChild(el);
+    document.body.classList.add('ficha-open');
+    ['touchstart', 'touchmove', 'touchend'].forEach(function(ev) { el.addEventListener(ev, function(e) { e.stopPropagation(); }, { passive: true }); });
+    // Puede abrirse encima de un diálogo: Escape cierra solo esta hoja, no lo de abajo.
+    var esc = function(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cfgPickClose(); } };
+    window.addEventListener('keydown', esc, true);
+    _cfgSheet = { el: el, esc: esc, close: a11yDialog(el, { labelId: 'cfg-sheet-t' }) };
+    cfgPicker(Object.assign({ pre: 'cfg-' }, o, { pick: function(d) { if (o.pick(d) !== false) cfgPickClose(); } })).mount(document.getElementById('cfg-sheet-pick'));
+}
+function cfgPickClose() {
+    var s = _cfgSheet;
+    if (!s) return;
+    _cfgSheet = null;
+    window.removeEventListener('keydown', s.esc, true);
+    s.el.remove();
+    if (!document.getElementById('ficha') && !document.getElementById('dia-llegada')) document.body.classList.remove('ficha-open');
+    s.close();
+}

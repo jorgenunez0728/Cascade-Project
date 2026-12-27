@@ -21,7 +21,7 @@ no-login operator picker, synced change history).
 | Root Tab | Contains | Internal Section IDs |
 |----------|----------|---------------------|
 | **Hoy** | **3.40.0**: Hoy y mañana (qué se prueba hoy, qué mañana, qué espera) → **2.0.0**: Pulso del laboratorio (5 indicadores) → categorías como recuadros-filtro → Lo siguiente (5 acciones). **v23**: selector **Hoy \| Esta semana** — la semana usa el mismo formato de calendario del Plan y suma proyectos y calibraciones que vencen; el plan de pruebas aparece sólo una vez ACEPTADO | `platform-today` |
-| **Plan** | **2.33.0**: abre en el **🗓️ Calendario** (vista de planeación); el ▸ de cada semana la abre en **📅 Mi semana** — el tablero por día Y el armador en la MISMA pantalla. Más **🚑 Recuperación** (pronóstico), familias, simulador, producción | `platform-testplan` |
+| **Plan** | **2.33.0**: abre en el **🗓️ Calendario** (vista de planeación); el ▸ de cada semana la abre en **📅 Mi semana** — el tablero por día Y el armador en la MISMA pantalla. Más familias, simulador, producción | `platform-testplan` |
 | **Pruebas** | COP15 (Alta, Operacion, Liberacion, Cola, Historial) + Consumibles (Inventory; **3.34.0**: 8 pestañas, las demás son secciones) | `platform-cop15`, `platform-inventory` |
 | **Datos** | Panel (dashboard, **📤 Reportes**, alerts, 🔍 Auditoría, system, **☁️ Archivos**, **🗂️ Proyectos**) | `platform-panel` |
 | **CoP** | **3.41.0**: 5 vistas — **📊 Panorama** (todas las familias del alcance de un vistazo), **🇪🇺 Europa** (qué ensayos tienen respaldo del COC y qué requisitos cumple cada familia), 📋 Validador (+ barra Xtests contra las cotas de UN R154; **3.15.0** 📤 Excel HQ por juicio), **📈 Control SPC** (I-MR, Nelson, Cpk, alarmas), **🗂️ Expediente** (cronología + PDF de auditoría) | `platform-cop` |
@@ -55,8 +55,8 @@ js/
   app.js                ← Config, utils, chart engine, undo, notes, PDF, audit, gridDragInit, bootstrap (~5,660 lines)
   uiflow.js             ← Una cosa a la vez: primitiva de tarjetas para toda la plataforma fuera de Operación (~300 lines)
   cop15.js              ← COP15 Cascade module + Soak Timer + Field Tooltips (~6,290 lines)
-  arbol.js              ← 🌳 El árbol de configuraciones (Alta y Plan → Elegir otra): una decisión a la vez, un punto por configuración (~590 lines)
-  testplan.js           ← Mi semana + Armar semana + Recuperación + meses dinámicos (~6,900 lines)
+  arbol.js              ← 🌳 El árbol de configuraciones y el selector que abre cualquier pantalla (`cfgPickOpen`): una decisión a la vez, un punto por configuración (~680 lines)
+  testplan.js           ← Mi semana + Armar semana + Probados + meses dinámicos (~12,900 lines)
   bloques.js            ← Bloques de la celda: cada lugar de prueba con su prueba o su motivo + Excel de la semana (~600 lines)
   reglas.js             ← Plan → Reglas: lo que falta decidir, cada regla como frase, ajustes y plantillas (~440 lines)
   resumen.js            ← Resumen del año por familia/modelo/región/… + prioridad hoy vs. 31 dic (~330 lines)
@@ -265,7 +265,7 @@ parecer necesario, se menciona solo si cambió un hecho concreto, y se dice cuá
 - Modo práctica para capacitación con datos de ejemplo aislados de la nube (28-oct-2026).
 
 - Cierre del año calendario como registro congelado y pruebas del cambio de año (10-nov-2026).
-- Que Recuperación use la tabla de puntos / fundirla con el Simulador (10-nov-2026).
+- Plan → Recuperación (niveles P1–P10, pronóstico por semana): se QUITÓ en 3.51.0, nadie la usaba (27-dic-2026).
 - Versión mínima para sincronizar: detener la subida de un equipo sin actualizar (10-nov-2026).
 - Traer el SDK de Firebase (y JsBarcode, html5-qrcode) a `vendor/` (10-nov-2026).
 
@@ -4825,3 +4825,22 @@ Reemplaza lo que v23.1/v24 dicen de Reglas como tarjetas plegables. La tabla de 
   60 cuadros/s, ~2 ms de JS por cuadro.
 - `ARBOL_FIELDS` (nombre y pregunta) y `arbolValue` (cómo se lee) son LA forma de nombrar un campo del catálogo en el Alta.
 - `[data-config-code]` en `#cfg_result` es de donde el Plan lee la configuración elegida.
+
+## 3.51.0 — El árbol en cualquier pantalla, y Recuperación fuera (`js/arbol.js`, `js/testplan.js`)
+
+Reemplaza lo que v15, v18.0, v20 y 23.1 dicen de Recuperación, y lo que v20.1 dice de elegir el alcance antes de sustituir.
+
+- **`cfgPickOpen(o)` es LA forma de pedir una configuración fuera del Alta** (hoja con buscador, lista y árbol); `cfgPicker(o).mount(el)` es lo mismo
+  dentro de otra pantalla (Llegó una unidad). No volver a poner un `<select>` del catálogo ni un campo de texto libre. Sus filas son las de
+  `tpPickTreeRows()` (una por configuración SIN rin), filtradas si hace falta.
+- Donde la llanta importa (es una unidad concreta) va `tires: true`: el botón ES la llanta. En el plan no: el rin no separa pruebas (3.30.0).
+- `quick()` son los renglones que contestan sin recorrer nada; cada pantalla pone los suyos. `foot(fila)` es lo que hay que saber ANTES de elegir.
+- `pick(desc)` puede devolver `false` para no cerrar la hoja. La hoja va al mismo nivel que `showModal`: puede abrirse encima de un diálogo y Escape
+  cierra solo la de arriba.
+- **Sustituir ofrece toda la región**; el alcance lo calcula y lo graba `tpSwapItemConfig` (`TP_SUBST_SCOPES`), no la persona.
+- **`tpWeekClosedSet` es el ÚNICO escritor de "semana sin celda"** (`weekAvailability[lunes].available`), que leen bloques.js, `tpPlanHorizon`, el
+  presupuesto del año y el estatus CoP. Antes solo se podía poner desde Recuperación.
+- Una pestaña que se retire: `tpSwitchTab` y `tpRender` caen en `tp-calendar` si el id no está en `_tpTabs`.
+- `priorityRules`, `maxTiers` y `recoveryUntil` siguen en `tpState` y en la lista del sync sin que nadie los lea. No borrarlos ni reusarlos: un equipo sin
+  actualizar todavía los usa.
+- Las filas de `testedList` se quitan por `_tpTestedKey(t)`, nunca por posición.
