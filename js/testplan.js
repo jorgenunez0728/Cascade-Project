@@ -5384,6 +5384,7 @@ function _tpNextYearNoteHTML(weekDate) {
  * respecto a tpState (copia testedList y no muta nada global).
  */
 function tpRenderPlannerPreview() {
+    tpArmarPickerRepaint();
     var host = document.getElementById('tp-planner-preview');
     if (!host) return;   // el debounce puede caer después de cambiar de pestaña
 
@@ -6416,11 +6417,13 @@ function tpArmarPickStepHTML(model) {
          (p.filtersOn && active ? ' · ' + active + ' activo(s)' : '') + '</summary>' + tpBuildWeekFilterHTML() + '</details>';
     h += '<div class="tp-armar-preview"><div class="tp-armar-subhead" data-help="tp-preview-help">⭐ Recomendadas para estos lugares</div>' +
          '<div id="tp-planner-preview"></div></div>';
-    // [3.31.0] El buscador va FUERA del bloque que se repinta: así no pierde el foco al teclear.
-    h += '<div class="tp-armar-sub"><div class="tp-armar-subhead">🔎 Elegir otra (en cascada)</div>' +
+    // [3.31.0] El buscador va FUERA de lo que se repinta: así no pierde el foco al teclear.
+    // [3.50.0] El árbol es el mismo del Alta (arbol.js); se pinta desde tpArmarPickerRepaint().
+    h += '<details class="tp-armar-sub" id="tp-pick-box"' + (uiPref('tpPickOpen') ? ' open' : '') + ' ontoggle="uiPref(\'tpPickOpen\',this.open);tpArmarPickerRepaint()">' +
+         '<summary>🔎 Elegir otra</summary>' +
          '<input type="search" id="tp-pick-q" class="tp-pick-q" placeholder="Buscar: ej.: cl4mh wgn, hibrido 27, kappa usa" ' +
          'value="' + escapeHtml(window._tpPickQ || '') + '" oninput="tpPickSearch(this.value)" aria-label="Buscar configuración por palabras, en cualquier orden">' +
-         '<div id="tp-armar-picker">' + tpArmarPickerHTML() + '</div></div>';
+         '<div id="tp-pick-list"></div><div id="tp-armar-picker" class="ar-tree"></div></details>';
     var backlog = (typeof tpBacklog === 'function') ? tpBacklog() : [];
     if (backlog.length) {
         var room = Math.max(0, T.tests - picks.length);
@@ -6429,7 +6432,7 @@ function tpArmarPickStepHTML(model) {
              '<div class="tp-armar-chips">';
         backlog.slice(0, 8).forEach(function(bk) {
             var puesta = picks.indexOf(bk.desc) !== -1;
-            h += '<button class="tp-armar-chip' + (puesta ? ' tp-armar-chip--on' : '') + '" onclick="tpPinPreviewItem(\'' + _tpQ(bk.desc) + '\');tpArmarPickerRepaint();" title="' +
+            h += '<button class="tp-armar-chip' + (puesta ? ' tp-armar-chip--on' : '') + '" onclick="tpPinPreviewItem(\'' + _tpQ(bk.desc) + '\')" title="' +
                  bk.weeksCarried + ' semana(s) en la cola">🔄 ' + escapeHtml(tpConfigShortName(bk.cfg || { desc: bk.desc })) + '</button>';
         });
         h += '</div>' + tpBuildCarryoverPanelHTML() + '</details>';
@@ -6437,7 +6440,7 @@ function tpArmarPickStepHTML(model) {
     return h;
 }
 
-// ── El selector en cascada ─────────────────────────────────────────────────────
+// ── Elegir otra: los datos ─────────────────────────────────────────────────────
 // Los niveles en el orden de la cascada del Alta (Modelo → Año modelo → Motor → …).
 // Un nivel con una sola opción se toma solo. [3.30.0] La llanta ya no es un nivel: el rin
 // no separa pruebas, así que las que solo difieren en él salen como UNA fila.
@@ -6573,86 +6576,102 @@ function tpPickerHay(c) {
 
 function tpPickSearch(q) {
     window._tpPickQ = String(q || '');
+    // Buscar otra cosa después de elegir es empezar de nuevo, no "ninguna coincide".
+    var sel = window._tpPick || {}, k = Object.keys(sel), found = k.length ? _tpPickFound() : [];
+    if (found.length && !found.some(function(g) { return k.every(function(f) { return g[f] === sel[f]; }); })) window._tpPick = {};
     clearTimeout(window._tpPickQT);
     window._tpPickQT = setTimeout(tpArmarPickerRepaint, 120);
 }
 
-function tpArmarPickerHTML() {
-    var picks = window._tpPick || {};
-    var src = tpPickerSource();
-    var q = String(window._tpPickQ || '').trim();
-    var cat = q ? src.list.filter(function(c) { return tpSearchMatch(tpPickerHay(c), q); }) : src.list;
-    var M = tpPickerModel(cat, picks, TP_PICK_LEVELS);
+// ── Elegir otra: el árbol del Alta, con lo que importa en el Plan ───────────────
+// Cada punto es una configuración SIN rin (tpTireGroupKey): azul = le faltan pruebas.
+var TP_PICK_TREE = { 'Modelo': 'mod', 'MODEL YEAR (VIN)': 'my', 'ENGINE CAPACITY': 'eng', 'TRANSMISSION': 'tx', 'ENVIRONMENT PACKAGE': 'ep',
+    'EMISSION REGULATION': 'reg', 'REGION': 'rgn', 'BODY TYPE': 'body', 'DRIVE TYPE': 'drv', 'ENGINE PACKAGE': 'engpkg' };
+var _tpPickTree = null, _tpPickMemo = {};
+
+/** Una fila del árbol por renglón de tpPickerRows, con los nombres de campo del catálogo. Memoizada. */
+function tpPickTreeRows() {
+    var list = tpPickerSource().list, a = tpGetAnalysis();
+    if (_tpPickMemo.list === list && _tpPickMemo.a === a) return _tpPickMemo.rows;
     var an = {};
-    (typeof tpGetAnalysis === 'function' ? tpGetAnalysis() : []).forEach(function(a) { an[a.desc] = a; });
-    var chosen = window._tpWeeklyManualPicks || [];
-    var h = '';
-    var manualCrumbs = M.crumbs.filter(function(c) { return !c.auto; });
-    if (manualCrumbs.length) {
-        h += '<div class="tp-pick-crumbs">';
-        M.crumbs.forEach(function(c) {
-            if (c.auto) { h += '<span class="tp-pick-crumb tp-pick-crumb--auto" title="' + escapeHtml(c.label) + ': única opción">' + escapeHtml(c.value || '—') + '</span>'; return; }
-            h += '<button class="tp-pick-crumb" onclick="tpPickUndo(\'' + c.field + '\')" title="Quitar ' + escapeHtml(c.label) + ' y lo que sigue">' +
-                 escapeHtml(c.label) + ': <strong>' + escapeHtml(c.value || '—') + '</strong> ✕</button>';
-        });
-        h += '<button class="tp-btn tp-btn-ghost" onclick="tpPickClear()">Empezar de nuevo</button></div>';
-    }
-    if (M.level) {
-        h += '<div class="tp-pick-level"><span class="tp-wd-lbl">' + escapeHtml(M.level.label) + '</span><div class="tp-pick-opts">';
-        M.options.forEach(function(o) {
-            h += '<button class="tp-pick-opt" onclick="tpPickSet(\'' + M.level.field + '\',\'' + _tpQ(o.value) + '\')">' +
-                 escapeHtml(o.value || '—') + ' <small>' + o.n + '</small></button>';
-        });
-        h += '</div></div>';
-    }
-    // [3.30.0] Una fila por configuración SIN rin (tpTireGroupKey): los rines van juntos.
-    var rows = tpPickerRows(M.matches, an);
-    var _planOnly = src.planOnly ? '<p class="tp-armar-hint u-muted">' + src.planOnly +
-        ' configuración(es) del plan de producción no están en el catálogo de Cascade: no se pueden dar de alta, así que no se ofrecen aquí.</p>' : '';
-    if (!manualCrumbs.length && !q && rows.length > TP_PICK_SHOW) {
-        return h + '<p class="tp-armar-hint">' + rows.length + ' configuraciones (el catálogo de Cascade): empieza por el modelo o escribe arriba.</p>' + _planOnly;
-    }
-    // Lo que distingue a las filas que quedan: los campos que todavía cambian entre ellas.
-    // (Modelo, motor, paquete de motor, transmisión y año ya van en el nombre.)
+    a.forEach(function(x) { an[x.desc] = x; });
+    var rows = tpPickerRows(list, an).map(function(r) {
+        var g = { r: r };
+        Object.keys(TP_PICK_TREE).forEach(function(f) { g[f] = _tpPickVal(r.c[TP_PICK_TREE[f]]) || '0'; });
+        return g;
+    });
+    _tpPickMemo = { list: list, a: a, rows: rows };
+    return rows;
+}
+/** Las que pasan el buscador: basta con que empate una de sus llantas ("r18" también encuentra). */
+function _tpPickFound() {
+    var q = String(window._tpPickQ || '').trim(), rows = tpPickTreeRows();
+    if (!q) return rows;
+    var hit = {};
+    tpPickerSource().list.forEach(function(c) { if (tpSearchMatch(tpPickerHay(c), q)) hit[c.desc] = 1; });
+    return rows.filter(function(g) { return g.r.members.some(function(d) { return hit[d]; }); });
+}
+function _tpPickTimes(r) { return (window._tpWeeklyManualPicks || []).filter(function(d) { return r.members.indexOf(d) !== -1; }).length; }
+
+function _tpPickTreeGet() {
+    return _tpPickTree = _tpPickTree || arbolTree({
+        pre: 'arp-', host: 'tp-armar-picker', brief: true, fields: Object.keys(TP_PICK_TREE),
+        data: tpPickTreeRows, rows: _tpPickFound,
+        sel: function() { return arbolFill(_tpPickFound(), window._tpPick || {}, Object.keys(TP_PICK_TREE)); },
+        pick: function(f, v) { window._tpPick = Object.assign({}, window._tpPick); window._tpPick[f] = v; tpArmarPickerRepaint(); },
+        undo: function(f) {   // se va ese nivel y lo que se eligió después
+            var k = Object.keys(TP_PICK_TREE), p = {};
+            k.slice(0, k.indexOf(f)).forEach(function(x) { if (window._tpPick && window._tpPick[x]) p[x] = window._tpPick[x]; });
+            window._tpPick = p; tpArmarPickerRepaint();
+        },
+        home: function() { window._tpPick = {}; tpArmarPickerRepaint(); },
+        reset: tpPickClear,
+        root: function() { var q = String(window._tpPickQ || '').trim(); return q ? '«' + q + '»' : ''; },
+        none: function() { return Object.keys(window._tpPick || {}).length ? 'Nada así dentro de lo que ya elegiste' : 'Ninguna coincide con lo que buscas'; },
+        tone: function(g) { return g.r.deficit > 0; },
+        note: function() {
+            var rows = tpPickTreeRows(), n = rows.filter(function(g) { return g.r.deficit > 0; }).length, out = tpPickerSource().planOnly;
+            return '<p class="ar-legend"><span><i></i>Le faltan pruebas (' + n + ')</span><span><i class="is-soft"></i>Al día o sin volumen (' + (rows.length - n) + ')</span></p>' +
+                (out ? '<p class="ar-legend">' + out + ' del plan de producción no están en el catálogo de Cascade: no se pueden dar de alta, así que no salen aquí.</p>' : '');
+        },
+        extra: function(g) {
+            var r = g.r, dd = function(t, v) { return '<div><dt>' + t + '</dt><dd>' + escapeHtml(v) + '</dd></div>'; };
+            return (r.tires.length ? dd(r.tires.length > 1 ? 'Rines' : 'Rin', r.tires.map(tpTireShort).join(', ')) : '') +
+                (r.a ? dd('Le faltan', r.deficit > 0 ? r.deficit + (r.deficit === 1 ? ' prueba' : ' pruebas') : 'Ninguna') + dd('Prioridad', Math.round(r.a.score) + ' pts') : dd('En el plan', 'Sin volumen'));
+        },
+        end: function(g) {
+            var n = _tpPickTimes(g.r), add = 'onclick="tpPickAdd(\'' + _tpQ(g.r.c.desc) + '\')"';
+            return n ? '<div class="ar-end"><b>✓ Va en la semana' + (n > 1 ? ' × ' + n : '') + '</b><button type="button" class="tp-btn tp-btn-ghost" ' + add + '>＋ Otra igual</button>' +
+                    '<button type="button" class="tp-btn tp-btn-primary" onclick="tpPickClear()">Elegir otra</button></div>'
+                : '<button type="button" class="tp-btn tp-btn-primary" ' + add + '>＋ Elegir para la semana</button>';
+        }
+    });
+}
+
+/** Lo que encuentra el buscador, para elegirlo sin recorrer el árbol. */
+function _tpPickListHTML() {
+    if (!String(window._tpPickQ || '').trim()) return '';
+    var sel = window._tpPick || {}, rows = _tpPickFound().filter(function(g) { return Object.keys(sel).every(function(f) { return g[f] === sel[f]; }); }).map(function(g) { return g.r; });
+    // Lo que distingue a los renglones: los campos que cambian entre ellos y que no van en el nombre.
     var vary = tpPickerVaryFields(rows.map(function(r) { return r.c; }), TP_PICK_LEVELS)
         .filter(function(l) { return ['mod', 'eng', 'engpkg', 'tx', 'my'].indexOf(l[0]) === -1; });
-    h += '<div class="tp-pick-list">';
-    rows.slice(0, TP_PICK_SHOW).forEach(function(r) {
-        var veces = chosen.filter(function(d) { return r.members.indexOf(d) !== -1; }).length;
-        var tag = vary.map(function(f) { return _tpFitShow(f[0], r.c[f[0]]); });
-        var meta = [r.c.body, r.c.rgn, r.c.reg].filter(Boolean).filter(function(v) { return tag.indexOf(v) === -1; });
-        var rines = r.tires.length ? (r.tires.length > 1 ? 'rines ' : 'rin ') + r.tires.map(tpTireShort).join(', ') : '';
-        h += '<div class="tp-pick-row"><div class="tp-pick-name">' + escapeHtml(tpConfigShortName(r.c)) +
-             (tag.length ? ' <strong class="tp-pick-diff">' + escapeHtml(tag.join(' · ')) + '</strong>' : '') +
-             ' <small>' + escapeHtml(meta.concat(rines ? [rines] : []).join(' · ')) + '</small></div>' +
-             (r.a ? '<span class="tp-pick-score" title="' + escapeHtml(tpScoreReason(r.a, r.a.testedN, r.a.scoreCtx)) + '">' + Math.round(r.a.score) + ' pts' +
-                    (r.deficit > 0 ? ' · faltan ' + r.deficit : '') + '</span>'
-                  : '<span class="tp-pick-score u-muted">sin volumen</span>') +
-             '<button class="tp-btn ' + (veces ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="tpPickAdd(\'' + _tpQ(r.c.desc) + '\')">' +
-             (veces ? '＋ otra (' + veces + ')' : '＋ Elegir') + '</button></div>';
-    });
-    h += '</div>';
-    if (rows.length > TP_PICK_SHOW) h += '<p class="tp-armar-hint">y ' + (rows.length - TP_PICK_SHOW) + ' más: sigue eligiendo o escribe más palabras para acotar.</p>';
-    if (!rows.length) h += '<p class="tp-armar-hint">Nada coincide' + (q ? ' con "' + escapeHtml(q) + '"' + (manualCrumbs.length ? ' dentro de lo elegido: prueba con «Empezar de nuevo».' : '.') : '.') + '</p>';
-    return h + _planOnly;
+    return '<div class="tp-pick-list">' + rows.slice(0, TP_PICK_SHOW).map(function(r) {
+        var veces = _tpPickTimes(r), tag = vary.filter(function(f) { return _tpPickVal(r.c[f[0]]); }).map(function(f) { return _tpFitShow(f[0], r.c[f[0]]); });
+        var meta = [r.c.body, r.c.rgn, r.c.reg].filter(function(v) { return v && tag.indexOf(v) === -1; });
+        if (r.tires.length) meta.push((r.tires.length > 1 ? 'rines ' : 'rin ') + r.tires.map(tpTireShort).join(', '));
+        return '<div class="tp-pick-row"><div class="tp-pick-name">' + escapeHtml(tpConfigShortName(r.c)) +
+            (tag.length ? ' <strong class="tp-pick-diff">' + escapeHtml(tag.join(' · ')) + '</strong>' : '') + ' <small>' + escapeHtml(meta.join(' · ')) + '</small></div>' +
+            (r.a ? '<span class="tp-pick-score" title="' + escapeHtml(tpScoreReason(r.a, r.a.testedN, r.a.scoreCtx)) + '">' + Math.round(r.a.score) + ' pts' + (r.deficit > 0 ? ' · faltan ' + r.deficit : '') + '</span>'
+                 : '<span class="tp-pick-score u-muted">sin volumen</span>') +
+            '<button type="button" class="tp-btn ' + (veces ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="tpPickAdd(\'' + _tpQ(r.c.desc) + '\')">' + (veces ? '＋ otra (' + veces + ')' : '＋ Elegir') + '</button></div>';
+    }).join('') + '</div>' + (rows.length > TP_PICK_SHOW ? '<p class="tp-armar-hint">y ' + (rows.length - TP_PICK_SHOW) + ' más: escribe otra palabra o sigue en el árbol.</p>' : '');
 }
 
 function tpArmarPickerRepaint() {
-    var host = document.getElementById('tp-armar-picker');
-    if (host) host.innerHTML = tpArmarPickerHTML();
-}
-function tpPickSet(field, value) {
-    window._tpPick = Object.assign({}, window._tpPick || {});
-    window._tpPick[field] = value;
-    tpArmarPickerRepaint();
-}
-/** Quita un nivel elegido y los que vienen después en la cascada. */
-function tpPickUndo(field) {
-    var p = Object.assign({}, window._tpPick || {});
-    var idx = TP_PICK_LEVELS.map(function(l) { return l[0]; }).indexOf(field);
-    TP_PICK_LEVELS.forEach(function(l, i) { if (i >= idx) delete p[l[0]]; });
-    window._tpPick = p;
-    tpArmarPickerRepaint();
+    var box = document.getElementById('tp-pick-box');
+    if (!box || !box.open) return;
+    document.getElementById('tp-pick-list').innerHTML = _tpPickListHTML();
+    _tpPickTreeGet().render();
 }
 function tpPickClear() {
     window._tpPick = {};
@@ -6666,7 +6685,6 @@ function tpPickAdd(desc) {
     window._tpWeeklyManualPicks = window._tpWeeklyManualPicks || [];
     window._tpWeeklyManualPicks.push(desc);
     window._tpWeekExclude = (window._tpWeekExclude || []).filter(function(d) { return d !== desc; });
-    tpArmarPickerRepaint();
     tpRenderPlannerPreview();
 }
 
@@ -13479,7 +13497,7 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
 // definido en cop15.js que carga antes que este archivo).
 if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'tp-weekly-date': { title: 'Semana del', text: 'Lunes de la semana para la que vas a generar el plan. Por default toma el próximo lunes.' },
-    'tp-armar-help': { title: 'Armar la semana', text: 'Tres pasos en orden. ① La semana: cada día dice si es asueto (no se prueba ni se preacondiciona), cuántas pruebas de emisiones y de correlación lleva, y qué más hay en la celda (quality checks, mantenimiento, capacitación…). Un día solo puede probar si el día de preacondicionar se trabaja: por eso el lunes no prueba (su preacondicionamiento sería el domingo) y el día después de un asueto tampoco. La correlación ocupa su lugar pero no cuenta para el REQ ni para el CoP. ② Qué probar: elige los mercados, mira lo que recomienda la tabla de prioridad y, si quieres otra, búscala en cascada (modelo → año → motor → …). ③ Generar reparte las pruebas en los días que definiste.' },
+    'tp-armar-help': { title: 'Armar la semana', text: 'Tres pasos en orden. ① La semana: cada día dice si es asueto (no se prueba ni se preacondiciona), cuántas pruebas de emisiones y de correlación lleva, y qué más hay en la celda (quality checks, mantenimiento, capacitación…). Un día solo puede probar si el día de preacondicionar se trabaja: por eso el lunes no prueba (su preacondicionamiento sería el domingo) y el día después de un asueto tampoco. La correlación ocupa su lugar pero no cuenta para el REQ ni para el CoP. ② Qué probar: elige los mercados, mira lo que recomienda la tabla de prioridad y, si quieres otra, ábrela en 🔎 Elegir otra: el mismo árbol del Alta, donde los puntos azules son las que tienen pruebas pendientes. ③ Generar reparte las pruebas en los días que definiste.' },
     'tp-veh-per-slot': { title: 'Vehículos por par', text: 'Cuántos vehículos puedes preacondicionar y probar en el MISMO par de días (lun→mar, mar→mie, …). Depende de cuántas celdas o áreas de soak tiene el laboratorio. La capacidad máxima de la semana es pares × este número. Se comparte con todos los dispositivos.' },
     'tpBacklog': { title: 'Pendientes de semanas anteriores', text: 'Configuraciones que ya se planearon antes y siguen sin probarse. Cada semana que pasa suben de prioridad para que no se queden al fondo. Solo entra a la semana lo que cabe en la capacidad — el resto se queda en la cola. "✕" la saca de la cola pero NO cuenta como probada: el déficit y la cobertura no cambian, y puedes restaurarla desde "Descartadas".' },
     'tp-ratio-help': { title: 'Cuántas pruebas se piden', text: 'Define cuántas pruebas exige cada configuración por cada N unidades producidas, según región y regulación. SOLO cuenta para el plan lo que tiene regla aquí: una configuración sin regla no exige pruebas, no entra a la cobertura, al generador ni al Excel para auditoría. La regla de región + norma exacta gana sobre la de región con "Todas". Para dejar fuera una familia completa aunque su norma tenga regla, usa "🚫 Sacar del conteo" en Plan → Familias (pide motivo y queda en el historial).' },

@@ -42,6 +42,14 @@ ok('lo que se asoma como "Después" es lo que de verdad sigue', siguiente === 0,
 ok('entre 1 y 8 decisiones en vez de 11 pasos', minDec >= 1 && maxDec <= 8, minDec + '–' + maxDec);
 ok('el alto se calcula con el mayor número de opciones que se llega a ver', sb.arbolMaxOptions(ALL, F) === maxOpt, sb.arbolMaxOptions(ALL, F) + ' / ' + maxOpt);
 
+// arbolFill: lo que se contesta solo, igual que en el Alta
+let f = sb.arbolFill(ALL, {}, F);
+ok('sin elegir nada no inventa una elección', Object.keys(f).length === 0, JSON.stringify(f));
+const uno = ALL.find(c => c.Modelo === 'CL4MH'); f = sb.arbolFill(ALL, { Modelo: 'CL4MH' }, F);
+const resto = ALL.filter(c => c.Modelo === 'CL4MH'), dosOp = F.find(k => new Set(resto.map(c => c[k])).size > 1);
+ok('llena lo único que hay hasta la siguiente decisión, y ahí se detiene', F.slice(0, F.indexOf(dosOp)).every(k => f[k] === uno[k]) && !f[dosOp], JSON.stringify(f));
+ok('lo elegido más adelante sin lo de antes no cuenta', !sb.arbolFill(ALL, { REGION: 'EUROPE' }, F).REGION);
+
 // Bordes
 let m = sb.arbolModel(ALL, { Modelo: 'NADA' }, F);
 ok('sin coincidencias no inventa una pregunta', m.left === 0 && !m.current && !m.config);

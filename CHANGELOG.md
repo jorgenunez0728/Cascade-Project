@@ -28,16 +28,18 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
 - El número de las que quedan está siempre arriba, en grande, con el camino recorrido: 248 → 145 → 85 → 30. Tocar un paso del camino regresa a él.
 - En computadora se asoma lo que sigue: al pasar por una opción se ve qué pregunta abre.
 - También se puede regresar deslizando a la derecha, y elegir con las flechas y Enter.
+- **Plan → Armar la semana → 🔎 Elegir otra usa el mismo árbol.** Los puntos azules son las que tienen pruebas pendientes y los grises están al día o sin volumen. La tarjeta final dice los rines, cuántas pruebas faltan y la prioridad, y con un toque queda fijada en la semana.
 
 **Cambió**
 - Lo que solo tiene una opción no se pregunta: son entre 1 y 8 toques en vez de 11 pasos. Queda anotado en el camino.
 - Los valores se leen sin clave: MY27, "Ninguno" en vez de 0, el lado del volante.
 - En computadora el propósito va en una fila, y el VIN y el operador van lado a lado.
+- "Elegir otra" va plegado y el equipo recuerda si lo dejaste abierto. El buscador sigue igual y además deja en el árbol solo lo que coincide.
 
 **Arreglado**
 - El buscador enseñaba con el mismo texto configuraciones distintas. Ahora dice región, llanta y carrocería, y entiende "europa wgn 27".
 
-**Para desarrollo**: `js/arbol.js`; `arbolModel`, `arbolNext`, `arbolMaxOptions`, `arbolSpring`, `arbolPlace`, `arbolProject` (PURAS). Pruebas `tests/arbol.node.js` y `tests/v3500.e2e.js`.
+**Para desarrollo**: `js/arbol.js`; `arbolModel`, `arbolFill`, `arbolNext`, `arbolMaxOptions`, `arbolSpring`, `arbolPlace`, `arbolProject` (PURAS) y `arbolTree(o)`, el árbol en pantalla. Pruebas `tests/arbol.node.js`, `tests/v3500.e2e.js` y `tests/v3500plan.e2e.js`; `tests/v3280.e2e.js` se puso al día con el selector.
 
 ## 3.49.0 — Reglas del plan: de 17 pantallas a 2 (2026-12-26)
 

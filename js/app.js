@@ -489,7 +489,8 @@ var APP_VERSION_HISTORY = [
                 'El número de las que quedan está siempre arriba, en grande, con el camino recorrido: 248, 145, 85, 30…',
                 'Lo que solo tiene una opción ya no se pregunta: son entre 1 y 8 toques en vez de 11 pasos.',
                 'En computadora se asoma lo que sigue. Para regresar: ‹ Atrás, tocar un paso del camino o deslizar a la derecha.',
-                'El buscador entiende "europa wgn 27" y dice región y llanta; antes varias configuraciones distintas se veían iguales.'] },
+                'El buscador entiende "europa wgn 27" y dice región y llanta; antes varias configuraciones distintas se veían iguales.',
+                'Plan → Armar la semana → 🔎 Elegir otra usa el mismo árbol. Ahí los puntos azules son las que tienen pruebas pendientes, y la tarjeta final dice cuántas y su prioridad.'] },
     {
         version: '3.49.0', date: '26 dic 2026', title: 'Reglas del plan: de 17 pantallas a 2',
         bullets: [

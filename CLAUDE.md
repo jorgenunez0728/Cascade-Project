@@ -55,7 +55,7 @@ js/
   app.js                ← Config, utils, chart engine, undo, notes, PDF, audit, gridDragInit, bootstrap (~5,660 lines)
   uiflow.js             ← Una cosa a la vez: primitiva de tarjetas para toda la plataforma fuera de Operación (~300 lines)
   cop15.js              ← COP15 Cascade module + Soak Timer + Field Tooltips (~6,290 lines)
-  arbol.js              ← 🌳 El árbol de configuraciones del Alta: una decisión a la vez, un punto por configuración (~530 lines)
+  arbol.js              ← 🌳 El árbol de configuraciones (Alta y Plan → Elegir otra): una decisión a la vez, un punto por configuración (~590 lines)
   testplan.js           ← Mi semana + Armar semana + Recuperación + meses dinámicos (~6,900 lines)
   bloques.js            ← Bloques de la celda: cada lugar de prueba con su prueba o su motivo + Excel de la semana (~600 lines)
   reglas.js             ← Plan → Reglas: lo que falta decidir, cada regla como frase, ajustes y plantillas (~440 lines)
@@ -4807,7 +4807,12 @@ Reemplaza lo que v23.1/v24 dicen de Reglas como tarjetas plegables. La tabla de 
 
 ## 3.50.0 — El árbol de configuraciones (`js/arbol.js`)
 
-- **`arbol.js` solo DIBUJA.** Lo elegido vive en `cascadeSelections`/`currentFilters` (cop15.js) y se cambia con `selectCascadeChip`,
+- **`arbolTree(o)` es EL árbol en pantalla**, y hay dos: el del Alta (`_arAlta`, su estado es `_ar`) y el de Plan → Elegir otra
+  (`_tpPickTreeGet`, testplan.js). Un selector de configuraciones nuevo es otra llamada con sus datos, no otra copia; cada uno guarda su
+  elección aparte. Si su pantalla se repinta con `innerHTML`, basta volver a llamar `render()`: se arma donde iba, sin animar.
+- En el Plan un punto es una configuración SIN rin (`tpPickTreeRows`), azul si le faltan pruebas (`tone`). Lo elegido es `window._tpPick`, con
+  los nombres de campo del catálogo, y lo automático lo llena `arbolFill` (PURA). Cerrado no calcula nada.
+- **`arbol.js` solo DIBUJA.** En el Alta lo elegido vive en `cascadeSelections`/`currentFilters` (cop15.js) y se cambia con `selectCascadeChip`,
   `deselectCascadeLevel`, `cascadePickConfig` y `resetCascadeTree`. `renderCascadeTree()` sigue siendo la entrada: todo código que cambie la
   selección la llama.
 - **`arbolModel(configs, sel, fields)` (PURA) es LA definición de qué se pregunta**: una decisión es un campo con dos opciones o más en lo que
