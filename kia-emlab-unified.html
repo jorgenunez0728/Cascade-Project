@@ -5863,6 +5863,7 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .hoja-count { flex: 1; min-width: 9rem; font-size: var(--fs-sm); color: var(--muted); }
 .hoja-count b { color: var(--text); font-size: var(--fs-base); }
 .hoja-w, .hoja-msg { color: var(--warn-text); font-weight: var(--weight-bold); }
+.arch-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); font-size: var(--fs-sm); color: var(--muted); }
 .hoja-guide { margin: 0 0 var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
 .hoja-msg { min-height: 1.5em; font-size: var(--fs-sm); }
 .hoja-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
@@ -11196,10 +11197,10 @@ SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-MEXICO-WGN-0,SV1m,27 MODEL,1DT,0,1
 SV1m-27 MODEL-1DT-0-120V-LHD-160KW-215/50 R19-USA-WGN-0,SV1m,27 MODEL,1DT,0,120V,LHD,160KW,215/50 R19,USA,WGN,0`;
 
 // Build version injected by build.sh — used by firebase-sync.js to detect available updates.
-var APP_BUILD = '202612271123';
+var APP_BUILD = '202612271629';
 // [2.10.0] Commit del que salió este build (lo inyecta build.sh): el reporte de fallas
 // enlaza la línea exacta del código que corría, aunque main ya haya cambiado.
-var APP_COMMIT = 'f15a9aa194552e58202c4ffbbff408eb97b1aaea';
+var APP_COMMIT = '7eddf6b790ec0083d65fdd3974acbd905d8d33ed';
 
 // Versión que ve el laboratorio: MAYOR.MENOR.PARCHE (desde 2.0.0; ver CLAUDE.md → Versionado).
 //   MAYOR  — la versión nueva no puede convivir en el sync con la vieja, o un rediseño que
@@ -11207,7 +11208,7 @@ var APP_COMMIT = 'f15a9aa194552e58202c4ffbbff408eb97b1aaea';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.51.0';
+var APP_VERSION = '3.52.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -11215,6 +11216,11 @@ var APP_VERSION = '3.51.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.52.0', date: '27 dic 2026', title: 'Consumibles no se llena',
+      bullets: ['Las lecturas de gases de meses anteriores pasan solas a un archivo en la nube. Antes, con dos tomas al día, Consumibles llegaba al tope en unos 4 meses y dejaba de compartirse entre equipos.',
+                'La hoja de una semana vieja se ve igual: sus lecturas se traen al abrirla (hace falta internet la primera vez).',
+                'Trazabilidad ofrece buscar también en las pruebas anteriores.',
+                'El nivel, la Lista de consumibles y el aviso de comprar siguen saliendo de lo que hay en el equipo, sin internet.'] },
     { version: '3.51.0', date: '27 dic 2026', title: 'El árbol en toda la plataforma, y sin Recuperación',
       bullets: ['El árbol del Alta ahora sirve en los demás lugares donde se elige una configuración: agregar una prueba a la semana, sustituir, corregir un alta, "Llegó una unidad" y Probados.',
                 'Sustituir alcanza todas las de su región. Antes la lista cortaba en 15. Cada tarjeta dice qué cambia y si deja de ser equivalente.',
@@ -12652,14 +12658,14 @@ function cascadeVersionPanelRender() {
 
 // Format a build timestamp YYYYMMDDHHmm into a technical label (YYYY-MM-DD HH:mm).
 function formatBuildLabel(buildTs) {
-    if (!buildTs || buildTs === '202612271123' || String(buildTs).length < 12) return 'dev';
+    if (!buildTs || buildTs === '202612271629' || String(buildTs).length < 12) return 'dev';
     var s = String(buildTs);
     return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
 }
 
 // Format a build timestamp into a readable Spanish publication date, e.g. "3 jun 2026, 18:23".
 function formatBuildDateES(buildTs) {
-    if (!buildTs || buildTs === '202612271123' || String(buildTs).length < 12) return null;
+    if (!buildTs || buildTs === '202612271629' || String(buildTs).length < 12) return null;
     var s = String(buildTs);
     var d = new Date(
         +s.slice(0, 4), (+s.slice(4, 6)) - 1, +s.slice(6, 8),
@@ -12675,7 +12681,7 @@ function formatBuildDateES(buildTs) {
 
 // Reusable version info for the topbar, Panel and exports.
 function getAppVersionInfo() {
-    var built = (APP_BUILD && APP_BUILD !== '202612271123' && String(APP_BUILD).length >= 12);
+    var built = (APP_BUILD && APP_BUILD !== '202612271629' && String(APP_BUILD).length >= 12);
     return {
         version: APP_VERSION,
         build: built ? String(APP_BUILD) : null,
@@ -35292,7 +35298,7 @@ function invGasLevel(g) {
     }
     var last = g.readings[g.readings.length - 1];
     var nominal = (typeof g.initialPsi === 'number' && g.initialPsi > 0) ? g.initialPsi : 0;
-    if (!nominal) g.readings.forEach(function(r) { if (r && r.psi > nominal) nominal = r.psi; });
+    if (!nominal) nominal = invGasPeak(g);
     if (!nominal) nominal = INV_PSI_NOMINAL_FALLBACK;
 
     var pct = Math.round((last.psi / nominal) * 100);
@@ -35306,6 +35312,16 @@ function invGasLevel(g) {
     var bg    = status === 'critico' ? 'var(--danger-bg)'   : status === 'bajo' ? 'var(--warn-bg)'   : 'var(--ok-bg)';
     return { pct: pct, psi: last.psi, nominal: nominal, status: status,
              text: last.psi + ' psi (' + pct + '%)', color: color, bg: bg };
+}
+
+/**
+ * La presión más alta que ha tenido un cilindro. PURA. [3.52.0] `g.peak` = la más alta de lo que ya se
+ * archivó; si después se corrige ESA lectura, la corregida vuelve a estar aquí y manda.
+ */
+function invGasPeak(g) {
+    var p = g && g.peak, max = p && !(g.readings || []).some(function(r) { return r && !r.auto && invReadingKey(r) === p.key; }) ? p.psi : 0;
+    ((g && g.readings) || []).forEach(function(r) { if (r && r.psi > max) max = r.psi; });
+    return max;
 }
 
 /** ¿Está por debajo del umbral de reposición? Un solo criterio para toda la app. */
@@ -36355,7 +36371,7 @@ function invReadingWarning(gas, psi, date, shift) {
     // hoy al medir el % contra readings[0] — aquí no se repite.)
     var nominal = (typeof gas.initialPsi === 'number' && gas.initialPsi > 0) ? gas.initialPsi : 0;
     if (!nominal) {
-        (gas.readings || []).forEach(function(r) { if (r && r.psi > nominal) nominal = r.psi; });
+        nominal = invGasPeak(gas);
     }
     if (!nominal) nominal = INV_PSI_NOMINAL_FALLBACK;
 
@@ -38162,9 +38178,12 @@ function invLogTestUsage(vehicle, opts) {
 // GAS LOT → TEST TRACEABILITY
 // ══════════════════════════════════════════════════
 
+/** [3.52.0] Los registros de uso, con los archivados que ya se trajeron. */
+function _invUsageAll() { return typeof invArchUsage === 'function' ? invArchUsage() : (invState.usageLog || []); }
+
 // Find all tests where a specific cylinder was used
 function invTraceByGas(gasId) {
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         if (!entry.cylinders) return false;
         return entry.cylinders.some(function(c) { return c.id === gasId; });
     });
@@ -38174,7 +38193,7 @@ function invTraceByGas(gasId) {
 function invTraceByLot(lotNumber) {
     if (!lotNumber) return [];
     var lot = lotNumber.trim().toLowerCase();
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         if (!entry.cylinders) return false;
         return entry.cylinders.some(function(c) { return (c.lotNumber || '').toLowerCase() === lot; });
     });
@@ -38184,7 +38203,7 @@ function invTraceByLot(lotNumber) {
 function invTraceByVin(vin) {
     if (!vin) return [];
     var vinUp = vin.trim().toUpperCase();
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         return (entry.vin || '').toUpperCase().indexOf(vinUp) !== -1 && entry.cylinders;
     });
 }
@@ -38256,7 +38275,7 @@ function invTraceSearch() {
     if (!el) return;
 
     if (results.length === 0) {
-        el.innerHTML = '<div class="tp-card" style="text-align:center;padding: var(--space-xl);color:var(--muted);">Sin resultados' + (mode === 'gas' && !document.getElementById('inv-trace-gas-id').value ? ' — selecciona un cilindro' : '') + '</div>';
+        el.innerHTML = '<div class="tp-card" style="text-align:center;padding: var(--space-xl);color:var(--muted);">Sin resultados' + (mode === 'gas' && !document.getElementById('inv-trace-gas-id').value ? ' — selecciona un cilindro' : '') + '</div>' + _invTraceMore();
         return;
     }
 
@@ -38290,8 +38309,9 @@ function invTraceSearch() {
         html += '</div>';
     });
 
-    el.innerHTML = html;
+    el.innerHTML = html + _invTraceMore();
 }
+function _invTraceMore() { return typeof invArchTraceHTML === 'function' ? invArchTraceHTML() : ''; }
 
 // ══════════════════════════════════════════════════
 // ACTIVE PREDICTION ENGINE — Consumption Rate Calculator
@@ -38319,6 +38339,7 @@ function invCalcConsumptionRates() {
         var formulaLog = log.filter(function(l) {
             // Backward compat: old entries have gasFormula, new entries have cylinders[]
             if (l.gasFormula) return l.gasFormula === formula;
+            if (l.formulas) return l.formulas.indexOf(formula) >= 0;   // [3.52.0] ya archivada: solo dice qué gases
             if (l.cylinders) return l.cylinders.some(function(c) { return c.formula === formula; });
             return false;
         });
@@ -47461,7 +47482,10 @@ var _hoja = { monday: '', timer: 0 };
 function _invSheetNow() {
     var wall = invWallZoneIds();
     if (!_hoja.monday) _hoja.monday = _invMondayOf(localToday());
-    return invSheetModel(invState.gases, _hoja.monday, { today: localToday(), daily: function(g) { return invReadsDaily(g, wall); }, warn: invReadingWarning });
+    // [3.52.0] Una semana ya archivada: sus lecturas completas viven en la nube y se traen al abrirla.
+    var A = invArchGasesFor([0, 1, 2, 3, 4].map(function(i) { return _invSheetAddDays(_hoja.monday, i); }));
+    _hoja.missing = A.missing;
+    return invSheetModel(A.gases, _hoja.monday, { today: localToday(), daily: function(g) { return invReadsDaily(g, wall); }, warn: invReadingWarning });
 }
 
 function invRenderSheet(el) {
@@ -47488,11 +47512,22 @@ function invRenderSheet(el) {
                     ' aria-label="' + e(r.gas + ' ' + r.ppm + ', ' + INV_SHEET_DAYS[i >> 1] + ' ' + invShiftLabel(c.shift)) + '" onfocus="this.select();if (this.classList.contains(\'is-warn\')) _invSheetSay(this.title)" onkeydown="_invSheetKey(event)" onchange="invSheetSet(this)"></td>';
             }).join('') + '<td class="hoja-com"><input type="text" maxlength="' + INV_SHEET_NOTE_MAX + '" id="hoja-n-' + e(r.id) + '" value="' + e(r.note) + '" aria-label="Comentario de ' + e(r.gas + ' ' + r.ppm) + '" onchange="invSheetNote(\'' + e(r.id) + '\', this.value)"></td></tr>';
         }).join('') + '</tbody></table></div></div>';
+    _invSheetArchive();
     // En una pantalla angosta la hoja abre en el día de hoy, no en el lunes.
     setTimeout(function() {
         var w = el.querySelector('.hoja-wrap'), h = el.querySelector('thead .is-hoy'), g = el.querySelector('.hoja-gas');
         if (w && h && w.scrollWidth > w.clientWidth) w.scrollLeft = h.offsetLeft - g.offsetWidth;
     }, 30);
+}
+/** [3.52.0] Trae lo archivado de la semana abierta y repinta. */
+function _invSheetArchive() {
+    if (!_hoja.missing.length) return;
+    var lunes = _hoja.monday, x = document.getElementById('hoja-msg');
+    if (x) x.textContent = 'Trayendo las lecturas de esa semana…';
+    document.querySelectorAll('.hoja-t input').forEach(function(i) { i.disabled = true; });     // sin ver lo que ya hay, teclear encima sería a ciegas
+    Promise.all(_hoja.missing.map(invArchLoad)).then(function() { if (_hoja.monday === lunes && document.querySelector('.hoja-t')) invRender(); }, function() {
+        if (_hoja.monday === lunes) _invSheetSay('Esta semana está en el archivo y hace falta internet para verla completa. Aquí sale solo la última lectura de la semana.');
+    });
 }
 function _invSheetCount(m) {
     return '<b>' + m.filled + '</b> de ' + m.due + ' lecturas' + (m.warns ? ' · <span class="hoja-w">⚠ ' + m.warns + ' por revisar</span>' : '');
@@ -47519,7 +47554,7 @@ function _invSheetKey(ev) {
 function invSheetSet(inp) {
     var g = (invState.gases || []).find(function(x) { return x.id === inp.getAttribute('data-gas'); });
     if (!g) return;
-    var d = inp.getAttribute('data-date'), sh = inp.getAttribute('data-shift'), was = invFindReadingOn(g, d, sh), back = was ? String(was.psi) : '';
+    var d = inp.getAttribute('data-date'), sh = inp.getAttribute('data-shift'), was = invFindReadingOn(invArchGasesFor([d]).gases.find(function(x) { return x.id === g.id; }) || g, d, sh), back = was ? String(was.psi) : '';
     var raw = inp.value.trim();
     if (raw === back) return;
     if (!/^\d{1,5}$/.test(raw)) {
@@ -48188,6 +48223,360 @@ function invConsHistoryConfirm() {
 if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'inv-conslist-help': { title: 'Lista de consumibles', text: 'La lista de stock del laboratorio, semana por semana: el inventario de cada consumible al cierre de la semana (todos sus cilindros sumados), cuánto se consumió, el promedio y si ya hay que comprar. Lo anterior a la plataforma sale del histórico importado; lo demás, de las lecturas. 📤 Excel la descarga en el mismo formato.' }
 });
+
+
+// @@module js/archivo.js
+/* ══════════════════════════════════════════════════════════════════════════════════════════════════
+   [3.52.0] EL ARCHIVO DE CONSUMIBLES — lo que ya cerró sale del documento de todos los días.
+
+   Consumibles viaja como UN documento con tope de 1 MB. Con la ronda dos veces al día y una foto de los
+   cilindros por prueba, crece ~220 KB al mes (medido): llegaba al tope en menos de 5 meses, y entonces
+   deja de compartirse entre equipos.
+
+   Ahora:
+     · El documento de todos los días lleva COMPLETOS el mes en curso y el anterior.
+     · Lo de antes va, completo, a un documento por mes: `invarchive/2027-01-g` (lecturas) y `-u` (qué
+       cilindros se usaron en cada prueba). Se trae solo cuando alguien lo pide.
+     · En el de todos los días queda, de cada mes archivado, la última lectura de cada semana: de ahí salen
+       la Lista de consumibles, el nivel, el ritmo y las gráficas, sin ir a la nube.
+
+   REGLA QUE NO SE ROMPE: nada se quita de aquí sin haber comprobado que ESE dato está en el archivo.
+   Repetirlo es inofensivo: el archivo se junta por identidad, así que si otro equipo regresa lecturas
+   viejas, se vuelven a guardar en su mes y se vuelven a quitar.
+   ══════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+var INV_ARCH_COL = 'invarchive';
+var INV_ARCH_KEEP_MONTHS = 2;                 // el mes en curso y el anterior, completos
+var INV_ARCH_WEEKLY_DAYS = 400;               // la lectura semanal se queda poco más de un año (la Lista pide el diciembre anterior)
+var INV_ARCH_KEEP_LAST = 3;                   // las últimas lecturas de un cilindro nunca se quitan, sean de cuando sean
+var INV_ARCH_RETRY_MS = 6 * 3600000;          // cada cuánto vuelve a mirar un equipo que ya miró
+
+// ── 1. Qué se archiva y qué se queda (PURAS) ──
+
+function _archMonth(iso) { return String(iso || '').slice(0, 7); }
+function _archShiftMonth(ym, n) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n;
+    return (y + Math.floor(m / 12)) + '-' + String(((m % 12) + 12) % 12 + 1).padStart(2, '0');
+}
+/** Primer mes que se queda completo. PURA. */
+function invArchCut(today, keep) { return _archShiftMonth(_archMonth(today), 1 - (keep || INV_ARCH_KEEP_MONTHS)); }
+
+/** La versión de una lectura: si alguien la corrige después de archivada, cambia y se vuelve a archivar. PURA. */
+function _archVer(r) { return String(r.at || '1') + '/' + _archVal(r); }
+function _archVal(r) { return r.psi !== undefined ? r.psi : r.level; }      // un cilindro lleva psi; un tambo, litros
+function _archUseKey(u) { return u.timestamp ? 't:' + u.timestamp : 'c:' + stableStringify(u); }
+function _archClean(r) { var c = Object.assign({}, r); delete c.arch; return c; }
+
+/** Las lecturas que cierran cada semana de la Lista de consumibles: {llave: true}. PURA. */
+function _archWeekly(humans, histK, desde) {
+    var keep = {}, meses = {};
+    humans.forEach(function(r) { meses[_archMonth(r.date)] = true; });
+    Object.keys(meses).forEach(function(ym) {
+        var y = +ym.slice(0, 4), m = +ym.slice(5, 7), K = histK[ym] || _icMondaysIn(y, m).length;
+        for (var k = 1; k <= K; k++) {
+            var end = invConsWeekEnd(y, m, k, K), last = null;
+            if (end < desde) continue;
+            humans.forEach(function(r) { if (_archMonth(r.date) === ym && r.date <= end) last = r; });
+            if (last) keep[invReadingKey(last)] = true;
+        }
+    });
+    return keep;
+}
+
+/**
+ * LA definición de qué sale del documento de todos los días. PURA: no toca `state`.
+ * @param opts {keep: meses completos, done: {mes: {g:{id:{r:[…]}}, u:[…]}}}
+ *   Sin `done` dice qué archivar. Con `done` (lo que YA está en la nube) arma el estado recortado y
+ *   solo quita lo que encuentra ahí, igual.
+ * En `g`, un cilindro va por su id y un tambo por 't:' + id.
+ * @returns {cut, months:{mes:{g, u}}, n, gases, fuelTanks, usageLog, removed}
+ */
+function invArchPlan(state, today, opts) {
+    opts = opts || {};
+    var cut = invArchCut(today, opts.keep), done = opts.done || null, months = {}, n = 0, removed = 0;
+    var t = new Date(Date.parse(today + 'T12:00:00Z') - INV_ARCH_WEEKLY_DAYS * 86400000).toISOString().slice(0, 10);
+    var mes = function(ym) { return months[ym] || (months[ym] = { g: {}, u: [] }); };
+    var histK = {};
+    (state.consHistory || []).forEach(function(h) {
+        Object.keys((h && h.weeks) || {}).concat((h && h.layout) || []).forEach(function(id) {
+            var p = /^(\d{4}-\d{2})-S(\d+)$/.exec(id);
+            if (p) histK[p[1]] = Math.max(histK[p[1]] || 0, +p[2]);
+        });
+    });
+
+    var recorta = function(pre) { return function(g) {
+        if (!g) return g;
+        var id = pre + g.id;
+        var rs = (g && g.readings) || [];
+        if (!rs.some(function(r) { return r && r.date && _archMonth(r.date) < cut; })) return g;
+        var humans = rs.filter(function(r) { return r && r.date && !r.auto; }).slice().sort(invReadingCmp);
+        var ultima = humans.length ? humans[humans.length - 1].date : '';
+        var viejas = humans.filter(function(r) { return _archMonth(r.date) < cut; });
+        var semana = _archWeekly(viejas, histK, t);
+        var enNube = {};
+        if (done) viejas.forEach(function(r) {
+            var d = ((done[_archMonth(r.date)] || {}).g || {})[id];
+            if (d && (d.r || []).some(function(x) { return invReadingKey(x) === invReadingKey(r) && _archVer(x) === _archVer(r); })) enNube[invReadingKey(r)] = true;
+        });
+        var cambio = false, out = [];
+        rs.forEach(function(r) {
+            if (!r || !r.date) { out.push(r); return; }
+            // Una estimación con una medición posterior ya no dice nada (el descuento de cada prueba vive en su registro de uso).
+            if (r.auto) { if (done && r.date < ultima) { cambio = true; removed++; } else out.push(r); return; }
+            if (_archMonth(r.date) >= cut) { out.push(r); return; }
+            var ya = r.arch === _archVer(r), k = invReadingKey(r);
+            if (!ya) {
+                var m = mes(_archMonth(r.date));
+                (m.g[id] || (m.g[id] = { c: String(g.controlNo || g.name || ''), f: String(g.formula || ''), p: String(g.concNominal || ''), r: [] })).r.push(_archClean(r));
+                n++;
+            }
+            if (!done || !(ya || enNube[k])) { out.push(r); return; }
+            if (semana[k] || humans.indexOf(r) >= humans.length - INV_ARCH_KEEP_LAST) {
+                if (ya) out.push(r);
+                else { cambio = true; out.push(Object.assign({}, r, { arch: _archVer(r) })); }
+            } else { cambio = true; removed++; }
+        });
+        if (!cambio) return g;
+        // El nivel se mide contra la presión más alta que ha tenido. Se guarda como dato, no dejando esa
+        // lectura suelta: un tramo de un año entre ella y la siguiente hundiría el ritmo de consumo.
+        var c = Object.assign({}, g, { readings: out }), tope = pre ? 0 : invGasPeak(g);
+        if (tope > invGasPeak({ readings: out })) {
+            var de = humans.find(function(r) { return r.psi === tope; });
+            c.peak = de ? { psi: tope, key: invReadingKey(de) } : g.peak;
+        }
+        return c;
+    }; };
+    var gases = (state.gases || []).map(recorta('')), tanks = (state.fuelTanks || []).map(recorta('t:'));
+
+    var visto = {}, usage = [];
+    (state.usageLog || []).forEach(function(u) {
+        if (!u || !u.date || _archMonth(u.date) >= cut) { usage.push(u); return; }
+        if (u.arch) { if (done && u.date < t) { removed++; return; } if (visto[_archUseKey(u)]) { removed++; return; } visto[_archUseKey(u)] = true; usage.push(u); return; }
+        mes(_archMonth(u.date)).u.push(u); n++;
+        var key = _archUseKey(u);
+        var esta = done && (((done[_archMonth(u.date)] || {}).u) || []).some(function(x) { return _archUseKey(x) === key && String(x.vin || '') === String(u.vin || ''); });
+        if (!esta) { usage.push(u); return; }
+        removed++;
+        if (visto[key]) return;
+        visto[key] = true;
+        var lig = { arch: 1 };
+        ['date', 'vin', 'configCode', 'purpose', 'regulation', 'cycle', 'timestamp', 'gasFormula', 'fuelDeducted'].forEach(function(k) { if (u[k] !== undefined && u[k] !== '' && u[k] !== null) lig[k] = u[k]; });
+        var f = {};
+        (u.cylinders || []).forEach(function(c) { if (c && c.formula) f[c.formula] = true; });
+        if (Object.keys(f).length) lig.formulas = Object.keys(f);
+        if (u.date >= t) usage.push(lig);
+    });
+    return { cut: cut, months: months, n: n, gases: gases, fuelTanks: tanks, usageLog: usage, removed: removed };
+}
+
+/** Junta lo que ya había en un mes con lo nuevo; de la misma lectura gana la capturada después. PURA. */
+function invArchMerge(a, b) {
+    a = a || {}; b = b || {};
+    var out = { g: {}, u: [] };
+    [a, b].forEach(function(s) {
+        Object.keys(s.g || {}).forEach(function(id) {
+            var o = out.g[id] || (out.g[id] = { c: '', f: '', p: '', r: [] }), src = s.g[id], by = {};
+            ['c', 'f', 'p'].forEach(function(k) { o[k] = src[k] || o[k]; });
+            o.r.concat(src.r || []).forEach(function(r) {
+                var k = invReadingKey(r), x = by[k], va = String((x && x.at) || ''), vb = String(r.at || '');
+                if (!x || vb > va || (vb === va && stableStringify(r) > stableStringify(x))) by[k] = r;
+            });
+            o.r = Object.keys(by).sort().map(function(k) { return by[k]; });
+        });
+    });
+    var us = {};
+    (a.u || []).concat(b.u || []).forEach(function(u) { us[_archUseKey(u)] = u; });
+    out.u = Object.keys(us).map(function(k) { return us[k]; }).sort(function(x, y) {
+        var p = String(x.date) + (x.timestamp || ''), q = String(y.date) + (y.timestamp || '');
+        return p < q ? -1 : p > q ? 1 : 0;
+    });
+    return out;
+}
+
+/** El cilindro con sus lecturas archivadas puestas en su lugar (copia; lo de aquí gana). PURA. */
+function invArchOverlay(g, meses) {
+    var por = {}, n = 0;
+    (meses || []).forEach(function(m) { (((m && m.g) || {})[g.id] || { r: [] }).r.forEach(function(r) { por[invReadingKey(r)] = r; n++; }); });
+    if (!n) return g;
+    var vivas = (g.readings || []).filter(function(r) {
+        var o = r && !r.auto && por[invReadingKey(r)];
+        if (o && String(o.at || '') > String(r.at || '')) return false;
+        if (o) delete por[invReadingKey(r)];
+        return true;
+    });
+    return Object.assign({}, g, { readings: vivas.concat(Object.keys(por).map(function(k) { return por[k]; })).sort(invReadingCmp) });
+}
+
+// ── 2. La nube ──
+
+var _arch = { mem: {}, load: {}, running: null, lastTry: 0, traceAll: false };
+
+function _archDoc(ym, kind) { return INV_ARCH_COL + '/' + ym + '-' + kind; }
+/** Un documento del archivo → {data, ut}; si no existe, {data: null, ut: ''}. */
+function _archGet(ym, kind) {
+    return _fbBugsRestSend('GET', _archDoc(ym, kind), null).then(function(doc) {
+        fbQuotaRecord('read');
+        var o = _fbBugsRestDocToObj(doc);
+        return { data: JSON.parse(o.json || 'null'), ut: doc.updateTime || '' };
+    }, function(err) { if (_fbBkIsNotFound(err)) return { data: null, ut: '' }; throw err; });
+}
+
+/** Suma `add` a un documento del archivo sin pisar lo que otro equipo escriba a la vez. → lo que quedó. */
+function _archPut(ym, kind, add, tries) {
+    return _archGet(ym, kind).then(function(cur) {
+        var a = {}, b = {};
+        a[kind] = cur.data || undefined; b[kind] = add;
+        var data = invArchMerge(a, b)[kind];
+        if (cur.data && stableStringify(cur.data) === stableStringify(data)) return data;
+        var q = fbQuotaCheck('write');
+        if (!q.allowed) throw new Error(q.reason);
+        var campos = { json: JSON.stringify(data), month: ym, kind: kind, writer: FB_DEVICE_ID }, fields = {};
+        if (fbFirestoreDocSize(campos, ['stations', fbSync.stationId, INV_ARCH_COL, ym + '-' + kind]) > FB_DOC_SAFE_BYTES) throw new Error('El archivo de ' + ym + ' no cabe en un documento');
+        Object.keys(campos).forEach(function(k) { fields[k] = fbToFirestoreValue(campos[k]); });
+        return _fbAuditCommit([{ update: { name: _fbStationDocName(_archDoc(ym, kind)), fields: fields },
+            currentDocument: cur.ut ? { updateTime: cur.ut } : { exists: false },
+            updateTransforms: [{ fieldPath: 'serverTs', setToServerValue: 'REQUEST_TIME' }] }]).then(function() { return data; }, function(err) {
+            if (_fbAuditAlreadyThere(err) && (tries || 0) < 4) return _archPut(ym, kind, add, (tries || 0) + 1);
+            throw err;
+        });
+    });
+}
+
+/** ¿Toca archivar? Lo llama el ciclo de Consumibles al terminar bien (o cuando el documento ya no cabe: `force`). */
+function invArchMaybe(force) {
+    if (_arch.running || (!force && Date.now() - _arch.lastTry < INV_ARCH_RETRY_MS)) return;
+    if (!liveEnabled('inventory') || !_lvMod('inventory').base || (typeof fbReviewHolds === 'function' && fbReviewHolds('inventory'))) return;
+    _arch.lastTry = Date.now();
+    setTimeout(function() { invArchRun(force ? 1 : INV_ARCH_KEEP_MONTHS); }, force ? 0 : 4000);
+}
+
+/** Archiva lo que toca: primero a la nube, luego se comprueba, y hasta entonces se quita de aquí. */
+function invArchRun(keep) {
+    if (_arch.running) return _arch.running;
+    var hoy = localToday(), p = invArchPlan(invState, hoy, { keep: keep }), yms = Object.keys(p.months).sort(), done = {};
+    if (!p.n) return Promise.resolve({ n: 0 });
+    var seq = Promise.resolve();
+    yms.forEach(function(ym) {
+        done[ym] = { g: {}, u: [] };
+        ['g', 'u'].forEach(function(kind) {
+            var add = p.months[ym][kind];
+            if (!Object.keys(add).length) return;
+            seq = seq.then(function() { return _archPut(ym, kind, add); }).then(function(d) { done[ym][kind] = d; delete _arch.mem[ym]; });
+        });
+    });
+    _arch.running = seq.then(function() { return _archApply(done, hoy, keep); }).then(function(r) { _arch.running = null; return r; }, function(err) {
+        _arch.running = null;
+        void 0;
+        return { n: 0, error: (err && err.message) || 'error' };
+    });
+    return _arch.running;
+}
+
+/** Recorta lo de aquí con lo comprobado. Síncrona: entre leer el estado y escribirlo no cabe una captura. */
+function _archApply(done, hoy, keep) {
+    var q = invArchPlan(invState, hoy, { keep: keep, done: done }), antes = JSON.stringify(invState).length;
+    [['gases', q.gases], ['fuelTanks', q.fuelTanks]].forEach(function(par) {
+        par[1].forEach(function(g, i) {
+            var viejo = invState[par[0]][i];
+            if (g === viejo) return;
+            if (g.peak) viejo.peak = g.peak;
+            viejo.readings = g.readings;                              // el mismo objeto: una pantalla abierta sigue apuntando a él
+            if (viejo._rev) viejo._rev = revContentHash(viejo);       // archivar no es editar: la huella cambia y `updatedAt` no (23.5)
+        });
+    });
+    invState.usageLog = q.usageLog;
+    var hasta = _archShiftMonth(q.cut, -1), prev = invState.archive || {}, meses = {};
+    (prev.months || []).concat(Object.keys(done)).forEach(function(m) { meses[m] = true; });
+    invState.archive = { through: hasta > (prev.through || '') ? hasta : prev.through, months: Object.keys(meses).sort(), at: new Date().toISOString() };
+    try { invUpdateConsumptionModel(); } catch (e) {}
+    _liveStore('inventory');
+    liveSoon('inventory', 0);
+    var kb = Math.round((antes - JSON.stringify(invState).length) / 1024);
+    auditLog('inv', 'consumibles_archivados', { type: 'inventory', label: Object.keys(done).sort().join(', ') },
+        q.removed + ' registros pasaron al archivo (' + kb + ' KB menos en cada equipo)', { before: { kb: Math.round(antes / 1024) }, after: { kb: Math.round(antes / 1024) - kb } });
+    liveMarkRemote('inv');
+    if (typeof invRender === 'function') invRender();
+    return { n: q.removed, kb: kb, months: Object.keys(done) };
+}
+
+// ── 3. Leer el archivo ──
+
+function _archIdb(fn) {
+    return new Promise(function(res) {
+        try {
+            var rq = indexedDB.open('kia_emlab_inv_archive', 1);
+            rq.onupgradeneeded = function(e) { e.target.result.createObjectStore('m'); };
+            rq.onerror = rq.onblocked = function() { res(null); };
+            rq.onsuccess = function(e) {
+                var d = e.target.result, r = fn(d.transaction('m', 'readwrite').objectStore('m'));
+                r.onsuccess = function() { d.close(); res(r.result || null); };
+                r.onerror = function() { d.close(); res(null); };
+            };
+        } catch (e) { res(null); }
+    });
+}
+
+/** ¿Este mes está en el archivo? */
+function invArchHas(ym) { return !!(invState.archive && (invState.archive.months || []).indexOf(ym) >= 0); }
+
+/** Un mes del archivo → {g, u}. De la nube; sin red, la última copia que este equipo haya abierto. */
+function invArchLoad(ym) {
+    if (_arch.mem[ym]) return Promise.resolve(_arch.mem[ym]);
+    if (_arch.load[ym]) return _arch.load[ym];
+    var fin = function(m) { _arch.mem[ym] = m; delete _arch.load[ym]; return m; };
+    _arch.load[ym] = Promise.all([_archGet(ym, 'g'), _archGet(ym, 'u')]).then(function(x) {
+        var m = { g: x[0].data || {}, u: x[1].data || [] };
+        _archIdb(function(st) { return st.put(m, ym); });
+        return fin(m);
+    }, function(err) {
+        return _archIdb(function(st) { return st.get(ym); }).then(function(m) {
+            if (m) return fin(m);
+            delete _arch.load[ym];
+            throw err;
+        });
+    });
+    return _arch.load[ym];
+}
+
+/** Los cilindros con lo archivado de estos días encima. → {gases, missing: meses que faltan por traer} */
+function invArchGasesFor(days) {
+    var yms = {}, meses = [], missing = [];
+    days.forEach(function(d) { if (invArchHas(_archMonth(d))) yms[_archMonth(d)] = true; });
+    Object.keys(yms).forEach(function(ym) { if (_arch.mem[ym]) meses.push(_arch.mem[ym]); else missing.push(ym); });
+    return { gases: meses.length ? invState.gases.map(function(g) { return invArchOverlay(g, meses); }) : invState.gases, missing: missing };
+}
+
+/** Lo usado en cada prueba: lo de aquí más lo archivado que ya se trajo. El VIN corregido después manda. */
+function invArchUsage() {
+    var vivos = invState.usageLog || [];
+    if (!_arch.traceAll) return vivos;
+    var vin = {}, tiene = {}, out = [];
+    vivos.forEach(function(u) { if (u.arch) vin[_archUseKey(u)] = u.vin; else { tiene[_archUseKey(u)] = true; out.push(u); } });
+    Object.keys(_arch.mem).forEach(function(ym) {
+        (_arch.mem[ym].u || []).forEach(function(u) {
+            var k = _archUseKey(u);
+            if (tiene[k]) return;
+            out.push(vin[k] !== undefined && vin[k] !== u.vin ? Object.assign({}, u, { vin: vin[k] }) : u);
+        });
+    });
+    return out;
+}
+
+/** El renglón que ofrece buscar en lo archivado (Trazabilidad). */
+function invArchTraceHTML() {
+    var ms = (invState.archive && invState.archive.months) || [];
+    if (!ms.length || _arch.traceAll) return '';
+    return '<div class="arch-more">Aquí salen las pruebas desde ' + _archMonthName(_archShiftMonth(invState.archive.through, 1)) + '. ' +
+        '<button type="button" class="tp-btn tp-btn-ghost" onclick="invArchTraceAll(this)">Buscar también en las anteriores</button></div>';
+}
+function _archMonthName(ym) { return _INV_SHEET_MONTHS[+ym.slice(5, 7) - 1].toLowerCase() + ' ' + ym.slice(0, 4); }
+function invArchTraceAll(btn) {
+    uiExplainDisabled(btn, 'Trayendo las anteriores…');
+    Promise.all(((invState.archive && invState.archive.months) || []).map(invArchLoad)).then(function() {
+        _arch.traceAll = true;
+        if (document.getElementById('inv-trace-mode')) invTraceSearch();
+    }, function() { uiExplainDisabled(btn, ''); showToast('Para buscar en las anteriores hace falta internet.', 'warning'); });
+}
 
 
 // @@module js/testplan.js
@@ -73357,7 +73746,7 @@ function _fbPullSeed(col, remoteData, pulled) {
         // `lastReadingDate`. Ninguno viajaba, con la misma forma exacta del defecto de
         // `fuelTanks` que se arregló en v21.1.
         ['fuelTanks', 'assets', 'maintActivities', 'maintLog', 'consumption', 'f11Seed',
-         'usageLog', 'zones', 'gasTypes', 'lastReadingDate', 'fuelTypes', 'consHistory'].forEach(function(k) {
+         'usageLog', 'zones', 'gasTypes', 'lastReadingDate', 'fuelTypes', 'consHistory', 'archive'].forEach(function(k) {
             if ((invState[k] === undefined || invState[k] === null ||
                  (Array.isArray(invState[k]) && !invState[k].length)) && prevInv[k] !== undefined) {
                 invState[k] = prevInv[k];
@@ -76042,7 +76431,7 @@ function fbCheckAppVersion() {
         var downloadUrl = (doc.fields.downloadUrl && doc.fields.downloadUrl.stringValue) || '';
         var localBuild = (typeof APP_BUILD !== 'undefined') ? String(APP_BUILD).trim() : '';
         // Both are YYYYMMDDHHmm strings — lexicographic comparison works correctly.
-        if (!localBuild || localBuild === '202612271123' || !remoteBuild) return;
+        if (!localBuild || localBuild === '202612271629' || !remoteBuild) return;
         if (remoteBuild <= localBuild) {
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay('uptodate');
             return;
@@ -78838,6 +79227,8 @@ function fbReviewModel(src) {
     var inventory = [];
     var R = src.remoteInv, L = src.localInv;
     if (R && L) {
+        // [3.52.0] Lo de un mes archivado no está en el documento, pero sí en la nube: no es algo que este equipo traiga de más.
+        var archivado = String((R.archive && R.archive.through) || '');
         var rKey = function(r) { return r.date + '|' + (r.auto ? 'a' : 'h' + (r.shift === 'pm' ? 'pm' : 'am')); };
         var scan = function(kind, locList, remList, keyFn, valKey, finder) {
             var rm = {};
@@ -78854,7 +79245,7 @@ function fbReviewModel(src) {
                 }
                 var have = {}, cloudLatest = '';
                 (r.readings || []).forEach(function(q) { if (q && q.date) { have[rKey(q)] = true; if (q.date > cloudLatest) cloudLatest = q.date; } });
-                var extra = (x.readings || []).filter(function(q) { return q && q.date && !have[rKey(q)]; });
+                var extra = (x.readings || []).filter(function(q) { return q && q.date && !have[rKey(q)] && q.date.slice(0, 7) > archivado; });
                 if (!extra.length) return;
                 var newest = extra.reduce(function(m, q) { return q.date > m ? q.date : m; }, '');
                 var older = !!cloudLatest && newest < cloudLatest;
@@ -80470,6 +80861,7 @@ function _livePush(col, res) {
         var prev = fbSync.sizeBlocked[col];
         fbSync.sizeBlocked[col] = { bytes: size.bytes, at: now };
         if (fbSizeBlockToast(col, true, prev, now)) showToast(size.reason, 'error', 12000);
+        if (col === 'inventory' && typeof invArchMaybe === 'function') invArchMaybe(true);   // [3.52.0] ya no cabe: archivar es lo que lo destraba
         res.error = size.reason;
         return Promise.resolve(false);
     }
@@ -80538,6 +80930,7 @@ function _liveCycle(col, check) {
 
 function _liveOkNow(col, res) {
     if (typeof fbQueueDone === 'function') fbQueueDone(col);
+    if (col === 'inventory' && !res.held && typeof invArchMaybe === 'function') invArchMaybe();   // [3.52.0] lo que ya cerró pasa al archivo
     if (res.changed || res.sent) fbSync.lastSync = new Date();
     if (fbSync.status === 'error' && !LIVE_COLS.some(function(c) { return _lvMod(c).fail > 0; })) { fbSync.status = 'connected'; fbSync.lastError = ''; }
     if (res.sent && Date.now() - _lv.lastMeta > 600000) { _lv.lastMeta = Date.now(); fbUpdateStationMeta(); }
@@ -101050,7 +101443,7 @@ var _bugSending = false;
 // nada) con {tag: línea del <script>, mods: [[primera línea, archivo, última], …]}.
 // En desarrollo (archivos sueltos) queda en null: el navegador ya da js/x.js:línea.
 // ══════════════════════════════════════════════════════════════════════
-var BUG_LINE_MAP = {"tag":10730,"mods":[[10733,"js/app.js",21591],[21595,"js/uiflow.js",21933],[21937,"js/cop15.js",33573],[33577,"js/arbol.js",34228],[34232,"js/inventory.js",42426],[42430,"js/cuarto.js",44691],[44695,"js/sitio.js",47067],[47071,"js/ronda.js",47351],[47355,"js/hoja.js",47578],[47582,"js/conslist.js",48190],[48194,"js/testplan.js",61111],[61115,"js/bloques.js",61743],[61747,"js/resumen.js",62156],[62160,"js/reglas.js",62577],[62581,"js/panel.js",67975],[67979,"js/projects.js",70268],[70272,"js/auth.js",71345],[71349,"js/signatures.js",71711],[71715,"js/firebase-sync.js",79848],[79852,"js/envivo.js",80922],[80926,"js/cop_validator.js",86087],[86091,"js/copreport.js",88327],[88331,"js/cophq.js",89142],[89146,"js/copeu.js",89562],[89566,"js/homolog.js",91691],[91695,"js/icmsfoto.js",92509],[92513,"js/vets.js",94352],[94356,"js/vetsqr.js",94761],[94765,"js/historico.js",95679],[95683,"js/review.js",96155],[96159,"js/opcards.js",96891],[96895,"js/pasos.js",97246],[97250,"js/handoff.js",97529],[97533,"js/ficha.js",98042],[98046,"js/relevo.js",98426],[98430,"js/momentos.js",98567],[98571,"js/diaria.js",99260],[99264,"js/normas.js",99687],[99691,"js/digest.js",100622],[100626,"js/xlsxw.js",101006],[101010,"js/bugreport.js",102213]]};
+var BUG_LINE_MAP = {"tag":10731,"mods":[[10734,"js/app.js",21597],[21601,"js/uiflow.js",21939],[21943,"js/cop15.js",33579],[33583,"js/arbol.js",34234],[34238,"js/inventory.js",42447],[42451,"js/cuarto.js",44712],[44716,"js/sitio.js",47088],[47092,"js/ronda.js",47372],[47376,"js/hoja.js",47613],[47617,"js/conslist.js",48225],[48229,"js/archivo.js",48579],[48583,"js/testplan.js",61500],[61504,"js/bloques.js",62132],[62136,"js/resumen.js",62545],[62549,"js/reglas.js",62966],[62970,"js/panel.js",68364],[68368,"js/projects.js",70657],[70661,"js/auth.js",71734],[71738,"js/signatures.js",72100],[72104,"js/firebase-sync.js",80239],[80243,"js/envivo.js",81315],[81319,"js/cop_validator.js",86480],[86484,"js/copreport.js",88720],[88724,"js/cophq.js",89535],[89539,"js/copeu.js",89955],[89959,"js/homolog.js",92084],[92088,"js/icmsfoto.js",92902],[92906,"js/vets.js",94745],[94749,"js/vetsqr.js",95154],[95158,"js/historico.js",96072],[96076,"js/review.js",96548],[96552,"js/opcards.js",97284],[97288,"js/pasos.js",97639],[97643,"js/handoff.js",97922],[97926,"js/ficha.js",98435],[98439,"js/relevo.js",98819],[98823,"js/momentos.js",98960],[98964,"js/diaria.js",99653],[99657,"js/normas.js",100080],[100084,"js/digest.js",101015],[101019,"js/xlsxw.js",101399],[101403,"js/bugreport.js",102606]]};
 var BUG_EXCERPT_RADIUS = 6;
 
 /** Línea del documento → {file, line} del archivo fuente, o null. PURA. */

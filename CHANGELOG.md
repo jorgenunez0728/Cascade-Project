@@ -20,6 +20,21 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.52.0 — Consumibles no se llena (2026-12-27)
+
+**Nuevo**
+- Las lecturas de gases y los cilindros usados en cada prueba de **meses anteriores pasan solos a un archivo en la nube**, un documento por mes. En los equipos se quedan completos el mes en curso y el anterior, y de lo demás la última lectura de cada semana.
+- **Hoja de la semana**: una semana vieja se ve igual que siempre. Sus lecturas se traen al abrirla (hace falta internet la primera vez) y se pueden corregir.
+- **Trazabilidad**: "Buscar también en las anteriores" busca en todo el archivo.
+
+**Arreglado**
+- Con dos tomas al día, Consumibles crecía unos 220 KB al mes y llegaba al tope de la nube en menos de 5 meses. A partir de ahí dejaba de compartirse entre equipos. Simulado con dos años de uso: ahora se estabiliza cerca de 540 KB, la mitad del tope.
+- Si un equipo ya estaba en el tope, se archiva y vuelve a subir solo.
+
+**Para desarrollo**
+- `js/archivo.js`: `invArchPlan`, `invArchMerge`, `invArchOverlay` (PURAS), `invArchRun`, `invArchLoad`. `invGasPeak(g)`.
+- `tests/carga.node.js` (prueba de carga, en CI), `tests/varios-equipos.js` (el arnés que era de envivo.node.js), `tests/v3520.e2e.js`.
+
 ## 3.51.0 — El árbol en toda la plataforma, y sin Recuperación (2026-12-27)
 
 **Nuevo**

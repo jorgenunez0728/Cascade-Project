@@ -5422,6 +5422,7 @@ button.tp-blk:hover { border-color: var(--border-strong); }
 .hoja-count { flex: 1; min-width: 9rem; font-size: var(--fs-sm); color: var(--muted); }
 .hoja-count b { color: var(--text); font-size: var(--fs-base); }
 .hoja-w, .hoja-msg { color: var(--warn-text); font-weight: var(--weight-bold); }
+.arch-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); font-size: var(--fs-sm); color: var(--muted); }
 .hoja-guide { margin: 0 0 var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
 .hoja-msg { min-height: 1.5em; font-size: var(--fs-sm); }
 .hoja-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }

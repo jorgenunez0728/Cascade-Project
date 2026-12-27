@@ -56,6 +56,7 @@ js/
   uiflow.js             ← Una cosa a la vez: primitiva de tarjetas para toda la plataforma fuera de Operación (~300 lines)
   cop15.js              ← COP15 Cascade module + Soak Timer + Field Tooltips (~6,290 lines)
   arbol.js              ← 🌳 El árbol de configuraciones y el selector que abre cualquier pantalla (`cfgPickOpen`): una decisión a la vez, un punto por configuración (~680 lines)
+  archivo.js            ← 🗄️ El archivo de Consumibles: lo de meses anteriores sale del documento diario, un documento por mes (~310 lines)
   testplan.js           ← Mi semana + Armar semana + Probados + meses dinámicos (~12,900 lines)
   bloques.js            ← Bloques de la celda: cada lugar de prueba con su prueba o su motivo + Excel de la semana (~600 lines)
   reglas.js             ← Plan → Reglas: lo que falta decidir, cada regla como frase, ajustes y plantillas (~440 lines)
@@ -114,6 +115,7 @@ CHANGELOG.md            ← Detailed changelog
 | Ronda sobre el mapa | `js/ronda.js` | `invRound*`, `_rnd` | `_rnd` (la vista, en memoria); `_readingRound` vive en inventory.js | — (`uiPref('roundAuto')`) |
 | Hoja de la semana | `js/hoja.js` | `invSheet*` | `_hoja` (la semana abierta) | — (lecturas del cilindro; `gas.sheetNotes`) |
 | Lista de consumibles | `js/conslist.js` | `invCons*` | `invState.consHistory` | — (dentro de `kia_lab_inventory`) |
+| Archivo de Consumibles | `js/archivo.js` | `invArch*`, `_arch` | `_arch` (meses abiertos, en memoria) | — (Firestore `invarchive/{AAAA-MM}-{g\|u}`; IndexedDB `kia_emlab_inv_archive`; `invState.archive`) |
 | Panel | `js/panel.js` | `pn` | `pnState` | `kia_panel_v1` |
 | CoP Validator | `js/cop_validator.js` | `cop` | `copState` (+ `copState.families`) | `kia_cop_v1` |
 | CoP año calendario | `js/copreport.js` | `copRep`, `copYear*` | `copState.yearProd/yearCuts/yearExclude` | — (dentro de `kia_cop_v1`) |
@@ -215,7 +217,7 @@ en el cliente sumando metadatos antes de subir.
 
 ## Script Load Order (matters!)
 
-`app.js` → **`uiflow.js`** → `cop15.js` → **`arbol.js`** → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → **`reglas.js`** → `panel.js` → **`projects.js`** → `auth.js` →
+`app.js` → **`uiflow.js`** → `cop15.js` → **`arbol.js`** → `inventory.js` → **`cuarto.js`** → **`sitio.js`** → **`ronda.js`** → **`hoja.js`** → **`conslist.js`** → **`archivo.js`** → `testplan.js` → **`bloques.js`** → **`resumen.js`** → **`reglas.js`** → `panel.js` → **`projects.js`** → `auth.js` →
 `signatures.js` → `firebase-sync.js` → **`envivo.js`** → `cop_validator.js` → **`copreport.js`** → **`cophq.js`** → **`copeu.js`** → **`homolog.js`** → **`icmsfoto.js`** → **`vets.js`** → **`vetsqr.js`** → **`historico.js`** → **`review.js`** → **`opcards.js`** → **`pasos.js`** → **`handoff.js`** → **`ficha.js`** → **`relevo.js`** → **`momentos.js`** → **`diaria.js`** → **`normas.js`** → **`digest.js`** → **`xlsxw.js`** → **`bugreport.js`** (last; registra
 `pnRenderBugs`, que `panel.js` referencia con guarda `typeof`, y sus helpers `fbBugs*` viven en
 firebase-sync.js). `projects.js` usa `pnState`/`pnSave`/`pnRender` de panel.js, por eso va
@@ -4844,3 +4846,22 @@ Reemplaza lo que v15, v18.0, v20 y 23.1 dicen de Recuperación, y lo que v20.1 d
 - `priorityRules`, `maxTiers` y `recoveryUntil` siguen en `tpState` y en la lista del sync sin que nadie los lea. No borrarlos ni reusarlos: un equipo sin
   actualizar todavía los usa.
 - Las filas de `testedList` se quitan por `_tpTestedKey(t)`, nunca por posición.
+
+## 3.52.0 — El archivo de Consumibles (`js/archivo.js`)
+
+El documento de un módulo tiene tope (2.3.0). Consumibles era el que más crecía: 23 cilindros × 2 tomas al día, y una foto de los cilindros por prueba.
+
+- **Nada que crezca con el uso se queda completo para siempre en el documento de un módulo.** Un dato nuevo que se agregue por turno, por día o por prueba dice de
+  entrada a dónde va lo viejo. **`tests/carga.node.js` es la prueba de carga**: dos años de laboratorio con la app completa en varios equipos. Un dato nuevo así se agrega ahí.
+- **`invArchPlan` (PURA) es LA definición de qué sale y qué se queda**: completos el mes en curso y el anterior; de cada mes archivado, la lectura que cierra cada
+  semana de la Lista de consumibles (`invConsWeekEnd`), `INV_ARCH_WEEKLY_DAYS` (400) días; las últimas 3 de cada cilindro, siempre. Lo que se queda lleva `arch` = su versión:
+  si se corrige, se vuelve a archivar.
+- **Primero a la nube, luego se comprueba, y hasta entonces se quita** (`_archApply` solo quita lo que encuentra igual en el archivo). Es idempotente: lo que otro
+  equipo regrese se junta por identidad (`invArchMerge`) y se vuelve a quitar.
+- **`invState.gases[].readings` ya no es toda la historia.** Para leer un día viejo: `invArchHas(mes)` + `invArchLoad(mes)` + `invArchGasesFor(días)`. Para el uso por
+  prueba: `invArchUsage()`. Un registro de uso con `arch` trae `formulas`, no `cylinders`.
+- **`invGasPeak(g)` es LA presión más alta de un cilindro** (`g.peak` = la de lo archivado). No dejar una lectura vieja suelta para "conservar el máximo": el tramo de
+  un año hasta la siguiente bajaba 40 % el ritmo de consumo, y con él el aviso de comprar.
+- Una caché nueva con lecturas archivadas nunca se escribe a `invState`: volvería a llenar el documento.
+- `tests/varios-equipos.js` = la app completa en varios equipos contra una nube falsa. Toda prueba de sincronización nueva lo usa.
+- Medido y dentro de presupuesto con 750 vehículos y 130 semanas: arranque 2.5 s (CPU ×4), documento del Plan ~320 KB.

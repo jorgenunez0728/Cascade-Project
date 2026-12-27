@@ -1061,7 +1061,7 @@ function invGasLevel(g) {
     }
     var last = g.readings[g.readings.length - 1];
     var nominal = (typeof g.initialPsi === 'number' && g.initialPsi > 0) ? g.initialPsi : 0;
-    if (!nominal) g.readings.forEach(function(r) { if (r && r.psi > nominal) nominal = r.psi; });
+    if (!nominal) nominal = invGasPeak(g);
     if (!nominal) nominal = INV_PSI_NOMINAL_FALLBACK;
 
     var pct = Math.round((last.psi / nominal) * 100);
@@ -1075,6 +1075,16 @@ function invGasLevel(g) {
     var bg    = status === 'critico' ? 'var(--danger-bg)'   : status === 'bajo' ? 'var(--warn-bg)'   : 'var(--ok-bg)';
     return { pct: pct, psi: last.psi, nominal: nominal, status: status,
              text: last.psi + ' psi (' + pct + '%)', color: color, bg: bg };
+}
+
+/**
+ * La presión más alta que ha tenido un cilindro. PURA. [3.52.0] `g.peak` = la más alta de lo que ya se
+ * archivó; si después se corrige ESA lectura, la corregida vuelve a estar aquí y manda.
+ */
+function invGasPeak(g) {
+    var p = g && g.peak, max = p && !(g.readings || []).some(function(r) { return r && !r.auto && invReadingKey(r) === p.key; }) ? p.psi : 0;
+    ((g && g.readings) || []).forEach(function(r) { if (r && r.psi > max) max = r.psi; });
+    return max;
 }
 
 /** ¿Está por debajo del umbral de reposición? Un solo criterio para toda la app. */
@@ -2124,7 +2134,7 @@ function invReadingWarning(gas, psi, date, shift) {
     // hoy al medir el % contra readings[0] — aquí no se repite.)
     var nominal = (typeof gas.initialPsi === 'number' && gas.initialPsi > 0) ? gas.initialPsi : 0;
     if (!nominal) {
-        (gas.readings || []).forEach(function(r) { if (r && r.psi > nominal) nominal = r.psi; });
+        nominal = invGasPeak(gas);
     }
     if (!nominal) nominal = INV_PSI_NOMINAL_FALLBACK;
 
@@ -3931,9 +3941,12 @@ function invLogTestUsage(vehicle, opts) {
 // GAS LOT → TEST TRACEABILITY
 // ══════════════════════════════════════════════════
 
+/** [3.52.0] Los registros de uso, con los archivados que ya se trajeron. */
+function _invUsageAll() { return typeof invArchUsage === 'function' ? invArchUsage() : (invState.usageLog || []); }
+
 // Find all tests where a specific cylinder was used
 function invTraceByGas(gasId) {
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         if (!entry.cylinders) return false;
         return entry.cylinders.some(function(c) { return c.id === gasId; });
     });
@@ -3943,7 +3956,7 @@ function invTraceByGas(gasId) {
 function invTraceByLot(lotNumber) {
     if (!lotNumber) return [];
     var lot = lotNumber.trim().toLowerCase();
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         if (!entry.cylinders) return false;
         return entry.cylinders.some(function(c) { return (c.lotNumber || '').toLowerCase() === lot; });
     });
@@ -3953,7 +3966,7 @@ function invTraceByLot(lotNumber) {
 function invTraceByVin(vin) {
     if (!vin) return [];
     var vinUp = vin.trim().toUpperCase();
-    return (invState.usageLog || []).filter(function(entry) {
+    return _invUsageAll().filter(function(entry) {
         return (entry.vin || '').toUpperCase().indexOf(vinUp) !== -1 && entry.cylinders;
     });
 }
@@ -4025,7 +4038,7 @@ function invTraceSearch() {
     if (!el) return;
 
     if (results.length === 0) {
-        el.innerHTML = '<div class="tp-card" style="text-align:center;padding: var(--space-xl);color:var(--muted);">Sin resultados' + (mode === 'gas' && !document.getElementById('inv-trace-gas-id').value ? ' — selecciona un cilindro' : '') + '</div>';
+        el.innerHTML = '<div class="tp-card" style="text-align:center;padding: var(--space-xl);color:var(--muted);">Sin resultados' + (mode === 'gas' && !document.getElementById('inv-trace-gas-id').value ? ' — selecciona un cilindro' : '') + '</div>' + _invTraceMore();
         return;
     }
 
@@ -4059,8 +4072,9 @@ function invTraceSearch() {
         html += '</div>';
     });
 
-    el.innerHTML = html;
+    el.innerHTML = html + _invTraceMore();
 }
+function _invTraceMore() { return typeof invArchTraceHTML === 'function' ? invArchTraceHTML() : ''; }
 
 // ══════════════════════════════════════════════════
 // ACTIVE PREDICTION ENGINE — Consumption Rate Calculator
@@ -4088,6 +4102,7 @@ function invCalcConsumptionRates() {
         var formulaLog = log.filter(function(l) {
             // Backward compat: old entries have gasFormula, new entries have cylinders[]
             if (l.gasFormula) return l.gasFormula === formula;
+            if (l.formulas) return l.formulas.indexOf(formula) >= 0;   // [3.52.0] ya archivada: solo dice qué gases
             if (l.cylinders) return l.cylinders.some(function(c) { return c.formula === formula; });
             return false;
         });

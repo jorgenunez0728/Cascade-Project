@@ -1643,7 +1643,7 @@ function _fbPullSeed(col, remoteData, pulled) {
         // `lastReadingDate`. Ninguno viajaba, con la misma forma exacta del defecto de
         // `fuelTanks` que se arregló en v21.1.
         ['fuelTanks', 'assets', 'maintActivities', 'maintLog', 'consumption', 'f11Seed',
-         'usageLog', 'zones', 'gasTypes', 'lastReadingDate', 'fuelTypes', 'consHistory'].forEach(function(k) {
+         'usageLog', 'zones', 'gasTypes', 'lastReadingDate', 'fuelTypes', 'consHistory', 'archive'].forEach(function(k) {
             if ((invState[k] === undefined || invState[k] === null ||
                  (Array.isArray(invState[k]) && !invState[k].length)) && prevInv[k] !== undefined) {
                 invState[k] = prevInv[k];
@@ -7124,6 +7124,8 @@ function fbReviewModel(src) {
     var inventory = [];
     var R = src.remoteInv, L = src.localInv;
     if (R && L) {
+        // [3.52.0] Lo de un mes archivado no está en el documento, pero sí en la nube: no es algo que este equipo traiga de más.
+        var archivado = String((R.archive && R.archive.through) || '');
         var rKey = function(r) { return r.date + '|' + (r.auto ? 'a' : 'h' + (r.shift === 'pm' ? 'pm' : 'am')); };
         var scan = function(kind, locList, remList, keyFn, valKey, finder) {
             var rm = {};
@@ -7140,7 +7142,7 @@ function fbReviewModel(src) {
                 }
                 var have = {}, cloudLatest = '';
                 (r.readings || []).forEach(function(q) { if (q && q.date) { have[rKey(q)] = true; if (q.date > cloudLatest) cloudLatest = q.date; } });
-                var extra = (x.readings || []).filter(function(q) { return q && q.date && !have[rKey(q)]; });
+                var extra = (x.readings || []).filter(function(q) { return q && q.date && !have[rKey(q)] && q.date.slice(0, 7) > archivado; });
                 if (!extra.length) return;
                 var newest = extra.reduce(function(m, q) { return q.date > m ? q.date : m; }, '');
                 var older = !!cloudLatest && newest < cloudLatest;

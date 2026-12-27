@@ -107,7 +107,10 @@ var _hoja = { monday: '', timer: 0 };
 function _invSheetNow() {
     var wall = invWallZoneIds();
     if (!_hoja.monday) _hoja.monday = _invMondayOf(localToday());
-    return invSheetModel(invState.gases, _hoja.monday, { today: localToday(), daily: function(g) { return invReadsDaily(g, wall); }, warn: invReadingWarning });
+    // [3.52.0] Una semana ya archivada: sus lecturas completas viven en la nube y se traen al abrirla.
+    var A = invArchGasesFor([0, 1, 2, 3, 4].map(function(i) { return _invSheetAddDays(_hoja.monday, i); }));
+    _hoja.missing = A.missing;
+    return invSheetModel(A.gases, _hoja.monday, { today: localToday(), daily: function(g) { return invReadsDaily(g, wall); }, warn: invReadingWarning });
 }
 
 function invRenderSheet(el) {
@@ -134,11 +137,22 @@ function invRenderSheet(el) {
                     ' aria-label="' + e(r.gas + ' ' + r.ppm + ', ' + INV_SHEET_DAYS[i >> 1] + ' ' + invShiftLabel(c.shift)) + '" onfocus="this.select();if (this.classList.contains(\'is-warn\')) _invSheetSay(this.title)" onkeydown="_invSheetKey(event)" onchange="invSheetSet(this)"></td>';
             }).join('') + '<td class="hoja-com"><input type="text" maxlength="' + INV_SHEET_NOTE_MAX + '" id="hoja-n-' + e(r.id) + '" value="' + e(r.note) + '" aria-label="Comentario de ' + e(r.gas + ' ' + r.ppm) + '" onchange="invSheetNote(\'' + e(r.id) + '\', this.value)"></td></tr>';
         }).join('') + '</tbody></table></div></div>';
+    _invSheetArchive();
     // En una pantalla angosta la hoja abre en el día de hoy, no en el lunes.
     setTimeout(function() {
         var w = el.querySelector('.hoja-wrap'), h = el.querySelector('thead .is-hoy'), g = el.querySelector('.hoja-gas');
         if (w && h && w.scrollWidth > w.clientWidth) w.scrollLeft = h.offsetLeft - g.offsetWidth;
     }, 30);
+}
+/** [3.52.0] Trae lo archivado de la semana abierta y repinta. */
+function _invSheetArchive() {
+    if (!_hoja.missing.length) return;
+    var lunes = _hoja.monday, x = document.getElementById('hoja-msg');
+    if (x) x.textContent = 'Trayendo las lecturas de esa semana…';
+    document.querySelectorAll('.hoja-t input').forEach(function(i) { i.disabled = true; });     // sin ver lo que ya hay, teclear encima sería a ciegas
+    Promise.all(_hoja.missing.map(invArchLoad)).then(function() { if (_hoja.monday === lunes && document.querySelector('.hoja-t')) invRender(); }, function() {
+        if (_hoja.monday === lunes) _invSheetSay('Esta semana está en el archivo y hace falta internet para verla completa. Aquí sale solo la última lectura de la semana.');
+    });
 }
 function _invSheetCount(m) {
     return '<b>' + m.filled + '</b> de ' + m.due + ' lecturas' + (m.warns ? ' · <span class="hoja-w">⚠ ' + m.warns + ' por revisar</span>' : '');
@@ -165,7 +179,7 @@ function _invSheetKey(ev) {
 function invSheetSet(inp) {
     var g = (invState.gases || []).find(function(x) { return x.id === inp.getAttribute('data-gas'); });
     if (!g) return;
-    var d = inp.getAttribute('data-date'), sh = inp.getAttribute('data-shift'), was = invFindReadingOn(g, d, sh), back = was ? String(was.psi) : '';
+    var d = inp.getAttribute('data-date'), sh = inp.getAttribute('data-shift'), was = invFindReadingOn(invArchGasesFor([d]).gases.find(function(x) { return x.id === g.id; }) || g, d, sh), back = was ? String(was.psi) : '';
     var raw = inp.value.trim();
     if (raw === back) return;
     if (!/^\d{1,5}$/.test(raw)) {
