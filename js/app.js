@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.51.0';
+var APP_VERSION = '3.52.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,11 @@ var APP_VERSION = '3.51.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.52.0', date: '27 dic 2026', title: 'Consumibles no se llena',
+      bullets: ['Las lecturas de gases de meses anteriores pasan solas a un archivo en la nube. Antes, con dos tomas al día, Consumibles llegaba al tope en unos 4 meses y dejaba de compartirse entre equipos.',
+                'La hoja de una semana vieja se ve igual: sus lecturas se traen al abrirla (hace falta internet la primera vez).',
+                'Trazabilidad ofrece buscar también en las pruebas anteriores.',
+                'El nivel, la Lista de consumibles y el aviso de comprar siguen saliendo de lo que hay en el equipo, sin internet.'] },
     { version: '3.51.0', date: '27 dic 2026', title: 'El árbol en toda la plataforma, y sin Recuperación',
       bullets: ['El árbol del Alta ahora sirve en los demás lugares donde se elige una configuración: agregar una prueba a la semana, sustituir, corregir un alta, "Llegó una unidad" y Probados.',
                 'Sustituir alcanza todas las de su región. Antes la lista cortaba en 15. Cada tarjeta dice qué cambia y si deja de ser equivalente.',

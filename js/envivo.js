@@ -619,6 +619,7 @@ function _livePush(col, res) {
         var prev = fbSync.sizeBlocked[col];
         fbSync.sizeBlocked[col] = { bytes: size.bytes, at: now };
         if (fbSizeBlockToast(col, true, prev, now)) showToast(size.reason, 'error', 12000);
+        if (col === 'inventory' && typeof invArchMaybe === 'function') invArchMaybe(true);   // [3.52.0] ya no cabe: archivar es lo que lo destraba
         res.error = size.reason;
         return Promise.resolve(false);
     }
@@ -687,6 +688,7 @@ function _liveCycle(col, check) {
 
 function _liveOkNow(col, res) {
     if (typeof fbQueueDone === 'function') fbQueueDone(col);
+    if (col === 'inventory' && !res.held && typeof invArchMaybe === 'function') invArchMaybe();   // [3.52.0] lo que ya cerró pasa al archivo
     if (res.changed || res.sent) fbSync.lastSync = new Date();
     if (fbSync.status === 'error' && !LIVE_COLS.some(function(c) { return _lvMod(c).fail > 0; })) { fbSync.status = 'connected'; fbSync.lastError = ''; }
     if (res.sent && Date.now() - _lv.lastMeta > 600000) { _lv.lastMeta = Date.now(); fbUpdateStationMeta(); }
