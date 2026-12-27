@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.49.0';
+var APP_VERSION = '3.50.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,14 @@ var APP_VERSION = '3.49.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.50.0', date: '26 dic 2026', title: 'La configuración se arma como un árbol',
+      bullets: ['En el Alta la configuración se contesta una pregunta a la vez: eliges, lo elegido se va a la izquierda y la siguiente decisión llega al frente.',
+                'Cada punto es una configuración del catálogo. Al elegir, las que no aplican caen y las demás pasan a la siguiente pregunta.',
+                'El número de las que quedan está siempre arriba, en grande, con el camino recorrido: 248, 145, 85, 30…',
+                'Lo que solo tiene una opción ya no se pregunta: son entre 1 y 8 toques en vez de 11 pasos.',
+                'En computadora se asoma lo que sigue. Para regresar: ‹ Atrás, tocar un paso del camino o deslizar a la derecha.',
+                'El buscador entiende "europa wgn 27" y dice región y llanta; antes varias configuraciones distintas se veían iguales.',
+                'Plan → Armar la semana → 🔎 Elegir otra usa el mismo árbol. Ahí los puntos azules son las que tienen pruebas pendientes, y la tarjeta final dice cuántas y su prioridad.'] },
     {
         version: '3.49.0', date: '26 dic 2026', title: 'Reglas del plan: de 17 pantallas a 2',
         bullets: [
@@ -1756,8 +1764,10 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.17.0';
+var CASCADE_VERSION = '4.17.1';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.17.1', date: '26 dic 2026', app: '3.50.0', title: 'La configuración como un árbol',
+      bullets: ['Cambia cómo se elige la configuración en el Alta. Los datos y las reglas del registro son los mismos.'] },
     { version: '4.17.0', date: '23 dic 2026', app: '3.43.0', title: 'VETS por código QR',
       bullets: ['La prueba de VETS se adjunta o se compara leyendo un código QR de la PC de VETS. Los pasos y los candados son los mismos.'] },
     { version: '4.16.0', date: '23 dic 2026', app: '3.42.0', title: 'ICMS por foto',
@@ -7513,8 +7523,6 @@ function storageFreeBytes() {
 
         // Inicializar otros selectores
         updateSelectOptions(allConfigurations);
-        var configCountEl = document.getElementById('configCount');
-        if (configCountEl) configCountEl.textContent = allConfigurations.length;
         } catch(e) { console.error('model select error:', e); }
 
         // Initialize visual cascade tree
@@ -9670,7 +9678,7 @@ var TOURS = {
         { title: 'Control SPC', text: 'La sub-pestaña 📈 Control SPC detecta corrimientos y tendencias antes de fallar un límite regulatorio.' }
     ],
     cop15: [
-        { target: '.cascade-tree-intro', title: 'Alta de vehículo', text: 'Arma la configuración con la cascada (cada selección filtra las siguientes) y captura el VIN.', position: 'bottom', tab: 'alta' },
+        { target: '#cascade-tree-container', title: 'Alta de vehículo', text: 'Contesta una pregunta a la vez: cada punto es una configuración y el número de arriba dice cuántas quedan. Luego captura el VIN.', position: 'bottom', tab: 'alta' },
         { target: '.tab[data-tab="seguimiento"]', title: 'Operación', text: 'Captura el flujo completo: recepción → preacondicionamiento → soak → dinamómetro → verificación.', position: 'bottom', tab: 'seguimiento' },
         { target: '[data-help="lib-gas-help"]', title: 'Liberación doble-ciego', text: 'Liberador y Aprobador capturan los resultados por separado; si coinciden, se archiva.', position: 'top', tab: 'liberacion' },
         { target: '[data-help="hist-filter-help"]', title: 'Historial', text: 'Vehículos archivados: genera su PDF, completa datos retroactivos y consulta su control de cambios.', position: 'top', tab: 'dashboard' }

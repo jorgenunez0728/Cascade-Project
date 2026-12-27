@@ -45,6 +45,9 @@ const ESCENARIO = () => {
     tpState.weeklyPlans = []; tpState.testedList = []; tpState.weekAvailability = {};
     tpState.vehiclesPerSlot = 1; tpState.capacity = 4;
     db.vehicles = [];
+    // El selector ofrece lo que se puede dar de alta (3.31.0): el escenario también va en el catálogo.
+    allConfigurations = tpState.planData.map(x => ({ codigo_config_text: x.desc, 'Modelo': x.mod, 'MODEL YEAR (VIN)': x.my, 'ENGINE CAPACITY': x.eng, 'TRANSMISSION': x.tx,
+        'ENVIRONMENT PACKAGE': x.ep, 'EMISSION REGULATION': x.reg, 'REGION': x.rgn, 'TIRE ASSY': x.tire, 'BODY TYPE': x.body, 'DRIVE TYPE': x.drv, 'ENGINE PACKAGE': x.engpkg }));
     db.siteMasters = [{ id: 'm-k3', name: 'Master K3', vin: 'KNAMASTER00000777', updatedAt: new Date().toISOString() }];
     saveDB(); tpSave();
     tpWeekPlanInvalidate(); tpInvalidateCache(); tpBoardInvalidate();
@@ -108,11 +111,16 @@ async function recorrido(page, et, vp) {
     chk('queda elegido y dice cuántas quedan fuera', mk.m.join() === 'USA' && /1 configuración\(es\) con pendientes quedan fuera/.test(mk.txt), JSON.stringify(mk.m) + ' ' + mk.txt);
     chk('las recomendadas ya no traen México', !/MEXICO/.test(mk.prev), mk.prev.slice(0, 200));
 
-    // Cascada: Modelo SP2 → Motor 2.0 → agregar.
-    chk('cascada: Modelo SP2', await clickIn(page, '#tp-armar-picker .tp-pick-opt', '/SP2/.test(x.textContent)'));
-    const lvl = await page.evaluate(() => (document.querySelector('#tp-armar-picker') || {}).innerText || '');
-    chk('se salta lo que tiene una sola opción (año modelo, región…) y pregunta el motor', /Motor/.test(lvl) && /2\.0 MPI/.test(lvl), lvl.slice(0, 200));
-    chk('cascada: Motor 2.0', await clickIn(page, '#tp-armar-picker .tp-pick-opt', '/2\\.0 MPI/.test(x.textContent)'));
+    // [3.50.0] Elegir otra: el árbol del Alta. Modelo SP2 → Motor 2.0 → agregar.
+    await page.click('#tp-pick-box > summary');
+    const quieto = () => page.waitForFunction(() => _tpPickTree && _tpPickTree.state.raf === 0 && _tpPickTree.state.W > 0, null, { timeout: 6000 });
+    await quieto();
+    chk('cascada: Modelo SP2', await clickIn(page, '#tp-armar-picker .is-front button.ar-card', '/SP2/.test(x.textContent)'));
+    await quieto();
+    const lvl = await page.evaluate(() => document.getElementById('arp-q').textContent + ' ' + document.querySelector('#tp-armar-picker .is-front').innerText);
+    chk('se salta lo que tiene una sola opción (año modelo, región…) y pregunta el motor', /motor/.test(lvl) && /2\.0 MPI/.test(lvl), lvl.slice(0, 200));
+    chk('cascada: Motor 2.0', await clickIn(page, '#tp-armar-picker .is-front button.ar-card', '/2\\.0 MPI/.test(x.textContent)'));
+    await quieto();
     chk('fijar la configuración', await clickIn(page, '#tp-armar-picker button', '/tpPickAdd/.test(x.getAttribute("onclick")||"")'));
     const picks = await page.evaluate(() => (window._tpWeeklyManualPicks || []).slice());
     chk('queda fijada para la semana', picks.length === 1 && picks[0] === 'E2E-SP2-20-SUV', JSON.stringify(picks));
