@@ -475,7 +475,7 @@ var APP_COMMIT = '__APP_COMMIT__';
 //            flujo, indicador, regla de cálculo). PARCHE — solo arreglos.
 // Debe coincidir con la primera entrada de APP_VERSION_HISTORY, con el primer "## " de
 // CHANGELOG.md y con package.json — tests/version.node.js lo verifica.
-var APP_VERSION = '3.50.0';
+var APP_VERSION = '3.51.0';
 
 // v16.6: historial de versiones para Datos → Sistema y el pill del topbar — resumen curado de
 // CHANGELOG.md (más reciente primero). Actualizar aquí en cada ronda junto con APP_VERSION.
@@ -483,6 +483,13 @@ var APP_VERSION = '3.50.0';
 // index.html lee exactamente esos campos (12 entradas escritas como {v, notes} salían vacías).
 // `legacy: true` = numeración anterior (v15.5–v24.4 y rondas); se pinta bajo su separador.
 var APP_VERSION_HISTORY = [
+    { version: '3.51.0', date: '27 dic 2026', title: 'El árbol en toda la plataforma, y sin Recuperación',
+      bullets: ['El árbol del Alta ahora sirve en los demás lugares donde se elige una configuración: agregar una prueba a la semana, sustituir, corregir un alta, "Llegó una unidad" y Probados.',
+                'Sustituir alcanza todas las de su región. Antes la lista cortaba en 15. Cada tarjeta dice qué cambia y si deja de ser equivalente.',
+                'Corregir alta ofrece primero las que solo cambian en una cosa, que es el error más común.',
+                'Una prueba agregada a la semana nace con el tipo que le toca a su configuración; antes todas nacían como CoP.',
+                'Se quitó Plan → Recuperación. Marcar una semana sin celda ahora está en Armar la semana.',
+                'Probados ya no acepta configuraciones escritas a mano, y quitar una prueba pregunta y se puede deshacer.'] },
     { version: '3.50.0', date: '26 dic 2026', title: 'La configuración se arma como un árbol',
       bullets: ['En el Alta la configuración se contesta una pregunta a la vez: eliges, lo elegido se va a la izquierda y la siguiente decisión llega al frente.',
                 'Cada punto es una configuración del catálogo. Al elegir, las que no aplican caen y las demás pasan a la siguiente pregunta.',
@@ -1764,8 +1771,10 @@ var APP_VERSION_HISTORY = [
 // de la plataforma. MAYOR = cambia cómo se aprueba (3 Power Automate, 4 doble ciego);
 // MENOR = un paso, campo o regla de la prueba; PARCHE = lo demás. Sube solo cuando una ronda
 // toca el procedimiento. "1.0615" es el archivo original. tests/version.node.js lo verifica.
-var CASCADE_VERSION = '4.17.1';
+var CASCADE_VERSION = '4.17.2';
 var CASCADE_VERSION_HISTORY = [
+    { version: '4.17.2', date: '27 dic 2026', app: '3.51.0', title: 'El árbol también al corregir un alta',
+      bullets: ['Corregir alta y "Llegó una unidad" eligen la configuración con el mismo árbol del Alta. Los permisos, la firma y las reglas son los mismos.'] },
     { version: '4.17.1', date: '26 dic 2026', app: '3.50.0', title: 'La configuración como un árbol',
       bullets: ['Cambia cómo se elige la configuración en el Alta. Los datos y las reglas del registro son los mismos.'] },
     { version: '4.17.0', date: '23 dic 2026', app: '3.43.0', title: 'VETS por código QR',
@@ -8153,7 +8162,7 @@ var UI_TAB_GROUPS = {
           groups: [
             { id: 'semana', label: '📅 Semana', tabs: ['tp-calendar', 'tp-myweek'] },
             { id: 'cobertura', label: '📊 Cobertura', tabs: ['tp-dashboard', 'tp-yearsummary', 'tp-tested', 'tp-families'] },
-            { id: 'planeacion', label: '🧭 Planeación', tabs: ['tp-recovery', 'tp-simulator', 'tp-production', 'tp-rules'] } ] },
+            { id: 'planeacion', label: '🧭 Planeación', tabs: ['tp-simulator', 'tp-production', 'tp-rules'] } ] },
     // [3.34.0] Consumibles ya no lleva fila de grupos: son 8 pestañas (ver UI_TAB_MERGED).
     inv: { bar: 'inv-tabs-bar', sw: 'invSwitchTab', state: function() { return typeof invState !== 'undefined' && invState.activeTab; },
           groups: [
@@ -8335,7 +8344,6 @@ function _uiTabMergedSync(mod, tab) {
 var UI_TAB_VIEW = {
     'tp-production':  { perms: ['plan.manage'], label: 'Plan → Producción',  why: 'importar la producción del plan' },
     'tp-rules':       { perms: ['plan.manage'], label: 'Plan → Reglas',      why: 'cambiar las reglas del plan' },
-    'tp-recovery':    { perms: ['plan.manage'], label: 'Plan → Recuperación', why: 'armar el plan de recuperación' },
     'tp-simulator':   { perms: ['plan.manage'], label: 'Plan → Simulador',   why: 'simular el plan' },
     'pn-users':       { perms: ['users.view'], label: 'Datos → Usuarios',    why: 'ver usuarios y competencias' },
     'pn-regulations': { perms: ['test.approve', 'regulation.manage'], label: 'Datos → Regulaciones', why: 'aprobar pruebas o editar límites' },
@@ -9648,9 +9656,8 @@ var TOURS = {
         { target: '.dash-next', title: 'Lo siguiente', text: 'Las 5 acciones que más urgen de todo el laboratorio, lo atrasado primero. Se resuelven desde aquí mismo.', position: 'top' }
     ],
     testplan: [
-        { target: '#tp-tabs-bar', title: 'Pestañas del Plan', text: 'Navega entre resumen, plan semanal, recuperación, producción, familias, reglas y más.', position: 'bottom' },
+        { target: '#tp-tabs-bar', title: 'Pestañas del Plan', text: 'Navega entre resumen, plan semanal, producción, familias, reglas y más.', position: 'bottom' },
         { target: '.tp-wd-grid', title: 'La semana, día por día', text: 'Antes de elegir qué probar, define cada día: asueto, cuántas pruebas de emisiones y de correlación, y qué más hay en la celda. El total de la semana sale de aquí.', position: 'bottom', tab: 'tp-myweek' },
-        { target: '[data-help="tp-priority-help"]', title: 'Recuperación', text: 'Clasifica todo lo pendiente por prioridad (P1..P10) y reparte en las semanas disponibles.', position: 'top', tab: 'tp-recovery' },
         { target: '[data-help="tp-csvimport-help"]', title: 'Producción', text: 'Importa el CSV del plan de producción — se fusiona con lo anterior, no lo borra.', position: 'top', tab: 'tp-production' }
     ],
     inventory: [
@@ -9907,7 +9914,6 @@ var HELP_GLOSSARY = [
     { term: 'σ (sigma)', def: 'Desviación estándar del proceso, estimada a partir del rango móvil entre ensayos consecutivos (σ = MR̄ / 1.128). Mide qué tan dispersos están los resultados.' },
     { term: 'Familia de emisiones', def: 'Agrupación de configuraciones de vehículo que comparten Modelo, Motor, Transmisión, Año modelo y Regulación — se prueban y analizan juntas porque su comportamiento de emisiones es equivalente.' },
     { term: 'Déficit / ratio por 1000', def: 'Cuántas pruebas exige una configuración según su volumen de producción (ratio de pruebas por cada 1000 unidades fabricadas). Déficit = pruebas requeridas menos las ya realizadas.' },
-    { term: 'Tier / Prioridad (P1..P5)', def: 'Nivel de urgencia asignado a cada configuración pendiente en el Plan de Recuperación. P1 = más urgente (ej. COP Europa), hasta P5 (ej. eléctricos) — se atienden en ese orden según la capacidad disponible.' },
     { term: 'PSI', def: 'Libras por pulgada cuadrada — unidad de presión con la que se mide el contenido de los cilindros de gas de calibración.' },
     { term: 'DTC', def: 'Diagnostic Trouble Code — Código de Falla Diagnóstica almacenado en la computadora del vehículo (ECU). Un vehículo con DTCs confirmados o permanentes no es apto para la prueba de emisiones.' },
     { term: 'Carta de captura diaria', def: 'El registro diario de PSI de cada cilindro de gas en uso y del nivel de los tanques de combustible. La plataforma usa estas lecturas para aprender cuánto consume cada tipo de prueba y predecir si el inventario alcanza.' },

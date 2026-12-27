@@ -8067,56 +8067,46 @@ function vehicleCorrectAlta(vehicleId, change, motivo, sig) {
 
 // ── Modal ──
 
-function _altaCorrCatalog() {
-    var list = (typeof allConfigurations !== 'undefined' && Array.isArray(allConfigurations)) ? allConfigurations : [];
-    return list.filter(function(c) { return c && c.codigo_config_text; });
+/** Cómo se lee una configuración aquí. Una de Ingreso Manual no está en el catálogo: se muestra lo capturado. */
+function _altaCorrName(code, config) {
+    var c = tpPickerSource().list.filter(function(x) { return x.desc === code; })[0];
+    if (c) return '<b>' + escapeHtml(tpConfigShortName(c)) + '</b><small>' + escapeHtml([c.body, uiLabel('region', c.rgn), c.reg, c.drv, c.tire].filter(Boolean).join(' · ')) + '</small>';
+    c = config || {};
+    return '<b>' + escapeHtml([c['Modelo'], c['ENGINE CAPACITY'], c['TRANSMISSION'], c['MODEL YEAR (VIN)']].filter(Boolean).join(' ') || code || '—') + '</b><small>' + escapeHtml([c['BODY TYPE'], c['REGION'], c['EMISSION REGULATION']].filter(Boolean).join(' · ')) + '</small>';
 }
-
-function _altaCorrLabel(c) {
-    return [c.codigo_config_text, c['Modelo'], c['MODEL YEAR (VIN)'], c['ENGINE CAPACITY'], c['TRANSMISSION'],
-            c['BODY TYPE'], c['REGION'], c['EMISSION REGULATION']].filter(Boolean).join(' · ');
+function _altaCorrCfgPaint() {
+    var st = window._altaCorr, box = document.getElementById('altaCorrCfg'), v = db.vehicles.find(function(x) { return x.id == st.id; });
+    if (!box || !v) return;
+    var otra = st.selected !== '__actual__' && st.selected !== st.code;
+    box.innerHTML = '<div class="alta-corr-cfg' + (otra ? ' is-new' : '') + '">' + (otra ? '<em>Nueva</em>' + _altaCorrName(st.selected) : _altaCorrName(st.code, v.config)) + '</div>' +
+        '<button type="button" class="btn-secondary" onclick="_altaCorrPick()">' + (otra ? 'Elegir otra' : 'Cambiar configuración') + '</button>' +
+        (otra ? '<button type="button" class="dia-link" onclick="_altaCorrSet(\'__actual__\')">Dejar la que tenía</button>' : '');
 }
+function _altaCorrSet(code) { if (!window._altaCorr) return; window._altaCorr.selected = code; _altaCorrCfgPaint(); _altaCorrRefresh(); }
 
-function _altaCorrFold(s) { return (typeof _uiFold === 'function') ? _uiFold(s) : String(s || '').toLowerCase(); }
-
-/** Llena la lista de configuraciones según la búsqueda (todas las palabras deben aparecer). */
-function _altaCorrFill() {
+/** [3.51.0] El mismo árbol del Alta. De entrada, las que difieren en una sola cosa: es el error de siempre. */
+function _altaCorrPick() {
     var st = window._altaCorr; if (!st) return;
-    var sel = document.getElementById('altaCorrCfg'), q = document.getElementById('altaCorrBuscar');
-    if (!sel) return;
-    var palabras = _altaCorrFold(q ? q.value : '').split(/\s+/).filter(Boolean);
-    var actual = sel.value || st.selected || '__actual__';
-    var html = '<option value="__actual__">(sin cambio) ' + escapeHtml(st.code || '—') + '</option>';
-    var n = 0, total = 0;
-    _altaCorrCatalog().forEach(function(c) {
-        var lab = _altaCorrLabel(c);
-        var f = _altaCorrFold(lab);
-        if (palabras.some(function(p) { return f.indexOf(p) === -1; })) return;
-        total++;
-        if (n >= 200) return;
-        n++;
-        // El código ya trae modelo, motor, carrocería, región y regulación: se muestra solo
-        // él (es lo que el técnico ve en el Alta); la búsqueda sí usa todos los campos.
-        html += '<option value="' + escapeHtml(c.codigo_config_text) + '" title="' + escapeHtml(lab) + '">' + escapeHtml(c.codigo_config_text) + '</option>';
+    var rows = tpPickTreeRows(), F = Object.keys(TP_PICK_TREE);
+    var own = rows.filter(function(g) { return g.r.members.indexOf(st.code) !== -1; })[0];
+    var dif = function(g) { return F.filter(function(f) { return g[f] !== own[f]; }).length; };
+    cfgPickOpen({
+        title: 'Configuración correcta', label: 'Es ésta', tires: true, plain: true, rows: function() { return rows; },
+        quickTitle: 'La que tiene y las que solo cambian en una cosa',
+        quick: function() { return own ? [own].concat(rows.filter(function(g) { return dif(g) === 1; })).slice(0, 5).map(function(g) { return g.r; }) : []; },
+        pick: function(d) { _altaCorrSet(d); }
     });
-    sel.innerHTML = html;
-    sel.value = [].some.call(sel.options, function(o) { return o.value === actual; }) ? actual : '__actual__';
-    var cnt = document.getElementById('altaCorrCount');
-    if (cnt) cnt.textContent = total + ' configuraciones' + (total > n ? ' (se muestran ' + n + '; escribe más para acotar)' : '');
-    _altaCorrRefresh();
 }
 
 function _altaCorrChange() {
     var st = window._altaCorr; if (!st) return null;
     var vin = (document.getElementById('altaCorrVin') || {}).value;
-    var sel = document.getElementById('altaCorrCfg');
-    var code = sel ? sel.value : '__actual__';
-    st.selected = code;
+    var code = st.selected;
     var change = { vin: vin };
     var ps = document.getElementById('altaCorrPurpose');
     if (ps) change.purpose = ps.value;
-    if (code && code !== '__actual__') {
-        var entry = _altaCorrCatalog().find(function(c) { return c.codigo_config_text === code; });
+    if (code !== '__actual__' && code !== st.code) {
+        var entry = allConfigurations.find(function(c) { return c && c.codigo_config_text === code; });
         if (entry) {
             change.configCode = code;
             change.config = altaConfigFromCatalog(entry, Object.keys(fieldMapping));
@@ -8230,17 +8220,13 @@ function vehicleCorrectAltaOpen(vehicleId, prefill, _gated) {
     if (!_gated) { _cascadeCloudGateThen(v, v.status, 'corregir el alta', function() { vehicleCorrectAltaOpen(vehicleId, prefill, true); }); return; }
     prefill = prefill || {};
     window._altaCorr = { id: v.id, code: v.configCode || '', selected: '__actual__', plan: null, overlay: null };
-    var modelo = (v.config && v.config['Modelo']) || '';
     var body =
-        '<p class="miss-intro">Corrige el VIN, la configuración o el propósito sin borrar el vehículo: se conservan su línea de tiempo, su captura y su crédito en el plan, que pasa a la configuración correcta. La corrección queda en su historial.</p>' +
+        '<p class="miss-intro">Se conservan su historia, su captura y su crédito en el plan. La corrección queda en su historial.</p>' +
         '<div class="form-group"><label for="altaCorrVin">VIN</label>' +
         '<input id="altaCorrVin" maxlength="17" autocomplete="off" spellcheck="false" value="' + escapeHtml(prefill.vin || v.vin || '') + '" ' +
         'oninput="this.value=this.value.toUpperCase();_altaCorrRefresh()" style="font-family:monospace;letter-spacing:1px;text-transform:uppercase;">' +
         '<div id="altaCorrVinHint" class="u-muted" style="font-size:var(--fs-xs);margin-top:var(--space-2xs);"></div></div>' +
-        '<div class="form-group"><label for="altaCorrBuscar">Configuración</label>' +
-        '<input id="altaCorrBuscar" type="search" autocomplete="off" placeholder="Ej.: SELTOS WGN 1.5" value="' + escapeHtml(modelo) + '" oninput="_altaCorrFill()">' +
-        '<select id="altaCorrCfg" size="6" onchange="_altaCorrRefresh()" style="width:100%;margin-top:var(--space-xs);font-size:var(--fs-sm);"></select>' +
-        '<div id="altaCorrCount" class="u-muted" style="font-size:var(--fs-xs);margin-top:var(--space-2xs);"></div></div>' +
+        '<div class="form-group"><label data-help="altaCorrCfg">Configuración</label><div id="altaCorrCfg"></div></div>' +
         '<div class="form-group"><label for="altaCorrPurpose">Propósito</label>' +
         '<select id="altaCorrPurpose" onchange="_altaCorrRefresh()">' + _altaCorrPurposeOptions(v.purpose || '') + '</select></div>' +
         '<div class="form-group"><label for="altaCorrMotivo">Motivo</label>' +
@@ -8252,7 +8238,7 @@ function vehicleCorrectAltaOpen(vehicleId, prefill, _gated) {
     ] });
     var overlays = document.querySelectorAll('.custom-modal-overlay');
     window._altaCorr.overlay = overlays[overlays.length - 1] || null;
-    _altaCorrFill();
+    _altaCorrCfgPaint(); _altaCorrRefresh();
     if (typeof cascadeInjectTooltips === 'function') { try { cascadeInjectTooltips(); } catch (e) {} }
 }
 
@@ -11637,9 +11623,9 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
         text: 'El VIN correcto del vehículo (17 caracteres, sin I, O ni Q). La app revisa el dígito verificador '
             + '(posición 9) y avisa si no cuadra. El vehículo conserva su historial; el VIN anterior queda '
             + 'registrado en la corrección y los demás equipos retiran la copia con el VIN viejo.' },
-    altaCorrBuscar: { title: 'Configuración correcta',
-        text: 'Escribe palabras para acotar el catálogo (modelo, carrocería, motor, región…) y elige la '
-            + 'configuración correcta. "(sin cambio)" deja la actual. Si la regulación cambia en un vehículo '
+    altaCorrCfg: { title: 'Configuración correcta',
+        text: '"Cambiar configuración" abre el mismo árbol del Alta. Arriba salen la que tiene y las que solo cambian en una cosa, '
+            + 'que es el error más común. Al final se elige la llanta. Si la regulación cambia en un vehículo '
             + 'ya enviado a aprobación, regresa a Liberación; en uno ya aprobado no se permite.' },
     altaCorrPurpose: { title: 'Propósito',
         text: 'Para qué se hizo la prueba. Solo las registradas como CoP · Emisiones cuentan para la conformidad '

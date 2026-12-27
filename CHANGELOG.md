@@ -20,6 +20,31 @@ Desde **2.0.0** la versión tiene tres números: **MAYOR.MENOR.PARCHE** (por eje
   esas etiquetas y reescribirlas rompería la trazabilidad. No se confunden con las nuevas: las
   viejas tienen dos números (y empiezan en 15), las nuevas tres.
 
+## 3.51.0 — El árbol en toda la plataforma, y sin Recuperación (2026-12-27)
+
+**Nuevo**
+- El árbol del Alta ahora sirve en los demás lugares donde se elige una configuración: **agregar una prueba a la semana**, **sustituir**, **corregir un alta**, **"Llegó una unidad"** y **Probados**. En todos se puede buscar por palabras o recorrer el árbol, y al final se elige la llanta cuando hace falta.
+- **Agregar** abre con las tres que más falta hacen.
+- **Sustituir** alcanza todas las de su región. Antes la lista cortaba en 15 y las demás no se podían elegir. Cada tarjeta dice qué cambia, y avisa si deja de ser equivalente **antes** de elegirla.
+- **Corregir alta** ofrece primero la que tiene y las que solo cambian en una cosa, que es el error más común.
+- **Llegó una unidad** solo muestra las del año que dice el VIN; "Ver todos los años" lo quita.
+- En **Armar la semana**, "🚫 Sin celda" cierra una semana con su motivo: no se planea nada y sus bloques quedan explicados. Ahí mismo se avisa si hay un mantenimiento que detiene pruebas.
+
+**Cambió**
+- Una prueba agregada a la semana nace con el tipo que le toca a su configuración. Antes todas nacían como CoP, aunque la configuración no lo fuera.
+- Se quitó **Plan → Recuperación** (nadie la usaba). Un enlace viejo abre el Calendario.
+- El presupuesto del año reparte lo pendiente por región, no por los niveles P1–P10 de Recuperación.
+- **Probados**: la configuración se elige del catálogo (antes aceptaba cualquier texto y esa prueba no contaba para nada), el VIN va en su propio campo, y registrar, importar o quitar pide el permiso de administrar el plan.
+
+**Arreglado**
+- En Probados, la ✕ borraba la prueba sin preguntar y sin poder deshacer.
+- El Validador de CoP sin familia elegida enseñaba los ensayos excluidos de todas las familias como si fueran "de esta familia", y dejaba guardar un juicio sin familia.
+- En el teléfono: el número del horizonte del Simulador no se veía, los archivos de Homologación se salían de la pantalla y los recuadros de Cobertura cortaban su texto.
+
+**Para desarrollo**
+- `cfgPicker(o)` / `cfgPickOpen(o)` (arbol.js); `tpPickFind`, `tpPickMates`, `tpPickListHTML`, `tpPickExtraHTML`, `tpPickLegendHTML`; `tpWeekClosedSet` / `tpWeekIsClosed`. Se retiraron `tpPickerModel`, `tpBuildPickOptgroupsHTML` y todo el bloque de Recuperación. Lo guardado (`priorityRules`, `maxTiers`, `recoveryUntil`) no se borra.
+- `tests/v3510.e2e.js`.
+
 ## 3.50.0 — La configuración se arma como un árbol (2026-12-26)
 
 **Nuevo**

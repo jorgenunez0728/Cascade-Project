@@ -88,17 +88,17 @@ const SEED = () => {
         chk('la config manual heredada migró a db.manualConfigs', r.legado);
         chk('…y aparece en el Alta y en el Plan', r.legadoEnAlta && r.legadoEnPlan);
 
-        // El selector de "Agregar prueba" ofrece las del catálogo, agrupadas y marcadas.
-        const sel = await page.evaluate(() => {
+        // "Agregar prueba" ofrece todo el catálogo del Alta, y dice cuáles no tienen volumen.
+        const sel = await page.evaluate(async () => {
             tpWeekAddMenu(tpState.weeklyPlans[0].planId, null);
-            const s = document.getElementById('tp-week-add-select');
-            const grupos = s ? Array.from(s.querySelectorAll('optgroup')).map(g => g.label) : [];
-            const n = s ? s.querySelectorAll('option').length : 0;
-            const m = document.getElementById('globalModal'); if (m) m.remove();
-            return { n, marcados: grupos.filter(g => g.indexOf('📦') === 0).length, ultimo: grupos[grupos.length - 1] || '' };
+            await new Promise(r => setTimeout(r, 900));
+            const rows = tpPickTreeRows(), en = new Set([].concat(...rows.map(g => g.r.members)));
+            const n = +document.getElementById('cfg-num').textContent, nota = document.querySelector('#cfg-sheet .ar-legend').textContent;
+            cfgPickClose();
+            return { n, filas: rows.length, faltan: allConfigurations.filter(c => !en.has(c.codigo_config_text)).length, nota };
         });
-        chk('el selector del Plan ofrece TODO el catálogo', sel.n === r.cat, sel.n + ' vs ' + r.cat);
-        chk('las que no tienen volumen van agrupadas y marcadas al final', sel.marcados > 0 && sel.ultimo.indexOf('📦') === 0, JSON.stringify(sel));
+        chk('el selector del Plan ofrece TODO el catálogo', sel.n === sel.filas && sel.faltan === 0, JSON.stringify(sel));
+        chk('y distingue las que no tienen pendientes ni volumen', /Le faltan pruebas/.test(sel.nota) && /sin volumen/.test(sel.nota), sel.nota);
 
         const add = await page.evaluate(() => tpAddItemToWeekDay(tpState.weeklyPlans[0].planId, 'MANUAL-LEGADO', null, {}));
         chk('una config manual se puede agregar a la semana', add.ok && add.catalogOnly, JSON.stringify(add));

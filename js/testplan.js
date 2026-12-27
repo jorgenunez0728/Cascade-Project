@@ -516,13 +516,7 @@ function tpDefaultRules() {
 
 _tpEnsureState();
 // ── Migración suave para datos ya guardados en localStorage ──
-// ── [Recuperación] Estado para el Plan de Recuperación ──
-if (!tpState.priorityRules) tpState.priorityRules = tpDefaultPriorityRules();
-else tpEnsurePriorityRuleDefaults(); // v15.8: añade P4/P5 a estados persistidos (respeta personalizaciones)
 if (!tpState.weekAvailability) tpState.weekAvailability = {}; // { 'YYYY-MM-DD'(lunes): {available, capacity, workDays, note} }
-if (tpState.recoveryHorizonWeeks === undefined) tpState.recoveryHorizonWeeks = 12;
-if (tpState.recoveryUntil === undefined) tpState.recoveryUntil = null; // fecha límite de visualización 'YYYY-MM-DD'
-if (tpState.maxTiers === undefined) tpState.maxTiers = 5; // niveles de prioridad (1..10)
 if (!tpState.months || !tpState.months.length) tpState.months = TP_MONTHS.slice(); // meses de producción dinámicos
 // v15.8: propósito precargado al iniciar prueba desde el plan, por región (regla "COP solo
 // cuando la región es Europa" del corporativo; el resto son auditorías internas). Editable en Reglas.
@@ -660,7 +654,7 @@ function tpPurposeForCfg(cfg) {
 //     cuente probadas contra el REQ la llama, en vez de filtrar por `configText`
 //     a secas. Ya migrados: `tpGetAnalysis`, `tpBuildFamilies` (conteo y VINes),
 //     la continuidad por MY, `tpBuildScoreDetail`, `_tpMakeItem`, el lazo de
-//     Recuperación y el snapshot del generador mensual.
+//     y el snapshot del generador mensual.
 //  4. **El plan es otra cosa.** Palomear una fila de OBD2 en Mi semana la marca
 //     como hecha igual que siempre: el compromiso de la semana se cumplió. Lo que
 //     no baja es el déficit de emisiones de esa configuración.
@@ -1190,16 +1184,6 @@ function tpConfigByDesc(desc) {
 /** Configuraciones del catálogo que el CSV de producción importado no trae. */
 function tpCatalogOnlyCount() {
     return tpConfigCatalog().filter(function(c) { return c._catalogOnly; }).length;
-}
-
-/** Una línea que DECLARA la diferencia entre el catálogo del Alta y el plan de producción. */
-function tpCatalogOnlyNoteHTML() {
-    var n = tpCatalogOnlyCount();
-    if (!n) return '';
-    var fecha = tpState.planImportDate ? String(tpState.planImportDate).slice(0, 10) : null;
-    return '<p class="tp-armar-hint">📦 ' + n + ' configuraci' + (n === 1 ? 'ón' : 'ones') + ' del catálogo del Alta no ' +
-           (n === 1 ? 'viene' : 'vienen') + ' en el plan de producción importado' + (fecha ? ' (' + fecha + ')' : '') +
-           '. Se pueden planear a mano (salen al final de la lista), pero no tienen REQ ni cuentan para la cobertura.</p>';
 }
 
 function tpCatalogInvalidate() { _tpCatalogCache = { key: '', list: null, byDesc: null }; }
@@ -2738,9 +2722,10 @@ function tpUpdateBadges() {
 // v23: fuera 'tp-weekly' (el armador vive dentro de Mi semana) y fuera
 // 'tp-planactual'/'tp-planhistory', declaradas desde hace rondas sin ningún botón
 // que las alcanzara.
-var _tpTabs = ['tp-calendar','tp-myweek','tp-dashboard','tp-yearsummary','tp-recovery','tp-tested','tp-families','tp-rules','tp-simulator','tp-production'];
+var _tpTabs = ['tp-calendar','tp-myweek','tp-dashboard','tp-yearsummary','tp-tested','tp-families','tp-rules','tp-simulator','tp-production'];
 
 function tpSwitchTab(tabId) {
+    if (_tpTabs.indexOf(tabId) === -1) tabId = 'tp-calendar';   // [3.51.0] una pestaña retirada (enlace o equipo viejo)
     tpState.activeTab = tabId;
     window._tpLastTab = tabId;
     document.querySelectorAll('#tp-tabs-bar .tp-tab').forEach(b => b.classList.remove('active'));
@@ -2770,7 +2755,6 @@ function _tpGetRenderer(tabId) {
         'tp-myweek': tpRenderMyWeek,
         'tp-simulator': tpRenderSimulator,
         'tp-production': tpRenderProduction, 'tp-calendar': tpRenderCalendar,
-        'tp-recovery': tpRenderRecovery,
         // [3.29.0] Resumen del año (js/resumen.js, carga después de este archivo).
         'tp-yearsummary': (typeof tpRenderYearSummary === 'function') ? tpRenderYearSummary : null
     };
@@ -2780,6 +2764,7 @@ function _tpGetRenderer(tabId) {
 function tpRender(opts) {
     if (!document.getElementById('tp-content')) return;
     if (!_tabCache['tp']) tabCacheInit('tp', _tpTabs);
+    if (_tpTabs.indexOf(tpState.activeTab) === -1) tpState.activeTab = 'tp-calendar';
     // Keep the active tab button in sync with tpState.activeTab (covers programmatic
     // navigation, e.g. deep-links from the Hoy dashboard or the exec summary).
     var _bar = document.getElementById('tp-tabs-bar');
@@ -2943,15 +2928,16 @@ function tpRenderAnnualBudgetCard(analysis, stats) {
     }
     var capacityAnnual = totalWeeks * weekCap;
 
-    // Pendiente (déficit) por tier de prioridad
-    var byTier = {}, deficit = 0;
+    // Pendiente por región [3.51.0] (antes, por los niveles P1–P10 de Recuperación)
+    var byRgn = {}, deficit = 0;
     analysis.forEach(function(a) {
         if (!(a.deficit > 0)) return;
         deficit += a.deficit;
-        var t = tpClassifyTier(a) || 0; // 0 = sin prioridad
-        byTier[t] = (byTier[t] || 0) + a.deficit;
+        var t = String(a.rgn || '').trim().toUpperCase() || '—';
+        byRgn[t] = (byRgn[t] || 0) + a.deficit;
     });
-    var tiers = Object.keys(byTier).map(Number).sort(function(x, y) { return (x || 99) - (y || 99); });
+    var rgns = Object.keys(byRgn).sort(function(x, y) { return byRgn[y] - byRgn[x] || (x < y ? -1 : 1); });
+    var color = function(i) { return ['#1e6ff5', '#8452f5', '#0b815a', '#047a8f', '#9e6506', '#54820e', '#64748b'][Math.min(i, 6)]; };
 
     var verdict, vColor;
     if (capacityRemaining >= deficit * 1.2) { verdict = '✓ El año alcanza con margen'; vColor = 'var(--tp-green)'; }
@@ -2959,13 +2945,13 @@ function tpRenderAnnualBudgetCard(analysis, stats) {
     else { verdict = '✗ Capacidad insuficiente para cerrar el año'; vColor = 'var(--tp-red)'; }
 
     var maxBar = Math.max(deficit, capacityRemaining, 1);
-    var pendSegs = tiers.map(function(t) {
-        var n = byTier[t];
-        var label = t ? 'P' + t : 'Sin prioridad';
-        return '<div title="' + label + ' · ' + n + ' pruebas" style="flex:0 0 ' + (n / maxBar * 100) + '%;background:' + tpTierColor(t) + ';display:flex;align-items:center;justify-content:center;color:#fff;font-size: var(--fs-sm);font-weight:800;overflow:hidden;white-space:nowrap;">' + (n / maxBar > 0.06 ? label + ' · ' + n : '') + '</div>';
+    var pendSegs = rgns.map(function(t, i) {
+        var n = byRgn[t];
+        var label = escapeHtml(uiLabel('region', t));
+        return '<div title="' + label + ' · ' + n + ' pruebas" style="flex:0 0 ' + (n / maxBar * 100) + '%;background:' + color(i) + ';display:flex;align-items:center;justify-content:center;color:#fff;font-size: var(--fs-sm);font-weight:800;overflow:hidden;white-space:nowrap;">' + (n / maxBar > 0.06 ? label + ' · ' + n : '') + '</div>';
     }).join('');
-    var legend = tiers.map(function(t) {
-        return '<span style="font-size: var(--fs-xs);color:var(--tp-dim);"><span style="display:inline-block;width:8px;height:8px;border-radius: var(--radius-sm);background:' + tpTierColor(t) + ';margin-right: var(--space-2xs);"></span>' + (t ? 'P' + t : 'Sin prioridad') + ' · ' + byTier[t] + '</span>';
+    var legend = rgns.map(function(t, i) {
+        return '<span style="font-size: var(--fs-xs);color:var(--tp-dim);"><span style="display:inline-block;width:8px;height:8px;border-radius: var(--radius-sm);background:' + color(i) + ';margin-right: var(--space-2xs);"></span>' + escapeHtml(uiLabel('region', t)) + ' · ' + byRgn[t] + '</span>';
     }).join('');
 
     return `
@@ -2981,7 +2967,7 @@ function tpRenderAnnualBudgetCard(analysis, stats) {
             Capacidad restante: <b style="color:var(--tp-text);">${capacityRemaining}</b> pruebas
             (${remainingWeeks} sem × ~${weekCap}/sem) · Capacidad anual ≈ ${capacityAnnual}
         </div>
-        <div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-2xs);">Pendiente por prioridad</div>
+        <div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-2xs);">Pendiente por región</div>
         <div style="display:flex;height:18px;border-radius: var(--radius-lg);overflow:hidden;background:var(--tp-bg);border:1px solid var(--tp-border);margin-bottom: var(--space-sm);">${pendSegs || '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size: var(--fs-xs);color:var(--tp-green);">Sin pendientes 🎉</div>'}</div>
         <div style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-2xs);">Capacidad restante del año</div>
         <div style="display:flex;height:18px;border-radius: var(--radius-lg);overflow:hidden;background:var(--tp-bg);border:1px solid var(--tp-border);">
@@ -3793,186 +3779,123 @@ function tpExportPlanJSON() {
 
 
 // ═══ TESTED TAB ═══
+/** Las filas que deja ver el filtro de fechas. */
+function _tpTestedShown() {
+    var from = window._tpTestedFrom || '', to = window._tpTestedTo || '';
+    return tpState.testedList.filter(function(t) { return !(from && t.date < from) && !(to && t.date > to); });
+}
+/** Con qué se reconoce una fila entre pintar y tocar (la lista puede cambiar por el sync). */
+function _tpTestedKey(t) { return [t.configText, t.date, t.vehicleId || tpTestedVin(t), t.source, t.itemUid || ''].join('|'); }
+
 function tpRenderTested(el) {
-    var _cs = tpCoverageSummary();
-    el.innerHTML = `
-    ${_cs.totalNoEmisiones ? `<div class="tp-card" style="border-left:3px solid var(--warn-text);">
-        <div style="font-size: var(--fs-sm);color:var(--tp-text);">
-            🏷 <strong>${_cs.totalNoEmisiones}</strong> de las ${_cs.totalRegistradas} pruebas registradas
-            <strong>no acreditan el REQ de emisiones</strong> y quedan fuera de la cobertura:
-            ${Object.keys(_cs.noReqPorProposito || {}).map(k => `${k} (${_cs.noReqPorProposito[k]})`).join(' · ')}.
-            <br><span style="color:var(--tp-dim);">Siguen registradas como evidencia — se hicieron.
-            Lo que cambia es que ya no bajan el déficit. Qué propósito acredita se decide en
-            <button class="tp-btn tp-btn-ghost" style="font-size:var(--fs-xs);padding:var(--space-2xs) var(--space-sm);"
-                onclick="tpSwitchTab('tp-rules')">Reglas</button>.</span>
-        </div>
-    </div>` : ''}
-    <div style="display:flex;gap: var(--space-sm);margin-bottom: var(--space-lg);flex-wrap:wrap;">
-        <button class="tp-btn ${window._tpTestedMode!=='json'?'tp-btn-primary':'tp-btn-ghost'}" onclick="window._tpTestedMode='manual';tpRender();">✏️ Captura Manual</button>
-        <button class="tp-btn ${window._tpTestedMode==='json'?'tp-btn-primary':'tp-btn-ghost'}" onclick="window._tpTestedMode='json';tpRender();">📥 Importar JSON</button>
-        <button class="tp-btn tp-btn-ghost" onclick="tpRecoverFromCOP15()" style="border-color:#8b5cf6;color:#8b5cf6;">🔄 Recuperar de COP15</button>
-    </div>
-
-    ${window._tpTestedMode !== 'json' ? `
-    <div class="tp-card">
-        <div class="tp-card-title"><span>✏️ Registrar Vehículo Probado</span></div>
-        <div style="display:flex;gap: var(--space-md);align-items:flex-start;flex-wrap:wrap;">
-            <div style="flex:1;min-width:250px;position:relative;">
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;margin-bottom: var(--space-2xs);">Config Text (escribe para buscar)</label>
-                <input class="tp-input" id="tp-manual-config" placeholder="Ej.: BL7m-27 MODEL-6AT..." oninput="tpShowSuggestions()">
-                <div id="tp-suggestions" class="tp-suggestions" style="display:none;"></div>
-            </div>
-            <div style="width:130px;">
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;margin-bottom: var(--space-2xs);">Fecha</label>
-                <input class="tp-input" type="date" id="tp-manual-date" value="${localToday()}">
-            </div>
-            <div style="flex:1;min-width:150px;">
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;margin-bottom: var(--space-2xs);">Nota (VIN, etc.)</label>
-                <input class="tp-input" id="tp-manual-note" placeholder="VIN, observaciones...">
-            </div>
-            <div style="padding-top: var(--space-lg);">
-                <button class="tp-btn tp-btn-primary" onclick="tpAddManual()">+ Agregar</button>
-            </div>
-        </div>
-        <div id="tp-manual-msg" style="margin-top: var(--space-sm);font-size: var(--fs-sm);"></div>
-    </div>
-    ` : `
-    <div class="tp-card">
-        <div class="tp-card-title"><span>📥 Importar desde JSON (COP15)</span></div>
-        <p style="font-size: var(--fs-sm);color:var(--tp-dim);margin-bottom: var(--space-sm);">Pega el JSON exportado de tu herramienta COP15. Se busca el campo <code style="color:var(--tp-amber)">configCode</code> en cada registro.</p>
-        <textarea id="tp-json-input" placeholder='Pega aquí el JSON...' style="width:100%;height:100px;background:#161f2e;border:1px solid var(--tp-border);border-radius: var(--radius-lg);padding: var(--space-md);color:var(--tp-text);font-size: var(--fs-sm);font-family:monospace;resize:vertical;"></textarea>
-        <div style="margin-top: var(--space-sm);display:flex;gap: var(--space-sm);">
-            <button class="tp-btn tp-btn-primary" onclick="tpImportJSON()">Importar</button>
-            <button class="tp-btn tp-btn-ghost" onclick="document.getElementById('tp-json-input').value='';">Limpiar</button>
-        </div>
-        <div id="tp-json-msg" style="margin-top: var(--space-sm);font-size: var(--fs-sm);"></div>
-    </div>
-    `}
-
-    <div class="tp-card">
-        <div class="tp-card-title">
-            <span>📋 Registro de Pruebas (${tpState.testedList.length})</span>
-            ${tpState.testedList.length > 0 ? `<button class="tp-btn tp-btn-danger" onclick="showConfirm('¿Borrar todos los registros de pruebas?',function(){if(typeof undoPush==='function')undoPush('testplan','Borrar registros de pruebas');tpState.testedList=[];tpSave();tpRender();tpUpdateBadges();showToast('Registros borrados','success',null,undoPop);},{title:'Borrar registros',type:'danger',confirmText:'Borrar todo'})" style="font-size: var(--fs-xs);">🗑 Borrar todo</button>` : ''}
-        </div>
-        ${tpState.testedList.length === 0 ? `<div style="text-align:center;padding: var(--space-xl);color:var(--tp-dim);"><div style="font-size:24px;margin-bottom: var(--space-sm);">📭</div>No hay vehículos probados registrados<br><small style="color:var(--tp-dim);">Se agregan automáticamente al liberar vehículos en COP15 (Correlation, COP-Emisiones, EO-Emisiones, Investigación)</small><br><button class="tp-btn tp-btn-primary" onclick="window._tpTestedMode='manual';tpRender();" style="margin-top: var(--space-md);">✏️ Agregar Manual</button></div>` : `
-        <div style="display:flex;gap: var(--space-sm);margin-bottom: var(--space-sm);flex-wrap:wrap;align-items:flex-end;">
-            <div>
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;">Desde</label>
-                <input type="date" class="tp-input" id="tp-tested-from" value="${window._tpTestedFrom||''}" onchange="window._tpTestedFrom=this.value;tpRender();" style="font-size: var(--fs-base);">
-            </div>
-            <div>
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;">Hasta</label>
-                <input type="date" class="tp-input" id="tp-tested-to" value="${window._tpTestedTo||''}" onchange="window._tpTestedTo=this.value;tpRender();" style="font-size: var(--fs-base);">
-            </div>
-            <button class="tp-btn tp-btn-ghost" onclick="window._tpTestedFrom='';window._tpTestedTo='';tpRender();" style="font-size: var(--fs-sm);">Limpiar filtro</button>
-            <span style="font-size: var(--fs-xs);color:var(--tp-dim);margin-left:auto;">${(() => {
-                const from = window._tpTestedFrom || '';
-                const to = window._tpTestedTo || '';
-                const filtered = tpState.testedList.filter(t => {
-                    if (from && t.date < from) return false;
-                    if (to && t.date > to) return false;
-                    return true;
-                });
-                return from || to ? filtered.length + ' de ' + tpState.testedList.length + ' mostrados' : '';
-            })()}</span>
-        </div>
-        <div style="max-height:350px;overflow-y:auto;">
-            <table class="u-cards tp-table">
-                <thead><tr><th>Config</th><th>VIN</th><th>Fecha</th><th>Fuente</th><th>Proposito</th><th></th></tr></thead>
-                <tbody>
-                    ${tpState.testedList.filter(t => {
-                        const from = window._tpTestedFrom || '';
-                        const to = window._tpTestedTo || '';
-                        if (from && t.date < from) return false;
-                        if (to && t.date > to) return false;
-                        return true;
-                    }).map((t,i) => {
-                        const origIdx = tpState.testedList.indexOf(t);
-                        // v23: un solo lector, `tpTestedVin` — prefiere el campo `vin`
-                        // (que las filas nuevas ya traen) y solo cae al texto de la nota
-                        // para las viejas. Antes había DOS regex distintas conviviendo.
-                        const vin = tpTestedVin(t);
-                        return `
-                        <tr>
-                            <td style="max-width:260px;">${tpConfigBadges({desc:t.configText},{fontSize:'var(--fs-sm)'})}</td>
-                            <td style="font-family:monospace;font-size: var(--fs-sm);font-weight:700;color:var(--tp-amber);white-space:nowrap;letter-spacing:0.3px;">${vin || '—'}</td>
-                            <td style="font-size: var(--fs-xs);white-space:nowrap;">${t.date}</td>
-                            <td><span class="tp-badge" style="background:${tpTestedIsDeclared(t)?'rgba(245,158,11,0.15);color:var(--tp-amber)':t.source==='cop15-release'?'rgba(139,92,246,0.15);color:#8b5cf6':'rgba(6,182,212,0.15);color:#06b6d4'};border:1px solid currentColor;font-size: var(--fs-xs);" title="${tpTestedIsDeclared(t)?'Declarada a mano en el plan — sin vehículo liberado que la respalde':'Evidencia registrada'}">${tpTestedIsDeclared(t)?'✋ declarada':t.source}</span></td>
-                            <td style="font-size: var(--fs-xs)">${t.purpose||'—'}</td>
-                            <td><button onclick="tpState.testedList.splice(${origIdx},1);tpSave();tpRender();tpUpdateBadges();" style="background:none;border:none;color:var(--tp-red);cursor:pointer;font-size:14px;">×</button></td>
-                        </tr>`;
-                    }).join('')}
-                </tbody>
-            </table>
-        </div>
-        `}
-    </div>
-    `;
+    var cs = tpCoverageSummary(), json = window._tpTestedMode === 'json', all = tpState.testedList.length, rows = _tpTestedShown();
+    var m = window._tpManual = window._tpManual || { desc: '', date: localToday(), vin: '', note: '' };
+    var mode = function(id, txt) { return '<button class="tp-btn ' + ((id === 'json') === json ? 'tp-btn-primary' : 'tp-btn-ghost') + '" onclick="window._tpTestedMode=\'' + id + '\';tpRender();">' + txt + '</button>'; };
+    var h = cs.totalNoEmisiones ? '<div class="tp-card tp-tst-note">🏷 <strong>' + cs.totalNoEmisiones + '</strong> de las ' + cs.totalRegistradas + ' pruebas registradas <strong>no acreditan el REQ de emisiones</strong>: ' +
+        escapeHtml(Object.keys(cs.noReqPorProposito || {}).map(function(k) { return k + ' (' + cs.noReqPorProposito[k] + ')'; }).join(' · ')) +
+        '. Siguen registradas; solo no bajan lo pendiente. <button class="tp-btn tp-btn-ghost" onclick="tpSwitchTab(\'tp-rules\')">Qué acredita</button></div>' : '';
+    h += '<div class="tp-tst-modes">' + mode('manual', '✏️ Captura manual') + mode('json', '📥 Importar JSON') +
+        '<button class="tp-btn tp-btn-ghost" onclick="tpRecoverFromCOP15()" title="Agrega las pruebas liberadas que falten en esta lista">🔄 Traer las liberadas que falten</button></div>';
+    h += json ? '<div class="tp-card"><div class="tp-card-title"><span>📥 Importar desde JSON</span></div>' +
+            '<p class="tp-armar-hint">Pega el JSON exportado de COP15. Se lee <code>configCode</code> y <code>purpose</code> de cada registro.</p>' +
+            '<textarea id="tp-json-input" class="tp-tst-json" rows="5" placeholder="Pega aquí el JSON" aria-label="JSON exportado de COP15"></textarea>' +
+            '<button class="tp-btn tp-btn-primary" onclick="tpImportJSON()">Importar</button></div>'
+        : '<div class="tp-card"><div class="tp-card-title"><span>✏️ Registrar una prueba que ya se hizo</span></div>' +
+            '<div class="tp-tst-form"><div class="tp-tst-cfg"><span>Configuración</span><button type="button" id="tp-manual-config" class="tp-tst-pick" onclick="tpManualPick()">' + _tpManualName(m.desc) + '</button></div>' +
+            '<label>Fecha de la prueba<input class="tp-input" type="date" id="tp-manual-date" max="' + localToday() + '" value="' + escapeHtml(m.date) + '" onchange="_tpManual.date=this.value"></label>' +
+            '<label>VIN (si se tiene)<input class="tp-input" id="tp-manual-vin" maxlength="17" autocomplete="off" spellcheck="false" placeholder="17 caracteres" value="' + escapeHtml(m.vin) + '" oninput="this.value=_tpManual.vin=this.value.toUpperCase()"></label>' +
+            '<label>Nota (opcional)<input class="tp-input" id="tp-manual-note" maxlength="160" placeholder="Ej.: hecha en otro laboratorio" value="' + escapeHtml(m.note) + '" oninput="_tpManual.note=this.value"></label>' +
+            '<button class="tp-btn tp-btn-primary" onclick="tpAddManual()">Registrar</button></div></div>';
+    h += '<div class="tp-card"><div class="tp-card-title"><span>📋 Pruebas registradas (' + all + ')</span>' +
+        (all ? '<button class="tp-btn tp-btn-danger" onclick="tpTestedClear()">🗑 Borrar todo</button>' : '') + '</div>';
+    if (!all) h += '<p class="tp-tst-empty">Todavía no hay. Al aprobar una prueba en Pruebas se agrega sola.</p>';
+    else {
+        h += '<div class="tp-tst-filter"><label>Desde<input type="date" class="tp-input" value="' + escapeHtml(window._tpTestedFrom || '') + '" onchange="window._tpTestedFrom=this.value;tpRender();"></label>' +
+            '<label>Hasta<input type="date" class="tp-input" value="' + escapeHtml(window._tpTestedTo || '') + '" onchange="window._tpTestedTo=this.value;tpRender();"></label>' +
+            (window._tpTestedFrom || window._tpTestedTo ? '<button class="tp-btn tp-btn-ghost" onclick="window._tpTestedFrom=window._tpTestedTo=\'\';tpRender();">Quitar filtro</button><span class="u-muted">' + rows.length + ' de ' + all + '</span>' : '') + '</div>';
+        h += '<div class="tp-tst-list"><table class="u-cards tp-table"><thead><tr><th>Configuración</th><th>VIN</th><th>Fecha</th><th>De dónde sale</th><th>Propósito</th><th></th></tr></thead><tbody>' + rows.map(function(t) {
+            var dec = tpTestedIsDeclared(t), k = escapeHtml(_tpQ(_tpTestedKey(t)));
+            return '<tr><td>' + tpConfigBadges({ desc: t.configText }, { fontSize: 'var(--fs-sm)' }) + '</td><td class="tp-tst-vin">' + (escapeHtml(tpTestedVin(t)) || '—') + '</td><td>' + escapeHtml(t.date || '—') + '</td>' +
+                '<td' + (dec ? ' class="tp-tst-dec" title="Declarada a mano en el plan: sin vehículo liberado que la respalde"' : '') + '>' + escapeHtml(dec ? '✋ declarada' : (TP_TESTED_SOURCES[t.source] || t.source || '—')) + '</td>' +
+                '<td>' + escapeHtml(t.purpose ? uiLabel('purpose', t.purpose) : '—') + '</td>' +
+                '<td><button class="tp-tst-x" aria-label="Quitar esta prueba" title="Quitar" onclick="tpTestedRemove(\'' + k + '\')">✕</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    el.innerHTML = h + '</div>';
 }
+var TP_TESTED_SOURCES = { 'cop15-release': 'Liberada en Pruebas', 'cop15-recovery': 'Traída de Pruebas', 'json-import': 'Importada', manual: 'Registrada a mano' };
 
-function tpShowSuggestions() {
-    const input = document.getElementById('tp-manual-config');
-    const box = document.getElementById('tp-suggestions');
-    const val = input.value.toLowerCase();
-    if (val.length < 3) { box.style.display = 'none'; return; }
-
-    const matches = tpState.planData.filter(c => c.desc.toLowerCase().includes(val)).slice(0, 6);
-    if (matches.length === 0) { box.style.display = 'none'; return; }
-
-    box.style.display = 'block';
-    box.innerHTML = matches.map(m => `
-        <div class="tp-suggestion" onclick="document.getElementById('tp-manual-config').value='${m.desc}';document.getElementById('tp-suggestions').style.display='none';">
-            <span style="color:var(--tp-amber)">${m.desc}</span>
-            <span style="color:var(--tp-dim);font-size: var(--fs-xs);margin-left: var(--space-sm);">[${m.id}]</span>
-        </div>
-    `).join('');
+function _tpManualName(desc) {
+    var c = desc && tpConfigByDesc(desc);
+    return c ? '<b>' + escapeHtml(tpConfigShortName(c)) + '</b> <small>' + escapeHtml([c.body, uiLabel('region', c.rgn), c.reg, tpTireShort(c.tire)].filter(Boolean).join(' · ')) + '</small>' : '🔎 Elegir configuración';
 }
-
+/** [3.51.0] La configuración se elige con el árbol: el texto libre dejaba pruebas que no empataban con nada. */
+function tpManualPick() {
+    cfgPickOpen({
+        title: '¿Cuál se probó?', label: 'Es ésta', tires: true, plain: true, rows: tpPickTreeRows,
+        pick: function(d) { window._tpManual.desc = d; document.getElementById('tp-manual-config').innerHTML = _tpManualName(d); }
+    });
+}
 function tpAddManual() {
-    const configText = document.getElementById('tp-manual-config').value.trim();
-    const date = document.getElementById('tp-manual-date').value;
-    const note = document.getElementById('tp-manual-note').value.trim();
-    const msg = document.getElementById('tp-manual-msg');
-
-    if (!configText) { msg.innerHTML = '<span style="color:var(--tp-red)">❌ Escribe una configuración</span>'; return; }
-
-    tpState.testedList.push({ configText, date, note, source:'manual', purpose:'Manual' });
-    tpSave();
-    document.getElementById('tp-manual-config').value = '';
-    document.getElementById('tp-manual-note').value = '';
-    msg.innerHTML = `<span style="color:var(--tp-green)">✅ ${configText.substring(0,40)}... registrado</span>`;
-    tpRender();
-    tpUpdateBadges();
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'registrar una prueba a mano')) return;
+    var m = window._tpManual, $ = function(id) { return document.getElementById(id); };
+    if (!m.desc) return uiInvalid($('tp-manual-config'), 'Elige la configuración.');
+    if (!m.date) return uiInvalid($('tp-manual-date'), 'Pon la fecha de la prueba.');
+    if (m.date > localToday()) return uiInvalid($('tp-manual-date'), 'Esa fecha todavía no llega.');
+    if (m.vin && m.vin.length !== 17) return uiInvalid($('tp-manual-vin'), 'Un VIN tiene 17 caracteres; van ' + m.vin.length + '. Déjalo vacío si no lo tienes.');
+    if (m.vin && tpState.testedList.some(function(t) { return tpTestedVin(t) === m.vin && t.date === m.date; })) return uiInvalid($('tp-manual-vin'), 'Ese VIN ya tiene una prueba registrada ese día.');
+    var row = { configText: m.desc, date: m.date, note: m.note.trim(), source: 'manual', purpose: 'Manual' };
+    if (m.vin) row.vin = m.vin;
+    undoableAction('testplan', 'Prueba registrada: ' + tpConfigShortName(tpConfigByDesc(m.desc)), function() { tpState.testedList.push(row); tpSave(); });
+    if (typeof auditLog === 'function') auditLog('tp', 'prueba_manual', { type: 'config', label: m.desc }, m.date + (m.vin ? ' · VIN ' + m.vin : ''));
+    window._tpManual = { desc: m.desc, date: m.date, vin: '', note: '' };   // la siguiente suele ser de la misma tanda
+    tpRender(); tpUpdateBadges();
+}
+function tpTestedRemove(key) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'quitar una prueba registrada')) return;
+    var find = function() { return tpState.testedList.filter(function(t) { return _tpTestedKey(t) === key; })[0]; }, t = find();
+    if (!t) { showToast('Esa prueba ya no está en la lista.', 'info'); tpRender(); return; }
+    var cual = (tpTestedVin(t) || tpConfigShortName(tpConfigByDesc(t.configText) || { desc: t.configText })) + ' · ' + (t.date || 'sin fecha');
+    showConfirm('Se quita ' + escapeHtml(cual) + ' de las pruebas registradas y vuelve a contar como pendiente. Su vehículo en Pruebas no se toca.', function() {
+        var x = find();
+        if (!x) return;
+        undoableAction('testplan', 'Prueba quitada', function() { tpState.testedList.splice(tpState.testedList.indexOf(x), 1); tpSave(); });
+        if (typeof auditLog === 'function') auditLog('tp', 'prueba_quitada', { type: 'config', label: x.configText }, cual + ' · ' + (x.source || ''));
+        tpRender(); tpUpdateBadges();
+    }, { title: 'Quitar prueba', type: 'danger', confirmText: 'Quitar' });
+}
+function tpTestedClear() {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'borrar las pruebas registradas')) return;
+    var n = tpState.testedList.length;
+    showConfirm('¿Borrar las ' + n + ' pruebas registradas? Toda la cobertura del plan vuelve a cero.', function() {
+        undoableAction('testplan', 'Pruebas registradas borradas', function() { tpState.testedList = []; tpSave(); });
+        if (typeof auditLog === 'function') auditLog('tp', 'pruebas_borradas', { type: 'plan', label: 'Pruebas registradas' }, n + ' registros');
+        tpRender(); tpUpdateBadges();
+    }, { title: 'Borrar registros', type: 'danger', confirmText: 'Borrar todo' });
 }
 
 function tpImportJSON() {
-    const raw = document.getElementById('tp-json-input').value.trim();
-    const msg = document.getElementById('tp-json-msg');
-    try {
-        const data = JSON.parse(raw);
-        const records = Array.isArray(data) ? data : data.vehicles || [data];
-        let added = 0;
-        records.forEach(r => {
-            const configText = r.configCode || r.codigo_config_text || r.configText || '';
-            const purpose = r.purpose || '';
-            if (configText && TP_PURPOSES_VALID.includes(purpose)) {
-                const tsImp = r.archivedAt || r.registeredAt;
-                tpState.testedList.push({ configText, date: tsImp ? localDateStr(new Date(tsImp)) : localToday(), note: `VIN: ${r.vin||'?'}`, source:'json-import', purpose });
-                added++;
-            }
-        });
-        tpSave();
-        msg.innerHTML = `<span style="color:var(--tp-green)">✅ ${added} registros importados (solo propósitos válidos: Correlación, COP-Emisiones, EO-Emisiones, Investigación)</span>`;
-        tpRender();
-        tpUpdateBadges();
-    } catch(e) {
-        msg.innerHTML = `<span style="color:var(--tp-red)">❌ JSON inválido: ${e.message}</span>`;
-    }
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'importar pruebas')) return;
+    var inp = document.getElementById('tp-json-input'), data, rows = [], fuera = 0;
+    try { data = JSON.parse(inp.value.trim()); } catch (e) { return uiInvalid(inp, 'Eso no es un JSON completo. Copia el archivo entero y pégalo otra vez.'); }
+    (Array.isArray(data) ? data : data.vehicles || [data]).forEach(function(r) {
+        var desc = r && (r.configCode || r.codigo_config_text || r.configText), ts = r && (r.archivedAt || r.registeredAt);
+        if (!desc || TP_PURPOSES_VALID.indexOf(r.purpose) === -1) { fuera++; return; }
+        var row = { configText: desc, date: ts ? localDateStr(new Date(ts)) : localToday(), note: '', source: 'json-import', purpose: r.purpose };
+        if (r.vin) row.vin = r.vin;
+        rows.push(row);
+    });
+    if (!rows.length) return uiInvalid(inp, 'No trae pruebas con configuración y propósito conocidos.');
+    undoableAction('testplan', rows.length + (rows.length === 1 ? ' prueba importada' : ' pruebas importadas') + (fuera ? '; ' + fuera + ' sin configuración o propósito conocido' : ''),
+        function() { tpState.testedList = tpState.testedList.concat(rows); tpSave(); });
+    if (typeof auditLog === 'function') auditLog('tp', 'pruebas_importadas', { type: 'plan', label: 'Pruebas registradas' }, rows.length + ' registros');
+    tpRender(); tpUpdateBadges();
 }
 
 
 // ── Recover tested vehicles from COP15 history (archived vehicles) ──
 function tpRecoverFromCOP15() {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', 'traer pruebas liberadas')) return;
     if (typeof db === 'undefined' || !db.vehicles || db.vehicles.length === 0) {
         showToast('No hay vehículos en COP15', 'error');
         return;
@@ -4155,8 +4078,8 @@ function tpSlotsForSoak(hours, workDays) {
 
 /**
  * Compatibilidad: la firma vieja, ahora sobre el motor nuevo con el soak default.
- * Así tpAssignSlotForItem, tpBuildSchedulePreview y tpRecoveryWeeks siguen sin
- * tocarse, y el mes/Simulador/Recuperación heredan el modelo nuevo gratis.
+ * Así tpAssignSlotForItem y tpBuildSchedulePreview siguen sin tocarse, y el
+ * Simulador hereda el modelo nuevo gratis.
  * Los pares que se derraman a la semana siguiente NO se devuelven aquí: los
  * llamadores viejos cuentan `.length` como capacidad.
  */
@@ -4171,7 +4094,7 @@ function tpBuildTestSlots(workDays) {
 // números sin relación (el campo arrancaba en 8, los pares eran 4), y planear el doble de lo
 // que cabe generaba carryover garantizado cada semana aunque todo saliera perfecto.
 // v20: se le AGREGAN campos (soakHours/soakSource/spill), nunca se le quitan — la leen
-// tpSelectWeeklyItems, el planificador y Recuperación. Con el soak default de 24 h el
+// tpSelectWeeklyItems y el planificador. Con el soak default de 24 h el
 // resultado es idéntico al de v16.4.
 function tpWeekCapacity(workDays) {
     var soak = tpSoakCfg();
@@ -4389,6 +4312,25 @@ function tpWeekSetupSet(monday, day, patch) {
 }
 
 /** Datos de la semana entera (vehículo Master de la correlación). */
+/** [3.51.0] ¿La semana no tiene celda (paro, mantenimiento mayor)? Lo leen los bloques, el generador y el estatus CoP. */
+function tpWeekIsClosed(monday) { return ((tpState.weekAvailability || {})[monday] || {}).available === false; }
+/** El ÚNICO escritor de "semana sin celda". */
+function tpWeekClosedSet(monday, closed, note) {
+    if (typeof authRequire === 'function' && !authRequire('plan.manage', closed ? 'cerrar una semana' : 'reabrir una semana')) return false;
+    var av = _tpEnsureWeekAv(monday), antes = { cerrada: tpWeekIsClosed(monday), nota: av.note || '' };
+    av.available = !closed;
+    av.note = closed ? String(note || '').trim().slice(0, 120) : '';
+    _tpWeekAvTouch(av);
+    if (typeof auditLog === 'function') auditLog('tp', closed ? 'semana_sin_celda' : 'semana_reabierta', { type: 'plan', label: 'Semana del ' + monday }, av.note, { before: antes, after: { cerrada: closed, nota: av.note } });
+    tpInvalidateCache(); tpBoardInvalidate();
+    tpSave();
+    return true;
+}
+function tpWeekClosedUI(monday, closed) {
+    if (!closed) { if (tpWeekClosedSet(monday, false)) _tpBoardRepaint(); return; }
+    uiPrompt({ title: '🚫 Semana sin celda', label: 'No se planea nada en la semana del ' + monday + ' y sus bloques quedan explicados. ¿Por qué?', placeholder: 'Ej.: mantenimiento mayor del dinamómetro', confirmText: 'Cerrar la semana' })
+        .then(function(note) { if (note !== null && note !== undefined && tpWeekClosedSet(monday, true, note)) _tpBoardRepaint(); });
+}
 function tpWeekSetupSetMaster(monday, masterId) {
     var av = _tpEnsureWeekAv(monday);
     if (!av.setup || !av.setup.days) {
@@ -4811,7 +4753,7 @@ function tpAssignSchedule(items, workDays, opts) {
 // se muestran tanto en Reglas como en el Plan Semanal: son las que solo reordenan
 // candidatos, justo lo que la vista previa puede mostrar. Las reglas de ratio se
 // quedan solo en Reglas porque cambian `required`/`deficit` y con eso el Dashboard,
-// Recuperación y el presupuesto anual — previsualizarlas contra una semana engaña.
+// el presupuesto anual — previsualizarlas contra una semana engaña.
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** Un slider con su lectura. `onInput` es el callback de re-render (difiere por pestaña). */
@@ -6220,15 +6162,17 @@ function tpBuildArmarCardHTML(b) {
             'onchange="window._tpWeekDate=tpMondayIso(this.value)||this.value;window._tpBoardWeek=window._tpWeekDate;tpBoardInvalidate();_tpBoardRepaint();"></label></div>';
 
     body += '<section class="tp-armar-step" data-step="1"><h4 class="tp-armar-steph"><span class="tp-armar-stepn">1</span> La semana</h4>';
-    body += tpWeekStripHTML(weekDate, model);
+    var closed = tpWeekIsClosed(weekDate);
+    if (closed) body += '<div class="tp-wd-closed"><b>🚫 Esta semana no hay celda.</b> ' + escapeHtml(tpState.weekAvailability[weekDate].note || 'Sin motivo escrito.') +
+        '<button type="button" class="tp-btn tp-btn-ghost" onclick="tpWeekClosedUI(\'' + weekDate + '\',false)">Reabrir la semana</button></div>';
+    else body += tpWeekStripHTML(weekDate, model);
     body += '</section>';
 
-    body += '<section class="tp-armar-step" data-step="2"><h4 class="tp-armar-steph"><span class="tp-armar-stepn">2</span> Qué probar · ' +
-            T.tests + ' lugar' + (T.tests === 1 ? '' : 'es') + ' de emisiones</h4>';
-    body += tpArmarPickStepHTML(model);
-    body += '</section>';
+    if (!closed) body += '<section class="tp-armar-step" data-step="2"><h4 class="tp-armar-steph"><span class="tp-armar-stepn">2</span> Qué probar · ' +
+            T.tests + ' lugar' + (T.tests === 1 ? '' : 'es') + ' de emisiones</h4>' +
+            tpArmarPickStepHTML(model) + '</section>';
 
-    body += '<section class="tp-armar-step" data-step="3"><h4 class="tp-armar-steph"><span class="tp-armar-stepn">3</span> Generar</h4>' +
+    if (!closed) body += '<section class="tp-armar-step" data-step="3"><h4 class="tp-armar-steph"><span class="tp-armar-stepn">3</span> Generar</h4>' +
             '<div class="tp-armar-actions">' +
             '<label class="tp-armar-check u-hit"><input type="checkbox" ' + (pCfg.checkInventory !== false ? 'checked' : '') +
             ' onchange="tpSetPlannerInventory(this.checked)"> Revisar inventario</label>' +
@@ -6237,7 +6181,7 @@ function tpBuildArmarCardHTML(b) {
             '<button class="tp-btn tp-btn-primary tp-armar-go" onclick="tpGenerarSemana()">🚀 Generar</button>' +
             '</div></section>';
 
-    var chip = { label: T.slots + ' prueba' + (T.slots === 1 ? '' : 's') + (T.off ? ' · ' + T.off + ' asueto' : ''), tone: T.slots ? 'neutral' : 'warn' };
+    var chip = closed ? { label: 'sin celda', tone: 'warn' } : { label: T.slots + ' prueba' + (T.slots === 1 ? '' : 's') + (T.off ? ' · ' + T.off + ' asueto' : ''), tone: T.slots ? 'neutral' : 'warn' };
     return (typeof uiCard === 'function')
         ? uiCard({ id: 'tp-armar', icon: '🎛️', title: 'Armar la semana', accent: 'testplan',
                    help: 'tp-armar-help', body: body, defaultOpen: false,
@@ -6258,7 +6202,11 @@ function tpWeekStripHTML(weekDate, model) {
             '<button class="tp-btn tp-btn-ghost" onclick="tpWeekSetupCopyPrevUI(' + wq + ')">📋 Copiar la semana anterior</button>' +
             (showDays.indexOf('sab') < 0 ? '<button class="tp-btn tp-btn-ghost" onclick="tpWeekSetupSet(' + wq + ',\'sab\',{work:true});_tpBoardRepaint();">＋ Sábado</button>' : '') +
             (model.stored ? '<button class="tp-btn tp-btn-ghost" onclick="tpWeekSetupReset(' + wq + ');_tpBoardRepaint();" title="Volver a los días y la capacidad de siempre">↺ Restablecer</button>' : '') +
+            '<button class="tp-btn tp-btn-ghost" onclick="tpWeekClosedUI(' + wq + ',true)" title="Paro o mantenimiento mayor: no se planea nada">🚫 Sin celda</button>' +
             '</div>';
+    // Un mantenimiento que detiene pruebas se avisa aquí, donde se decide la semana (antes, en Recuperación).
+    var mtto = typeof invMaintPlannedForWeek === 'function' ? invMaintPlannedForWeek(weekDate).filter(function(m) { return m.asset && m.asset.blocksTesting; }) : [];
+    if (mtto.length) h += '<p class="tp-wd-warn">🛠️ Mantenimiento programado esta semana: ' + escapeHtml(mtto.map(function(m) { return m.asset.name + ' (' + m.act.name + ')'; }).join(', ')) + '. Detiene las pruebas mientras se hace.</p>';
     h += '<div class="tp-wd-grid">';
     showDays.forEach(function(k) {
         var d = model.days.filter(function(x) { return x.key === k; })[0];
@@ -6454,34 +6402,6 @@ var TP_PICK_SHOW = 6;
 function _tpPickVal(v) { var t = String(v == null ? '' : v).trim(); return t === '0' ? '' : t; }
 
 /**
- * LA ramificación del selector. PURA.
- * configs: [{desc, mod, my, …}] · picks: {campo: valor elegido} · levels: TP_PICK_LEVELS
- * Recorre los niveles en orden: lo elegido filtra; un nivel con UNA opción se toma solo
- * (`auto`); el primero con varias es el que se pregunta. Devuelve {crumbs:[{field, label,
- * value, auto}], level:{field,label}|null, options:[{value, n}], matches:[config]}.
- */
-function tpPickerModel(configs, picks, levels) {
-    picks = picks || {};
-    var matches = (configs || []).filter(function(c) {
-        return Object.keys(picks).every(function(f) { return _tpPickVal(c[f]) === picks[f]; });
-    });
-    var crumbs = [], level = null, options = [];
-    for (var i = 0; i < levels.length && !level; i++) {
-        var f = levels[i][0], label = levels[i][1];
-        if (Object.prototype.hasOwnProperty.call(picks, f)) { crumbs.push({ field: f, label: label, value: picks[f], auto: false }); continue; }
-        var cnt = {};
-        matches.forEach(function(c) { var v = _tpPickVal(c[f]); cnt[v] = (cnt[v] || 0) + 1; });
-        var vals = Object.keys(cnt);
-        if (vals.length === 1) { crumbs.push({ field: f, label: label, value: vals[0], auto: true }); continue; }
-        if (vals.length > 1) {
-            level = { field: f, label: label };
-            options = vals.sort(function(a, b) { return a < b ? -1 : 1; }).map(function(v) { return { value: v, n: cnt[v] }; });
-        }
-    }
-    return { crumbs: crumbs, level: level, options: options, matches: matches };
-}
-
-/**
  * [3.30.0] Las filas del selector: una por configuración sin rin. PURA (recibe el análisis).
  * La fila elegible es la que lleva el pendiente del grupo (la de más déficit, o la `rep`);
  * `deficit` es la suma del grupo y `members` todos sus `desc`. Orden: con pendiente
@@ -6604,12 +6524,32 @@ function tpPickTreeRows() {
     return rows;
 }
 /** Las que pasan el buscador: basta con que empate una de sus llantas ("r18" también encuentra). */
-function _tpPickFound() {
-    var q = String(window._tpPickQ || '').trim(), rows = tpPickTreeRows();
+function tpPickFind(rows, q) {
+    q = String(q || '').trim();
     if (!q) return rows;
     var hit = {};
     tpPickerSource().list.forEach(function(c) { if (tpSearchMatch(tpPickerHay(c), q)) hit[c.desc] = 1; });
     return rows.filter(function(g) { return g.r.members.some(function(d) { return hit[d]; }); });
+}
+function _tpPickFound() { return tpPickFind(tpPickTreeRows(), window._tpPickQ); }
+/** Las configuraciones del mismo grupo: solo cambia la llanta. */
+function tpPickMates(cfg) {
+    var k = tpTireGroupKey(cfg);
+    return tpPickerSource().list.filter(function(c) { return tpTireGroupKey(c) === k; })
+        .sort(function(a, b) { return String(tpTireShort(a.tire)).localeCompare(String(tpTireShort(b.tire))) || (a.tire < b.tire ? -1 : 1); });
+}
+/** Lo que distingue a los puntos, contado sobre las filas que se ofrecen. */
+function tpPickLegendHTML(rows) {
+    var n = rows.filter(function(g) { return g.r.deficit > 0; }).length, out = tpPickerSource().planOnly;
+    return '<p class="ar-legend"><span><i></i>Le faltan pruebas (' + n + ')</span><span><i class="is-soft"></i>Al día o sin volumen (' + (rows.length - n) + ')</span></p>' +
+        (out ? '<p class="ar-legend">' + out + ' del plan de producción no están en el catálogo de Cascade: no se pueden dar de alta, así que no salen aquí.</p>' : '');
+}
+function _tpPickDd(t, v) { return '<div><dt>' + t + '</dt><dd>' + escapeHtml(v) + '</dd></div>'; }
+/** Lo que la tarjeta final agrega en el Plan: rines, cuántas le faltan y su prioridad. */
+function tpPickExtraHTML(g) {
+    var r = g.r;
+    return (r.tires.length ? _tpPickDd(r.tires.length > 1 ? 'Rines' : 'Rin', r.tires.map(tpTireShort).join(', ')) : '') +
+        (r.a ? _tpPickDd('Le faltan', r.deficit > 0 ? r.deficit + (r.deficit === 1 ? ' prueba' : ' pruebas') : 'Ninguna') + _tpPickDd('Prioridad', Math.round(r.a.score) + ' pts') : _tpPickDd('En el plan', 'Sin volumen'));
 }
 function _tpPickTimes(r) { return (window._tpWeeklyManualPicks || []).filter(function(d) { return r.members.indexOf(d) !== -1; }).length; }
 
@@ -6629,16 +6569,8 @@ function _tpPickTreeGet() {
         root: function() { var q = String(window._tpPickQ || '').trim(); return q ? '«' + q + '»' : ''; },
         none: function() { return Object.keys(window._tpPick || {}).length ? 'Nada así dentro de lo que ya elegiste' : 'Ninguna coincide con lo que buscas'; },
         tone: function(g) { return g.r.deficit > 0; },
-        note: function() {
-            var rows = tpPickTreeRows(), n = rows.filter(function(g) { return g.r.deficit > 0; }).length, out = tpPickerSource().planOnly;
-            return '<p class="ar-legend"><span><i></i>Le faltan pruebas (' + n + ')</span><span><i class="is-soft"></i>Al día o sin volumen (' + (rows.length - n) + ')</span></p>' +
-                (out ? '<p class="ar-legend">' + out + ' del plan de producción no están en el catálogo de Cascade: no se pueden dar de alta, así que no salen aquí.</p>' : '');
-        },
-        extra: function(g) {
-            var r = g.r, dd = function(t, v) { return '<div><dt>' + t + '</dt><dd>' + escapeHtml(v) + '</dd></div>'; };
-            return (r.tires.length ? dd(r.tires.length > 1 ? 'Rines' : 'Rin', r.tires.map(tpTireShort).join(', ')) : '') +
-                (r.a ? dd('Le faltan', r.deficit > 0 ? r.deficit + (r.deficit === 1 ? ' prueba' : ' pruebas') : 'Ninguna') + dd('Prioridad', Math.round(r.a.score) + ' pts') : dd('En el plan', 'Sin volumen'));
-        },
+        note: function() { return tpPickLegendHTML(tpPickTreeRows()); },
+        extra: tpPickExtraHTML,
         end: function(g) {
             var n = _tpPickTimes(g.r), add = 'onclick="tpPickAdd(\'' + _tpQ(g.r.c.desc) + '\')"';
             return n ? '<div class="ar-end"><b>✓ Va en la semana' + (n > 1 ? ' × ' + n : '') + '</b><button type="button" class="tp-btn tp-btn-ghost" ' + add + '>＋ Otra igual</button>' +
@@ -6648,23 +6580,30 @@ function _tpPickTreeGet() {
     });
 }
 
-/** Lo que encuentra el buscador, para elegirlo sin recorrer el árbol. */
-function _tpPickListHTML() {
-    if (!String(window._tpPickQ || '').trim()) return '';
-    var sel = window._tpPick || {}, rows = _tpPickFound().filter(function(g) { return Object.keys(sel).every(function(f) { return g[f] === sel[f]; }); }).map(function(g) { return g.r; });
+/** Renglones para elegir sin recorrer el árbol. `btn(r)`: sus botones · `sigue`: qué hacer con los que no caben · `plain`: sin puntos ni pendientes. */
+function tpPickListHTML(rows, btn, sigue, plain) {
+    if (!rows.length) return '';
     // Lo que distingue a los renglones: los campos que cambian entre ellos y que no van en el nombre.
     var vary = tpPickerVaryFields(rows.map(function(r) { return r.c; }), TP_PICK_LEVELS)
         .filter(function(l) { return ['mod', 'eng', 'engpkg', 'tx', 'my'].indexOf(l[0]) === -1; });
     return '<div class="tp-pick-list">' + rows.slice(0, TP_PICK_SHOW).map(function(r) {
-        var veces = _tpPickTimes(r), tag = vary.filter(function(f) { return _tpPickVal(r.c[f[0]]); }).map(function(f) { return _tpFitShow(f[0], r.c[f[0]]); });
+        var tag = vary.filter(function(f) { return _tpPickVal(r.c[f[0]]); }).map(function(f) { return _tpFitShow(f[0], r.c[f[0]]); });
         var meta = [r.c.body, r.c.rgn, r.c.reg].filter(function(v) { return v && tag.indexOf(v) === -1; });
         if (r.tires.length) meta.push((r.tires.length > 1 ? 'rines ' : 'rin ') + r.tires.map(tpTireShort).join(', '));
         return '<div class="tp-pick-row"><div class="tp-pick-name">' + escapeHtml(tpConfigShortName(r.c)) +
             (tag.length ? ' <strong class="tp-pick-diff">' + escapeHtml(tag.join(' · ')) + '</strong>' : '') + ' <small>' + escapeHtml(meta.join(' · ')) + '</small></div>' +
-            (r.a ? '<span class="tp-pick-score" title="' + escapeHtml(tpScoreReason(r.a, r.a.testedN, r.a.scoreCtx)) + '">' + Math.round(r.a.score) + ' pts' + (r.deficit > 0 ? ' · faltan ' + r.deficit : '') + '</span>'
-                 : '<span class="tp-pick-score u-muted">sin volumen</span>') +
-            '<button type="button" class="tp-btn ' + (veces ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="tpPickAdd(\'' + _tpQ(r.c.desc) + '\')">' + (veces ? '＋ otra (' + veces + ')' : '＋ Elegir') + '</button></div>';
-    }).join('') + '</div>' + (rows.length > TP_PICK_SHOW ? '<p class="tp-armar-hint">y ' + (rows.length - TP_PICK_SHOW) + ' más: escribe otra palabra o sigue en el árbol.</p>' : '');
+            (plain ? '' : r.a ? '<span class="tp-pick-score" title="' + escapeHtml(tpScoreReason(r.a, r.a.testedN, r.a.scoreCtx)) + '">' + Math.round(r.a.score) + ' pts' + (r.deficit > 0 ? ' · faltan ' + r.deficit : '') + '</span>'
+                 : '<span class="tp-pick-score u-muted">sin volumen</span>') + btn(r) + '</div>';
+    }).join('') + '</div>' + (sigue && rows.length > TP_PICK_SHOW ? '<p class="tp-armar-hint">y ' + (rows.length - TP_PICK_SHOW) + ' más: escribe otra palabra o ' + sigue + '.</p>' : '');
+}
+/** Lo que encuentra el buscador del armador. */
+function _tpPickListHTML() {
+    if (!String(window._tpPickQ || '').trim()) return '';
+    var sel = window._tpPick || {}, rows = _tpPickFound().filter(function(g) { return Object.keys(sel).every(function(f) { return g[f] === sel[f]; }); }).map(function(g) { return g.r; });
+    return tpPickListHTML(rows, function(r) {
+        var veces = _tpPickTimes(r);
+        return '<button type="button" class="tp-btn ' + (veces ? 'tp-btn-ghost' : 'tp-btn-primary') + '" onclick="tpPickAdd(\'' + _tpQ(r.c.desc) + '\')">' + (veces ? '＋ otra (' + veces + ')' : '＋ Elegir') + '</button>';
+    }, 'sigue en el árbol');
 }
 
 function tpArmarPickerRepaint() {
@@ -6709,6 +6648,7 @@ function tpGenerarSemana() {
     // cada día. Las de emisiones las elige la tabla de prioridad (más las fijadas a mano);
     // las de correlación ocupan su lugar sin ser una configuración del plan.
     window._tpWeekDate = weekDate;
+    if (tpWeekIsClosed(weekDate)) { showToast('Esa semana está marcada sin celda. Reábrela en ① para planearla.', 'warning'); return; }
     var model = tpWeekSetupModelFor(weekDate);
     var workDays = model.workDays;
     if (!model.totals.slots) {
@@ -7063,69 +7003,35 @@ function tpDuplicateItem(weekIdx, itemIdx) {
 function tpWeekAddMenu(weekIdx, day) {
     var _n = _tpIdx(weekIdx);
     if (!_n) { showToast('Primero arma la semana.', 'info'); return; }
-    weekIdx = _n.weekIdx;
-    var plan = _n.plan;
-    var _pid = tpPlanId(plan);
-    var an = (typeof tpGetAnalysis === 'function') ? tpGetAnalysis() : [];
-    // Se sugiere lo que más falta hace y NO está ya en la semana; pero abajo el
-    // desplegable ofrece TODO, incluido lo repetido, que es justo lo que faltaba.
-    var enSemana = {};
-    (plan.items || []).forEach(function(it) { enSemana[it.desc] = (enSemana[it.desc] || 0) + 1; });
-    var sug = an.filter(function(a) { return a.deficit > 0 && !enSemana[a.desc]; }).slice(0, 5);
-    var todas = tpConfigCatalog().map(function(c) { return c.desc; }).sort();
-
-    var body = '<div class="tp-week-movebox">' +
-        '<p class="tp-week-movehint">Se agrega a <strong>' + (day ? TP_DAY_LABELS[day] : 'el primer día libre') + '</strong>' +
-        ' de la semana del ' + (plan.weekDate || '—') + '.<br>' +
-        'Puedes agregar una configuración <strong>que ya esté en la semana</strong>: son dos vehículos distintos de la misma configuración.</p>';
-
-    // [v24] El tipo de actividad va PRIMERO: los botones de "las que más falta hacen"
-    // lo leen al tocarse, y antes estaba debajo de ellos — se agregaba como
-    // COP-Emisiones sin que el técnico viera que había algo que elegir.
-    body += '<label class="tp-armar-field"><span>Tipo de actividad</span>' +
-        '<select id="tp-week-add-purpose" class="tp-select" data-chips>' +
-        TP_PURPOSES_VALID.map(function(pp) {
-            return '<option value="' + pp + '"' + (pp === 'COP-Emisiones' ? ' selected' : '') + '>' +
-                   (typeof uiLabel === 'function' ? uiLabel('purpose', pp) : pp) + '</option>';
-        }).join('') +
-        '</select></label>';
-
-    if (sug.length) {
-        body += '<div class="tp-week-addsug"><strong>Las que más falta hacen</strong>';
-        sug.forEach(function(a) {
-            body += '<button class="tp-week-movebtn" onclick="tpWeekDoAdd(\'' + _pid + '\',\'' + _tpQ(a.desc) + '\',' + (day ? "'" + day + "'" : 'null') + ')">' +
-                    '<span class="tp-week-movebtn-day">' + tpConfigShortName(a) + '</span>' +
-                    '<span class="tp-week-movebtn-sub">' + (tpConfigVariantTag(a) || '') + ' · faltan ' + a.deficit + ' de ' + a.required + '</span></button>';
-        });
-        body += '</div>';
-    }
-
-    body += '<div class="tp-week-addpick">' +
-        '<input type="search" id="tp-week-add-search" class="tp-select" placeholder="Filtrar (modelo, motor, región…)" oninput="tpFilterPickOptions(this.value,\'tp-week-add-select\')">' +
-        '<select id="tp-week-add-select" class="tp-select" size="8">' + tpBuildPickOptgroupsHTML(todas) + '</select>' +
-        '<button class="tp-btn tp-btn-primary" onclick="tpWeekDoAdd(\'' + _pid + '\',null,' + (day ? "'" + day + "'" : 'null') + ')">➕ Agregar la seleccionada</button>' +
-        '</div>' + tpCatalogOnlyNoteHTML() + '</div>';
-
-    showModal({ title: '➕ Agregar prueba a la semana', type: 'info', body: body, buttons: [{ label: 'Cerrar', cls: '' }] });
-    setTimeout(function() { var i = document.getElementById('tp-week-add-search'); if (i) i.focus(); }, 60);
+    var pid = tpPlanId(_n.plan);
+    var veces = function(r) { var i = _tpIdx(pid); return i ? (i.plan.items || []).filter(function(it) { return r.members.indexOf(it.desc) !== -1; }).length : 0; };
+    cfgPickOpen({
+        title: '➕ Agregar prueba',
+        sub: 'Para el <b>' + (day ? TP_DAY_LABELS[day].toLowerCase() : 'primer día libre') + '</b> de la semana del ' + escapeHtml(_n.plan.weekDate || '—') + '.',
+        // [3.51.0] En automático, el propósito es el de la configuración (tpPurposeForCfg): antes nacía CoP para todas.
+        top: '<label class="cfg-top"><span>Tipo de prueba</span><select id="tp-week-add-purpose"><option value="">Automático, según la configuración</option>' +
+            TP_PURPOSES_VALID.map(function(p) { return '<option value="' + p + '">' + escapeHtml(uiLabel('purpose', p)) + '</option>'; }).join('') + '</select></label>',
+        rows: tpPickTreeRows, label: '＋ Agregar', extra: tpPickExtraHTML,
+        tone: function(g) { return g.r.deficit > 0; },
+        note: function() { return tpPickLegendHTML(tpPickTreeRows()); },
+        quickTitle: 'Las que más falta hacen',
+        quick: function() { return tpPickTreeRows().map(function(g) { return g.r; }).filter(function(r) { return r.deficit > 0 && !veces(r); }).slice(0, 3); },
+        foot: function(g) { var n = veces(g.r); return n ? '<p class="cfg-foot">Ya hay ' + n + ' en la semana: ésta sería otra unidad igual.</p>' : ''; },
+        pick: function(desc) { return tpWeekDoAdd(pid, desc, day); }
+    });
 }
 
 function tpWeekDoAdd(weekIdx, desc, day) {
-    if (!desc) {
-        var sel = document.getElementById('tp-week-add-select');
-        desc = sel && sel.value;
-        if (!desc) { showToast('Elige una configuración de la lista.', 'info'); return; }
-    }
     var _pp = document.getElementById('tp-week-add-purpose');
     var purpose = (_pp && TP_PURPOSES_VALID.indexOf(_pp.value) !== -1) ? _pp.value : null;
-    var m = document.getElementById('globalModal'); if (m) m.remove();
     var r = tpAddItemToWeekDay(weekIdx, desc, day || null, { via: 'tablero', purpose: purpose });
-    if (!r.ok) { showToast(r.reason, 'error'); return; }
+    if (!r.ok) { showToast(r.reason, 'error'); return false; }
     showToast('Agregada' + (r.unscheduled ? ' sin día libre — quedó declarada sin horario'
                                           : ' · se prueba ' + TP_DAY_LABELS[r.testDay] + (r.overCapacity ? ' (sobre cupo)' : '')) +
               (r.catalogOnly ? ' · 📦 sin volumen de producción: no cuenta para el REQ' : ''),
               r.unscheduled ? 'warning' : 'success', null, (typeof undoPop === 'function') ? undoPop : null);
     _tpBoardRepaint();
+    return true;
 }
 
 /**
@@ -7338,7 +7244,7 @@ function tpWeekCardMenu(weekIdx, itemIdx) {
           '<span class="tp-week-movebtn-sub">Las pruebas de la semana, por VIN</span></button>' +
         '<button class="tp-week-movebtn" onclick="document.getElementById(\'globalModal\').remove();tpOpenSubstituteModal(' + _ref + ')">' +
           '<span class="tp-week-movebtn-day">🔄 Sustituir</span>' +
-          '<span class="tp-week-movebtn-sub">Misma familia, misma norma o misma región</span></button>' +
+          '<span class="tp-week-movebtn-sub">Otra de su misma región; te dice si es equivalente</span></button>' +
         (item.unplanned
           ? '<button class="tp-week-movebtn tp-week-movebtn--danger" onclick="document.getElementById(\'globalModal\').remove();tpUnplanCreditedItem(' + _ref + ')">' +
               '<span class="tp-week-movebtn-day">⚡ Quitar del plan (entró sola)</span>' +
@@ -7358,49 +7264,6 @@ function tpWeekCardMenu(weekIdx, itemIdx) {
 }
 
 // ═══ WEEKLY PLAN TAB ═══
-/**
- * El `<select>` de configuraciones eran 173 opciones PLANAS con el `desc` completo
- * (58-84 caracteres): imposible de recorrer. Se agrupa por familia — la misma
- * `tpFamilyKeyForCfg` que usa todo lo demás — y cada opción muestra solo lo que la
- * distingue dentro de su grupo.
- */
-function tpBuildPickOptgroupsHTML(descs) {
-    var porFamilia = {};
-    (descs || []).forEach(function(d) {
-        var c = tpConfigByDesc(d);
-        if (!c) { (porFamilia['(sin catálogo)'] = porFamilia['(sin catálogo)'] || []).push({ desc: d, etiqueta: d }); return; }
-        // 2.0.0: lo que solo existe en el catálogo del Alta se DECLARA en su propio
-        // grupo, al final — se puede planear a mano, pero no cuenta para el REQ.
-        var fam = (c._catalogOnly ? '\uFFFF' : '') + tpConfigShortName(c) + ' · ' + (c.rgn || '?') +
-                  (c._catalogOnly ? ' · sin volumen de producción' : '');
-        (porFamilia[fam] = porFamilia[fam] || []).push({ desc: d, etiqueta: tpConfigVariantTag(c) || d, cfg: c });
-    });
-    return Object.keys(porFamilia).sort().map(function(famKey) {
-        var fam = famKey.replace(/^\uFFFF/, '📦 ');
-        return '<optgroup label="' + fam + '">' + porFamilia[famKey].map(function(o) {
-            // El `desc` completo va en data-full para que el buscador empate por
-            // cualquier campo, no solo por lo que se ve.
-            return '<option value="' + o.desc + '" data-full="' + o.desc.toLowerCase() + '">' + o.etiqueta + '</option>';
-        }).join('') + '</optgroup>';
-    }).join('');
-}
-
-/** Buscador del selector. Oculta opciones y los grupos que se quedan vacíos. */
-function tpFilterPickOptions(q, selectId) {
-    var sel = document.getElementById(selectId || 'tp-manual-pick-select');
-    if (!sel) return;
-    var t = String(q || '').trim();
-    Array.prototype.forEach.call(sel.querySelectorAll('optgroup'), function(g) {
-        var visibles = 0;
-        Array.prototype.forEach.call(g.querySelectorAll('option'), function(o) {
-            var ok = tpSearchMatch((o.getAttribute('data-full') || o.value || '') + ' ' + g.label, t);
-            o.hidden = !ok;
-            if (ok) visibles++;
-        });
-        g.hidden = visibles === 0;
-    });
-}
-
 // [v23] `tpGenerateAndOpen` y `tpRenderWeekly` se ELIMINARON con la pestaña
 // "Armar semana". `tpRenderWeekly` era un solo `innerHTML` de ~140 líneas que hacía
 // cuatro trabajos —configurar, ponderar, previsualizar y listar semanas— en una
@@ -7633,61 +7496,7 @@ function tpToggleWeeklyItem(weekIdx, itemIdx) {
     tpRender(); tpUpdateBadges();
 }
 
-// ╔══════════════════════════════════════════════════════════════════════╗
-// ║  PLAN DE RECUPERACIÓN — capacidad restante × prioridad × deadlines    ║
-// ╚══════════════════════════════════════════════════════════════════════╝
-
-// Reglas de prioridad por defecto (editables en la pestaña Recuperación).
-// Esquema corporativo: P1 = EU COP (Euro6e); P2 = COP Euro5~Euro6d; P3 = US CL4 1.6/2.0.
-// (PVV standardization se omite por indicación del usuario.)
-function tpDefaultPriorityRules() {
-    return [
-        { id:'p1eu7',  tier:1, region:'EUROPE', regulation:'PRE-EURO 7', modelMatch:'',    engMatch:'',     label:'P1 · EU COP (Pre-Euro7/Euro6e)' },
-        { id:'p1eu',   tier:1, region:'EUROPE', regulation:'*',          modelMatch:'',    engMatch:'',     label:'P1 · EU COP (Europa)' },
-        { id:'p2e5',   tier:2, region:'*',      regulation:'EURO-5',     modelMatch:'',    engMatch:'',     label:'P2 · COP Euro5' },
-        { id:'p2e6',   tier:2, region:'*',      regulation:'EURO-6C',    modelMatch:'',    engMatch:'',     label:'P2 · COP Euro6' },
-        { id:'p3c16',  tier:3, region:'USA',    regulation:'*',          modelMatch:'CL4', engMatch:'1.6',  label:'P3 · US CL4 1.6' },
-        { id:'p3c16b', tier:3, region:'USA',    regulation:'*',          modelMatch:'CL4', engMatch:'1600', label:'P3 · US CL4 1600cc' },
-        { id:'p3c20',  tier:3, region:'USA',    regulation:'*',          modelMatch:'CL4', engMatch:'2.0',  label:'P3 · US CL4 2.0' },
-        { id:'p3c20b', tier:3, region:'USA',    regulation:'*',          modelMatch:'CL4', engMatch:'2000', label:'P3 · US CL4 2000cc' },
-        // P4/P5 (v15.8, adaptado del esquema del laboratorio hermano). Nota: P1 EUROPE/* va
-        // antes y "primera regla gana" — un Euro-2 europeo sigue siendo P1 (COP UE manda).
-        { id:'p4e2',   tier:4, region:'*',      regulation:'EURO-2',     modelMatch:'',    engMatch:'',     label:'P4 · Legacy Euro 2' },
-        { id:'p4e3',   tier:4, region:'*',      regulation:'EURO-3',     modelMatch:'',    engMatch:'',     label:'P4 · Legacy Euro 3' },
-        { id:'p4e4',   tier:4, region:'*',      regulation:'EURO-4',     modelMatch:'',    engMatch:'',     label:'P4 · Legacy Euro 4' },
-        { id:'p5ev1',  tier:5, region:'*',      regulation:'120V',       modelMatch:'',    engMatch:'',     label:'P5 · EV/Eléctrico (120V)' },
-        { id:'p5ev2',  tier:5, region:'*',      regulation:'220V',       modelMatch:'',    engMatch:'',     label:'P5 · EV/Eléctrico (220V)' }
-    ];
-}
-
-// Migración suave (v15.8): añade las reglas default P4/P5 a estados persistidos, respetando
-// personalizaciones — solo si no existe ya el id NI ninguna regla propia en ese tier.
-function tpEnsurePriorityRuleDefaults() {
-    var rules = tpState.priorityRules;
-    if (!rules || !rules.length) return;
-    var added = [];
-    tpDefaultPriorityRules().forEach(function(d) {
-        if (d.tier < 4) return;
-        if (rules.some(function(r) { return r.id === d.id; })) return;
-        if (rules.some(function(r) { return r.tier === d.tier; })) return; // tier ya personalizado
-        rules.push(d); added.push(d.label);
-    });
-    if (added.length) {
-        if (!(parseInt(tpState.maxTiers, 10) >= 5)) tpState.maxTiers = 5;
-        tpSave();
-        if (typeof auditLog === 'function') auditLog('tp', 'priority_rules_migrated', null, 'Reglas default añadidas: ' + added.join(', '));
-    }
-}
-
 function _tpNorm(s) { return (s == null ? '' : String(s)).trim().toUpperCase(); }
-
-// Niveles de prioridad configurables (1..10) y su paleta de color.
-// [v17.4] Paleta P1..P10 recalculada: la original fallaba contraste AA en 9 de 10 colores
-// como relleno con texto blanco encima (usado en la barra de recuperación, tpTierColor()).
-// Mismos matices, oscurecidos hasta pasar >=4.5:1 con blanco (ver CHANGELOG v17.4).
-var _TP_TIER_COLORS = ['#eb1515', '#9e6506', '#1e6ff5', '#8452f5', '#0b815a', '#e0177a', '#047a8f', '#c35305', '#54820e', '#64748b'];
-function tpMaxTiers() { var n = parseInt(tpState.maxTiers, 10); return (isNaN(n) || n < 1) ? 3 : Math.min(n, 10); }
-function tpTierColor(t) { return (!t || t < 1) ? 'var(--border-strong)' : _TP_TIER_COLORS[(t - 1) % _TP_TIER_COLORS.length]; }
 
 // v15.8: badge "última prueba" de una familia (verde <30d, ámbar 30-90d, rojo >90d).
 function tpLastTestBadge(f) {
@@ -7702,12 +7511,6 @@ function tpLastTestBadge(f) {
     var txt = d === 0 ? 'hoy' : 'hace ' + d + 'd';
     return '<span class="tp-badge" style="background:' + bg + ';color:' + color + ';font-size: var(--fs-sm);font-weight:700;" title="Última prueba: ' + fecha + '">⏱ ' + txt + '</span>';
 }
-function tpSetMaxTiers(val) {
-    var n = parseInt(val, 10);
-    tpState.maxTiers = isNaN(n) ? 3 : Math.min(Math.max(n, 1), 10);
-    tpSave(); tpRender();
-}
-
 // Mapa campo-de-regla -> campo-de-config ('familyMatch' es especial, no está aquí).
 var _TP_RULE_FIELDS = { region: 'rgn', regulation: 'reg', modelMatch: 'mod', engMatch: 'eng', bodyMatch: 'body', drvMatch: 'drv' };
 // Orden de evaluación / columnas (familia primero, luego atributos).
@@ -7725,19 +7528,6 @@ function _tpRuleMatchField(cfg, rule, field) {
     var cv = _tpNorm(cfg[_TP_RULE_FIELDS[field]]);
     if (field === 'region' || field === 'regulation') return cv === _tpNorm(val);
     return cv.indexOf(_tpNorm(val)) !== -1;
-}
-
-// Clasifica una config en P1..PN según las reglas (primera coincidencia gana). null = sin prioridad.
-function tpClassifyTier(cfg) {
-    var rules = tpState.priorityRules || [];
-    for (var i = 0; i < rules.length; i++) {
-        var r = rules[i], ok = true;
-        for (var j = 0; j < _TP_RULE_ALLFIELDS.length; j++) {
-            if (!_tpRuleMatchField(cfg, r, _TP_RULE_ALLFIELDS[j])) { ok = false; break; }
-        }
-        if (ok) return r.tier;
-    }
-    return null;
 }
 
 // Etiqueta legible de la familia (mismo agrupamiento que el dashboard de Familias: tpFamilyKeyForCfg).
@@ -7764,51 +7554,6 @@ function tpRuleFieldOptions(rule, field) {
     return Object.keys(set).sort().map(function(v) { return { value: v, label: v }; });
 }
 
-// Pendientes (déficit) clasificados por prioridad, con deadline de familia. Reúsa tpGetAnalysis + tpFamilyOverrideFor.
-function tpRecoveryPending() {
-    var analysis = tpGetAnalysis();
-    var maxT = tpMaxTiers();
-    var byTier = { none: [] };
-    var totals = { tiers: {}, none: 0, totalDeficit: 0 };
-    var t;
-    for (t = 1; t <= maxT; t++) { byTier[t] = []; totals.tiers[t] = 0; }
-    var maxSeen = maxT;
-    analysis.forEach(function(cfg) {
-        if (cfg.deficit <= 0) return;
-        var tier = tpClassifyTier(cfg);
-        if (tier && tier > 0) {
-            if (!byTier[tier]) { byTier[tier] = []; totals.tiers[tier] = 0; }
-            if (tier > maxSeen) maxSeen = tier;
-        } else {
-            tier = null;
-        }
-        var ov = tpFamilyOverrideFor(cfg);
-        var item = {
-            desc: cfg.desc, mod: cfg.mod, rgn: cfg.rgn, reg: cfg.reg, eng: cfg.eng,
-            deficit: cfg.deficit, score: cfg.score, tier: tier,
-            familyKey: tpFamilyKeyForCfg(cfg),
-            deadline: ov && ov.deadline ? ov.deadline : '',
-            daysToDeadline: ov ? ov.days : null,
-            criticality: ov ? ov.criticality : 'normal'
-        };
-        (tier ? byTier[tier] : byTier.none).push(item);
-        if (tier) totals.tiers[tier] += cfg.deficit; else totals.none += cfg.deficit;
-        totals.totalDeficit += cfg.deficit;
-    });
-    function ord(a, b) {
-        var aHas = a.daysToDeadline !== null && a.deadline, bHas = b.daysToDeadline !== null && b.deadline;
-        if (aHas && bHas && a.daysToDeadline !== b.daysToDeadline) return a.daysToDeadline - b.daysToDeadline;
-        if (aHas && !bHas) return -1;
-        if (!aHas && bHas) return 1;
-        return b.score - a.score;
-    }
-    var tiers = [];
-    for (t = 1; t <= maxSeen; t++) { if (!byTier[t]) { byTier[t] = []; totals.tiers[t] = 0; } tiers.push(t); }
-    Object.keys(byTier).forEach(function(k) { byTier[k].sort(ord); });
-    return { byTier: byTier, totals: totals, tiers: tiers };
-}
-
-// Lunes (Date) de la semana que contiene a d.
 function _tpMonday(d) {
     var dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var day = dt.getDay();              // 0=Dom .. 6=Sab
@@ -7819,317 +7564,13 @@ function _tpFmtDate(dt) {
     return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
 }
 
-// Deadline más lejano (global + por familia) para extender el horizonte; null si no hay.
-function tpRecoveryHorizonEnd() {
-    var dates = [];
-    if (tpState.recoveryUntil) dates.push(tpState.recoveryUntil);
-    if (tpState.deadline) dates.push(tpState.deadline);
-    var fo = tpState.familyOverrides || {};
-    Object.keys(fo).forEach(function(k) { if (fo[k] && fo[k].deadline) dates.push(fo[k].deadline); });
-    if (!dates.length) return new Date().getFullYear() + '-12-31'; // por defecto: hasta fin del año en curso
-    dates.sort();
-    return dates[dates.length - 1];
-}
-
 var _TP_DEFAULT_WD = { dom: false, lun: true, mar: true, mie: true, jue: true, vie: true, sab: false };
 
-// Lista de semanas (lunes) desde fromDate hasta el horizonte, con disponibilidad/capacidad resueltas.
-function tpRecoveryWeeks(fromDate) {
-    var start = _tpMonday(fromDate || new Date());
-    var endMon = _tpMonday(new Date(tpRecoveryHorizonEnd() + 'T12:00:00'));
-    var nWeeks = Math.floor((endMon - start) / (7 * 86400000)) + 1;
-    nWeeks = Math.min(Math.max(nWeeks, 1), 60);
-    var dayKeys = ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
-    var weeks = [];
-    for (var i = 0; i < nWeeks; i++) {
-        var mon = new Date(start); mon.setDate(start.getDate() + i * 7);
-        var key = _tpFmtDate(mon);
-        var av = (tpState.weekAvailability || {})[key] || {};
-        var available = av.available !== false;                 // default disponible
-        var workDays = av.workDays || _TP_DEFAULT_WD;
-        var attendDays = dayKeys.filter(function(d) { return workDays[d]; }).length;
-        var slots = tpBuildTestSlots(workDays).length;
-        var capNum = (av.capacity !== undefined && av.capacity !== null) ? av.capacity : (tpState.capacity || 8);
-        // v20: el tope físico es el nº de pares preacon→prueba que caben en la semana, por los
-        // vehículos que caben en cada par. ANTES effCap usaba capNum a secas e IGNORABA `slots`,
-        // así que con lun-vie (4 pares × 1 veh) Recuperación agendaba 8 donde caben 4 — el doble.
-        // Es el mismo tope que tpWeekCapacity ya aplica en el plan semanal desde v16.4.
-        var _perSlot = Math.max(1, parseInt(tpState.vehiclesPerSlot, 10) || 1);
-        var capFisica = slots * _perSlot;
-        var effCap = available ? Math.max(0, Math.min(capNum, capFisica)) : 0;
-        weeks.push({ monday: key, mondayDate: mon, available: available, capacity: capNum, slots: slots, attendDays: attendDays, workDays: workDays, effCap: effCap, note: av.note || '' });
-    }
-    return weeks;
-}
-
-// Motor: asigna los pendientes (P1→P3, urgencia de deadline, score) a las semanas disponibles.
-function tpBuildRecoveryPlan() {
-    var pend = tpRecoveryPending();
-    var weeks = tpRecoveryWeeks(new Date());
-    var ordered = [];
-    pend.tiers.forEach(function(t) { ordered = ordered.concat(pend.byTier[t]); });
-    ordered = ordered.concat(pend.byTier.none);
-    var units = [];
-    ordered.forEach(function(it) { for (var k = 0; k < it.deficit; k++) units.push(it); });
-
-    var schedule = weeks.map(function(w) {
-        return { monday: w.monday, mondayDate: w.mondayDate, available: w.available, effCap: w.effCap, items: [] };
-    });
-    var unscheduled = [], deadlineRisk = [], ui = 0;
-    for (var wi = 0; wi < schedule.length && ui < units.length; wi++) {
-        var wk = schedule[wi];
-        if (!wk.available || wk.effCap <= 0) continue;
-        for (var c = 0; c < wk.effCap && ui < units.length; c++) {
-            var unit = units[ui++];
-            wk.items.push(unit);
-            if (unit.deadline) {
-                var dlMon = _tpMonday(new Date(unit.deadline + 'T12:00:00'));
-                if (wk.mondayDate > dlMon) deadlineRisk.push({ item: unit, week: wk.monday });
-            }
-        }
-    }
-    for (; ui < units.length; ui++) unscheduled.push(units[ui]);
-
-    function etaFor(tier) {
-        if (unscheduled.some(function(it) { return it.tier === tier; })) return null;
-        var last = -1;
-        schedule.forEach(function(w, idx) { if (w.items.some(function(it) { return it.tier === tier; })) last = idx; });
-        return last < 0 ? 0 : last + 1;
-    }
-    var lastUsed = schedule.reduce(function(m, w, idx) { return w.items.length ? idx : m; }, -1);
-    var etaByTier = {};
-    pend.tiers.forEach(function(t) { etaByTier[t] = etaFor(t); });
-    var summary = {
-        pending: pend.totals,
-        tiers: pend.tiers,
-        availWeeks: weeks.filter(function(w) { return w.available && w.effCap > 0; }).length,
-        totalCap: schedule.reduce(function(s, w) { return s + (w.available ? w.effCap : 0); }, 0),
-        scheduledCount: units.length - unscheduled.length,
-        unscheduledCount: unscheduled.length,
-        deadlineRiskCount: deadlineRisk.length,
-        etaByTier: etaByTier,
-        etaAll: unscheduled.length > 0 ? null : (lastUsed + 1)
-    };
-    return { schedule: schedule, unscheduled: unscheduled, deadlineRisk: deadlineRisk, summary: summary, pending: pend, weeks: weeks };
-}
-
-// ── Mutadores de disponibilidad semanal ──
 function _tpEnsureWeekAv(monday) {
     if (!tpState.weekAvailability) tpState.weekAvailability = {};
     if (!tpState.weekAvailability[monday]) tpState.weekAvailability[monday] = { available: true, capacity: null, workDays: null, note: '' };
     return tpState.weekAvailability[monday];
 }
-function tpToggleWeekAvailable(monday) {
-    var av = _tpEnsureWeekAv(monday);
-    av.available = !(av.available !== false);
-    _tpWeekAvTouch(av);
-    tpSave(); tpRender();
-}
-function tpSetWeekCapacity(monday, val) {
-    var av = _tpEnsureWeekAv(monday);
-    var n = parseInt(val, 10);
-    av.capacity = (isNaN(n) || n < 0) ? null : Math.min(n, TP_WEEK_MAX_TESTS);
-    _tpWeekAvTouch(av);
-    tpSave(); tpRender();
-}
-function tpSetWeekDay(monday, day, checked) {
-    var av = _tpEnsureWeekAv(monday);
-    if (!av.workDays) av.workDays = JSON.parse(JSON.stringify(_TP_DEFAULT_WD));
-    av.workDays[day] = !!checked;
-    _tpWeekAvTouch(av);
-    tpSave(); tpRender();
-}
-function tpSetRecoveryUntil(val) {
-    tpState.recoveryUntil = val || null;
-    tpSave(); tpRender();
-}
-
-// ── Editores de reglas de prioridad ──
-function tpAddPriorityRule() {
-    if (!tpState.priorityRules) tpState.priorityRules = [];
-    tpState.priorityRules.push({ id: 'r' + Date.now(), tier: 3, region: '*', regulation: '*', modelMatch: '', engMatch: '', label: 'Nueva regla' });
-    tpSave(); tpRender();
-}
-// [v24] Las reglas de prioridad se borraban de un toque, sin preguntar ni deshacer.
-// (Las de ratio: tpRuleDeleteAsk, js/reglas.js.)
-function tpDeletePriorityRule(id) {
-    var r = (tpState.priorityRules || []).find(function(x) { return x.id === id; }); if (!r) return;
-    var nombre = r.label || ('P' + (r.tier || ''));
-    showConfirmDialog({ title: '¿Eliminar la regla de prioridad «' + escapeHtml(nombre) + '»?',
-        message: 'Podrás deshacerlo unos segundos.', type: 'danger', confirmText: 'Eliminar', cancelText: 'Cancelar' }).then(function(ok) {
-        if (!ok) return;
-        undoableAction('testplan', 'Se eliminó la regla «' + nombre + '»', function() {
-            tpState.priorityRules = (tpState.priorityRules || []).filter(function(x) { return x.id !== id; });
-            tpSave(); tpRender();
-        });
-    });
-}
-function tpSetPriorityRule(id, field, val) {
-    var r = (tpState.priorityRules || []).find(function(x) { return x.id === id; });
-    if (!r) return;
-    r[field] = (field === 'tier') ? (parseInt(val, 10) || 3) : val;
-    tpSave(); tpRender();
-}
-function tpResetPriorityRules() {
-    var n = (tpState.priorityRules || []).length;
-    showConfirmDialog({ title: '¿Volver a las reglas de prioridad de fábrica?',
-        message: 'Se reemplazan tus ' + n + ' regla(s) por las predeterminadas. Podrás deshacerlo unos segundos.',
-        type: 'warning', confirmText: 'Restaurar', cancelText: 'Cancelar' }).then(function(ok) {
-        if (!ok) return;
-        undoableAction('testplan', 'Reglas de prioridad restauradas', function() {
-            tpState.priorityRules = tpDefaultPriorityRules();
-            tpSave(); tpRender();
-        });
-    });
-}
-
-// Materializa el cronograma en planes semanales reales (reúsa la forma de item + tpAssignSchedule).
-// ── Render de la pestaña Recuperación ──
-function tpRenderRecovery(el) {
-    if (!tpState.planData || tpState.planData.length === 0) {
-        el.innerHTML = '<div class="tp-card" style="text-align:center;padding: var(--space-3xl);color:var(--tp-dim);">Para calcular la recuperación hace falta el plan de producción.<p style="margin-top: var(--space-md);"><button class="tp-btn tp-btn-primary" onclick="tpSwitchTab(\'tp-production\')">📥 Ir a Producción para importarlo</button></p></div>';
-        return;
-    }
-    var R = tpBuildRecoveryPlan();
-    var s = R.summary;
-    var dayLabels = { dom: 'D', lun: 'L', mar: 'M', mie: 'X', jue: 'J', vie: 'V', sab: 'S' };
-    var dayOrder = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
-    var html = '';
-
-    // Banner
-    html += '<div class="tp-card" style="border:2px solid var(--tp-amber);background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">';
-    html += '<div style="font-size:16px;font-weight:800;color:var(--tp-amber);">🚑 Plan de Recuperación</div>';
-    html += '<div style="font-size: var(--fs-sm);color:var(--tp-dim);margin-top: var(--space-2xs);">Dinamómetro en mantenimiento — agenda las pruebas pendientes por prioridad en las semanas disponibles.</div></div>';
-
-    // KPIs
-    function kpi(val, label, color) { return '<div class="tp-card" style="text-align:center;padding: var(--space-md);"><div style="font-size:24px;font-weight:800;color:' + color + ';">' + val + '</div><div style="font-size: var(--fs-xs);color:var(--tp-dim);">' + label + '</div></div>'; }
-    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap: var(--space-sm);margin-bottom: var(--space-md);">';
-    s.tiers.forEach(function(t) { html += kpi(s.pending.tiers[t] || 0, 'Pendientes P' + t, tpTierColor(t)); });
-    if (s.pending.none > 0) html += kpi(s.pending.none, 'Sin prioridad', '#94a3b8');
-    html += kpi(s.availWeeks, 'Semanas disp.', '#10b981');
-    html += kpi(s.totalCap, 'Capacidad total', '#06b6d4');
-    html += '</div>';
-
-    // Feasibility
-    var etaTxt = s.etaAll === null
-        ? '<span style="color:var(--tp-red);font-weight:700;">No alcanza en el horizonte (' + s.unscheduledCount + ' pruebas sin lugar)</span>'
-        : '<span style="color:var(--tp-green);font-weight:700;">Todo cabe en ' + s.etaAll + ' semana(s)</span>';
-    html += '<div class="tp-card" style="font-size: var(--fs-sm);">🏁 ' + etaTxt;
-    html += ' &nbsp;·&nbsp; ' + s.tiers.map(function(t) { return 'P' + t + ': ' + (s.etaByTier[t] === null ? '⚠️ no alcanza' : s.etaByTier[t] + ' sem'); }).join(' · ');
-    if (s.deadlineRiskCount > 0) html += '<div style="color:var(--tp-red);margin-top: var(--space-xs);">⏰ ' + s.deadlineRiskCount + ' prueba(s) quedarían después del deadline de su familia.</div>';
-    html += '</div>';
-
-    // Actions
-    html += '<div class="tp-card" style="display:flex;gap: var(--space-sm);flex-wrap:wrap;">';
-    html += '<button class="tp-btn tp-btn-primary" onclick="tpRender()" style="font-size:12px;">🔄 Recalcular</button>';
-    html += '<button class="tp-btn tp-btn-ghost" onclick="tpSwitchTab(\'tp-calendar\')" style="font-size:12px;">🗓️ Ver Calendario</button></div>';
-
-    // Weekly availability
-    html += '<div class="tp-card"><div class="tp-card-title" data-help="tp-availability-help"><span>📆 Disponibilidad de la celda por semana</span><span style="font-size: var(--fs-xs);color:var(--tp-dim);font-weight:400;">' + R.weeks.length + ' semanas</span></div>';
-    var _endYear = new Date().getFullYear() + '-12-31';
-    html += '<div style="display:flex;gap: var(--space-sm);align-items:center;flex-wrap:wrap;margin-bottom: var(--space-sm);font-size: var(--fs-xs);">';
-    html += '<label style="color:var(--tp-dim);">📅 Planear hasta: <input type="date" value="' + (tpState.recoveryUntil || '') + '" onchange="tpSetRecoveryUntil(this.value)" style="background:var(--tp-card);border:1px solid var(--tp-border);border-radius: var(--radius-md);color:var(--tp-text);padding: var(--space-2xs) var(--space-xs);"></label>';
-    html += '<button class="tp-btn tp-btn-ghost" onclick="tpSetRecoveryUntil(\'' + _endYear + '\')" style="font-size: var(--fs-sm);">Fin de año</button>';
-    if (tpState.recoveryUntil) html += '<button class="tp-btn tp-btn-ghost" onclick="tpSetRecoveryUntil(\'\')" style="font-size: var(--fs-sm);">Auto</button>';
-    html += '</div>';
-    html += '<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">Marca las semanas en que NO probarás (mantenimiento) y ajusta días/capacidad. La capacidad es el nº de pruebas por semana — puedes preparar/probar más de un vehículo por día.</p>';
-    R.weeks.forEach(function(w) {
-        var dt = w.mondayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-        html += '<div style="border:1px solid var(--tp-border);border-radius: var(--radius-xl);padding: var(--space-sm);margin-bottom: var(--space-sm);background:' + (w.available ? 'transparent' : 'rgba(239,68,68,0.06)') + ';opacity:' + (w.available ? '1' : '0.6') + ';">';
-        html += '<div style="display:flex;align-items:center;gap: var(--space-sm);flex-wrap:wrap;">';
-        html += '<div style="font-size: var(--fs-sm);font-weight:700;min-width:74px;">Sem ' + dt + '</div>';
-        html += '<button class="tp-btn ' + (w.available ? 'tp-btn-primary' : 'tp-btn-danger') + '" onclick="tpToggleWeekAvailable(\'' + w.monday + '\')" style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);">' + (w.available ? '✅ Disponible' : '🚫 No disponible') + '</button>';
-        html += '<label style="font-size: var(--fs-xs);color:var(--tp-dim);">Cap: <input type="number" min="0" value="' + w.capacity + '" onchange="tpSetWeekCapacity(\'' + w.monday + '\',this.value)" inputmode="numeric" style="width:4rem;background:var(--tp-card);border:1px solid var(--tp-border);border-radius: var(--radius-md);color:var(--tp-text);padding: var(--space-2xs) var(--space-xs);"></label>';
-        html += '<span style="font-size: var(--fs-xs);color:var(--tp-dim);">días: ' + w.attendDays + ' · capacidad: <strong style="color:' + (w.effCap > 0 ? 'var(--tp-green)' : 'var(--tp-red)') + ';">' + w.effCap + '</strong>/sem</span>';
-        // [v24] Los 7 días de cada semana van plegados: ~15 semanas × 7 casillas eran más de
-        // cien controles a la vista. El resumen dice qué días se trabajan.
-        var _diasOn = dayOrder.filter(function(d) { return w.workDays[d]; }).map(function(d) { return dayLabels[d]; }).join(' ');
-        html += '</div><details class="tp-rec-days" style="margin-top: var(--space-xs);"><summary style="cursor:pointer;font-size: var(--fs-sm);color:var(--tp-dim);padding: var(--space-2xs) 0;">Días: <b>' + (_diasOn || 'ninguno') + '</b> — cambiar</summary>' +
-                '<div style="display:flex;gap: var(--space-xs);margin-top: var(--space-sm);flex-wrap:wrap;">';
-        dayOrder.forEach(function(d) {
-            var on = w.workDays[d];
-            html += '<label style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);border:1px solid var(--tp-border);border-radius: var(--radius-lg);cursor:pointer;background:' + (on ? 'rgba(59,130,246,0.12)' : 'transparent') + ';"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="tpSetWeekDay(\'' + w.monday + '\',\'' + d + '\',this.checked)" style="accent-color:var(--tp-blue);transform:scale(0.8);"> ' + dayLabels[d] + '</label>';
-        });
-        html += '</div></details>';
-        // v16.4: aviso de mantenimiento programado (COP15-F11) sobre equipos que bloquean pruebas — solo avisa, no bloquea solo.
-        if (w.available && typeof invMaintPlannedForWeek === 'function') {
-            var mtto = invMaintPlannedForWeek(w.monday).filter(function(m) { return m.asset && m.asset.blocksTesting; });
-            if (mtto.length > 0) {
-                html += '<div style="margin-top: var(--space-sm);padding: var(--space-sm) var(--space-sm);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius: var(--radius-lg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap: var(--space-sm);">';
-                html += '<span style="font-size: var(--fs-xs);color:#92400e;">🛠️ Mantenimiento programado: ' + mtto.map(function(m) { return escapeHtml(m.asset.name + ' — ' + m.act.desc); }).join(', ') + '</span>';
-                html += '<button class="tp-btn tp-btn-ghost" onclick="_tpEnsureWeekAv(\'' + w.monday + '\').available=false;tpSave();tpRender();" style="font-size: var(--fs-sm);">Marcar no disponible</button>';
-                html += '</div>';
-            }
-        }
-        html += '</div>';
-    });
-    html += '</div>';
-
-    // Priority rules
-    html += '<div class="tp-card"><div class="tp-card-title" data-help="tp-priority-help"><span>🎯 Reglas de Prioridad (editables)</span><span style="display:flex;align-items:center;gap: var(--space-sm);"><label style="font-size: var(--fs-xs);color:var(--tp-dim);font-weight:400;">Niveles: <input type="number" min="1" max="10" value="' + tpMaxTiers() + '" onchange="tpSetMaxTiers(this.value)" style="width:42px;background:var(--tp-card);border:1px solid var(--tp-border);border-radius: var(--radius-md);color:var(--tp-text);padding: var(--space-2xs) var(--space-xs);"></label><button class="tp-btn tp-btn-ghost" onclick="tpResetPriorityRules()" style="font-size: var(--fs-sm);">Restaurar default</button></span></div>';
-    html += '<p style="font-size: var(--fs-xs);color:var(--tp-dim);margin-bottom: var(--space-sm);">Se evalúan de arriba a abajo; la primera coincidencia asigna la prioridad. Cada filtro es un menú que se va acotando con lo ya seleccionado (estilo Cascade); "Todas" = comodín. Puedes definir hasta 10 niveles (P1 = más alta).</p>';
-    html += '<div style="overflow-x:auto;"><table class="u-cards" style="width:100%;border-collapse:collapse;font-size: var(--fs-xs);"><tr style="color:var(--tp-dim);text-align:left;"><th>P</th><th>Familia</th><th>Región</th><th>Regulación</th><th>Modelo</th><th>Cilindrada</th><th>Carrocería</th><th>Manejo</th><th></th></tr>';
-    (tpState.priorityRules || []).forEach(function(r) {
-        function sel(field, cur, w) {
-            var opts = tpRuleFieldOptions(r, field);
-            cur = cur || '';
-            function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
-            var o = '<select onchange="tpSetPriorityRule(\'' + r.id + '\',\'' + field + '\',this.value)" style="max-width:' + (w || 120) + 'px;background:var(--tp-card);border:1px solid var(--tp-border);border-radius: var(--radius-md);color:var(--tp-text);padding: var(--space-2xs) var(--space-xs);font-size: var(--fs-base);">';
-            o += '<option value="" ' + (!cur ? 'selected' : '') + '>Todas</option>';
-            var has = false;
-            opts.forEach(function(op) { var sd = _tpNorm(op.value) === _tpNorm(cur); if (sd) has = true; o += '<option value="' + esc(op.value) + '" ' + (sd ? 'selected' : '') + '>' + esc(op.label) + '</option>'; });
-            if (cur && !has && cur !== '*') o += '<option value="' + esc(cur) + '" selected>' + (field === 'familyMatch' ? 'familia actual' : esc(cur) + ' (actual)') + '</option>';
-            return o + '</select>';
-        }
-        html += '<tr style="border-top:1px solid var(--tp-border);">';
-        var _topts = ''; for (var _tt = 1; _tt <= Math.max(tpMaxTiers(), r.tier || 1); _tt++) _topts += '<option value="' + _tt + '" ' + (r.tier === _tt ? 'selected' : '') + '>P' + _tt + '</option>';
-        html += '<td><select data-chips onchange="tpSetPriorityRule(\'' + r.id + '\',\'tier\',this.value)" style="background:var(--tp-card);border:1px solid var(--tp-border);border-radius: var(--radius-md);color:var(--tp-text);font-size: var(--fs-base);">' + _topts + '</select></td>';
-        html += '<td>' + sel('familyMatch', r.familyMatch, 170) + '</td>';
-        html += '<td>' + sel('region', r.region) + '</td><td>' + sel('regulation', r.regulation) + '</td><td>' + sel('modelMatch', r.modelMatch) + '</td><td>' + sel('engMatch', r.engMatch) + '</td><td>' + sel('bodyMatch', r.bodyMatch) + '</td><td>' + sel('drvMatch', r.drvMatch) + '</td>';
-        html += '<td><button class="tp-btn tp-btn-danger" onclick="tpDeletePriorityRule(\'' + r.id + '\')" style="font-size: var(--fs-sm);padding: var(--space-2xs) var(--space-sm);">✕</button></td></tr>';
-    });
-    html += '</table></div><button class="tp-btn tp-btn-ghost" onclick="tpAddPriorityRule()" style="font-size: var(--fs-sm);margin-top: var(--space-sm);">+ Agregar regla</button></div>';
-
-    // Pending by priority
-    function tierSection(title, color, arr) {
-        var cnt = arr.reduce(function(a, b) { return a + b.deficit; }, 0);
-        var h = '<div class="tp-card"><div class="tp-card-title"><span style="color:' + color + ';">' + title + '</span><span style="font-size: var(--fs-sm);color:' + color + ';font-weight:700;">' + cnt + ' pruebas / ' + arr.length + ' configs</span></div>';
-        if (!arr.length) return h + '<div style="font-size: var(--fs-xs);color:var(--tp-dim);">Sin pendientes.</div></div>';
-        arr.slice(0, 15).forEach(function(it) {
-            var dl = it.deadline ? ' · ⏰ ' + (it.daysToDeadline < 0 ? 'vencido' : it.daysToDeadline + 'd') : '';
-            h += '<div style="display:flex;justify-content:space-between;gap: var(--space-sm);padding:4px 0;border-bottom:1px solid var(--tp-border);font-size: var(--fs-xs);"><span style="flex:1;color:var(--tp-text);">' + it.desc + '</span><span style="white-space:nowrap;color:var(--tp-dim);">×' + it.deficit + dl + '</span></div>';
-        });
-        if (arr.length > 15) h += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);text-align:center;margin-top: var(--space-xs);">+' + (arr.length - 15) + ' más…</div>';
-        return h + '</div>';
-    }
-    s.tiers.forEach(function(t) { html += tierSection('Prioridad ' + t, tpTierColor(t), R.pending.byTier[t]); });
-    if (R.pending.byTier.none.length) html += tierSection('Sin prioridad', '#94a3b8', R.pending.byTier.none);
-
-    // Schedule
-    html += '<div class="tp-card"><div class="tp-card-title"><span>🗓️ Cronograma de Recuperación</span></div>';
-    var anyWk = R.schedule.filter(function(w) { return w.items.length > 0; });
-    if (!anyWk.length) html += '<div style="font-size: var(--fs-xs);color:var(--tp-dim);">No hay semanas disponibles con capacidad. Marca semanas disponibles arriba.</div>';
-    anyWk.forEach(function(w) {
-        var dt = w.mondayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-        html += '<div style="margin-bottom: var(--space-sm);"><div style="font-size: var(--fs-sm);font-weight:700;color:var(--tp-blue);">Semana ' + dt + ' (' + w.items.length + '/' + w.effCap + ')</div>';
-        w.items.forEach(function(it) {
-            var tc = tpTierColor(it.tier);
-            html += '<div style="display:flex;gap: var(--space-sm);align-items:center;padding:2px 0;font-size: var(--fs-sm);"><span style="padding: var(--space-2xs) var(--space-xs);border-radius: var(--radius-md);background:' + tc + '20;color:' + tc + ';font-weight:700;">' + (it.tier ? 'P' + it.tier : '—') + '</span><span style="flex:1;color:var(--tp-text);">' + it.desc + '</span></div>';
-        });
-        html += '</div>';
-    });
-    if (R.unscheduled.length) {
-        var byT = {};
-        R.unscheduled.forEach(function(it) { var k = it.tier || 'none'; byT[k] = (byT[k] || 0) + 1; });
-        var uparts = s.tiers.filter(function(t) { return byT[t]; }).map(function(t) { return 'P' + t + ': ' + byT[t]; });
-        if (byT.none) uparts.push('Sin prioridad: ' + byT.none);
-        html += '<div style="border-top:1px solid var(--tp-border);margin-top: var(--space-sm);padding-top: var(--space-sm);"><div style="font-size: var(--fs-sm);font-weight:700;color:var(--tp-red);">⚠️ No alcanzan (' + R.unscheduled.length + ')</div><div style="font-size: var(--fs-xs);color:var(--tp-dim);">' + uparts.join(' · ') + '</div></div>';
-    }
-    html += '</div>';
-
-    el.innerHTML = html;
-}
-
 // ══════════════════════════════════════════════════════════════════════
 // SELECCIÓN DE LA SEMANA — una sola implementación
 // ══════════════════════════════════════════════════════════════════════
@@ -9534,19 +8975,12 @@ function _tpSuggestReasonText(s) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 /**
- * [v20.1] Los TRES niveles de cercanía de una sustitución. El laboratorio pidió poder
- * salir de la familia estricta ("cualquier Europe de la misma regulación"), pero eso
- * NO puede pasar en silencio: a mayor distancia, menos equivalente es lo que se corre.
- * Cada nivel declara qué campos exige iguales y qué tan lejos queda de lo planeado.
+ * [v20.1] Los TRES niveles de cercanía de una sustitución: qué campos exige iguales cada uno.
+ * El laboratorio pidió poder salir de la familia estricta, pero eso NO puede pasar en silencio:
+ * el nivel se GRABA en la fila y la que rompe el núcleo se marca. [3.51.0] Ya no se eligen de
+ * antemano: el árbol ofrece toda la región y cada tarjeta dice qué cambia.
  */
-var TP_SUBST_SCOPES = {
-    familia: { label: '🎯 Misma familia', keep: _tpCoreFields,
-               nota: 'Mismo modelo, motor, transmisión, año, norma y región. Solo cambia rin, carrocería, tracción o paquete — es la sustitución equivalente.' },
-    norma:   { label: '📋 Misma región y norma', keep: ['rgn', 'reg'],
-               nota: 'Mismo mercado y misma regulación de emisiones, pero PUEDE cambiar el modelo, el motor o la transmisión. Ya no es un vehículo equivalente: sirve para cubrir la norma, no para sustituir esa familia.' },
-    region:  { label: '🌍 Misma región', keep: ['rgn'],
-               nota: 'Solo comparte el mercado. Cambia hasta la norma de emisiones — úsalo cuando lo que importa es aprovechar la celda, no cubrir esta configuración.' }
-};
+var TP_SUBST_SCOPES = { familia: { keep: _tpCoreFields }, norma: { keep: ['rgn', 'reg'] }, region: { keep: ['rgn'] } };
 
 /**
  * LA definición de "qué puedo correr en lugar de esto".
@@ -9670,56 +9104,36 @@ function tpSwapItemConfig(weekIdx, itemIdx, nuevoDesc, opts) {
 }
 
 /**
- * El modal de sustitución. v20.1: tres niveles de cercanía, y el que se aleja del
- * núcleo se marca — el laboratorio pidió poder salir de la familia estricta, pero eso
- * no puede pasar en silencio.
+ * Sustituir: el árbol con todo lo de su misma región. [3.51.0] Antes eran tres listas por nivel
+ * de cercanía que cortaban en 15: de las 59 de una región, 44 no se podían elegir. Las
+ * equivalentes (misma familia) van de entrada; las demás dicen qué cambia y si dejan de equivaler.
  */
-function tpOpenSubstituteModal(weekIdx, itemIdx, scope) {
+function tpOpenSubstituteModal(weekIdx, itemIdx) {
     var _n = _tpIdx(weekIdx, itemIdx);
     if (!_n) return _tpRefLost();
-    weekIdx = _n.weekIdx; itemIdx = _n.itemIdx;
-    var plan = _n.plan;
-    var item = _n.item;
-    var _pid = tpPlanId(plan), _uid = (item && item.uid) || itemIdx, _ref = "'" + _pid + "','" + _uid + "'";
-    scope = TP_SUBST_SCOPES[scope] ? scope : 'familia';
-    var info = TP_SUBST_SCOPES[scope];
-    var cands = tpSubstituteCandidatesFor(item, { scope: scope });
-
-    var body = '<div class="tp-week-movebox">' +
-        '<p class="tp-week-movehint">En lugar de <strong>' + tpConfigShortName(item) + '</strong>' +
-        (tpConfigVariantTag(item) ? ' · ' + tpConfigVariantTag(item) : '') + '</p>';
-
-    // Selector de alcance, siempre visible: es la decisión, no un ajuste escondido.
-    body += '<div class="tp-subst-scopes">';
-    Object.keys(TP_SUBST_SCOPES).forEach(function(k) {
-        var n = tpSubstituteCandidatesFor(item, { scope: k }).length;
-        body += '<button class="tp-subst-scope' + (k === scope ? ' tp-subst-scope--on' : '') + '" ' +
-                'onclick="document.getElementById(\'globalModal\').remove();tpOpenSubstituteModal(' + _ref + ',\'' + k + '\')">' +
-                TP_SUBST_SCOPES[k].label + ' <span class="tp-subst-scope-n">' + n + '</span></button>';
+    var item = _n.item, pid = tpPlanId(_n.plan), uid = item.uid || _n.itemIdx, by = {};
+    tpSubstituteCandidatesFor(item, { scope: 'region' }).forEach(function(c) { by[c.desc] = c; });
+    var own = tpTireGroupKey(tpConfigByDesc(item.desc) || item);   // el rin no separa pruebas: otra llanta no es sustituir
+    var rows = tpPickTreeRows().filter(function(g) { return by[g.r.c.desc] && tpTireGroupKey(g.r.c) !== own; });
+    if (!rows.length) { showToast('No hay otra configuración de su región en el catálogo.', 'info'); return; }
+    var cambia = function(c) { return c.diffs.filter(function(d) { return d.field !== 'tire'; }).map(function(d) { return d.label.toLowerCase() + ' ' + d.planned + ' → ' + d.actual; }).join(', '); };
+    var eq = rows.map(function(g) { return g.r; }).filter(function(r) { return !by[r.c.desc].breaksCore; });
+    cfgPickOpen({
+        title: '🔄 Sustituir',
+        sub: 'En lugar de <b>' + escapeHtml(tpConfigShortName(item)) + '</b>' + (tpConfigVariantTag(item) ? ' · ' + escapeHtml(tpConfigVariantTag(item)) : '') +
+             '. Solo salen las de su región.' + (eq.length ? '' : ' No hay otra de la misma familia.'),
+        rows: function() { return rows; }, label: 'Sustituir por ésta',
+        tone: function(g) { return g.r.deficit > 0; }, extra: tpPickExtraHTML,
+        note: function() { return tpPickLegendHTML(rows); },
+        quickTitle: 'Equivalentes: su misma familia',
+        quick: function() { return eq.slice(0, TP_PICK_SHOW); },
+        foot: function(g) {
+            var c = by[g.r.c.desc];
+            return '<p class="cfg-foot' + (c.breaksCore ? ' is-warn' : '') + '">' + (c.breaksCore ? '⚠️ <b>No es equivalente.</b> Sirve para aprovechar la celda, no para cubrir la planeada. ' : '') +
+                'Cambia: ' + escapeHtml(cambia(c)) + '.' + (c.paused ? ' Está pausada en el plan.' : '') + '</p>';
+        },
+        pick: function(desc) { return tpDoSwapItem(pid, uid, desc); }
     });
-    body += '</div>';
-    body += '<p class="tp-subst-nota' + (scope === 'familia' ? '' : ' tp-subst-nota--warn') + '">' +
-            (scope === 'familia' ? '' : '⚠️ ') + info.nota + '</p>';
-
-    if (!cands.length) {
-        body += '<div class="tp-week-col-empty">No hay ninguna candidata en este alcance.</div>';
-    } else {
-        cands.slice(0, 15).forEach(function(c) {
-            var titulo = c.breaksCore ? tpConfigShortName(c.cfg) : (tpConfigVariantTag(c.cfg) || tpConfigShortName(c.cfg));
-            body += '<button class="tp-week-movebtn' + (c.breaksCore ? ' tp-week-movebtn--full' : '') + (c.paused ? ' tp-week-movebtn--danger' : '') + '" ' +
-                    'onclick="tpDoSwapItem(' + _ref + ',\'' + _tpQ(c.desc) + '\')">' +
-                    '<span class="tp-week-movebtn-day">' + (c.breaksCore ? '⚠️ ' : '') + titulo + '</span>' +
-                    '<span class="tp-week-movebtn-sub">' +
-                      c.diffs.map(function(d) { return d.label + ': ' + d.planned + ' → ' + d.actual; }).join(' · ') +
-                      (c.catalogOnly ? ' · 📦 sin volumen de producción (no cuenta para el REQ)'
-                                     : ' · faltan ' + c.deficit + ' de ' + c.required) +
-                      (c.paused ? ' · PAUSADA' : '') +
-                    '</span></button>';
-        });
-        if (cands.length > 15) body += '<p class="tp-week-movehint">y ' + (cands.length - 15) + ' más — se muestran las más cercanas y las que más falta hacen.</p>';
-    }
-    body += '</div>';
-    showModal({ title: '🔄 Sustituir', type: 'info', body: body, buttons: [{ label: 'Cerrar', cls: '' }] });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -10168,9 +9582,8 @@ function tpWeekReconcileApplyAll(weekDate) {
 }
 
 function tpDoSwapItem(weekIdx, itemIdx, desc) {
-    var m = document.getElementById('globalModal'); if (m) m.remove();
     var r = tpSwapItemConfig(weekIdx, itemIdx, desc);
-    if (!r.ok) { showToast(r.reason, 'error'); return; }
+    if (!r.ok) { showToast(r.reason, 'error'); return false; }
     showToast((r.breaksCore ? '⚠️ Sustituida por una NO equivalente: ' : 'Sustituida: ') +
               r.diffs.map(function(d) { return d.label + ' ' + d.planned + ' → ' + d.actual; }).join(', ') +
               (r.testDay ? ' · se prueba ' + TP_DAY_LABELS[r.testDay] : ' · quedó sin día'),
@@ -11161,8 +10574,8 @@ function tpRenderSimulator(el) {
                 <input class="tp-input" type="range" min="1" max="30" value="${simCap}" id="tp-sim-cap" style="width:100%;max-width:20rem;accent-color:var(--tp-amber);" oninput="document.getElementById('tp-sim-cap-val').textContent=this.value;" onchange="window._tpSimCap=+this.value;tpRender();">
                 <span id="tp-sim-cap-val" style="font-weight:800;color:var(--tp-amber);font-size:14px;margin-left: var(--space-sm);">${simCap}</span> <span style="font-size: var(--fs-xs);color:var(--tp-dim);">pruebas/semana</span>
             </div>
-            <div>
-                <label style="font-size: var(--fs-xs);color:var(--tp-dim);display:block;margin-bottom: var(--space-2xs);">Horizonte (semanas)</label>
+            <div class="tp-sim-weeks">
+                <label for="tp-sim-weeks">Horizonte (semanas)</label>
                 <input class="tp-input" type="number" data-num="step" inputmode="numeric" min="4" max="52" value="${simWeeks}" id="tp-sim-weeks" style="text-align:center;" onchange="window._tpSimWeeks=+this.value||26;tpRender();">
             </div>
             <!-- [v24] Sin botón "Simular": el resultado se recalcula al soltar el deslizador o cambiar el horizonte. -->
@@ -11248,7 +10661,7 @@ function tpRunSimulation(capacity, maxWeeks) {
         startDate: (typeof localToday === 'function') ? localToday() : '',
         capacity: capacity,
         // La simulación es un "¿cuántas semanas me toma?", no un calendario: marcar
-        // una semana como no disponible en Recuperación no debe deformar la curva.
+        // una semana como sin celda no debe deformar la curva.
         respectAvailability: false,
         selectOpts: { dryRun: true }
     });
@@ -13428,15 +12841,6 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
             'Las pruebas marcadas "⚡ no planeada" se liberaron en Pruebas sin que hubiera una fila que las esperara: entraron solas. Se pueden quitar del plan sin perder la evidencia.'
         ]
     },
-    'tp-recovery': {
-        title: 'Recuperación',
-        text: 'Clasifica TODO lo pendiente por prioridad (P1 Europa COP → P5 EV), reparte en las semanas disponibles y avisa qué no alcanza. Marca semanas no disponibles y define "planear hasta".',
-        tips: [
-            'Marca como "no disponible" las semanas con paro/mantenimiento para que el reparto no cuente con esa capacidad.',
-            'El indicador de riesgo de fecha límite (deadline) te avisa si algo urgente no va a alcanzar a tiempo con la capacidad actual.',
-            'Es un pronóstico: no escribe planes. Para agendar una semana, ábrela desde el 🗓️ Calendario y usa "Armar la semana".'
-        ]
-    },
     'tp-production': {
         title: 'Producción',
         text: 'Importa aquí el CSV del plan de producción (se FUSIONA con lo anterior, no lo borra). De estos volúmenes salen las pruebas requeridas.',
@@ -13447,8 +12851,8 @@ if (typeof HELP_TABS !== 'undefined') Object.assign(HELP_TABS, {
     },
     'tp-tested': {
         title: 'Probados',
-        text: 'Registro manual de pruebas ya realizadas que no pasaron por el flujo normal de la plataforma (por ejemplo, capturadas antes de usar el sistema).',
-        tips: ['Úsalo solo para poner al día el histórico — las pruebas nuevas deben registrarse desde Pruebas → Alta.']
+        text: 'Pruebas que ya se hicieron y no pasaron por la plataforma. La configuración se elige con el mismo árbol del Alta.',
+        tips: ['Úsalo solo para poner al día el histórico: las pruebas nuevas se registran en Pruebas → Alta.', 'Registrar, importar o quitar pide el permiso de administrar el plan. Quitar una se puede deshacer.']
     },
     'tp-families': {
         title: 'Familias',
@@ -13506,12 +12910,9 @@ if (typeof CASCADE_TOOLTIPS !== 'undefined') Object.assign(CASCADE_TOOLTIPS, {
     'tp-preview-help': { title: 'Propuesta en vivo', text: 'Lo que crearía "Generar" en este momento, con el día de preacondicionamiento y prueba de cada vehículo, su puntaje y de dónde salió (obligatoria, cola o déficit). Cambia solo al mover cualquier control de la izquierda.' },
     'tp-score-help': { title: 'Tabla de prioridad', text: 'El orden en que el armador propone pruebas sale de esta tabla: el score de cada configuración es la SUMA de sus puntos (regulación, actividad, familia, pendientes, días sin probar, volumen y bonos). Arrastra una ficha a otro nivel, o tócala y toca el nivel; varios pueden compartir nivel. Abajo se ve cómo se mueve el orden ANTES de guardar. Guardar cambia la tabla para todo el laboratorio y queda en el historial de cambios.' },
     'tp-csvimport-help': { title: 'Importar Plan de Producción', text: 'El CSV se FUSIONA con lo que ya tenías cargado — no borra meses anteriores, solo agrega o actualiza los que vengan en el archivo nuevo. Columnas esperadas: codigo_config, Modelo, Motor, Regulación, Región, etc. y una columna por mes (ej. Feb-26).' },
-    'tp-availability-help': { title: 'Disponibilidad por semana', text: 'Marca "No disponible" las semanas de mantenimiento/paro del dinamómetro (no cuentan capacidad). "Cap" = número de pruebas que caben esa semana; "días" = cuántos días de la semana asistes. La capacidad real es pruebas/semana, no pruebas/día — puedes correr más de una por día.' },
-    'tp-priority-help': { title: 'Reglas de Prioridad', text: 'Se evalúan de arriba a abajo — la PRIMERA regla que coincide asigna la prioridad (P1 = más urgente). Cada columna es un filtro que se va acotando en cascada; "Todas" es comodín. "Niveles" define cuántas prioridades (P1..P10) existen.' },
     'tp-req-help': { title: 'Pruebas requeridas (Req.)', text: 'Se calcula así: (Vol.Plan + Hist) × ratio / por, según la regla de Reglas → Ratio que coincida con la región y regulación de esta configuración. Toca el número de cualquier fila para ver la fórmula exacta y qué regla se usó. Un punto ámbar ● significa que no hay regla específica para esa región/regulación — se usó una regla comodín.' },
     'tp_week_add': { title: 'Agregar una prueba', text: 'El ＋ de cada día agrega una configuración a ese día. Puedes agregar una que YA esté en la semana: son dos vehículos distintos de la misma configuración, que es un caso normal del laboratorio. El menú ⋯ de una tarjeta tiene el atajo "⧉ Otra unidad igual".' },
     'tp_week_link': { title: 'Vincular con una prueba', text: 'Cuando la liberación no acreditó la fila sola (el vehículo se registró por fuera del plan, o son dos idénticos y hay que decir cuál es cuál), aquí eliges la prueba real por VIN. Vincular NO es lo mismo que palomear a mano: palomear declara sin respaldo, vincular deja el VIN. Si el vehículo es de otra configuración, queda registrado como sustitución con sus diferencias.' },
-    'tp_week_subst': { title: 'Alcance de la sustitución', text: '🎯 Misma familia es la sustitución equivalente: solo cambia rin, carrocería, tracción o paquete. 📋 Misma región y norma puede cambiar hasta el motor — sirve para cubrir la norma, no para sustituir esa familia. 🌍 Misma región solo comparte el mercado. Las que se alejan del núcleo salen marcadas ⚠️ y el nivel queda grabado en el registro.' },
     'tp_week_kpis': { title: 'La semana de un vistazo', text: 'Planeadas / hechas / en curso / movidas / en riesgo. "Hechas" incluye las declaradas a mano (pasa el cursor para ver cuántas). "Movidas" son las que cambiaron de día respecto al plan original — no es un error, es el registro de que la semana se reacomodó. "En riesgo" es un aviso interno anticipado, no un juicio.' },
     'tp-dormant-help': { title: 'Configuración inactiva', text: 'Lleva 3 o más meses seguidos sin volumen planeado. Puedes marcarla "Pausada" (deja de exigir pruebas y de contar en cobertura) o confirmar que sigue vigente.' }
 });
